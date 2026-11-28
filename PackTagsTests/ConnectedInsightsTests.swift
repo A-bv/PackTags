@@ -118,6 +118,46 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
     }
 }
 
+// MARK: - GaugeComparison
+
+@Suite struct GaugeComparisonTests {
+
+    @Test func belowAverage_reportsRoundedMagnitudeAndDirection() {
+        let comparison = GaugeComparison(value: 468, average: 498)
+
+        #expect(comparison.direction == .below)
+        #expect(comparison.magnitudePercent == 6)
+    }
+
+    @Test func aboveAverage_reportsRoundedMagnitudeAndDirection() {
+        let comparison = GaugeComparison(value: 702, average: 498)
+
+        #expect(comparison.direction == .above)
+        #expect(comparison.magnitudePercent == 41)
+    }
+
+    @Test func equalToAverage_isInLine() {
+        let comparison = GaugeComparison(value: 100, average: 100)
+
+        #expect(comparison.direction == .inLine)
+        #expect(comparison.magnitudePercent == 0)
+    }
+
+    @Test func differenceUnderHalfAPercent_roundsToInLine() {
+        let comparison = GaugeComparison(value: 100, average: 100.4)
+
+        #expect(comparison.direction == .inLine)
+        #expect(comparison.magnitudePercent == 0)
+    }
+
+    @Test func zeroAverage_isInLineWithoutDividingByZero() {
+        let comparison = GaugeComparison(value: 50, average: 0)
+
+        #expect(comparison.direction == .inLine)
+        #expect(comparison.magnitudePercent == 0)
+    }
+}
+
 // MARK: - SmartGViewModel
 
 @MainActor
