@@ -195,6 +195,21 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(!sut.hasNoResults)
     }
 
+    @Test func search_countsTheAnalyzedPosts() async throws {
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea", nil, "#sun"])),
+            hashtagRepository: SpyHashtagRepository())
+
+        await sut.loadDefaultFeed()
+
+        #expect(sut.analyzedPostCount == 3)
+    }
+
+    @Test func postCountText_usesTheSingularForOnePost() {
+        #expect(SmartGViewModel.postCountText(1) == "1 post")
+        #expect(SmartGViewModel.postCountText(3) == "3 posts")
+    }
+
     @Test func copyTopHashtags_putsTheRankedHashtagsOnOneLine() async throws {
         let clipboard = FakeClipboard()
         let sut = SmartGViewModel(
@@ -341,27 +356,59 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
 // MARK: - TagCloudLayout
 
 @Suite struct TagCloudLayoutTests {
+    private let hashtags = ["#travel", "#wanderlust", "#explore", "#adventure", "#nature",
+                            "#beach", "#mountains", "#sunset", "#trip", "#vacation"]
+    private let widths: [CGFloat] = [120, 150, 110, 140, 100, 90, 130, 95, 70, 115]
 
-    @Test func horizontalSpread_isPinnedPerHashtag_soTagsKeepTheirPlace() {
-        // Fixed values: a per-launch seed (like `hashValue`) would break them.
-        #expect(abs(TagCloudLayout.horizontalSpread(for: "#travel") - 0.32) < 0.000_1)
-        #expect(abs(TagCloudLayout.horizontalSpread(for: "#explore") - -0.375) < 0.000_1)
+    private func frames(width: CGFloat = 340, sizes: [CGSize]? = nil) -> [CGRect] {
+        let sizes = sizes ?? widths.map { CGSize(width: $0, height: 36) }
+        return TagCloudLayout.frames(
+            for: sizes, seeds: hashtags.prefix(sizes.count).map(TagSeed.init(hashtag:)), width: width,
+            spacing: 12, rowSpacing: 12, rowFill: 0.78, maxVerticalOffset: 6)
     }
 
-    @Test func horizontalSpread_staysWithinMinusOneAndOne() {
-        for hashtag in ["", "#a", "#travel", "#wanderlust", "#streetphotography"] {
-            #expect((-1...1).contains(TagCloudLayout.horizontalSpread(for: hashtag)))
+    @Test func frames_neverOverlap() {
+        let frames = frames()
+        for first in frames.indices {
+            for second in frames.indices where second > first {
+                #expect(!frames[first].intersects(frames[second]), "\(hashtags[first]) overlaps \(hashtags[second])")
+            }
         }
     }
 
-    @Test func xOffset_keepsATagInsideTheCloud() {
-        let offset = TagCloudLayout.xOffset(for: "#wanderlust", tagWidth: 100, cloudWidth: 300, edgePadding: 30)
-
-        #expect(abs(offset) <= 300 / 2 - 100 / 2 - 30)
+    @Test func frames_stayInsideTheCloudWidth() {
+        for frame in frames() {
+            #expect(frame.minX >= 0 && frame.maxX <= 340)
+        }
     }
 
-    @Test func xOffset_centresATagWiderThanTheCloud() {
-        #expect(TagCloudLayout.xOffset(for: "#wanderlust", tagWidth: 400, cloudWidth: 300, edgePadding: 30) == 0)
+    @Test func frames_areTheSameForTheSameHashtags() {
+        #expect(frames() == frames())
+    }
+
+    @Test func frames_fitATagWiderThanTheCloud() {
+        let frame = frames(width: 300, sizes: [CGSize(width: 500, height: 36)])[0]
+
+        #expect(frame.minX == 0 && frame.width == 300)
+    }
+
+    @Test func rows_wrapBeforeTheRowFillsTheWidth() {
+        let sizes = [40, 40, 40].map { CGSize(width: $0, height: 30) }
+
+        #expect(TagCloudLayout.rows(for: sizes, maxWidth: 100, spacing: 10).map(\.indices) == [[0, 1], [2]])
+    }
+
+    @Test func seed_isPinnedPerHashtag_soTagsKeepTheirPlaceAcrossLaunches() {
+        // A fixed value: a per-launch seed like `hashValue` would break it.
+        #expect(TagSeed(hashtag: "#travel").value == 3_996_516_458_361_874_566)
+    }
+
+    @Test func prominence_followsTheShareOfTheTopHashtagsPosts() {
+        #expect(TagProminence(postCount: 10, topPostCount: 10) == .high)
+        #expect(TagProminence(postCount: 7, topPostCount: 10) == .high)
+        #expect(TagProminence(postCount: 5, topPostCount: 10) == .medium)
+        #expect(TagProminence(postCount: 3, topPostCount: 10) == .low)
+        #expect(TagProminence(postCount: 0, topPostCount: 0) == .low)
     }
 }
 

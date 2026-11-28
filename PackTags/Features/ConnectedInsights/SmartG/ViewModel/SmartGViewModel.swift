@@ -11,6 +11,8 @@ final class SmartGViewModel {
 
     private enum Strings {
         static let defaultHashtag = "travel"
+        static let onePost = "1 post".localized()
+        static let postCount = "%d posts".localized()
     }
 
     private enum Constants {
@@ -20,6 +22,8 @@ final class SmartGViewModel {
 
     private(set) var topHashtags: [RankedHashtag] = []
     private(set) var postCards: [HashtagPostCard] = []
+    /// How many posts of the searched hashtag the ranking was built from.
+    private(set) var analyzedPostCount = 0
 
     var loading = true
     /// A search threw (network / server / timeout) — distinct from one that found nothing.
@@ -84,6 +88,11 @@ final class SmartGViewModel {
     func copy(_ hashtag: RankedHashtag) {
         clipboard.string = hashtag.name
     }
+
+    /// "1 post" or "N posts", for the top hashtags header and each chip's VoiceOver label.
+    nonisolated static func postCountText(_ count: Int) -> String {
+        count == 1 ? Strings.onePost : String(format: Strings.postCount, count)
+    }
 }
 
 extension SmartGViewModel {
@@ -124,6 +133,7 @@ extension SmartGViewModel {
     private func resetResults() {
         topHashtags = []
         postCards = []
+        analyzedPostCount = 0
     }
 
     /// A separate `@MainActor` method, not inlined in the task-group child, so the
@@ -143,5 +153,6 @@ extension SmartGViewModel {
     private func apply(_ posts: [InstagramPost]) {
         topHashtags = HashtagRanking.rank(captions: posts.map(\.caption), limit: Constants.topHashtagsLimit)
         postCards = HashtagPostCard.cards(from: posts)
+        analyzedPostCount = posts.count
     }
 }

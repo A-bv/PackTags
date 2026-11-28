@@ -35,10 +35,15 @@ struct SmartGView: View {
                     } else {
                         ScrollView {
                             VStack {
-                                FloatingListView(hashtags: smartGViewModel.topHashtags, onCopy: copy)
+                                TopHashtagsView(
+                                    hashtags: smartGViewModel.topHashtags,
+                                    postsSummary: SmartGViewModel.postCountText(smartGViewModel.analyzedPostCount),
+                                    postCountText: SmartGViewModel.postCountText,
+                                    onCopy: copy)
                                 StoryCardCarouselView(cards: smartGViewModel.postCards)
                                     .padding(.vertical)
                             }
+                            .padding(.top)
                         }
                         .ignoresSafeArea(.keyboard)
                     }

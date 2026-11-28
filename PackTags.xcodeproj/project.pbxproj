@@ -78,10 +78,10 @@
 		02F89B2929743EF9008F363D /* SmartGContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F89B2829743EF9008F363D /* SmartGContainerView.swift */; };
 		02F89B2B29743FE4008F363D /* SmartGHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F89B2A29743FE4008F363D /* SmartGHeaderView.swift */; };
 		02FA30732A00405D006A48CC /* StoryCardLabelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30722A00405C006A48CC /* StoryCardLabelView.swift */; };
-		02FA30752A004145006A48CC /* FloatingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30742A004145006A48CC /* FloatingListView.swift */; };
+		02FA30752A004145006A48CC /* TopHashtagsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30742A004145006A48CC /* TopHashtagsView.swift */; };
+		AB0000000000000000030802 /* FloatingTagView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030801 /* FloatingTagView.swift */; };
+		AB0000000000000000030702 /* TagCloudLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030701 /* TagCloudLayout.swift */; };
 		02FA30772A004254006A48CC /* StoryCardCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30762A004254006A48CC /* StoryCardCarouselView.swift */; };
-		02FA307A2A004441006A48CC /* TagView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30792A004441006A48CC /* TagView.swift */; };
-		AB0000000000000000030302 /* TagCloudLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030301 /* TagCloudLayout.swift */; };
 		02FA30812A004C7D006A48CC /* InteractionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30802A004C7D006A48CC /* InteractionBarView.swift */; };
 		02FAE29F260A9BA900324724 /* SettingsCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FAE29E260A9BA900324724 /* SettingsCell.swift */; };
 		02FAE2A5260AC79C00324724 /* SettingsSwitchCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FAE2A4260AC79C00324724 /* SettingsSwitchCell.swift */; };
@@ -254,10 +254,10 @@
 		02F89B2829743EF9008F363D /* SmartGContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGContainerView.swift; sourceTree = "<group>"; };
 		02F89B2A29743FE4008F363D /* SmartGHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGHeaderView.swift; sourceTree = "<group>"; };
 		02FA30722A00405C006A48CC /* StoryCardLabelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCardLabelView.swift; sourceTree = "<group>"; };
-		02FA30742A004145006A48CC /* FloatingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingListView.swift; sourceTree = "<group>"; };
+		02FA30742A004145006A48CC /* TopHashtagsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopHashtagsView.swift; sourceTree = "<group>"; };
+		AB0000000000000000030801 /* FloatingTagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingTagView.swift; sourceTree = "<group>"; };
+		AB0000000000000000030701 /* TagCloudLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudLayout.swift; sourceTree = "<group>"; };
 		02FA30762A004254006A48CC /* StoryCardCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCardCarouselView.swift; sourceTree = "<group>"; };
-		02FA30792A004441006A48CC /* TagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagView.swift; sourceTree = "<group>"; };
-		AB0000000000000000030301 /* TagCloudLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudLayout.swift; sourceTree = "<group>"; };
 		02FA30802A004C7D006A48CC /* InteractionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionBarView.swift; sourceTree = "<group>"; };
 		02FAE29E260A9BA900324724 /* SettingsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsCell.swift; sourceTree = "<group>"; };
 		02FAE2A4260AC79C00324724 /* SettingsSwitchCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSwitchCell.swift; sourceTree = "<group>"; };
@@ -696,21 +696,21 @@
 				02F89B2A29743FE4008F363D /* SmartGHeaderView.swift */,
 				029122832B8AAF56007EB7ED /* SmartGErrorStateView.swift */,
 				02D709D42A5915F80009F7C3 /* InteractionBar */,
-				02FA30782A00442C006A48CC /* FloatingListView */,
+				02FA30782A00442C006A48CC /* TopHashtags */,
 				02FA307B2A00459A006A48CC /* StoryCard */,
 				02D709D72A5993F90009F7C3 /* SavedTags */,
 			);
 			path = View;
 			sourceTree = "<group>";
 		};
-		02FA30782A00442C006A48CC /* FloatingListView */ = {
+		02FA30782A00442C006A48CC /* TopHashtags */ = {
 			isa = PBXGroup;
 			children = (
-				02FA30742A004145006A48CC /* FloatingListView.swift */,
-				02FA30792A004441006A48CC /* TagView.swift */,
-				AB0000000000000000030301 /* TagCloudLayout.swift */,
+				02FA30742A004145006A48CC /* TopHashtagsView.swift */,
+				AB0000000000000000030801 /* FloatingTagView.swift */,
+				AB0000000000000000030701 /* TagCloudLayout.swift */,
 			);
-			path = FloatingListView;
+			path = TopHashtags;
 			sourceTree = "<group>";
 		};
 		02FA307B2A00459A006A48CC /* StoryCard */ = {
@@ -1189,7 +1189,9 @@
 				02E4B9E125CF66F500949213 /* ThemeEntity+CoreDataProperties.swift in Sources */,
 				0226F19E259EABB4006E086C /* PackListViewController.swift in Sources */,
 				02211DD62FD75F76002FDB14 /* TextRecognizer.swift in Sources */,
-				02FA30752A004145006A48CC /* FloatingListView.swift in Sources */,
+				02FA30752A004145006A48CC /* TopHashtagsView.swift in Sources */,
+				AB0000000000000000030802 /* FloatingTagView.swift in Sources */,
+				AB0000000000000000030702 /* TagCloudLayout.swift in Sources */,
 				02FD6CB226D8008400AB16E4 /* ReviewPromptPolicy.swift in Sources */,
 				AB0000000000000000010052 /* ReviewPromptStore.swift in Sources */,
 				5A0000000000000000000052 /* ReviewPromptStoreProtocol.swift in Sources */,
@@ -1260,8 +1262,6 @@
 				02D066BE296B4B5000536E3A /* AnalyticsOverviewModel.swift in Sources */,
 				0281B9882879D60700344D3E /* UINavigationBar+Shadow.swift in Sources */,
 				023D2B972A4D085E006E2D35 /* LoadingView.swift in Sources */,
-				02FA307A2A004441006A48CC /* TagView.swift in Sources */,
-				AB0000000000000000030302 /* TagCloudLayout.swift in Sources */,
 				0281B98B287A007200344D3E /* UIViewController+NavBarAppearance.swift in Sources */,
 				02E451B1265D5B4600582025 /* FacebookLoginView.swift in Sources */,
 				AB0000000000000000000916 /* FacebookLoginButton.swift in Sources */,
