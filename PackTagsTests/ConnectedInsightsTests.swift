@@ -696,4 +696,119 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.barChartData.count == 2)
         #expect(sut.transformedProfile != nil)
     }
+
+    // MARK: - Selection, gauge & display strings
+
+    @Test func selectedRate_tracksTheSelectedBar() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.selectedPostId == 0)
+        #expect(sut.selectedRate == 12) // rates[0]
+        sut.selectPost(id: 1)
+        #expect(sut.selectedRate == 24) // rates[1]
+    }
+
+    @Test func gaugeComparison_comparesSelectedRateToAverage() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.averageRate == 18)
+        #expect(sut.maxRate == 24)
+        // latest 12 vs average 18 -> 33% below
+        #expect(sut.gaugeComparison.direction == .below)
+        #expect(sut.gaugeComparison.magnitudePercent == 33)
+
+        sut.selectPost(id: 1) // 24 vs 18 -> 33% above
+        #expect(sut.gaugeComparison.direction == .above)
+        #expect(sut.gaugeComparison.magnitudePercent == 33)
+    }
+
+    @Test func selectedPostCaption_reflectsTheSelectedPost() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        let latest = sut.selectedPostCaption
+        #expect(latest.contains(10.formatted()))  // likes of post 0
+        #expect(latest.contains(2.formatted()))   // comments of post 0
+
+        sut.selectPost(id: 1)
+        let selected = sut.selectedPostCaption
+        #expect(selected.contains(20.formatted()))
+        #expect(selected.contains(4.formatted()))
+        #expect(selected != latest)
+    }
+
+    @Test func overviewItems_areLabelledPerPost_forMultiplePosts() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.overviewItems.count == 2)
+        #expect(sut.overviewItems[0].subtitle != " ")
+        #expect(sut.overviewItems[1].subtitle == sut.overviewItems[0].subtitle)
+        #expect(sut.overviewItems[0].value == sut.overviewSectionData[0].value)
+    }
+
+    @Test func overviewItems_useRawTitles_forASinglePost() async throws {
+        let sut = makeSUT(profile: try makeProfile(followers: 100, medias: [
+            (likes: 5, comments: 1, reach: 50, impressions: 80, engagement: 6)
+        ]))
+        await sut.load()
+
+        #expect(sut.overviewItems[0].subtitle == " ")
+        #expect(sut.overviewItems[0].label == sut.overviewSectionData[0].title)
+    }
+
+    @Test func profileSubtitle_showsHandleAndFollowers() async throws {
+        let sut = makeSUT(profile: try twoPostProfile()) // followers 1000
+        await sut.load()
+
+        #expect(sut.profileSubtitle.contains("@packtags"))
+        #expect(sut.profileSubtitle.contains(1000.formatted()))
+    }
+
+    @Test func profileSubtitle_isHandleOnly_withoutFollowers() async throws {
+        let sut = makeSUT(profile: try makeProfile(medias: [
+            (likes: 1, comments: 1, reach: 10, impressions: 10, engagement: 2)
+        ]))
+        await sut.load()
+
+        #expect(sut.profileSubtitle == "@packtags")
+    }
+
+    @Test func metricCaption_switchesBetweenValuesAndRates() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        let valuesCaption = sut.metricCaption // rawInsights == true
+        sut.showValues(false)
+
+        #expect(sut.rawInsights == false)
+        #expect(sut.metricCaption != valuesCaption)
+    }
+
+    @Test func selectMetric_changesMetricAndRecomputes() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        let changed = sut.selectMetric(.reach)
+
+        #expect(changed == true)
+        #expect(sut.metric == .reach)
+        #expect(sut.barChartData.count == 2)
+    }
+
+    @Test func selectMetric_reportsNoChange_whenAlreadyOnThatMetric() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.selectMetric(.engagement) == false)
+    }
+
+    @Test func emptyStateMessage_isNil_whenPostsHaveRates() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.emptyStateMessage == nil)
+    }
 }

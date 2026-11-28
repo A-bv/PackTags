@@ -45,10 +45,11 @@ final class PackTagsUITests: XCTestCase {
         let analytics = app.buttons["Analytics"]
         XCTAssertTrue(analytics.waitForExistence(timeout: 5), "Expected the Analytics button")
         analytics.tap()
+        let profileSubtitle = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "@packtags"))
         XCTAssertTrue(
-            app.staticTexts["packtags"].waitForExistence(timeout: 5),
+            profileSubtitle.firstMatch.waitForExistence(timeout: 5),
             "Expected the sample profile to load")
-        XCTAssertTrue(app.staticTexts["Engagement"].exists, "Expected the engagement metric")
+        XCTAssertTrue(app.buttons["Engagement"].exists, "Expected the engagement metric")
     }
 
     /// Opens Smart Hashtags, which `-uitests` serves from canned sample data.
