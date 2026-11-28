@@ -42,6 +42,21 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
     return try JSONDecoder().decode([InstagramPost].self, from: data)
 }
 
+// swiftlint:disable:next large_tuple - named per-post fields, readable at call sites
+private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes: Int?, comments: Int?)])
+    throws -> [InstagramPost] {
+    let json = posts.map { post -> [String: Any] in
+        var fields: [String: Any] = [:]
+        if let caption = post.caption { fields["caption"] = caption }
+        if let imageURL = post.imageURL { fields["media_url"] = imageURL }
+        if let likes = post.likes { fields["like_count"] = likes }
+        if let comments = post.comments { fields["comments_count"] = comments }
+        return fields
+    }
+    let data = try JSONSerialization.data(withJSONObject: json)
+    return try JSONDecoder().decode([InstagramPost].self, from: data)
+}
+
 // MARK: - ProfileDataTransformer
 
 @Suite struct ProfileDataTransformerTests {
@@ -163,27 +178,21 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
 @MainActor
 @Suite struct SmartGViewModelTests {
 
-    @Test func processSmartGModel_extractsHashtagsPerPost() throws {
+    @Test func search_ranksTopHashtagsAndBuildsPostCards() async throws {
+        let posts = try makeCardPosts([
+            (caption: "#sea #sun", imageURL: "https://example.com/1.jpg", likes: 3, comments: 1),
+            (caption: "#sea #sky", imageURL: nil, likes: 2, comments: 1),
+            (caption: "#sea #sun", imageURL: "https://example.com/3.jpg", likes: 9, comments: 4)
+        ])
         let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository())
-        sut.dataMedias = try makePosts(captions: ["#sea #sun day", nil, "#sea"])
+            gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository())
 
-        sut.processSmartGModel()
-
-        #expect(sut.computedData.count == 3)
-        #expect(sut.computedData[0].hashtags == ["#sea", "#sun"])
-        #expect(sut.computedData[1].hashtags.isEmpty)
-    }
-
-    @Test func processSmartGModel_ranksTopHashtagsByFrequency() throws {
-        let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository())
-        sut.dataMedias = try makePosts(captions: ["#sea #sun", "#sea #sky", "#sea #sun"])
-
-        sut.processSmartGModel()
+        await sut.loadDefaultFeed()
 
         #expect(sut.topHashtags.first == RankedHashtag(name: "#sea", postCount: 3))
         #expect(sut.topHashtags.count == 3)
+        #expect(sut.postCards.map(\.id) == [0, 2])
+        #expect(!sut.hasNoResults)
     }
 
     @Test func loadDefaultFeed_flagsConnectionError_whenOffline() async {
@@ -267,6 +276,52 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
         #expect(!sut.loading)
         #expect(!sut.isErrorState)
         #expect(sut.hasNoResults)
+    }
+}
+
+// MARK: - HashtagPostCard
+
+@Suite struct HashtagPostCardTests {
+
+    @Test func cards_keepOnlyPostsWithAnImageAndBothCounts() throws {
+        let posts = try makeCardPosts([
+            (caption: "#sea", imageURL: "https://example.com/1.jpg", likes: 5, comments: 1),
+            (caption: "#sun", imageURL: nil, likes: 5, comments: 1),
+            (caption: "#sky", imageURL: "https://example.com/3.jpg", likes: nil, comments: 1)
+        ])
+
+        #expect(HashtagPostCard.cards(from: posts).map(\.id) == [0])
+    }
+
+    @Test func cards_keepEachPostsOwnHashtagCount_whenAnEarlierPostHasNoCaption() throws {
+        let posts = try makeCardPosts([
+            (caption: nil, imageURL: "https://example.com/1.jpg", likes: 2, comments: 1),
+            (caption: "#cars #auto", imageURL: "https://example.com/2.jpg", likes: 4, comments: 3)
+        ])
+
+        #expect(HashtagPostCard.cards(from: posts).map(\.hashtagCount) == [nil, "2"])
+    }
+
+    @Test func cards_hideZeroCounts_andUseCompactNumbers() throws {
+        let posts = try makeCardPosts([
+            (caption: "#sea", imageURL: "https://example.com/1.jpg", likes: 1_200, comments: 0)
+        ])
+
+        let card = try #require(HashtagPostCard.cards(from: posts).first)
+        #expect(card.likes == MetricFormatter.compact(1_200, noDecimal: true))
+        #expect(card.comments == nil)
+    }
+}
+
+/// Returns the posts it's seeded with, so a search can be exercised without networking.
+private struct StubHashtagGateway: ConnectedInsightsGatewayProtocol, @unchecked Sendable {
+    let posts: [InstagramPost]
+    func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
+    func setup(facebookToken: String) async throws {}
+    func reset() {}
+    func searchHashtag(searchedHashtag: String) async throws -> [InstagramPost] { posts }
+    func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
+        throw ConnectedInsightsError.setupRequired
     }
 }
 

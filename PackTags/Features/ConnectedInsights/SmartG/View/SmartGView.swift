@@ -36,7 +36,7 @@ struct SmartGView: View {
                         ScrollView {
                             VStack {
                                 FloatingListView(viewModel: self.smartGViewModel)
-                                StoryCardCarouselView(viewModel: smartGViewModel)
+                                StoryCardCarouselView(cards: smartGViewModel.postCards)
                                     .padding(.vertical)
                             }
                         }

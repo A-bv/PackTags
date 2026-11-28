@@ -17,9 +17,8 @@ final class SmartGViewModel {
         static let topHashtagsLimit = 10
     }
 
-    var dataMedias: [InstagramPost] = []
-    var computedData: [SmartGModel] = []
     private(set) var topHashtags: [RankedHashtag] = []
+    private(set) var postCards: [HashtagPostCard] = []
 
     var loading = true
     /// A search threw (network / server / timeout) — distinct from one that found nothing.
@@ -30,8 +29,8 @@ final class SmartGViewModel {
 
     private(set) var hasSearched = false
 
-    /// A search completed but matched nothing — likely a mistyped hashtag, not a failure.
-    var hasNoResults: Bool { hasSearched && !isErrorState && computedData.isEmpty }
+    /// A search completed with nothing to show: likely a mistyped hashtag, not a failure.
+    var hasNoResults: Bool { hasSearched && !isErrorState && topHashtags.isEmpty && postCards.isEmpty }
 
     private var searchedHashtag = ""
     private var lastSearchedHashtag = Strings.defaultHashtag
@@ -108,9 +107,8 @@ extension SmartGViewModel {
     }
 
     private func resetResults() {
-        dataMedias = []
-        computedData = []
         topHashtags = []
+        postCards = []
     }
 
     /// A separate `@MainActor` method, not inlined in the task-group child, so the
@@ -123,15 +121,12 @@ extension SmartGViewModel {
         let posts = try await gateway.searchHashtag(searchedHashtag: hashtag)
         try Task.checkCancellation()
         guard generation == searchGeneration else { return } // superseded — drop stale results
-        dataMedias = posts
-        processSmartGModel()
+        apply(posts)
         hasSearched = true
     }
 
-    func processSmartGModel() {
-        computedData = dataMedias.map { SmartGModel(hashtags: $0.caption.map(HashtagParser.parse) ?? []) }
-        topHashtags = HashtagRanking.rank(
-            captions: dataMedias.map(\.caption),
-            limit: Constants.topHashtagsLimit)
+    private func apply(_ posts: [InstagramPost]) {
+        topHashtags = HashtagRanking.rank(captions: posts.map(\.caption), limit: Constants.topHashtagsLimit)
+        postCards = HashtagPostCard.cards(from: posts)
     }
 }
