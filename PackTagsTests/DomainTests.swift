@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import PackTags
 
 // MARK: - HashtagParser
@@ -15,6 +16,39 @@ import Testing
 
     @Test func parse_returnsEmptyWhenNoHashtags() {
         #expect(HashtagParser.parse("just some words").isEmpty)
+    }
+}
+
+// MARK: - SavedHashtagWindow
+
+@Suite struct SavedHashtagWindowTests {
+    private let searched = Date(timeIntervalSince1970: 1_000_000)
+    private let day: TimeInterval = 86_400
+    private var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    private func daysLeft(after elapsed: TimeInterval) -> Int {
+        SavedHashtagWindow.daysLeft(addedOn: searched, now: searched + elapsed, calendar: utc)
+    }
+
+    @Test func daysLeft_isSevenRightAfterTheSearch() {
+        #expect(daysLeft(after: 60) == 7)
+    }
+
+    @Test func daysLeft_countsAStartedDayAsAFullOne_soAHashtagIsNotShownExpiredEarly() {
+        #expect(daysLeft(after: 6.5 * day) == 1)
+    }
+
+    @Test func daysLeft_isZeroOnceTheWindowHasPassed() {
+        #expect(daysLeft(after: 7 * day) == 0)
+        #expect(daysLeft(after: 8 * day) == 0)
+    }
+
+    @Test func cutoff_isSevenDaysBeforeNow() {
+        #expect(SavedHashtagWindow.cutoff(now: searched + 7 * day, calendar: utc) == searched)
     }
 }
 

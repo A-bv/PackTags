@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreData
 
 struct SmartGSavedTagsView: View {
     private enum Strings {
@@ -16,18 +17,50 @@ struct SmartGSavedTagsView: View {
             }
         }
     }
-    
+
     private enum Constants {
-        static let sevenDays: Int = 7
         static let headerHeight: CGFloat = 50
         static let tintColor = Color.brandAccent
     }
-    
+
     @Binding var isPresented: Bool
-    @FetchRequest(entity: HashtagEntity.entity(), sortDescriptors: []) var hashtags: FetchedResults<HashtagEntity>
-    @Environment(\.managedObjectContext) var moc
-    
-    private var button: some View {
+    /// Only the hashtags still inside Instagram's window, newest first, so the count
+    /// matches what the weekly limit counts.
+    @FetchRequest private var hashtags: FetchedResults<HashtagEntity>
+    private let now: Date
+
+    init(isPresented: Binding<Bool>, now: Date = Date()) {
+        _isPresented = isPresented
+        self.now = now
+        _hashtags = FetchRequest(
+            entity: HashtagEntity.entity(),
+            sortDescriptors: [NSSortDescriptor(keyPath: \HashtagEntity.addDate, ascending: false)],
+            predicate: NSPredicate(format: "addDate > %@", SavedHashtagWindow.cutoff(now: now) as NSDate))
+    }
+
+    var body: some View {
+        VStack {
+            closeButton
+            List {
+                Section {
+                    ForEach(hashtags, id: \.self) { hashtag in
+                        makeCell(hashtag: hashtag)
+                    }
+                } header: {
+                    header
+                        .padding(.bottom)
+                } footer: {
+                    Text(Strings.smartGSavedTagsFooter)
+                }
+            }
+            .environment(\.defaultMinListHeaderHeight, Constants.headerHeight)
+        }
+        .background(Color(UIColor.systemGroupedBackground))
+    }
+}
+
+private extension SmartGSavedTagsView {
+    var closeButton: some View {
         Button {
             isPresented = false
         } label: {
@@ -38,67 +71,23 @@ struct SmartGSavedTagsView: View {
         }
         .accessibilityLabel(Text(Strings.close))
     }
-    
-    private var header: some View {
+
+    var header: some View {
         VStack(alignment: .leading) {
             Text(Strings.savedHashtagsHeadline)
                 .font(.headline)
                 .foregroundColor(Constants.tintColor)
-            
+
             Text(Strings.savedHashtagCount(count: hashtags.count))
                 .font(.caption)
                 .textCase(.lowercase)
         }
     }
-    
-    var body: some View {
-        ZStack {
-            VStack {
-                button
-                List {
-                    Section {
-                        ForEach(hashtags, id: \.self) { hashtag in
-                            makeCell(hashtag: hashtag)
-                        }
-                    } header: {
-                        header
-                            .padding(.bottom)
-                    } footer: {
-                        Text(Strings.smartGSavedTagsFooter)
-                    }
-                }
-                .environment(\.defaultMinListHeaderHeight, Constants.headerHeight)
-            }
-            .background(Color(UIColor.systemGroupedBackground))
-        }
-    }
-    
-    private func makeCell(
-        hashtag: FetchedResults<HashtagEntity>.Element
-    ) -> SmartGSavedTagsCell? {
-        guard
-            let title = hashtag.title,
-            let date = hashtag.addDate,
-            let dateString =  timeLeft(date: date)
-        else {
-            return nil
-        }
-                    
-        return SmartGSavedTagsCell(
-            title: title,
-            date: dateString)
-    }
-    
-    private func timeLeft(date: Date) -> String? {
-        let calendar = Calendar.current
 
-        guard let futureDate = calendar.date(byAdding: .day, value: Constants.sevenDays, to: date) else {
-            return nil
-        }
-
-        let components = calendar.dateComponents([.day], from: Date(), to: futureDate)
-        guard let days = components.day else { return nil }
-        return Strings.daysLeft(days)
+    func makeCell(hashtag: HashtagEntity) -> SmartGSavedTagsCell? {
+        guard let title = hashtag.title, let addDate = hashtag.addDate else { return nil }
+        let daysLeft = SavedHashtagWindow.daysLeft(addedOn: addDate, now: now)
+        return SmartGSavedTagsCell(title: title, date: Strings.daysLeft(daysLeft))
     }
 }
 

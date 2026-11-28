@@ -2,28 +2,27 @@ import CoreData
 
 /// Core Data implementation over the dedicated SmartTags store.
 final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
-    private enum Constants {
-        static let retentionDays = 7 // Instagram's saved-hashtag window
-    }
-
     private let context: NSManagedObjectContext
+    private let now: () -> Date
 
-    init(context: NSManagedObjectContext) {
+    init(context: NSManagedObjectContext, now: @escaping () -> Date = Date.init) {
         self.context = context
+        self.now = now
     }
 
     func recordSearch(_ hashtag: String) {
+        let searchDate = now()
         let stored = fetchAll()
 
         if let existing = stored.first(where: { $0.title == hashtag }) {
             context.delete(existing)
         }
-        pruneExpired(in: stored)
+        pruneExpired(in: stored, now: searchDate)
 
         let entry = HashtagEntity(context: context)
         entry.id = UUID()
         entry.title = hashtag
-        entry.addDate = Date()
+        entry.addDate = searchDate
 
         do {
             try context.save()
@@ -36,11 +35,11 @@ final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
         }
     }
 
-    /// Drops entries past the retention window so the saved list stays bounded and
-    /// every remaining row still has time left on its countdown.
-    private func pruneExpired(in stored: [HashtagEntity]) {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -Constants.retentionDays, to: Date()) ?? Date()
-        for hashtag in stored where (hashtag.addDate ?? Date()) < cutoff {
+    /// Drops entries past Instagram's window so the saved list stays bounded and every
+    /// remaining row still has time left on its countdown.
+    private func pruneExpired(in stored: [HashtagEntity], now: Date) {
+        let cutoff = SavedHashtagWindow.cutoff(now: now)
+        for hashtag in stored where (hashtag.addDate ?? now) <= cutoff {
             context.delete(hashtag)
         }
     }

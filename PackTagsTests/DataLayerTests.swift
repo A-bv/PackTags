@@ -664,3 +664,43 @@ import CoreData
         #expect(sut.contentForDisplay() == "#a #b\n\n#c #d")
     }
 }
+
+// MARK: - CoreDataHashtagRepository
+
+@MainActor
+@Suite struct CoreDataHashtagRepositoryTests {
+    private let day: TimeInterval = 86_400
+
+    private func makeContext() -> NSManagedObjectContext {
+        PersistenceController(modelName: "SmartTags", inMemory: true).viewContext
+    }
+
+    private func savedTitles(in context: NSManagedObjectContext) throws -> [String] {
+        try context.fetch(NSFetchRequest<HashtagEntity>(entityName: "Hashtag")).compactMap(\.title).sorted()
+    }
+
+    @Test func recordSearch_replacesAnEarlierSearchOfTheSameHashtag() throws {
+        let context = makeContext()
+        let repository = CoreDataHashtagRepository(context: context)
+
+        repository.recordSearch("#sea")
+        repository.recordSearch("#sea")
+
+        #expect(try savedTitles(in: context) == ["#sea"])
+    }
+
+    @Test func recordSearch_dropsHashtagsThatLeftTheSevenDayWindow() throws {
+        let context = makeContext()
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        var now = start
+        let repository = CoreDataHashtagRepository(context: context, now: { now })
+
+        repository.recordSearch("#old")
+        now = start + 3 * day
+        repository.recordSearch("#recent")
+        now = start + 8 * day
+        repository.recordSearch("#new")
+
+        #expect(try savedTitles(in: context) == ["#new", "#recent"])
+    }
+}
