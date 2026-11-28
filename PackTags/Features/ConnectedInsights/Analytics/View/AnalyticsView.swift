@@ -27,7 +27,6 @@ struct AnalyticsView: View {
         static let metricSegmentCornerRadius: CGFloat = 12
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 46
-        static let closeButtonDiameter: CGFloat = 40
         static let captionToInfoSpacing: CGFloat = 2
         static let valuesRatesPillPadding: CGFloat = 5
         static let valuesRatesPillCornerRadius: CGFloat = 12
@@ -149,17 +148,10 @@ private extension AnalyticsView {
     }
 
     var backButton: some View {
-        Button {
+        CircleCloseButton(accessibilityLabel: Strings.closeAnalytics) {
             viewModel.reset()
             dismiss()
-        } label: {
-            Image(systemName: "xmark")
-                .font(.body.weight(.semibold))
-                .foregroundColor(.secondary)
-                .frame(width: Constants.closeButtonDiameter, height: Constants.closeButtonDiameter)
-                .background(Circle().fill(Color.statsFillColor).neumorphicShadow())
         }
-        .accessibilityLabel(Text(Strings.closeAnalytics))
     }
 
     var infoButton: some View {

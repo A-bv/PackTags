@@ -8,40 +8,30 @@ struct SmartGHeaderView: View {
     }
 
     private enum Constants {
-        static let headerHorizontalEdgePadding: CGFloat = 20
-        static let headerInterTitlesPadding: CGFloat = 5
-        static let headerBottomPadding: CGFloat = 15
+        static let titleSpacing: CGFloat = 5
     }
 
     @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: Constants.headerInterTitlesPadding) {
+            VStack(alignment: .leading, spacing: Constants.titleSpacing) {
                 Text(Strings.smartHashtags)
-                    .font(.largeTitle)
-                    .foregroundColor(Color(UIColor.label))
+                    .font(.title2)
                     .fontWeight(.bold)
-                
+                    .foregroundColor(Color(UIColor.label))
                 Text(Strings.hashtagsPageSearch)
                     .font(.subheadline)
-                    .foregroundColor(Color(UIColor.label))
-                
+                    .foregroundColor(.secondary)
             }
             Spacer()
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "chevron.down.circle")
-                    .font(Font.system(.title))
-                    .foregroundColor(Color(UIColor.label))
-            }
-            .accessibilityLabel(Text(Strings.close))
+            CircleCloseButton(accessibilityLabel: Strings.close) { dismiss() }
         }
-        .padding(.horizontal, Constants.headerHorizontalEdgePadding)
-        .padding(.bottom, Constants.headerBottomPadding)
+        .padding()
     }
 }
 
 #Preview {
     SmartGHeaderView()
+        .background(Color.bgFillColor)
 }
