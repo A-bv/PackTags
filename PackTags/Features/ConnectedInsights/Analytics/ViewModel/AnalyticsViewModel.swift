@@ -125,7 +125,7 @@ extension AnalyticsViewModel {
                 id: index,
                 post: "\(index + 1)",
                 rate: rate,
-                barHeight: (rate / maxRate) * 50 + 5)
+                barHeight: BarChartPostModel.barHeight(rate: rate, maxRate: maxRate))
         }
     }
 
