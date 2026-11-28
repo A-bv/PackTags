@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/A-bv/NeumorphicSwiftUI",
       "state" : {
-        "revision" : "5f93bb14c1309a0a511f83a08febe0b26631d9b1",
-        "version" : "3.3.0"
+        "revision" : "4440484e80bd9d8b1fcc39aae3d37d34e2e007a1",
+        "version" : "3.5.0"
       }
     },
     {

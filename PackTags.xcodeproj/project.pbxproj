@@ -1713,7 +1713,7 @@
 			repositoryURL = "https://github.com/A-bv/NeumorphicSwiftUI";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 3.3.0;
+				minimumVersion = 3.5.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
