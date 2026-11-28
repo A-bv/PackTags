@@ -315,6 +315,33 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
     }
 }
 
+// MARK: - TagCloudLayout
+
+@Suite struct TagCloudLayoutTests {
+
+    @Test func horizontalSpread_isPinnedPerHashtag_soTagsKeepTheirPlace() {
+        // Fixed values: a per-launch seed (like `hashValue`) would break them.
+        #expect(abs(TagCloudLayout.horizontalSpread(for: "#travel") - 0.32) < 0.000_1)
+        #expect(abs(TagCloudLayout.horizontalSpread(for: "#explore") - -0.375) < 0.000_1)
+    }
+
+    @Test func horizontalSpread_staysWithinMinusOneAndOne() {
+        for hashtag in ["", "#a", "#travel", "#wanderlust", "#streetphotography"] {
+            #expect((-1...1).contains(TagCloudLayout.horizontalSpread(for: hashtag)))
+        }
+    }
+
+    @Test func xOffset_keepsATagInsideTheCloud() {
+        let offset = TagCloudLayout.xOffset(for: "#wanderlust", tagWidth: 100, cloudWidth: 300, edgePadding: 30)
+
+        #expect(abs(offset) <= 300 / 2 - 100 / 2 - 30)
+    }
+
+    @Test func xOffset_centresATagWiderThanTheCloud() {
+        #expect(TagCloudLayout.xOffset(for: "#wanderlust", tagWidth: 400, cloudWidth: 300, edgePadding: 30) == 0)
+    }
+}
+
 // MARK: - HashtagPostCard
 
 @Suite struct HashtagPostCardTests {

@@ -21,16 +21,16 @@ struct FloatingListView: View {
             ZStack {
                 Color.clear
                 ForEach(Array(hashtags.enumerated()), id: \.element) { index, hashtag in
-                    let padding = Constants.tagPadding + Constants.tagListPadding
-                    let maxX = geometry.size.width/2 - childSizes[index].width/2 - padding
-                    let x = CGFloat.random(in: -maxX...maxX)
-
                     TagView(
                         color: Constants.tagColor,
                         index: index,
                         item: hashtag.name,
                         childSizes: $childSizes,
-                        x: x,
+                        x: TagCloudLayout.xOffset(
+                            for: hashtag.name,
+                            tagWidth: childSizes[index].width,
+                            cloudWidth: geometry.size.width,
+                            edgePadding: Constants.tagPadding + Constants.tagListPadding),
                         y: tagYPos[index],
                         tagPadding: Constants.tagPadding,
                         tagCornerRadius: Constants.tagCornerRadius,
