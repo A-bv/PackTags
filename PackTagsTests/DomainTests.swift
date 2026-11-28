@@ -18,6 +18,45 @@ import Testing
     }
 }
 
+// MARK: - HashtagRanking
+
+@Suite struct HashtagRankingTests {
+
+    @Test func rank_ordersByNumberOfPostsUsingTheHashtag() {
+        let ranked = HashtagRanking.rank(captions: ["#sea #sun", "#sea #sky", "#sea #sun"], limit: 10)
+
+        #expect(ranked == [
+            RankedHashtag(name: "#sea", postCount: 3),
+            RankedHashtag(name: "#sun", postCount: 2),
+            RankedHashtag(name: "#sky", postCount: 1)
+        ])
+    }
+
+    @Test func rank_breaksTiesByName_soTheSameSearchGivesTheSameList() {
+        let ranked = HashtagRanking.rank(captions: ["#zebra #apple #mango"], limit: 10)
+
+        #expect(ranked.map(\.name) == ["#apple", "#mango", "#zebra"])
+    }
+
+    @Test func rank_countsAHashtagOncePerPost() {
+        let ranked = HashtagRanking.rank(captions: ["#sea #sea #sea"], limit: 10)
+
+        #expect(ranked == [RankedHashtag(name: "#sea", postCount: 1)])
+    }
+
+    @Test func rank_mergesCaseVariants() {
+        let ranked = HashtagRanking.rank(captions: ["#Travel", "#travel", "#TRAVEL"], limit: 10)
+
+        #expect(ranked == [RankedHashtag(name: "#travel", postCount: 3)])
+    }
+
+    @Test func rank_keepsOnlyTheLimit_andSkipsPostsWithoutCaption() {
+        let ranked = HashtagRanking.rank(captions: ["#a #b #c", nil, "#a #b"], limit: 2)
+
+        #expect(ranked.map(\.name) == ["#a", "#b"])
+    }
+}
+
 // MARK: - TagPackFormatter
 
 @Suite struct TagPackFormatterTests {

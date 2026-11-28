@@ -182,8 +182,7 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
 
         sut.processSmartGModel()
 
-        #expect(sut.topHashtags.first == "#sea")
-        #expect(sut.topHashtagsCount.first == 3)
+        #expect(sut.topHashtags.first == RankedHashtag(name: "#sea", postCount: 3))
         #expect(sut.topHashtags.count == 3)
     }
 
@@ -247,11 +246,11 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
         // A newer, fast search overtakes while the slow one is still in flight.
         sut.hashtagEntry = "fast"
         _ = await sut.submitSearch()
-        #expect(sut.topHashtags == ["#fast"])
+        #expect(sut.topHashtags.map(\.name) == ["#fast"])
 
         // The slow search finishes last but must not overwrite the newer results.
         _ = await slowSearch
-        #expect(sut.topHashtags == ["#fast"])
+        #expect(sut.topHashtags.map(\.name) == ["#fast"])
         #expect(!sut.loading)
         // Each request kept its own hashtag rather than reusing a shared mutable value.
         #expect(gateway.requested.contains("slow"))

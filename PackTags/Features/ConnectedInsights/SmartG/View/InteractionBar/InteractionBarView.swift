@@ -46,7 +46,7 @@ struct InteractionBarView: View {
                 let impactMed = UIImpactFeedbackGenerator(style: .soft)
                 impactMed.impactOccurred()
                 smartGViewModel.showingAlert = true
-                UIPasteboard.general.string = smartGViewModel.topHashtags.joined(separator: " ")
+                UIPasteboard.general.string = smartGViewModel.topHashtags.map(\.name).joined(separator: " ")
 
             } label: {
                 Image(systemName: "paperplane.circle")

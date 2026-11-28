@@ -14,12 +14,12 @@ final class SmartGViewModel {
 
     private enum Constants {
         static let searchTimeout: Double = 15
+        static let topHashtagsLimit = 10
     }
 
     var dataMedias: [InstagramPost] = []
     var computedData: [SmartGModel] = []
-    var topHashtags: [String] = []
-    var topHashtagsCount: [Int] = []
+    private(set) var topHashtags: [RankedHashtag] = []
 
     var loading = true
     /// A search threw (network / server / timeout) — distinct from one that found nothing.
@@ -111,7 +111,6 @@ extension SmartGViewModel {
         dataMedias = []
         computedData = []
         topHashtags = []
-        topHashtagsCount = []
     }
 
     /// A separate `@MainActor` method, not inlined in the task-group child, so the
@@ -130,22 +129,9 @@ extension SmartGViewModel {
     }
 
     func processSmartGModel() {
-        var processedSmartGModels = [SmartGModel]()
-        var hashtagsFullList: [String] = []
-
-        for dataMedia in dataMedias {
-            let hashtags = dataMedia.caption.map(HashtagParser.parse) ?? []
-            processedSmartGModels.append(SmartGModel(hashtags: hashtags))
-            hashtagsFullList += hashtags
-        }
-
-        self.computedData = processedSmartGModels
-
-        let counts = hashtagsFullList.reduce(into: [String: Int]()) { counts, hashtag in
-            counts[hashtag, default: 0] += 1
-        }
-        let top = counts.sorted { $0.value > $1.value }.prefix(10)
-        self.topHashtags = top.map(\.key)
-        self.topHashtagsCount = top.map(\.value)
+        computedData = dataMedias.map { SmartGModel(hashtags: $0.caption.map(HashtagParser.parse) ?? []) }
+        topHashtags = HashtagRanking.rank(
+            captions: dataMedias.map(\.caption),
+            limit: Constants.topHashtagsLimit)
     }
 }

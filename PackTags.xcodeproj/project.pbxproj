@@ -111,6 +111,7 @@
 		AB00000000000000000000F4 /* TagDeduplicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000000F3 /* TagDeduplicator.swift */; };
 		ABCDEF00000000000000DA02 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF00000000000000DA01 /* Theme.swift */; };
 		AB00000000000000000000F8 /* HashtagParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000000F7 /* HashtagParser.swift */; };
+		AB0000000000000000030102 /* HashtagRanking.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030101 /* HashtagRanking.swift */; };
 		AB0000000000000000000102 /* DomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000101 /* DomainTests.swift */; };
 		AB0000000000000000000302 /* FacebookAccessTokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */; };
 		AB0000000000000000000908 /* KeyboardFindButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000907 /* KeyboardFindButton.swift */; };
@@ -281,6 +282,7 @@
 		AB00000000000000000000F3 /* TagDeduplicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagDeduplicator.swift; sourceTree = "<group>"; };
 		ABCDEF00000000000000DA01 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		AB00000000000000000000F7 /* HashtagParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HashtagParser.swift; sourceTree = "<group>"; };
+		AB0000000000000000030101 /* HashtagRanking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HashtagRanking.swift; sourceTree = "<group>"; };
 		AB0000000000000000000101 /* DomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookAccessTokenProvider.swift; sourceTree = "<group>"; };
 		AB0000000000000000000907 /* KeyboardFindButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardFindButton.swift; sourceTree = "<group>"; };
@@ -941,6 +943,7 @@
 			isa = PBXGroup;
 			children = (
 				AB00000000000000000000F7 /* HashtagParser.swift */,
+				AB0000000000000000030101 /* HashtagRanking.swift */,
 				AB00000000000000000000F1 /* TagPackFormatter.swift */,
 				AB00000000000000000000F3 /* TagDeduplicator.swift */,
 			);
@@ -1255,6 +1258,7 @@
 				AB00000000000000000000F4 /* TagDeduplicator.swift in Sources */,
 				ABCDEF00000000000000DA02 /* Theme.swift in Sources */,
 				AB00000000000000000000F8 /* HashtagParser.swift in Sources */,
+				AB0000000000000000030102 /* HashtagRanking.swift in Sources */,
 				0281B9852879CDC600344D3E /* AppDelegate+Seed.swift in Sources */,
 				02AD94B329AC080100D893E5 /* FacebookLoginViewModel.swift in Sources */,
 				021AFD5C278A1BE40008735E /* AlertPresenter.swift in Sources */,

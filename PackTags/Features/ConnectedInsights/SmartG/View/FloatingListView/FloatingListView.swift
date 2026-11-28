@@ -27,7 +27,7 @@ struct FloatingListView: View {
                     TagView(
                         color: Constants.tagColor,
                         index: index,
-                        item: item,
+                        item: item.name,
                         childSizes: $childSizes,
                         x: x,
                         y: tagYPos[index],
