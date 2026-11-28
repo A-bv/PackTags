@@ -67,6 +67,19 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
         #expect(model.averageComments == 3)
     }
 
+    @Test func transform_exposesFollowersAndPerPostLikesAndComments() throws {
+        let profile = try makeProfile(followers: 200, medias: [
+            (likes: 10, comments: 2, reach: 100, impressions: 200, engagement: 12),
+            (likes: 20, comments: 4, reach: 300, impressions: 400, engagement: 24)
+        ])
+
+        let model = try #require(ProfileDataTransformer.transform(response: profile))
+
+        #expect(model.followersCount == 200)
+        #expect(model.likesPerPost == [10, 20])
+        #expect(model.commentsPerPost == [2, 4])
+    }
+
     @Test func transform_rawInsights_exposesEngagementValuesUntouched() throws {
         let profile = try makeProfile(medias: [
             (likes: 1, comments: 1, reach: 100, impressions: 200, engagement: 12),

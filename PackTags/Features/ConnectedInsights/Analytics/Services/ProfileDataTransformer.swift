@@ -29,10 +29,13 @@ enum ProfileDataTransformer {
 
         return TransformedProfileModel(
             username: response.username,
+            followersCount: response.followersCount,
             totalLikes: metrics.likeArray.reduce(0, +),
             totalComments: metrics.commentArray.reduce(0, +),
             averageLikes: averageLikes,
             averageComments: averageComments,
+            likesPerPost: metrics.likeArray,
+            commentsPerPost: metrics.commentArray,
             rates: engagementRates[index],
             postTimes: metrics.times,
             averageRate: averageRate[index],
