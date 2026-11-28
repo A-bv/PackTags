@@ -26,6 +26,7 @@
 		0207BBBD2FD6B08E0007F3D3 /* InstagramGraph in Frameworks */ = {isa = PBXBuildFile; productRef = 0207BBBC2FD6B08E0007F3D3 /* InstagramGraph */; };
 		0207BBC42FD5B0000007F3D3 /* FacebookSessionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BBC32FD5B0000007F3D3 /* FacebookSessionService.swift */; };
 		021044F626446AEF00408CEB /* MetricFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021044F526446AEF00408CEB /* MetricFormatter.swift */; };
+		AB0000000000000000030202 /* Clipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030201 /* Clipboard.swift */; };
 		021AFD5C278A1BE40008735E /* AlertPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021AFD5B278A1BE40008735E /* AlertPresenter.swift */; };
 		021D76172759A00D00F54054 /* SmartGView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021D76162759A00D00F54054 /* SmartGView.swift */; };
 		021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021D761F275A99D500F54054 /* TransformedProfileModel.swift */; };
@@ -198,6 +199,7 @@
 		0207BBB52FD56F320007F3D3 /* ConnectedInsightsCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedInsightsCoordinator.swift; sourceTree = "<group>"; };
 		0207BBC32FD5B0000007F3D3 /* FacebookSessionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookSessionService.swift; sourceTree = "<group>"; };
 		021044F526446AEF00408CEB /* MetricFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricFormatter.swift; sourceTree = "<group>"; };
+		AB0000000000000000030201 /* Clipboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clipboard.swift; sourceTree = "<group>"; };
 		021AFD5B278A1BE40008735E /* AlertPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertPresenter.swift; sourceTree = "<group>"; };
 		021D76162759A00D00F54054 /* SmartGView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGView.swift; sourceTree = "<group>"; };
 		021D761F275A99D500F54054 /* TransformedProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransformedProfileModel.swift; sourceTree = "<group>"; };
@@ -522,6 +524,7 @@
 				AB0000000000000000010041 /* ReusableCellProtocol.swift */,
 				026472AB2693AFB3008BCFE5 /* NetworkMonitor.swift */,
 				021044F526446AEF00408CEB /* MetricFormatter.swift */,
+				AB0000000000000000030201 /* Clipboard.swift */,
 				AB0000000000000000010291 /* ClosureTapGestureRecognizer.swift */,
 				02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */,
 				021EB81328846AD100463B42 /* String+Localized.swift */,
@@ -1215,6 +1218,7 @@
 				02FB550C24FFA2AA00174E34 /* SceneDelegate.swift in Sources */,
 				02AD94AF29A9820400D893E5 /* SubTransformedProfileModel.swift in Sources */,
 				021044F626446AEF00408CEB /* MetricFormatter.swift in Sources */,
+				AB0000000000000000030202 /* Clipboard.swift in Sources */,
 				AB00000000000000000000A2 /* AppLogger.swift in Sources */,
 				AB0000000000000000CA0004 /* MetricsReporter.swift in Sources */,
 				AB0000000000000000CA0002 /* TaskTimeout.swift in Sources */,

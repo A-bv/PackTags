@@ -195,6 +195,42 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(!sut.hasNoResults)
     }
 
+    @Test func copyTopHashtags_putsTheRankedHashtagsOnOneLine() async throws {
+        let clipboard = FakeClipboard()
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun", "#sea"])),
+            hashtagRepository: SpyHashtagRepository(),
+            clipboard: clipboard)
+        await sut.loadDefaultFeed()
+
+        #expect(sut.copyTopHashtags())
+        #expect(clipboard.string == "#sea #sun")
+    }
+
+    @Test func copyTopHashtags_leavesTheClipboard_whenThereIsNothingToCopy() {
+        let clipboard = FakeClipboard()
+        clipboard.string = "kept"
+        let sut = SmartGViewModel(
+            gateway: UnavailableConnectedInsightsGateway(),
+            hashtagRepository: SpyHashtagRepository(),
+            clipboard: clipboard)
+
+        #expect(!sut.copyTopHashtags())
+        #expect(clipboard.string == "kept")
+    }
+
+    @Test func copy_putsTheTappedHashtagOnTheClipboard() {
+        let clipboard = FakeClipboard()
+        let sut = SmartGViewModel(
+            gateway: UnavailableConnectedInsightsGateway(),
+            hashtagRepository: SpyHashtagRepository(),
+            clipboard: clipboard)
+
+        sut.copy(RankedHashtag(name: "#sea", postCount: 2))
+
+        #expect(clipboard.string == "#sea")
+    }
+
     @Test func loadDefaultFeed_flagsConnectionError_whenOffline() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.networkError(URLError(.notConnectedToInternet))),
@@ -323,6 +359,11 @@ private struct StubHashtagGateway: ConnectedInsightsGatewayProtocol, @unchecked 
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
         throw ConnectedInsightsError.setupRequired
     }
+}
+
+/// Keeps the copied text in memory instead of the system pasteboard.
+private final class FakeClipboard: ClipboardProtocol {
+    var string: String?
 }
 
 /// Records saved hashtags so tests can assert the view model persists each new search.

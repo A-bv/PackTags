@@ -6,6 +6,7 @@ import InstagramGraph
 final class SmartGViewModel {
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
     @ObservationIgnored private let hashtagRepository: any HashtagRepositoryProtocol
+    @ObservationIgnored private let clipboard: any ClipboardProtocol
     @ObservationIgnored private let searchTimeout: Double
 
     private enum Strings {
@@ -23,8 +24,6 @@ final class SmartGViewModel {
     var loading = true
     /// A search threw (network / server / timeout) — distinct from one that found nothing.
     var isErrorState = false
-    var showingPopover = false
-    var showingAlert = false
     var hashtagEntry = ""
 
     private(set) var hasSearched = false
@@ -41,10 +40,12 @@ final class SmartGViewModel {
     init(
         gateway: any ConnectedInsightsGatewayProtocol,
         hashtagRepository: any HashtagRepositoryProtocol,
+        clipboard: any ClipboardProtocol = UIPasteboard.general,
         searchTimeout: Double = Constants.searchTimeout
     ) {
         self.gateway = gateway
         self.hashtagRepository = hashtagRepository
+        self.clipboard = clipboard
         self.searchTimeout = searchTimeout
     }
 
@@ -68,6 +69,19 @@ final class SmartGViewModel {
 
     func retry() async {
         await runSearch(hashtag: lastSearchedHashtag)
+    }
+
+    /// Copies the top hashtags as one line, ready to paste under a post. Returns `false`
+    /// when there is nothing to copy, so the clipboard is left as it was.
+    @discardableResult
+    func copyTopHashtags() -> Bool {
+        guard !topHashtags.isEmpty else { return false }
+        clipboard.string = topHashtags.map(\.name).joined(separator: " ")
+        return true
+    }
+
+    func copy(_ hashtag: RankedHashtag) {
+        clipboard.string = hashtag.name
     }
 }
 

@@ -1,6 +1,10 @@
 import SwiftUI
 
 struct TagView: View {
+    private enum Strings {
+        static let copyHint = "Copies the hashtag".localized()
+    }
+
     let color: Color
     let index: Int
     let item: String
@@ -9,12 +13,11 @@ struct TagView: View {
     let y: CGFloat
     let tagPadding: CGFloat
     let tagCornerRadius: CGFloat
-    
+    let onTap: () -> Void
+
     var body: some View {
-        Button {
-            UIPasteboard.general.string = item
-        } label: {
-            Text("\(item)")
+        Button(action: onTap) {
+            Text(item)
                 .background(
                     GeometryReader { geometry in
                         Color.clear
@@ -28,6 +31,7 @@ struct TagView: View {
                 .background(color)
                 .cornerRadius(tagCornerRadius)
         }
+        .accessibilityHint(Text(Strings.copyHint))
         .offset(x: x, y: y)
     }
 }
@@ -41,5 +45,6 @@ struct TagView: View {
         x: 0,
         y: 0,
         tagPadding: 10,
-        tagCornerRadius: 10)
+        tagCornerRadius: 10,
+        onTap: {})
 }

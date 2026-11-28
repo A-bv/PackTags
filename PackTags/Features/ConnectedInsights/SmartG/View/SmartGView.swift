@@ -35,7 +35,7 @@ struct SmartGView: View {
                     } else {
                         ScrollView {
                             VStack {
-                                FloatingListView(viewModel: self.smartGViewModel)
+                                FloatingListView(hashtags: smartGViewModel.topHashtags, onCopy: copy)
                                 StoryCardCarouselView(cards: smartGViewModel.postCards)
                                     .padding(.vertical)
                             }
@@ -49,6 +49,11 @@ struct SmartGView: View {
         .task {
             await smartGViewModel.loadDefaultFeed()
         }
+    }
+
+    private func copy(_ hashtag: RankedHashtag) {
+        smartGViewModel.copy(hashtag)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
     /// Shown when a search throws (network / server / timeout): a clear message plus a

@@ -5,6 +5,8 @@ struct InteractionBarView: View {
     @Bindable var smartGViewModel: SmartGViewModel
 
     @FocusState private var showKeyBoard: Bool
+    @State private var showingCopiedAlert = false
+    @State private var showingSavedHashtags = false
 
     private enum Constants {
         static let textFieldCornerRadius: CGFloat = 15
@@ -20,6 +22,20 @@ struct InteractionBarView: View {
         static let savedHashtags = "Saved Hashtags".localized()
     }
 
+    var body: some View {
+        HStack(spacing: 12) {
+            textField
+            copyTopHashtagsButton
+            savedHashtagsButton
+        }
+        .padding(.horizontal)
+        // The search field + icon buttons are a single-line control row; cap the text size so
+        // the "Enter a hashtag" placeholder stays readable instead of clipping at larger sizes.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
+private extension InteractionBarView {
     var textField: some View {
         HStack {
             Image(systemName: "number.square.fill")
@@ -27,7 +43,7 @@ struct InteractionBarView: View {
                 .disableAutocorrection(true)
                 .focused($showKeyBoard)
                 .onSubmit {
-                    refresh()
+                    search()
                 }
         }
         .padding(10)
@@ -38,50 +54,46 @@ struct InteractionBarView: View {
         .cornerRadius(Constants.textFieldCornerRadius)
     }
 
-    var body: some View {
-        HStack(spacing: 12) {
-            textField
-
-            Button {
-                let impactMed = UIImpactFeedbackGenerator(style: .soft)
-                impactMed.impactOccurred()
-                smartGViewModel.showingAlert = true
-                UIPasteboard.general.string = smartGViewModel.topHashtags.map(\.name).joined(separator: " ")
-
-            } label: {
-                Image(systemName: "paperplane.circle")
-                    .foregroundColor(.brandAccent)
-            }
-            .buttonStyle(NeumorphicButtonStyle())
-            .accessibilityLabel(Text(Strings.copyTopHashtags))
-            .alert(isPresented: $smartGViewModel.showingAlert) {
-                Alert(
-                    title: Text(Strings.popoverTitle),
-                    message: Text(Strings.popoverMessage),
-                    dismissButton: .default(Text(Strings.popoverDismissButton)))
-            }
-
-            Button {
-                let impactMed = UIImpactFeedbackGenerator(style: .soft)
-                impactMed.impactOccurred()
-                smartGViewModel.showingPopover = true
-            } label: {
-                Image(systemName: "info.circle")
-                    .foregroundColor(.brandAccent)
-            }
-            .buttonStyle(NeumorphicButtonStyle())
-            .accessibilityLabel(Text(Strings.savedHashtags))
-            .popover(isPresented: $smartGViewModel.showingPopover) {
-                SmartGSavedTagsView(isPresented: $smartGViewModel.showingPopover)
-            }
+    var copyTopHashtagsButton: some View {
+        Button {
+            copyTopHashtags()
+        } label: {
+            Image(systemName: "paperplane.circle")
+                .foregroundColor(.brandAccent)
         }
-        .padding(.horizontal)
-        // The search field + icon buttons are a single-line control row; cap the text size so
-        // the "Enter a hashtag" placeholder stays readable instead of clipping at larger sizes.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .buttonStyle(NeumorphicButtonStyle())
+        .disabled(smartGViewModel.topHashtags.isEmpty)
+        .accessibilityLabel(Text(Strings.copyTopHashtags))
+        .alert(isPresented: $showingCopiedAlert) {
+            Alert(
+                title: Text(Strings.popoverTitle),
+                message: Text(Strings.popoverMessage),
+                dismissButton: .default(Text(Strings.popoverDismissButton)))
+        }
     }
 
-    private func refresh() {
+    var savedHashtagsButton: some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            showingSavedHashtags = true
+        } label: {
+            Image(systemName: "info.circle")
+                .foregroundColor(.brandAccent)
+        }
+        .buttonStyle(NeumorphicButtonStyle())
+        .accessibilityLabel(Text(Strings.savedHashtags))
+        .popover(isPresented: $showingSavedHashtags) {
+            SmartGSavedTagsView(isPresented: $showingSavedHashtags)
+        }
+    }
+
+    func copyTopHashtags() {
+        guard smartGViewModel.copyTopHashtags() else { return }
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        showingCopiedAlert = true
+    }
+
+    func search() {
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         showKeyBoard = false
         // Fire-and-forget is safe here: the view model tags each search with a generation

@@ -11,7 +11,8 @@ struct FloatingListView: View {
         static let tagCornerRadius: CGFloat = 10
     }
 
-    let viewModel: SmartGViewModel
+    let hashtags: [RankedHashtag]
+    let onCopy: (RankedHashtag) -> Void
     @State private var childSizes = [CGSize](repeating: .zero, count: Constants.numberOfTags)
     @State private var tagYPos = [CGFloat](repeating: .zero, count: Constants.numberOfTags)
 
@@ -19,7 +20,7 @@ struct FloatingListView: View {
         GeometryReader { geometry in
             ZStack {
                 Color.clear
-                ForEach(Array(viewModel.topHashtags.enumerated()), id: \.element) { index, item in
+                ForEach(Array(hashtags.enumerated()), id: \.element) { index, hashtag in
                     let padding = Constants.tagPadding + Constants.tagListPadding
                     let maxX = geometry.size.width/2 - childSizes[index].width/2 - padding
                     let x = CGFloat.random(in: -maxX...maxX)
@@ -27,12 +28,13 @@ struct FloatingListView: View {
                     TagView(
                         color: Constants.tagColor,
                         index: index,
-                        item: item.name,
+                        item: hashtag.name,
                         childSizes: $childSizes,
                         x: x,
                         y: tagYPos[index],
                         tagPadding: Constants.tagPadding,
-                        tagCornerRadius: Constants.tagCornerRadius)
+                        tagCornerRadius: Constants.tagCornerRadius,
+                        onTap: { onCopy(hashtag) })
                 }
             }
             .frame(width: geometry.size.width - 2 * Constants.tagListPadding, height: Constants.tagListHeight)
@@ -55,8 +57,7 @@ struct FloatingListView: View {
 }
 
 #Preview {
-    FloatingListView(viewModel: SmartGViewModel(
-        gateway: UnavailableConnectedInsightsGateway(),
-        hashtagRepository: CoreDataHashtagRepository(
-            context: PersistenceController(modelName: "SmartTags", inMemory: true).viewContext)))
+    FloatingListView(
+        hashtags: ["#travel", "#wanderlust", "#explore", "#nature"].map { RankedHashtag(name: $0, postCount: 3) },
+        onCopy: { _ in })
 }
