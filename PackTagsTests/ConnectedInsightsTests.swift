@@ -279,6 +279,29 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(store.recorded == ["#sea"])
     }
 
+    @Test func submitSearch_trimsSpacesAroundTheEntry() async {
+        let gateway = DelayedRecordingGateway(slowHashtag: "")
+        let store = SpyHashtagRepository()
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: store)
+
+        sut.hashtagEntry = "  #sea \n"
+        #expect(await sut.submitSearch())
+
+        #expect(gateway.requested == ["sea"])
+        #expect(store.recorded == ["#sea"])
+    }
+
+    @Test func submitSearch_ignoresABlankEntry_insteadOfSavingAnEmptyHashtag() async {
+        let store = SpyHashtagRepository()
+        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store)
+        sut.hashtagEntry = "#sea"
+        _ = await sut.submitSearch()
+
+        sut.hashtagEntry = "  # "
+        #expect(await !sut.submitSearch())
+        #expect(store.recorded == ["#sea"])
+    }
+
     @Test func newerSearchWins_whenAnEarlierSlowSearchCompletesLater() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "slow")
         let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), searchTimeout: 5)

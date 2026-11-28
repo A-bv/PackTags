@@ -53,17 +53,18 @@ final class SmartGViewModel {
         await runSearch(hashtag: Strings.defaultHashtag)
     }
 
-    /// Returns false when the entry is unchanged and its results are already showing.
-    /// A new entry is recorded to the saved-hashtags store as typed, whatever the
-    /// search outcome, so the weekly quota tracking matches what the user searched.
+    /// Returns false when the entry is blank, or unchanged with its results already
+    /// showing. A new entry is recorded to the saved-hashtags store as typed (spaces
+    /// around it removed), whatever the search outcome, so the weekly quota tracking
+    /// matches what the user searched.
     func submitSearch() async -> Bool {
-        let rawEntry = hashtagEntry
-        let newEntry = rawEntry.filter { $0 != "#" }
-        guard searchedHashtag != newEntry else { return false }
+        let typedEntry = hashtagEntry.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hashtag = typedEntry.filter { $0 != "#" }
+        guard !hashtag.isEmpty, hashtag != searchedHashtag else { return false }
 
-        searchedHashtag = newEntry
-        hashtagRepository.recordSearch(rawEntry)
-        await runSearch(hashtag: newEntry)
+        searchedHashtag = hashtag
+        hashtagRepository.recordSearch(typedEntry)
+        await runSearch(hashtag: hashtag)
         return true
     }
 
