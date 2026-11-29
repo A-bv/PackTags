@@ -35,8 +35,13 @@ final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
         }
     }
 
-    /// Drops entries past Instagram's window so the saved list stays bounded and every
-    /// remaining row still has time left on its countdown.
+    func savedHashtags() -> [SavedHashtag] {
+        fetchAll().compactMap { entry in
+            guard let title = entry.title, let searchDate = entry.addDate else { return nil }
+            return SavedHashtag(title: title, searchDate: searchDate)
+        }
+    }
+
     private func pruneExpired(in stored: [HashtagEntity], now: Date) {
         let cutoff = SavedHashtagWindow.cutoff(now: now)
         for hashtag in stored where (hashtag.addDate ?? now) <= cutoff {

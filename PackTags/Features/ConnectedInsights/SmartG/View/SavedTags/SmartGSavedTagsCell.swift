@@ -2,19 +2,18 @@ import SwiftUI
 
 struct SmartGSavedTagsCell: View {
     let title: String
-    let date: String
+    let timeLeft: String
+
     var body: some View {
-        VStack {
-            HStack {
-                Text(title)
-                Spacer()
-                Text(date)
-            }
+        HStack {
+            Text(title)
+            Spacer()
+            Text(timeLeft)
         }
     }
 }
 
 #Preview {
-    SmartGSavedTagsCell(title: "#example", date: "5 days left")
+    SmartGSavedTagsCell(title: "#example", timeLeft: "5 days left")
         .padding()
 }

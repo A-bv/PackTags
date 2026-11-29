@@ -38,6 +38,7 @@
 		0226F19C259EAB93006E086C /* PackCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19B259EAB93006E086C /* PackCell.swift */; };
 		0226F19E259EABB4006E086C /* PackListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19D259EABB4006E086C /* PackListViewController.swift */; };
 		0229864227BD9CBA0048F9E9 /* HashtagPostCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0229864127BD9CBA0048F9E9 /* HashtagPostCard.swift */; };
+		AB0000000000000000031102 /* SavedHashtagRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031101 /* SavedHashtagRow.swift */; };
 		AB0000000000000000031002 /* CloudHashtag.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031001 /* CloudHashtag.swift */; };
 		AB0000000000000000030902 /* TagProminence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030901 /* TagProminence.swift */; };
 		0234E7BB287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0234E7BA287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift */; };
@@ -66,6 +67,7 @@
 		AB0000000000000000020502 /* PostBarsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020501 /* PostBarsView.swift */; };
 		AB0000000000000000020602 /* OverviewGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020601 /* OverviewGridView.swift */; };
 		02B104A727697B6C00C9EC6C /* SmartGViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */; };
+		AB0000000000000000031202 /* SavedHashtagsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031201 /* SavedHashtagsViewModel.swift */; };
 		02BC8D592602B79900441349 /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02BC8D582602B79900441349 /* SettingsViewController.swift */; };
 		02CAC9B7259105B400BE5E57 /* ThemeEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02CAC9B6259105B400BE5E57 /* ThemeEditorViewController.swift */; };
 		02CEFB6D25CB945000FB70E4 /* UIImage+Treatment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02CEFB6C25CB945000FB70E4 /* UIImage+Treatment.swift */; };
@@ -216,6 +218,7 @@
 		0226F19B259EAB93006E086C /* PackCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackCell.swift; sourceTree = "<group>"; };
 		0226F19D259EABB4006E086C /* PackListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListViewController.swift; sourceTree = "<group>"; };
 		0229864127BD9CBA0048F9E9 /* HashtagPostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HashtagPostCard.swift; sourceTree = "<group>"; };
+		AB0000000000000000031101 /* SavedHashtagRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedHashtagRow.swift; sourceTree = "<group>"; };
 		AB0000000000000000031001 /* CloudHashtag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudHashtag.swift; sourceTree = "<group>"; };
 		AB0000000000000000030901 /* TagProminence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagProminence.swift; sourceTree = "<group>"; };
 		0234E7BA287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarForwardingNavigationController.swift; sourceTree = "<group>"; };
@@ -244,6 +247,7 @@
 		AB0000000000000000020501 /* PostBarsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostBarsView.swift; sourceTree = "<group>"; };
 		AB0000000000000000020601 /* OverviewGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewGridView.swift; sourceTree = "<group>"; };
 		02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGViewModel.swift; sourceTree = "<group>"; };
+		AB0000000000000000031201 /* SavedHashtagsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedHashtagsViewModel.swift; sourceTree = "<group>"; };
 		02BC8D582602B79900441349 /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
 		02CAC9B6259105B400BE5E57 /* ThemeEditorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorViewController.swift; sourceTree = "<group>"; };
 		02CEFB6C25CB945000FB70E4 /* UIImage+Treatment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+Treatment.swift"; sourceTree = "<group>"; };
@@ -593,6 +597,7 @@
 			isa = PBXGroup;
 			children = (
 				0229864127BD9CBA0048F9E9 /* HashtagPostCard.swift */,
+				AB0000000000000000031101 /* SavedHashtagRow.swift */,
 				AB0000000000000000031001 /* CloudHashtag.swift */,
 				AB0000000000000000030901 /* TagProminence.swift */,
 			);
@@ -603,6 +608,7 @@
 			isa = PBXGroup;
 			children = (
 				02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */,
+				AB0000000000000000031201 /* SavedHashtagsViewModel.swift */,
 			);
 			path = ViewModel;
 			sourceTree = "<group>";
@@ -1208,6 +1214,7 @@
 				021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */,
 				021D76172759A00D00F54054 /* SmartGView.swift in Sources */,
 				0229864227BD9CBA0048F9E9 /* HashtagPostCard.swift in Sources */,
+				AB0000000000000000031102 /* SavedHashtagRow.swift in Sources */,
 				AB0000000000000000031002 /* CloudHashtag.swift in Sources */,
 				AB0000000000000000030902 /* TagProminence.swift in Sources */,
 				029122842B8AAF56007EB7ED /* SmartGErrorStateView.swift in Sources */,
@@ -1294,6 +1301,7 @@
 				AB0000000000000000010292 /* ClosureTapGestureRecognizer.swift in Sources */,
 				02CAC9B7259105B400BE5E57 /* ThemeEditorViewController.swift in Sources */,
 				02B104A727697B6C00C9EC6C /* SmartGViewModel.swift in Sources */,
+				AB0000000000000000031202 /* SavedHashtagsViewModel.swift in Sources */,
 				02FA30812A004C7D006A48CC /* InteractionBarView.swift in Sources */,
 				02FA30732A00405D006A48CC /* StoryCardLabelView.swift in Sources */,
 				026D16DC2A3E474500228DEA /* ProfileDataTransformer.swift in Sources */,

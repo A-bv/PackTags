@@ -375,6 +375,55 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
     }
 }
 
+// MARK: - SavedHashtagsViewModel
+
+@MainActor
+@Suite struct SavedHashtagsViewModelTests {
+    private let now = Date(timeIntervalSince1970: 1_000_000)
+    private let day: TimeInterval = 86_400
+
+    private func makeSUT(saved: [SavedHashtag]) -> SavedHashtagsViewModel {
+        let repository = SpyHashtagRepository()
+        repository.saved = saved
+        let fixedNow = now
+        return SavedHashtagsViewModel(repository: repository, now: { fixedNow })
+    }
+
+    @Test func load_keepsOnlyHashtagsStillInsideTheWindow_newestFirst() {
+        let sut = makeSUT(saved: [
+            SavedHashtag(title: "#old", searchDate: now - 8 * day),
+            SavedHashtag(title: "#recent", searchDate: now - 2 * day),
+            SavedHashtag(title: "#new", searchDate: now - 60)
+        ])
+
+        sut.load()
+
+        #expect(sut.rows.map(\.title) == ["#new", "#recent"])
+    }
+
+    @Test func load_writesTheDaysLeftRoundedUp() {
+        let sut = makeSUT(saved: [
+            SavedHashtag(title: "#new", searchDate: now - 60),
+            SavedHashtag(title: "#leaving", searchDate: now - 6.5 * day)
+        ])
+
+        sut.load()
+
+        #expect(sut.rows.map(\.timeLeft) == ["7 days left", "1 day left"])
+    }
+
+    @Test func savedCountText_countsOnlyTheHashtagsStillInsideTheWindow() {
+        let sut = makeSUT(saved: [
+            SavedHashtag(title: "#a", searchDate: now),
+            SavedHashtag(title: "#b", searchDate: now - 9 * day)
+        ])
+
+        sut.load()
+
+        #expect(sut.savedCountText == "Saved: 1")
+    }
+}
+
 // MARK: - TagCloudLayout
 
 @Suite struct TagCloudLayoutTests {
@@ -493,7 +542,9 @@ private final class FakeClipboard: ClipboardProtocol {
 /// Plain (non-Sendable) class: created and used only on the main actor by the tests.
 private final class SpyHashtagRepository: HashtagRepositoryProtocol {
     private(set) var recorded: [String] = []
+    var saved: [SavedHashtag] = []
     func recordSearch(_ hashtag: String) { recorded.append(hashtag) }
+    func savedHashtags() -> [SavedHashtag] { saved }
 }
 
 /// Records every hashtag requested and delays the configured `slowHashtag`, so a test can

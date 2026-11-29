@@ -689,6 +689,15 @@ import CoreData
         #expect(try savedTitles(in: context) == ["#sea"])
     }
 
+    @Test func savedHashtags_returnsEachStoredSearchWithItsDate() {
+        let searchDate = Date(timeIntervalSince1970: 1_000_000)
+        let repository = CoreDataHashtagRepository(context: makeContext(), now: { searchDate })
+
+        repository.recordSearch("#sea")
+
+        #expect(repository.savedHashtags() == [SavedHashtag(title: "#sea", searchDate: searchDate)])
+    }
+
     @Test func recordSearch_dropsHashtagsThatLeftTheSevenDayWindow() throws {
         let context = makeContext()
         let start = Date(timeIntervalSince1970: 1_000_000)

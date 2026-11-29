@@ -88,6 +88,10 @@ final class SmartGViewModel {
     func copyHashtag(named name: String) {
         clipboard.string = name
     }
+
+    func makeSavedHashtagsViewModel() -> SavedHashtagsViewModel {
+        SavedHashtagsViewModel(repository: hashtagRepository)
+    }
 }
 
 // MARK: - Cloud display

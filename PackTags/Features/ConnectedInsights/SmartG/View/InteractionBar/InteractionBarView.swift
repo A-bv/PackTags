@@ -89,7 +89,9 @@ private extension InteractionBarView {
         .buttonStyle(NeumorphicButtonStyle())
         .accessibilityLabel(Text(Strings.savedHashtags))
         .popover(isPresented: $showingSavedHashtags) {
-            SmartGSavedTagsView(isPresented: $showingSavedHashtags)
+            SmartGSavedTagsView(
+                isPresented: $showingSavedHashtags,
+                viewModel: smartGViewModel.makeSavedHashtagsViewModel())
         }
     }
 
