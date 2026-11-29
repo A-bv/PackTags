@@ -5,7 +5,6 @@ struct InteractionBarView: View {
     @Bindable var smartGViewModel: SmartGViewModel
 
     @FocusState private var showKeyBoard: Bool
-    @State private var showingCopiedAlert = false
     @State private var showingSavedHashtags = false
 
     private enum Constants {
@@ -17,19 +16,13 @@ struct InteractionBarView: View {
     }
 
     private enum Strings {
-        static let popoverTitle = "Top 10 hashtags copied!".localized()
-        static let popoverMessage =
-            "The most used hashtags of the page were copied into the clipboard.".localized()
-        static let popoverDismissButton = "Ok".localized()
         static let enterHashtagPlaceholder = "Enter a hashtag".localized()
-        static let copyTopHashtags = "Copy top hashtags".localized()
         static let savedHashtags = "Saved Hashtags".localized()
     }
 
     var body: some View {
         HStack(spacing: 12) {
             textField
-            copyTopHashtagsButton
             savedHashtagsButton
         }
         .padding(.horizontal)
@@ -59,24 +52,6 @@ private extension InteractionBarView {
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.textFieldCornerRadius))
     }
 
-    var copyTopHashtagsButton: some View {
-        Button {
-            copyTopHashtags()
-        } label: {
-            Image(systemName: "doc.on.doc")
-                .foregroundColor(.brandAccent)
-        }
-        .buttonStyle(NeumorphicButtonStyle())
-        .disabled(!smartGViewModel.canCopyTopHashtags)
-        .accessibilityLabel(Text(Strings.copyTopHashtags))
-        .alert(isPresented: $showingCopiedAlert) {
-            Alert(
-                title: Text(Strings.popoverTitle),
-                message: Text(Strings.popoverMessage),
-                dismissButton: .default(Text(Strings.popoverDismissButton)))
-        }
-    }
-
     var savedHashtagsButton: some View {
         Button {
             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
@@ -92,12 +67,6 @@ private extension InteractionBarView {
                 isPresented: $showingSavedHashtags,
                 viewModel: smartGViewModel.makeSavedHashtagsViewModel())
         }
-    }
-
-    func copyTopHashtags() {
-        smartGViewModel.copyTopHashtags()
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-        showingCopiedAlert = true
     }
 
     func search() {

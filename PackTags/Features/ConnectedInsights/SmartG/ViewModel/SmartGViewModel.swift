@@ -18,6 +18,9 @@ final class SmartGViewModel {
         static let defaultHashtag = "travel"
         static let onePost = "1 post".localized()
         static let postCount = "%d posts".localized()
+        static let copyOneHashtag = "Copy 1 hashtag".localized()
+        static let copyHashtags = "Copy %d hashtags".localized()
+        static let copySelected = "Copy %d selected".localized()
     }
 
     private enum Constants {
@@ -26,6 +29,7 @@ final class SmartGViewModel {
     }
 
     private(set) var topHashtags: [RankedHashtag] = []
+    private(set) var selectedHashtagNames: Set<String> = []
     private(set) var postCards: [HashtagPostCard] = []
     private(set) var analyzedPostCount = 0
 
@@ -75,21 +79,41 @@ final class SmartGViewModel {
         await runSearch(hashtag: lastSearchedHashtag)
     }
 
-    var canCopyTopHashtags: Bool {
-        !topHashtags.isEmpty
-    }
-
-    func copyTopHashtags() {
-        guard canCopyTopHashtags else { return }
-        clipboard.string = topHashtags.map(\.name).joined(separator: " ")
-    }
-
-    func copyHashtag(named name: String) {
-        clipboard.string = name
-    }
-
     func makeSavedHashtagsViewModel() -> SavedHashtagsViewModel {
         SavedHashtagsViewModel(repository: hashtagRepository)
+    }
+}
+
+// MARK: - Selection and copy
+
+extension SmartGViewModel {
+    func toggleSelection(ofHashtagNamed name: String) {
+        if selectedHashtagNames.contains(name) {
+            selectedHashtagNames.remove(name)
+        } else {
+            selectedHashtagNames.insert(name)
+        }
+    }
+
+    var canCopyHashtags: Bool {
+        !hashtagsToCopy.isEmpty
+    }
+
+    var copyButtonTitle: String {
+        if !selectedHashtagNames.isEmpty {
+            return String(format: Strings.copySelected, selectedHashtagNames.count)
+        }
+        return topHashtags.count == 1 ? Strings.copyOneHashtag : String(format: Strings.copyHashtags, topHashtags.count)
+    }
+
+    func copyHashtags() {
+        guard canCopyHashtags else { return }
+        clipboard.string = hashtagsToCopy.map(\.name).joined(separator: " ")
+    }
+
+    private var hashtagsToCopy: [RankedHashtag] {
+        guard !selectedHashtagNames.isEmpty else { return topHashtags }
+        return topHashtags.filter { selectedHashtagNames.contains($0.name) }
     }
 }
 
@@ -103,6 +127,7 @@ extension SmartGViewModel {
                 name: hashtag.name,
                 postCount: hashtag.postCount,
                 prominence: TagProminence(postCount: hashtag.postCount, mostUsedPostCount: mostUsedPostCount),
+                isSelected: selectedHashtagNames.contains(hashtag.name),
                 accessibilityLabel: "\(hashtag.name), \(postCountText(hashtag.postCount))")
         }
     }
@@ -157,6 +182,7 @@ extension SmartGViewModel {
     }
 
     private func apply(_ posts: [InstagramPost]) {
+        selectedHashtagNames = []
         topHashtags = HashtagRanking.rank(captions: posts.map(\.caption), limit: Constants.topHashtagsLimit)
         postCards = HashtagPostCard.cards(from: posts)
         analyzedPostCount = posts.count
@@ -176,6 +202,7 @@ extension SmartGViewModel {
     }
 
     private func showNoResults() {
+        selectedHashtagNames = []
         topHashtags = []
         postCards = []
         analyzedPostCount = 0

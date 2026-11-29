@@ -38,7 +38,10 @@ struct SmartGView: View {
                                 TopHashtagsView(
                                     hashtags: smartGViewModel.cloudHashtags,
                                     analyzedPostsText: smartGViewModel.analyzedPostsText,
-                                    onCopy: copy)
+                                    copyButtonTitle: smartGViewModel.copyButtonTitle,
+                                    canCopy: smartGViewModel.canCopyHashtags,
+                                    onToggle: toggle,
+                                    onCopy: copyHashtags)
                                 StoryCardCarouselView(cards: smartGViewModel.postCards)
                                     .padding(.vertical)
                             }
@@ -55,8 +58,13 @@ struct SmartGView: View {
         }
     }
 
-    private func copy(_ hashtag: CloudHashtag) {
-        smartGViewModel.copyHashtag(named: hashtag.name)
+    private func toggle(_ hashtag: CloudHashtag) {
+        smartGViewModel.toggleSelection(ofHashtagNamed: hashtag.name)
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    private func copyHashtags() {
+        smartGViewModel.copyHashtags()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 

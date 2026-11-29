@@ -1,15 +1,15 @@
 import SwiftUI
-import NeumorphicSwiftUI
 
 struct FloatingTagView: View {
     private enum Strings {
-        static let copyHint = "Copies the hashtag".localized()
+        static let selectHint = "Selects the hashtag to copy".localized()
     }
 
     private enum Constants {
         static let contentSpacing: CGFloat = 5
         static let horizontalPadding: CGFloat = 12
-        static let verticalPadding: CGFloat = 8
+        static let verticalPadding: CGFloat = 7
+        static let unselectedFillOpacity: CGFloat = 0.12
         static let driftAmplitude: CGFloat = 3
         static let shortestDriftDuration: Double = 2.4
         static let driftDurationSpread: Double = 1.2
@@ -28,21 +28,22 @@ struct FloatingTagView: View {
             HStack(spacing: Constants.contentSpacing) {
                 Text(hashtag.name)
                     .font(nameFont)
-                    .foregroundColor(.brandAccent)
+                    .foregroundColor(nameColor)
                 Text("\(hashtag.postCount)")
                     .font(.caption.weight(.semibold))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(countColor)
             }
             .padding(.horizontal, Constants.horizontalPadding)
             .padding(.vertical, Constants.verticalPadding)
-            .background(Capsule().fill(Color.statsFillColor).neumorphicShadow())
+            .background(Capsule().fill(fillColor))
         }
         .buttonStyle(.plain)
         .offset(y: driftOffset)
         .animation(driftAnimation, value: isDriftingUp)
         .onAppear { isDriftingUp = true }
         .accessibilityLabel(Text(hashtag.accessibilityLabel))
-        .accessibilityHint(Text(Strings.copyHint))
+        .accessibilityHint(Text(Strings.selectHint))
+        .accessibilityAddTraits(hashtag.isSelected ? .isSelected : [])
     }
 }
 
@@ -53,6 +54,18 @@ private extension FloatingTagView {
         case .medium: return .headline
         case .low: return .subheadline.weight(.semibold)
         }
+    }
+
+    var fillColor: Color {
+        hashtag.isSelected ? .brandAccent : Color.brandAccent.opacity(Constants.unselectedFillOpacity)
+    }
+
+    var nameColor: Color {
+        hashtag.isSelected ? .white : .brandAccent
+    }
+
+    var countColor: Color {
+        hashtag.isSelected ? .white : .secondary
     }
 
     var driftOffset: CGFloat {

@@ -226,21 +226,58 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(sut.cloudHashtags.first?.accessibilityLabel == "#a, 6 posts")
     }
 
-    @Test func copyTopHashtags_putsTheRankedHashtagsOnOneLine() async throws {
-        let clipboard = FakeClipboard()
+    private func makeSearchedSUT(clipboard: FakeClipboard = FakeClipboard()) async throws -> SmartGViewModel {
         let sut = SmartGViewModel(
-            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun", "#sea"])),
+            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun #sky", "#sea #sun", "#sea"])),
             hashtagRepository: SpyHashtagRepository(),
             clipboard: clipboard)
         await sut.loadDefaultFeed()
-
-        sut.copyTopHashtags()
-
-        #expect(sut.canCopyTopHashtags)
-        #expect(clipboard.string == "#sea #sun")
+        return sut
     }
 
-    @Test func copyTopHashtags_leavesTheClipboard_whenThereIsNothingToCopy() {
+    @Test func copyHashtags_withoutSelection_copiesTheTopHashtagsOnOneLine() async throws {
+        let clipboard = FakeClipboard()
+        let sut = try await makeSearchedSUT(clipboard: clipboard)
+
+        sut.copyHashtags()
+
+        #expect(clipboard.string == "#sea #sun #sky")
+        #expect(sut.copyButtonTitle == "Copy 3 hashtags")
+    }
+
+    @Test func copyHashtags_withSelection_copiesOnlyTheSelectedInRankOrder() async throws {
+        let clipboard = FakeClipboard()
+        let sut = try await makeSearchedSUT(clipboard: clipboard)
+
+        sut.toggleSelection(ofHashtagNamed: "#sky")
+        sut.toggleSelection(ofHashtagNamed: "#sea")
+        sut.copyHashtags()
+
+        #expect(clipboard.string == "#sea #sky")
+        #expect(sut.copyButtonTitle == "Copy 2 selected")
+    }
+
+    @Test func toggleSelection_selectsThenDeselectsATag() async throws {
+        let sut = try await makeSearchedSUT()
+
+        sut.toggleSelection(ofHashtagNamed: "#sun")
+        #expect(sut.cloudHashtags.filter(\.isSelected).map(\.name) == ["#sun"])
+
+        sut.toggleSelection(ofHashtagNamed: "#sun")
+        #expect(sut.cloudHashtags.allSatisfy { !$0.isSelected })
+    }
+
+    @Test func newSearch_clearsTheSelection() async throws {
+        let sut = try await makeSearchedSUT()
+        sut.toggleSelection(ofHashtagNamed: "#sea")
+
+        sut.hashtagEntry = "#beach"
+        await sut.submitSearch()
+
+        #expect(sut.selectedHashtagNames.isEmpty)
+    }
+
+    @Test func copyHashtags_leavesTheClipboard_whenThereIsNothingToCopy() {
         let clipboard = FakeClipboard()
         clipboard.string = "kept"
         let sut = SmartGViewModel(
@@ -248,22 +285,10 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
             hashtagRepository: SpyHashtagRepository(),
             clipboard: clipboard)
 
-        sut.copyTopHashtags()
+        sut.copyHashtags()
 
-        #expect(!sut.canCopyTopHashtags)
+        #expect(!sut.canCopyHashtags)
         #expect(clipboard.string == "kept")
-    }
-
-    @Test func copyHashtag_putsTheTappedHashtagOnTheClipboard() {
-        let clipboard = FakeClipboard()
-        let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(),
-            hashtagRepository: SpyHashtagRepository(),
-            clipboard: clipboard)
-
-        sut.copyHashtag(named: "#sea")
-
-        #expect(clipboard.string == "#sea")
     }
 
     @Test func loadDefaultFeed_showsTheConnectionFailure_whenOffline() async {
