@@ -203,11 +203,29 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         await sut.loadDefaultFeed()
 
         #expect(sut.analyzedPostCount == 3)
+        #expect(sut.analyzedPostsText == "3 posts")
     }
 
-    @Test func postCountText_usesTheSingularForOnePost() {
-        #expect(SmartGViewModel.postCountText(1) == "1 post")
-        #expect(SmartGViewModel.postCountText(3) == "3 posts")
+    @Test func analyzedPostsText_usesTheSingularForOnePost() async throws {
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea"])),
+            hashtagRepository: SpyHashtagRepository())
+
+        await sut.loadDefaultFeed()
+
+        #expect(sut.analyzedPostsText == "1 post")
+    }
+
+    @Test func cloudHashtags_sizeEachTagByItsShareOfTheMostUsedHashtag() async throws {
+        let captions = ["#a #b #c", "#a #b", "#a #b", "#a", "#a", "#a"]
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: captions)),
+            hashtagRepository: SpyHashtagRepository())
+
+        await sut.loadDefaultFeed()
+
+        #expect(sut.cloudHashtags.map(\.prominence) == [.high, .medium, .low])
+        #expect(sut.cloudHashtags.first?.accessibilityLabel == "#a, 6 posts")
     }
 
     @Test func copyTopHashtags_putsTheRankedHashtagsOnOneLine() async throws {
@@ -218,7 +236,9 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
             clipboard: clipboard)
         await sut.loadDefaultFeed()
 
-        #expect(sut.copyTopHashtags())
+        sut.copyTopHashtags()
+
+        #expect(sut.canCopyTopHashtags)
         #expect(clipboard.string == "#sea #sun")
     }
 
@@ -230,18 +250,20 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
             hashtagRepository: SpyHashtagRepository(),
             clipboard: clipboard)
 
-        #expect(!sut.copyTopHashtags())
+        sut.copyTopHashtags()
+
+        #expect(!sut.canCopyTopHashtags)
         #expect(clipboard.string == "kept")
     }
 
-    @Test func copy_putsTheTappedHashtagOnTheClipboard() {
+    @Test func copyHashtag_putsTheTappedHashtagOnTheClipboard() {
         let clipboard = FakeClipboard()
         let sut = SmartGViewModel(
             gateway: UnavailableConnectedInsightsGateway(),
             hashtagRepository: SpyHashtagRepository(),
             clipboard: clipboard)
 
-        sut.copy(RankedHashtag(name: "#sea", postCount: 2))
+        sut.copyHashtag(named: "#sea")
 
         #expect(clipboard.string == "#sea")
     }
@@ -364,7 +386,7 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         let sizes = sizes ?? widths.map { CGSize(width: $0, height: 36) }
         return TagCloudLayout.frames(
             for: sizes, seeds: hashtags.prefix(sizes.count).map(TagSeed.init(hashtag:)), width: width,
-            spacing: 12, rowSpacing: 12, rowFill: 0.78, maxVerticalOffset: 6)
+            spacing: 12, rowSpacing: 12, maxRowWidthShare: 0.78, maxVerticalOffset: 6)
     }
 
     @Test func frames_neverOverlap() {
@@ -398,17 +420,21 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(TagCloudLayout.rows(for: sizes, maxWidth: 100, spacing: 10).map(\.indices) == [[0, 1], [2]])
     }
 
-    @Test func seed_isPinnedPerHashtag_soTagsKeepTheirPlaceAcrossLaunches() {
-        // A fixed value: a per-launch seed like `hashValue` would break it.
+    @Test func seed_isPinnedPerHashtag_unlikeHashValue_soTagsKeepTheirPlaceAcrossLaunches() {
         #expect(TagSeed(hashtag: "#travel").value == 3_996_516_458_361_874_566)
     }
+}
 
-    @Test func prominence_followsTheShareOfTheTopHashtagsPosts() {
-        #expect(TagProminence(postCount: 10, topPostCount: 10) == .high)
-        #expect(TagProminence(postCount: 7, topPostCount: 10) == .high)
-        #expect(TagProminence(postCount: 5, topPostCount: 10) == .medium)
-        #expect(TagProminence(postCount: 3, topPostCount: 10) == .low)
-        #expect(TagProminence(postCount: 0, topPostCount: 0) == .low)
+// MARK: - TagProminence
+
+@Suite struct TagProminenceTests {
+
+    @Test func prominence_followsTheShareOfTheMostUsedHashtagsPosts() {
+        #expect(TagProminence(postCount: 10, mostUsedPostCount: 10) == .high)
+        #expect(TagProminence(postCount: 7, mostUsedPostCount: 10) == .high)
+        #expect(TagProminence(postCount: 5, mostUsedPostCount: 10) == .medium)
+        #expect(TagProminence(postCount: 3, mostUsedPostCount: 10) == .low)
+        #expect(TagProminence(postCount: 0, mostUsedPostCount: 0) == .low)
     }
 }
 

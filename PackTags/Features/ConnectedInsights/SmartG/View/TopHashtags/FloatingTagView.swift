@@ -1,31 +1,6 @@
 import SwiftUI
 import NeumorphicSwiftUI
 
-/// How large a tag reads in the cloud, from how many posts use it compared with the
-/// most used hashtag.
-enum TagProminence: Equatable {
-    case high
-    case medium
-    case low
-
-    init(postCount: Int, topPostCount: Int) {
-        guard topPostCount > 0 else {
-            self = .low
-            return
-        }
-        let share = Double(postCount) / Double(topPostCount)
-        if share >= 2.0 / 3.0 {
-            self = .high
-        } else if share >= 1.0 / 3.0 {
-            self = .medium
-        } else {
-            self = .low
-        }
-    }
-}
-
-/// A raised capsule holding a hashtag and its post count, drifting gently up and down.
-/// The drift stops when Reduce Motion is on.
 struct FloatingTagView: View {
     private enum Strings {
         static let copyHint = "Copies the hashtag".localized()
@@ -36,15 +11,13 @@ struct FloatingTagView: View {
         static let horizontalPadding: CGFloat = 12
         static let verticalPadding: CGFloat = 8
         static let driftAmplitude: CGFloat = 3
-        static let shortestDrift: Double = 2.4
+        static let shortestDriftDuration: Double = 2.4
         static let driftDurationSpread: Double = 1.2
-        static let longestStartDelay: Double = 1.2
+        static let longestDriftStartDelay: Double = 1.2
     }
 
-    let hashtag: RankedHashtag
-    let prominence: TagProminence
+    let hashtag: CloudHashtag
     let seed: TagSeed
-    let postCountText: String
     let onTap: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -68,14 +41,14 @@ struct FloatingTagView: View {
         .offset(y: driftOffset)
         .animation(driftAnimation, value: isDriftingUp)
         .onAppear { isDriftingUp = true }
-        .accessibilityLabel(Text("\(hashtag.name), \(postCountText)"))
+        .accessibilityLabel(Text(hashtag.accessibilityLabel))
         .accessibilityHint(Text(Strings.copyHint))
     }
 }
 
 private extension FloatingTagView {
     var nameFont: Font {
-        switch prominence {
+        switch hashtag.prominence {
         case .high: return .title3.weight(.bold)
         case .medium: return .headline
         case .low: return .subheadline.weight(.semibold)
@@ -89,9 +62,16 @@ private extension FloatingTagView {
 
     var driftAnimation: Animation? {
         guard !reduceMotion else { return nil }
-        let duration = Constants.shortestDrift + seed.unit(3) * Constants.driftDurationSpread
-        return .easeInOut(duration: duration)
+        return .easeInOut(duration: driftDuration)
             .repeatForever(autoreverses: true)
-            .delay(seed.unit(4) * Constants.longestStartDelay)
+            .delay(driftStartDelay)
+    }
+
+    var driftDuration: Double {
+        Constants.shortestDriftDuration + seed.fraction(channel: .driftDuration) * Constants.driftDurationSpread
+    }
+
+    var driftStartDelay: Double {
+        seed.fraction(channel: .driftStartDelay) * Constants.longestDriftStartDelay
     }
 }

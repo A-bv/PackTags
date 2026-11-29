@@ -1,9 +1,18 @@
 import SwiftUI
 
-/// A per-hashtag number that is the same on every launch, built with FNV-1a because
-/// Swift seeds `hashValue` differently per launch. Each channel reads other bits, so the
-/// values it gives vary independently.
 struct TagSeed: Hashable {
+    enum Channel: Int {
+        case horizontalShare
+        case verticalOffset
+        case trailingShare
+        case driftDuration
+        case driftStartDelay
+    }
+
+    private static let bitsPerChannel = 10
+    private static let fnvOffsetBasis: UInt64 = 14_695_981_039_346_656_037
+    private static let fnvPrime: UInt64 = 1_099_511_628_211
+
     let value: UInt64
 
     init(value: UInt64) {
@@ -11,14 +20,17 @@ struct TagSeed: Hashable {
     }
 
     init(hashtag: String) {
-        value = hashtag.utf8.reduce(UInt64(14_695_981_039_346_656_037)) { hash, byte in
-            (hash ^ UInt64(byte)) &* 1_099_511_628_211
-        }
+        value = Self.fnv1aHash(of: hashtag)
     }
 
-    /// A value in 0...1.
-    func unit(_ channel: Int) -> Double {
-        Double((value >> UInt64(channel * 10)) % 1_001) / 1_000
+    func fraction(channel: Channel) -> Double {
+        Double((value >> UInt64(channel.rawValue * Self.bitsPerChannel)) % 1_001) / 1_000
+    }
+
+    private static func fnv1aHash(of text: String) -> UInt64 {
+        text.utf8.reduce(fnvOffsetBasis) { hash, byte in
+            (hash ^ UInt64(byte)) &* fnvPrime
+        }
     }
 }
 
@@ -26,9 +38,6 @@ struct TagSeedKey: LayoutValueKey {
     static let defaultValue = TagSeed(value: 0)
 }
 
-/// Scatters tags in loose rows: a row only fills part of the width, its free space is
-/// shared out between its tags by their seeds, and each tag sits a little higher or
-/// lower in its row. Tags never overlap, and the same hashtags land in the same places.
 struct TagCloudLayout: Layout {
     struct Row: Equatable {
         var indices: [Int]
@@ -38,8 +47,7 @@ struct TagCloudLayout: Layout {
 
     var spacing: CGFloat = 12
     var rowSpacing: CGFloat = 12
-    /// The share of the width a row may fill, so every row keeps room to scatter in.
-    var rowFill: CGFloat = 0.78
+    var maxRowWidthShare: CGFloat = 0.78
     var maxVerticalOffset: CGFloat = 6
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -60,8 +68,8 @@ struct TagCloudLayout: Layout {
 
     private func frames(sizes: [CGSize], seeds: [TagSeed], width: CGFloat) -> [CGRect] {
         Self.frames(
-            for: sizes, seeds: seeds, width: width, spacing: spacing,
-            rowSpacing: rowSpacing, rowFill: rowFill, maxVerticalOffset: maxVerticalOffset)
+            for: sizes, seeds: seeds, width: width, spacing: spacing, rowSpacing: rowSpacing,
+            maxRowWidthShare: maxRowWidthShare, maxVerticalOffset: maxVerticalOffset)
     }
 
     private func sizes(of subviews: Subviews) -> [CGSize] {
@@ -74,23 +82,25 @@ struct TagCloudLayout: Layout {
 }
 
 extension TagCloudLayout {
-    // swiftlint:disable:next function_parameter_count - each knob of the scatter is named at the call site
+    private static let minimumFreeSpaceShare = 0.3
+
+    // swiftlint:disable:next function_parameter_count
     static func frames(
         for sizes: [CGSize], seeds: [TagSeed], width: CGFloat, spacing: CGFloat,
-        rowSpacing: CGFloat, rowFill: CGFloat, maxVerticalOffset: CGFloat
+        rowSpacing: CGFloat, maxRowWidthShare: CGFloat, maxVerticalOffset: CGFloat
     ) -> [CGRect] {
-        let fitted = sizes.map { CGSize(width: min($0.width, width), height: $0.height) }
+        let fittedSizes = sizes.map { CGSize(width: min($0.width, width), height: $0.height) }
         var frames = [CGRect](repeating: .zero, count: sizes.count)
         var bandTop: CGFloat = 0
-        for row in rows(for: fitted, maxWidth: width * rowFill, spacing: spacing) {
+        for row in rows(for: fittedSizes, maxWidth: width * maxRowWidthShare, spacing: spacing) {
             let bandHeight = row.height + 2 * maxVerticalOffset
-            let gaps = gapWidths(in: row, seeds: seeds, width: width, spacing: spacing)
+            let gaps = gapsSharingFreeSpace(in: row, seeds: seeds, width: width, spacing: spacing)
             var x = gaps[0]
             for (position, index) in row.indices.enumerated() {
-                let size = fitted[index]
-                let centredY = bandTop + (bandHeight - size.height) / 2
-                let offset = (seeds[index].unit(1) * 2 - 1) * maxVerticalOffset
-                frames[index] = CGRect(origin: CGPoint(x: x, y: centredY + offset), size: size)
+                let size = fittedSizes[index]
+                let y = centredTop(of: size, bandTop: bandTop, bandHeight: bandHeight)
+                    + verticalOffset(for: seeds[index], maxOffset: maxVerticalOffset)
+                frames[index] = CGRect(origin: CGPoint(x: x, y: y), size: size)
                 x += size.width + gaps[position + 1]
             }
             bandTop += bandHeight + rowSpacing
@@ -98,7 +108,6 @@ extension TagCloudLayout {
         return frames
     }
 
-    /// Groups sizes into rows, in order. An item wider than `maxWidth` gets its own row.
     static func rows(for sizes: [CGSize], maxWidth: CGFloat, spacing: CGFloat) -> [Row] {
         var rows: [Row] = []
         for (index, size) in sizes.enumerated() {
@@ -114,16 +123,36 @@ extension TagCloudLayout {
         return rows
     }
 
-    /// The space before, between and after a row's tags: the spacing between tags, plus
-    /// the row's free space shared out by the tags' seeds.
-    private static func gapWidths(in row: Row, seeds: [TagSeed], width: CGFloat, spacing: CGFloat) -> [CGFloat] {
+    private static func gapsSharingFreeSpace(
+        in row: Row, seeds: [TagSeed], width: CGFloat, spacing: CGFloat
+    ) -> [CGFloat] {
         let freeSpace = max(0, width - row.width)
-        let lastIndex = row.indices[row.indices.count - 1]
-        let weights = row.indices.map { 0.3 + seeds[$0].unit(0) } + [0.3 + seeds[lastIndex].unit(2)]
-        let totalWeight = weights.reduce(0, +)
-        return weights.enumerated().map { gap, weight in
-            let between = gap > 0 && gap < row.indices.count ? spacing : 0
-            return between + freeSpace * weight / totalWeight
+        let shares = freeSpaceShares(in: row, seeds: seeds)
+        let totalShare = shares.reduce(0, +)
+        return shares.enumerated().map { gap, share in
+            spacingBefore(gap: gap, in: row, spacing: spacing) + freeSpace * share / totalShare
         }
+    }
+
+    private static func freeSpaceShares(in row: Row, seeds: [TagSeed]) -> [Double] {
+        let lastIndex = row.indices[row.indices.count - 1]
+        let leadingAndBetweenShares = row.indices.map {
+            minimumFreeSpaceShare + seeds[$0].fraction(channel: .horizontalShare)
+        }
+        let trailingShare = minimumFreeSpaceShare + seeds[lastIndex].fraction(channel: .trailingShare)
+        return leadingAndBetweenShares + [trailingShare]
+    }
+
+    private static func spacingBefore(gap: Int, in row: Row, spacing: CGFloat) -> CGFloat {
+        let isBetweenTwoTags = gap > 0 && gap < row.indices.count
+        return isBetweenTwoTags ? spacing : 0
+    }
+
+    private static func centredTop(of size: CGSize, bandTop: CGFloat, bandHeight: CGFloat) -> CGFloat {
+        bandTop + (bandHeight - size.height) / 2
+    }
+
+    private static func verticalOffset(for seed: TagSeed, maxOffset: CGFloat) -> CGFloat {
+        (seed.fraction(channel: .verticalOffset) * 2 - 1) * maxOffset
     }
 }

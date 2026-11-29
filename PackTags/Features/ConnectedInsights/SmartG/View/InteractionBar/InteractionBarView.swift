@@ -68,7 +68,7 @@ private extension InteractionBarView {
                 .foregroundColor(.brandAccent)
         }
         .buttonStyle(NeumorphicButtonStyle())
-        .disabled(smartGViewModel.topHashtags.isEmpty)
+        .disabled(!smartGViewModel.canCopyTopHashtags)
         .accessibilityLabel(Text(Strings.copyTopHashtags))
         .alert(isPresented: $showingCopiedAlert) {
             Alert(
@@ -94,7 +94,7 @@ private extension InteractionBarView {
     }
 
     func copyTopHashtags() {
-        guard smartGViewModel.copyTopHashtags() else { return }
+        smartGViewModel.copyTopHashtags()
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         showingCopiedAlert = true
     }

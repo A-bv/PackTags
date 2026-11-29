@@ -36,9 +36,8 @@ struct SmartGView: View {
                         ScrollView {
                             VStack {
                                 TopHashtagsView(
-                                    hashtags: smartGViewModel.topHashtags,
-                                    postsSummary: SmartGViewModel.postCountText(smartGViewModel.analyzedPostCount),
-                                    postCountText: SmartGViewModel.postCountText,
+                                    hashtags: smartGViewModel.cloudHashtags,
+                                    analyzedPostsText: smartGViewModel.analyzedPostsText,
                                     onCopy: copy)
                                 StoryCardCarouselView(cards: smartGViewModel.postCards)
                                     .padding(.vertical)
@@ -56,8 +55,8 @@ struct SmartGView: View {
         }
     }
 
-    private func copy(_ hashtag: RankedHashtag) {
-        smartGViewModel.copy(hashtag)
+    private func copy(_ hashtag: CloudHashtag) {
+        smartGViewModel.copyHashtag(named: hashtag.name)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 

@@ -76,21 +76,39 @@ final class SmartGViewModel {
         await runSearch(hashtag: lastSearchedHashtag)
     }
 
-    /// Copies the top hashtags as one line, ready to paste under a post. Returns `false`
-    /// when there is nothing to copy, so the clipboard is left as it was.
-    @discardableResult
-    func copyTopHashtags() -> Bool {
-        guard !topHashtags.isEmpty else { return false }
+    var canCopyTopHashtags: Bool {
+        !topHashtags.isEmpty
+    }
+
+    func copyTopHashtags() {
+        guard canCopyTopHashtags else { return }
         clipboard.string = topHashtags.map(\.name).joined(separator: " ")
-        return true
     }
 
-    func copy(_ hashtag: RankedHashtag) {
-        clipboard.string = hashtag.name
+    func copyHashtag(named name: String) {
+        clipboard.string = name
+    }
+}
+
+// MARK: - Cloud display
+
+extension SmartGViewModel {
+    var cloudHashtags: [CloudHashtag] {
+        let mostUsedPostCount = topHashtags.map(\.postCount).max() ?? 0
+        return topHashtags.map { hashtag in
+            CloudHashtag(
+                name: hashtag.name,
+                postCount: hashtag.postCount,
+                prominence: TagProminence(postCount: hashtag.postCount, mostUsedPostCount: mostUsedPostCount),
+                accessibilityLabel: "\(hashtag.name), \(postCountText(hashtag.postCount))")
+        }
     }
 
-    /// "1 post" or "N posts", for the top hashtags header and each chip's VoiceOver label.
-    nonisolated static func postCountText(_ count: Int) -> String {
+    var analyzedPostsText: String {
+        postCountText(analyzedPostCount)
+    }
+
+    private func postCountText(_ count: Int) -> String {
         count == 1 ? Strings.onePost : String(format: Strings.postCount, count)
     }
 }

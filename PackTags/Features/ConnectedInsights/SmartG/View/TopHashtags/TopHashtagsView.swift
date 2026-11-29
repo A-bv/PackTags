@@ -1,8 +1,6 @@
 import SwiftUI
 import NeumorphicSwiftUI
 
-/// The most used hashtags of the searched posts, floating in a recessed well. A tag's
-/// size follows how many posts use it, and tapping it copies the hashtag.
 struct TopHashtagsView: View {
     private enum Strings {
         static let title = "Top hashtags".localized()
@@ -17,15 +15,14 @@ struct TopHashtagsView: View {
         static let rowSpacing: CGFloat = 12
     }
 
-    let hashtags: [RankedHashtag]
-    let postsSummary: String
-    let postCountText: (Int) -> String
-    let onCopy: (RankedHashtag) -> Void
+    let hashtags: [CloudHashtag]
+    let analyzedPostsText: String
+    let onCopy: (CloudHashtag) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
             header
-            cloud
+            cloudWell
             Text(Strings.tapToCopy)
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -41,41 +38,30 @@ private extension TopHashtagsView {
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(Color(UIColor.label))
             Spacer()
-            Text(postsSummary)
+            Text(analyzedPostsText)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
         }
     }
 
-    var cloud: some View {
+    var cloudWell: some View {
         TagCloudLayout(spacing: Constants.tagSpacing, rowSpacing: Constants.rowSpacing) {
             ForEach(hashtags, id: \.self) { hashtag in
                 let seed = TagSeed(hashtag: hashtag.name)
-                FloatingTagView(
-                    hashtag: hashtag,
-                    prominence: TagProminence(postCount: hashtag.postCount, topPostCount: topPostCount),
-                    seed: seed,
-                    postCountText: postCountText(hashtag.postCount),
-                    onTap: { onCopy(hashtag) })
-                .layoutValue(key: TagSeedKey.self, value: seed)
+                FloatingTagView(hashtag: hashtag, seed: seed, onTap: { onCopy(hashtag) })
+                    .layoutValue(key: TagSeedKey.self, value: seed)
             }
         }
         .padding(Constants.wellPadding)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius))
     }
-
-    /// The hashtags arrive most used first.
-    var topPostCount: Int {
-        hashtags.first?.postCount ?? 0
-    }
 }
 
 #Preview {
     TopHashtagsView(
-        hashtags: [("#travel", 10), ("#wanderlust", 6), ("#explore", 5), ("#adventure", 3), ("#nature", 3)]
-            .map { RankedHashtag(name: $0.0, postCount: $0.1) },
-        postsSummary: "10 posts",
-        postCountText: { "\($0) posts" },
+        hashtags: [("#travel", 10, TagProminence.high), ("#wanderlust", 6, .medium), ("#nature", 3, .low)]
+            .map { CloudHashtag(name: $0.0, postCount: $0.1, prominence: $0.2, accessibilityLabel: $0.0) },
+        analyzedPostsText: "10 posts",
         onCopy: { _ in })
     .padding(.vertical)
     .background(Color.bgFillColor)
