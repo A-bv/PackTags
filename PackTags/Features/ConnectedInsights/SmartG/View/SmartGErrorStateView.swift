@@ -11,16 +11,14 @@ struct SmartGErrorStateView: View {
         static let illustrationShadow: CGFloat = 0.8
     }
 
-    /// The illustration, with an SF Symbol fallback so a missing asset degrades
-    /// to a sensible icon instead of crashing.
-    private static let illustration = UIImage(named: "SearchingIllustration")
+    private static let illustrationOrSearchSymbol = UIImage(named: "SearchingIllustration")
         ?? UIImage(systemName: "magnifyingglass")
         ?? UIImage()
 
     var body: some View {
 
         VStack(spacing: Constants.interPadding) {
-            Image(uiImage: Self.illustration)
+            Image(uiImage: Self.illustrationOrSearchSymbol)
                 .resizable()
                 .scaledToFit()
                 .frame(

@@ -13,6 +13,7 @@ struct InteractionBarView: View {
         static let textFieldIconSpacing: CGFloat = 8
         static let textFieldHorizontalPadding: CGFloat = 14
         static let textFieldVerticalPadding: CGFloat = 12
+        static let largestTextSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
     }
 
     private enum Strings {
@@ -32,9 +33,7 @@ struct InteractionBarView: View {
             savedHashtagsButton
         }
         .padding(.horizontal)
-        // The search field + icon buttons are a single-line control row; cap the text size so
-        // the "Enter a hashtag" placeholder stays readable instead of clipping at larger sizes.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)
     }
 }
 
@@ -104,10 +103,7 @@ private extension InteractionBarView {
     func search() {
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         showKeyBoard = false
-        // Fire-and-forget is safe here: the view model tags each search with a generation
-        // and drops superseded results, so an overlapping or post-dismissal completion
-        // can't corrupt state. Persisting the searched hashtag is the view model's job.
-        Task { _ = await smartGViewModel.submitSearch() }
+        Task { await smartGViewModel.submitSearch() }
     }
 }
 

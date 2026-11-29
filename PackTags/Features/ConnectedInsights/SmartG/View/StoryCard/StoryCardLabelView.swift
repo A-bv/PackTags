@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The counts over a post card; a missing count has no label.
 struct StoryCardLabelView: View {
     let comments: String?
     let likes: String?

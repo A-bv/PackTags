@@ -28,8 +28,8 @@ struct SmartGView: View {
                     Spacer()
                     if smartGViewModel.loading {
                         LoadingView(loading: .constant(true)).opacity(0.8)
-                    } else if smartGViewModel.isErrorState {
-                        failureRetryView
+                    } else if smartGViewModel.couldNotReachInstagram {
+                        connectionFailureRetryView
                     } else if smartGViewModel.hasNoResults {
                         SmartGErrorStateView()
                     } else {
@@ -60,10 +60,7 @@ struct SmartGView: View {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    /// Shown when a search throws (network / server / timeout): a clear message plus a
-    /// retry that replays the last search — distinct from `SmartGErrorStateView`, which
-    /// handles a successful search that simply found nothing.
-    private var failureRetryView: some View {
+    private var connectionFailureRetryView: some View {
         VStack(spacing: 16) {
             Text(Strings.loadError)
                 .multilineTextAlignment(.center)

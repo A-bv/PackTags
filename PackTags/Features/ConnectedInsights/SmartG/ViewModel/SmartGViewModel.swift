@@ -4,6 +4,11 @@ import InstagramGraph
 @MainActor
 @Observable
 final class SmartGViewModel {
+    enum SearchSubmission {
+        case started
+        case ignored
+    }
+
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
     @ObservationIgnored private let hashtagRepository: any HashtagRepositoryProtocol
     @ObservationIgnored private let clipboard: any ClipboardProtocol
@@ -22,23 +27,20 @@ final class SmartGViewModel {
 
     private(set) var topHashtags: [RankedHashtag] = []
     private(set) var postCards: [HashtagPostCard] = []
-    /// How many posts of the searched hashtag the ranking was built from.
     private(set) var analyzedPostCount = 0
 
     var loading = true
-    /// A search threw (network / server / timeout) — distinct from one that found nothing.
-    var isErrorState = false
+    var couldNotReachInstagram = false
     var hashtagEntry = ""
 
     private(set) var hasSearched = false
 
-    /// A search completed with nothing to show: likely a mistyped hashtag, not a failure.
-    var hasNoResults: Bool { hasSearched && !isErrorState && topHashtags.isEmpty && postCards.isEmpty }
+    var hasNoResults: Bool {
+        hasSearched && !couldNotReachInstagram && topHashtags.isEmpty && postCards.isEmpty
+    }
 
     private var searchedHashtag = ""
     private var lastSearchedHashtag = Strings.defaultHashtag
-    /// Bumped per search, so a slow earlier search can tell it's been superseded and not
-    /// overwrite a newer one.
     private var searchGeneration = 0
 
     init(
@@ -57,19 +59,16 @@ final class SmartGViewModel {
         await runSearch(hashtag: Strings.defaultHashtag)
     }
 
-    /// Returns false when the entry is blank, or unchanged with its results already
-    /// showing. A new entry is recorded to the saved-hashtags store as typed (spaces
-    /// around it removed), whatever the search outcome, so the weekly quota tracking
-    /// matches what the user searched.
-    func submitSearch() async -> Bool {
-        let typedEntry = hashtagEntry.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hashtag = typedEntry.filter { $0 != "#" }
-        guard !hashtag.isEmpty, hashtag != searchedHashtag else { return false }
+    @discardableResult
+    func submitSearch() async -> SearchSubmission {
+        let entryAsTyped = hashtagEntry.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hashtag = entryAsTyped.filter { $0 != "#" }
+        guard !hashtag.isEmpty, hashtag != searchedHashtag else { return .ignored }
 
         searchedHashtag = hashtag
-        hashtagRepository.recordSearch(typedEntry)
+        hashtagRepository.recordSearch(entryAsTyped)
         await runSearch(hashtag: hashtag)
-        return true
+        return .started
     }
 
     func retry() async {
@@ -117,57 +116,42 @@ extension SmartGViewModel {
     }
 }
 
+// MARK: - Searching
+
 extension SmartGViewModel {
     private func runSearch(hashtag: String) async {
         searchGeneration += 1
         let generation = searchGeneration
         lastSearchedHashtag = hashtag
         loading = true
-        isErrorState = false
+        couldNotReachInstagram = false
 
         do {
             try await withThrowingTimeout(seconds: searchTimeout) { [self] in
-                try await loadPosts(hashtag: hashtag, generation: generation)
+                try await loadPostsOnMainActor(hashtag: hashtag, generation: generation)
             }
         } catch is CancellationError {
-            return // screen dismissed — leave state untouched
+            return
         } catch {
-            guard generation == searchGeneration else { return }
+            guard isLatestSearch(generation) else { return }
             AppLogger.insights.error("Hashtag search failed: \(error.localizedDescription, privacy: .private)")
-            hasSearched = true
-            // Couldn't reach Instagram → offer retry; any other failure → treat as "no results".
-            if Self.isConnectivityFailure(error) {
-                isErrorState = true
-            } else {
-                resetResults()
-            }
+            showFailure(error)
         }
-        guard generation == searchGeneration else { return }
+        guard isLatestSearch(generation) else { return }
         loading = false
     }
 
-    private static func isConnectivityFailure(_ error: Error) -> Bool {
-        if error is TimedOutError { return true }
-        if case InstagramGraphServiceError.networkError = error { return true }
-        return false
+    private func isLatestSearch(_ generation: Int) -> Bool {
+        generation == searchGeneration
     }
 
-    private func resetResults() {
-        topHashtags = []
-        postCards = []
-        analyzedPostCount = 0
-    }
-
-    /// A separate `@MainActor` method, not inlined in the task-group child, so the
-    /// non-Sendable `[InstagramPost]` stays out of the child's region analysis — inlining a
-    /// non-Sendable collection there trips the region-based isolation checker.
-    private func loadPosts(hashtag: String, generation: Int) async throws {
+    private func loadPostsOnMainActor(hashtag: String, generation: Int) async throws {
         let interval = AppLogger.signposter.beginInterval("HashtagSearch")
         defer { AppLogger.signposter.endInterval("HashtagSearch", interval) }
 
         let posts = try await gateway.searchHashtag(searchedHashtag: hashtag)
         try Task.checkCancellation()
-        guard generation == searchGeneration else { return } // superseded — drop stale results
+        guard isLatestSearch(generation) else { return }
         apply(posts)
         hasSearched = true
     }
@@ -176,5 +160,30 @@ extension SmartGViewModel {
         topHashtags = HashtagRanking.rank(captions: posts.map(\.caption), limit: Constants.topHashtagsLimit)
         postCards = HashtagPostCard.cards(from: posts)
         analyzedPostCount = posts.count
+    }
+
+    private func showFailure(_ error: Error) {
+        hasSearched = true
+        if Self.isConnectivityFailure(error) {
+            showConnectionFailure()
+        } else {
+            showNoResults()
+        }
+    }
+
+    private func showConnectionFailure() {
+        couldNotReachInstagram = true
+    }
+
+    private func showNoResults() {
+        topHashtags = []
+        postCards = []
+        analyzedPostCount = 0
+    }
+
+    private static func isConnectivityFailure(_ error: Error) -> Bool {
+        if error is TimedOutError { return true }
+        if case InstagramGraphServiceError.networkError = error { return true }
+        return false
     }
 }

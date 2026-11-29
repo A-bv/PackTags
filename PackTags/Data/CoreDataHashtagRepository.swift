@@ -1,6 +1,5 @@
 import CoreData
 
-/// Core Data implementation over the dedicated SmartTags store.
 final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
     private let context: NSManagedObjectContext
     private let now: () -> Date
@@ -14,10 +13,10 @@ final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
         let searchDate = now()
         let stored = fetchAll()
 
-        if let existing = stored.first(where: { $0.title == hashtag }) {
-            context.delete(existing)
+        if let earlierSearch = stored.first(where: { $0.title == hashtag }) {
+            context.delete(earlierSearch)
         }
-        pruneExpired(in: stored, now: searchDate)
+        deleteHashtagsOutsideTheWindow(in: stored, now: searchDate)
 
         let entry = HashtagEntity(context: context)
         entry.id = UUID()
@@ -27,11 +26,7 @@ final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
         do {
             try context.save()
         } catch {
-            // Revert the failed insert/deletes so they don't linger as dirty state and
-            // poison the next save. The SmartTags context is used only by this flow.
-            context.rollback()
-            AppLogger.persistence.error(
-                "Saving a searched hashtag failed: \(error.localizedDescription, privacy: .public)")
+            discardUnsavedChanges(afterSaveError: error)
         }
     }
 
@@ -42,11 +37,17 @@ final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
         }
     }
 
-    private func pruneExpired(in stored: [HashtagEntity], now: Date) {
-        let cutoff = SavedHashtagWindow.cutoff(now: now)
-        for hashtag in stored where (hashtag.addDate ?? now) <= cutoff {
+    private func deleteHashtagsOutsideTheWindow(in stored: [HashtagEntity], now: Date) {
+        let windowStart = SavedHashtagWindow.windowStart(now: now)
+        for hashtag in stored where (hashtag.addDate ?? now) <= windowStart {
             context.delete(hashtag)
         }
+    }
+
+    private func discardUnsavedChanges(afterSaveError error: Error) {
+        context.rollback()
+        AppLogger.persistence.error(
+            "Saving a searched hashtag failed: \(error.localizedDescription, privacy: .public)")
     }
 
     private func fetchAll() -> [HashtagEntity] {

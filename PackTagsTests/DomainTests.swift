@@ -47,8 +47,8 @@ import Foundation
         #expect(daysLeft(after: 8 * day) == 0)
     }
 
-    @Test func cutoff_isSevenDaysBeforeNow() {
-        #expect(SavedHashtagWindow.cutoff(now: searched + 7 * day, calendar: utc) == searched)
+    @Test func windowStart_isSevenDaysBeforeNow() {
+        #expect(SavedHashtagWindow.windowStart(now: searched + 7 * day, calendar: utc) == searched)
     }
 }
 

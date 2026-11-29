@@ -1,7 +1,6 @@
 import SwiftUI
 import NeumorphicSwiftUI
 
-/// The raised round close button of the connected-insights screens.
 struct CircleCloseButton: View {
     private enum Constants {
         static let diameter: CGFloat = 40

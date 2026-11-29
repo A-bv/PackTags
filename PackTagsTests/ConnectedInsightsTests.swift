@@ -268,50 +268,51 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(clipboard.string == "#sea")
     }
 
-    @Test func loadDefaultFeed_flagsConnectionError_whenOffline() async {
+    @Test func loadDefaultFeed_showsTheConnectionFailure_whenOffline() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.networkError(URLError(.notConnectedToInternet))),
             hashtagRepository: SpyHashtagRepository())
 
         await sut.loadDefaultFeed()
 
-        #expect(sut.isErrorState)   // couldn't reach Instagram → "check your connection" + retry
+        #expect(sut.couldNotReachInstagram)
         #expect(!sut.hasNoResults)
         #expect(!sut.loading)
     }
 
-    @Test func search_whenServerRejectsHashtag_showsNoResultsNotConnectionError() async {
+    @Test func search_whenServerRejectsHashtag_showsNoResultsNotConnectionFailure() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: "")),
             hashtagRepository: SpyHashtagRepository())
 
         await sut.loadDefaultFeed()
 
-        #expect(!sut.isErrorState)  // reached Instagram, hashtag unresolved → "check your entry"
+        #expect(!sut.couldNotReachInstagram)
         #expect(sut.hasNoResults)
         #expect(!sut.loading)
     }
 
-    @Test func submitSearch_runsOncePerDistinctEntry() async {
+    @Test func submitSearch_startsOncePerDistinctHashtag() async {
         let sut = SmartGViewModel(
             gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository())
+        let sameHashtagWithoutHashSign = "sea"
 
         sut.hashtagEntry = "#sea"
-        #expect(await sut.submitSearch())
-        #expect(await !sut.submitSearch()) // unchanged entry
+        #expect(await sut.submitSearch() == .started)
+        #expect(await sut.submitSearch() == .ignored)
 
-        sut.hashtagEntry = "sea" // identical once the # is stripped
-        #expect(await !sut.submitSearch())
+        sut.hashtagEntry = sameHashtagWithoutHashSign
+        #expect(await sut.submitSearch() == .ignored)
     }
 
-    @Test func submitSearch_persistsANewEntryAsTyped_exactlyOnce() async {
+    @Test func submitSearch_recordsANewEntryAsTyped_exactlyOnce() async {
         let store = SpyHashtagRepository()
         let sut = SmartGViewModel(
             gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store)
 
         sut.hashtagEntry = "#sea"
-        _ = await sut.submitSearch()
-        _ = await sut.submitSearch() // unchanged entry is not re-recorded
+        await sut.submitSearch()
+        await sut.submitSearch()
 
         #expect(store.recorded == ["#sea"])
     }
@@ -322,7 +323,7 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         let sut = SmartGViewModel(gateway: gateway, hashtagRepository: store)
 
         sut.hashtagEntry = "  #sea \n"
-        #expect(await sut.submitSearch())
+        #expect(await sut.submitSearch() == .started)
 
         #expect(gateway.requested == ["sea"])
         #expect(store.recorded == ["#sea"])
@@ -332,10 +333,10 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         let store = SpyHashtagRepository()
         let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store)
         sut.hashtagEntry = "#sea"
-        _ = await sut.submitSearch()
+        await sut.submitSearch()
 
         sut.hashtagEntry = "  # "
-        #expect(await !sut.submitSearch())
+        #expect(await sut.submitSearch() == .ignored)
         #expect(store.recorded == ["#sea"])
     }
 
@@ -343,35 +344,33 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         let gateway = DelayedRecordingGateway(slowHashtag: "slow")
         let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), searchTimeout: 5)
 
-        // Start a slow search and let it reach the gateway before the next one begins.
         sut.hashtagEntry = "slow"
-        async let slowSearch: Bool = sut.submitSearch()
-        while gateway.requested.isEmpty { await Task.yield() }
+        async let slowSearch = sut.submitSearch()
+        await waitUntilTheGatewayReceivesARequest(gateway)
 
-        // A newer, fast search overtakes while the slow one is still in flight.
         sut.hashtagEntry = "fast"
-        _ = await sut.submitSearch()
+        await sut.submitSearch()
         #expect(sut.topHashtags.map(\.name) == ["#fast"])
 
-        // The slow search finishes last but must not overwrite the newer results.
         _ = await slowSearch
         #expect(sut.topHashtags.map(\.name) == ["#fast"])
         #expect(!sut.loading)
-        // Each request kept its own hashtag rather than reusing a shared mutable value.
         #expect(gateway.requested.contains("slow"))
         #expect(gateway.requested.contains("fast"))
     }
 
-    @Test func emptyResult_showsNoResults_notFailure() async {
-        // A successful-but-empty search (e.g. a hashtag that doesn't exist) is "no results"
-        // — the view shows "check your entry", NOT the network failure + retry state.
+    @Test func emptyResult_showsNoResults_notTheConnectionFailure() async {
         let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository())
 
         await sut.loadDefaultFeed()
 
         #expect(!sut.loading)
-        #expect(!sut.isErrorState)
+        #expect(!sut.couldNotReachInstagram)
         #expect(sut.hasNoResults)
+    }
+
+    private func waitUntilTheGatewayReceivesARequest(_ gateway: DelayedRecordingGateway) async {
+        while gateway.requested.isEmpty { await Task.yield() }
     }
 }
 
@@ -521,7 +520,6 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
     }
 }
 
-/// Returns the posts it's seeded with, so a search can be exercised without networking.
 private struct StubHashtagGateway: ConnectedInsightsGatewayProtocol, @unchecked Sendable {
     let posts: [InstagramPost]
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
@@ -533,13 +531,10 @@ private struct StubHashtagGateway: ConnectedInsightsGatewayProtocol, @unchecked 
     }
 }
 
-/// Keeps the copied text in memory instead of the system pasteboard.
 private final class FakeClipboard: ClipboardProtocol {
     var string: String?
 }
 
-/// Records saved hashtags so tests can assert the view model persists each new search.
-/// Plain (non-Sendable) class: created and used only on the main actor by the tests.
 private final class SpyHashtagRepository: HashtagRepositoryProtocol {
     private(set) var recorded: [String] = []
     var saved: [SavedHashtag] = []
@@ -547,8 +542,6 @@ private final class SpyHashtagRepository: HashtagRepositoryProtocol {
     func savedHashtags() -> [SavedHashtag] { saved }
 }
 
-/// Records every hashtag requested and delays the configured `slowHashtag`, so a test can
-/// keep one search in flight while a newer one overtakes it.
 private final class DelayedRecordingGateway: ConnectedInsightsGatewayProtocol, @unchecked Sendable {
     private let requestedLog = OSAllocatedUnfairLock(initialState: [String]())
     private let slowHashtag: String
@@ -575,8 +568,6 @@ private final class DelayedRecordingGateway: ConnectedInsightsGatewayProtocol, @
     }
 }
 
-/// Always returns an empty result — simulates a hashtag with no matches (post-3.0.3 the
-/// InstagramGraph gateway reports "not found" as `[]` rather than throwing).
 private struct EmptyHashtagGateway: ConnectedInsightsGatewayProtocol {
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
     func setup(facebookToken: String) async throws {}
@@ -587,8 +578,6 @@ private struct EmptyHashtagGateway: ConnectedInsightsGatewayProtocol {
     }
 }
 
-/// Throws a fixed error from `searchHashtag` — used to verify how the view model classifies
-/// connectivity failures vs other (server / unresolved-hashtag) failures.
 private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
     let error: Error
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
