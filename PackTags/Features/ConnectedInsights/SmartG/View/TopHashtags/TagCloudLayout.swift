@@ -5,8 +5,8 @@ struct TagSeed: Hashable {
         case horizontalShare
         case verticalOffset
         case trailingShare
-        case driftDuration
-        case driftStartDelay
+        case driftDirection
+        case driftSpeed
     }
 
     private static let bitsPerChannel = 10
@@ -53,12 +53,12 @@ struct TagCloudLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = sizes(of: subviews)
         let width = proposal.width ?? sizes.reduce(0) { $0 + $1.width }
-        let height = frames(sizes: sizes, seeds: seeds(of: subviews), width: width).map(\.maxY).max() ?? 0
+        let height = restingFrames(sizes: sizes, seeds: seeds(of: subviews), width: width).map(\.maxY).max() ?? 0
         return CGSize(width: width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let frames = frames(sizes: sizes(of: subviews), seeds: seeds(of: subviews), width: bounds.width)
+        let frames = restingFrames(sizes: sizes(of: subviews), seeds: seeds(of: subviews), width: bounds.width)
         for (index, frame) in frames.enumerated() {
             subviews[index].place(
                 at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
@@ -66,7 +66,7 @@ struct TagCloudLayout: Layout {
         }
     }
 
-    private func frames(sizes: [CGSize], seeds: [TagSeed], width: CGFloat) -> [CGRect] {
+    func restingFrames(sizes: [CGSize], seeds: [TagSeed], width: CGFloat) -> [CGRect] {
         Self.frames(
             for: sizes, seeds: seeds, width: width, spacing: spacing, rowSpacing: rowSpacing,
             maxRowWidthShare: maxRowWidthShare, maxVerticalOffset: maxVerticalOffset)

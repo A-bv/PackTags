@@ -496,6 +496,109 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
     }
 }
 
+// MARK: - TagBounceSimulation
+
+@Suite struct TagBounceSimulationTests {
+    private let bounds = CGSize(width: 100, height: 100)
+    private let step = TagBounceSimulation.longestStep
+
+    private func body(x: CGFloat, y: CGFloat = 40, width: CGFloat = 20, dx: CGFloat, dy: CGFloat = 0) -> TagBounceSimulation.Body {
+        TagBounceSimulation.Body(frame: CGRect(x: x, y: y, width: width, height: 20), velocity: CGVector(dx: dx, dy: dy))
+    }
+
+    private func overlapArea(_ first: CGRect, _ second: CGRect) -> CGFloat {
+        let overlap = first.intersection(second)
+        return overlap.isNull ? 0 : overlap.width * overlap.height
+    }
+
+    @Test func aTagReachingTheRightEdge_bouncesBack() {
+        var simulation = TagBounceSimulation(bodies: [body(x: 75, dx: 300)], bounds: bounds)
+
+        simulation.advance(by: step)
+
+        #expect(simulation.bodies[0].frame.maxX == 100)
+        #expect(simulation.bodies[0].velocity.dx < 0)
+    }
+
+    @Test func aTagReachingTheTopEdge_bouncesBack() {
+        var simulation = TagBounceSimulation(bodies: [body(x: 40, y: 1, dx: 0, dy: -60)], bounds: bounds)
+
+        simulation.advance(by: step)
+
+        #expect(simulation.bodies[0].frame.minY == 0)
+        #expect(simulation.bodies[0].velocity.dy > 0)
+    }
+
+    @Test func twoTagsMeetingHeadOn_keepTheirGapAndExchangeVelocities() {
+        var simulation = TagBounceSimulation(bodies: [body(x: 0, dx: 30), body(x: 27, dx: -30)], bounds: bounds)
+
+        simulation.advance(by: step)
+
+        let gap = simulation.bodies[1].frame.minX - simulation.bodies[0].frame.maxX
+        #expect(abs(gap - TagBounceSimulation.minimumGap) < 0.000_1)
+        #expect(overlapArea(simulation.bodies[0].frame, simulation.bodies[1].frame) == 0)
+        #expect(simulation.bodies[0].velocity.dx == -30)
+        #expect(simulation.bodies[1].velocity.dx == 30)
+    }
+
+    @Test func aLongPause_isCappedToOneStep_soTagsCannotJumpOutOfTheWell() {
+        var simulation = TagBounceSimulation(bodies: [body(x: 40, dx: 100)], bounds: bounds)
+
+        simulation.advance(by: 10)
+
+        #expect(abs(simulation.bodies[0].frame.minX - (40 + 100 * step)) < 0.000_1)
+    }
+
+    @Test func tagsStayInsideTheWell_overALongRun() {
+        let frames = (0..<6).map { CGRect(x: CGFloat($0 % 3) * 32, y: CGFloat($0 / 3) * 40, width: 30, height: 20) }
+        let seeds = ["#a", "#b", "#c", "#d", "#e", "#f"].map(TagSeed.init(hashtag:))
+        var simulation = TagBounceSimulation(restingFrames: frames, seeds: seeds, bounds: bounds)
+
+        for _ in 0..<2_000 {
+            simulation.advance(by: step)
+            for body in simulation.bodies {
+                #expect(body.frame.minX >= 0 && body.frame.maxX <= bounds.width)
+                #expect(body.frame.minY >= 0 && body.frame.maxY <= bounds.height)
+            }
+        }
+    }
+
+    @Test func velocity_comesFromTheSeed_withinTheSpeedRange() {
+        for hashtag in ["#travel", "#wanderlust", "#explore", "#nature"] {
+            let velocity = TagBounceSimulation.velocity(for: TagSeed(hashtag: hashtag))
+            let speed = (velocity.dx * velocity.dx + velocity.dy * velocity.dy).squareRoot()
+
+            #expect(velocity == TagBounceSimulation.velocity(for: TagSeed(hashtag: hashtag)))
+            #expect(speed >= TagBounceSimulation.slowestSpeed - 0.001)
+            #expect(speed <= TagBounceSimulation.fastestSpeed + 0.001)
+        }
+    }
+}
+
+// MARK: - TagCloudMotion
+
+@Suite struct TagCloudMotionTests {
+    private let restingFrames = ["#sea": CGRect(x: 10, y: 10, width: 30, height: 20)]
+    private let bounds = CGSize(width: 200, height: 120)
+    private let start = Date(timeIntervalSince1970: 1_000)
+
+    @Test func offsets_startAtZero_thenMoveAsTimePasses() {
+        let motion = TagCloudMotion()
+
+        let first = motion.offsets(at: start, restingFrames: restingFrames, bounds: bounds)
+        let later = motion.offsets(at: start + 1.0 / 60, restingFrames: restingFrames, bounds: bounds)
+
+        #expect(first["#sea"] == .zero)
+        #expect(later["#sea"] != .zero)
+    }
+
+    @Test func offsets_areEmpty_beforeTheCloudHasASize() {
+        let motion = TagCloudMotion()
+
+        #expect(motion.offsets(at: start, restingFrames: restingFrames, bounds: .zero).isEmpty)
+    }
+}
+
 // MARK: - TagProminence
 
 @Suite struct TagProminenceTests {
