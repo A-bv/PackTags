@@ -34,8 +34,6 @@ final class AnalyticsViewModel {
         static let belowAverage = "below your average".localized()
         static let inLineWithAverage = "in line with your average".localized()
         static let yourAverage = "your average".localized()
-        // The metric definitions use the English sentence as the localization key,
-        // so their lines can't wrap.
         // swiftlint:disable line_length
         static let engagementDefinition = "Engagement = Likes + Comments\n\nEngagement is a metric used to determine the number of interactions your content receives.".localized()
         static let reachDefinition = "Reach is the total number of people (single accounts) who saw your content.".localized()
@@ -47,9 +45,7 @@ final class AnalyticsViewModel {
     }
 
     private enum Constants {
-        /// Caps a stalled request (e.g. connectivity lost mid-load) so the screen falls
-        /// back to the error + retry state instead of spinning indefinitely.
-        static let loadTimeout: Double = 15
+        static let stalledLoadTimeout: Double = 15
     }
 
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
@@ -62,8 +58,6 @@ final class AnalyticsViewModel {
     // MARK: - Live data
     var transformedProfile: TransformedProfileModel?
     var profile: Profile?
-    /// True when the last `load()` threw; the view shows an error + retry instead of
-    /// spinning forever.
     var loadFailed = false
 
     var overviewSectionData = [
@@ -81,7 +75,7 @@ final class AnalyticsViewModel {
     var barChartData: [BarChartPostModel] = [BarChartPostModel(id: 0, post: "", rate: 0, rateText: "", barHeight: 0)]
 
     // MARK: - Init
-    init(gateway: any ConnectedInsightsGatewayProtocol, loadTimeout: Double = Constants.loadTimeout) {
+    init(gateway: any ConnectedInsightsGatewayProtocol, loadTimeout: Double = Constants.stalledLoadTimeout) {
         self.gateway = gateway
         self.loadTimeout = loadTimeout
     }
@@ -162,27 +156,28 @@ extension AnalyticsViewModel {
         selectedPostId = id
     }
 
-    /// Returns `true` when the metric actually changed, so the caller only
-    /// reacts (e.g. haptics) on a real switch.
+    enum SelectionOutcome {
+        case changed
+        case alreadySelected
+    }
+
     @discardableResult
-    func selectMetric(_ metric: AnalyticsMetric) -> Bool {
-        guard self.metric != metric else { return false }
+    func selectMetric(_ metric: AnalyticsMetric) -> SelectionOutcome {
+        guard self.metric != metric else { return .alreadySelected }
         self.metric = metric
         refreshFromCurrentProfile()
-        return true
+        return .changed
     }
 
-    /// Returns `true` when the raw/rate mode actually changed.
     @discardableResult
-    func showValues(_ values: Bool) -> Bool {
-        guard rawInsights != values else { return false }
+    func showValues(_ values: Bool) -> SelectionOutcome {
+        guard rawInsights != values else { return .alreadySelected }
         rawInsights = values
         refreshFromCurrentProfile()
-        return true
+        return .changed
     }
 
-    /// Resets the raw/rate toggle so the screen reopens on raw values.
-    func reset() {
+    func resetToRawValues() {
         rawInsights = true
     }
 }
@@ -231,8 +226,6 @@ extension AnalyticsViewModel {
         }
     }
 
-    /// The centred message to show in place of the charts, or `nil` when there
-    /// is data to render.
     var emptyStateMessage: String? {
         guard transformedProfile?.rates == Optional([]) else { return nil }
         return transformedProfile?.username != nil ? Strings.noMedia : Strings.dataUnavailable
@@ -276,8 +269,6 @@ extension AnalyticsViewModel {
 // MARK: - Data loading & transformation
 
 extension AnalyticsViewModel {
-    /// Re-runs the transformation after the mode or raw/rate toggle changes,
-    /// using the profile already in memory — no network round trip.
     func refreshFromCurrentProfile() {
         guard let profile else { return }
         load(profile: profile)
@@ -288,19 +279,17 @@ extension AnalyticsViewModel {
 
         do {
             try await withThrowingTimeout(seconds: loadTimeout) { [self] in
-                try await fetchProfile()
+                try await fetchProfileOnMainActor()
             }
         } catch is CancellationError {
-            // Parent cancelled (the screen was dismissed) — leave state untouched.
+            return
         } catch {
             AppLogger.insights.error("Failed to load analytics profile: \(error.localizedDescription, privacy: .private)")
             loadFailed = true
         }
     }
 
-    /// Fetches the profile (the request child, `@MainActor` so the non-Sendable `Profile`
-    /// never crosses an isolation boundary) and applies it.
-    private func fetchProfile() async throws {
+    private func fetchProfileOnMainActor() async throws {
         let interval = AppLogger.signposter.beginInterval("AnalyticsLoad")
         defer { AppLogger.signposter.endInterval("AnalyticsLoad", interval) }
 

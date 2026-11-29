@@ -5,8 +5,6 @@ struct AnalyticsOverviewModel: Identifiable {
     var systemImageName: String
 }
 
-/// Display-ready overview cell, with the label and subtitle already resolved
-/// by the view model (single-post vs. multi-post), so the grid only renders.
 struct AnalyticsOverviewItem: Identifiable {
     let id: Int
     let label: String

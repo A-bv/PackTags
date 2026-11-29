@@ -2,6 +2,12 @@ import Foundation
 import InstagramGraph
 
 enum ProfileDataTransformer {
+    private enum InsightName {
+        static let reach = "reach"
+        static let views = "views"
+        static let totalInteractions = "total_interactions"
+    }
+
     static func transform(
         response: Profile,
         metric: AnalyticsMetric = .engagement,
@@ -25,7 +31,7 @@ enum ProfileDataTransformer {
             maxRate.append(rates.max() ?? 0)
         }
 
-        let index = metric.rawValue
+        let rateArrayIndexForMetric = metric.rawValue
 
         return TransformedProfileModel(
             username: response.username,
@@ -36,10 +42,10 @@ enum ProfileDataTransformer {
             averageComments: averageComments,
             likesPerPost: metrics.likeArray,
             commentsPerPost: metrics.commentArray,
-            rates: engagementRates[index],
+            rates: engagementRates[rateArrayIndexForMetric],
             postTimes: metrics.times,
-            averageRate: averageRate[index],
-            maxRate: maxRate[index],
+            averageRate: averageRate[rateArrayIndexForMetric],
+            maxRate: maxRate[rateArrayIndexForMetric],
             captions: metrics.captions)
     }
 
@@ -76,18 +82,14 @@ extension ProfileDataTransformer {
             commentArray.append(mediaData?.commentsCount ?? 0)
             captions.append(mediaData?.caption ?? "")
 
-            // Look metrics up by name, not array position: the Graph response
-            // may reorder or omit metrics. "views" is Meta's replacement for the
-            // deprecated "impressions" metric. All three must be present to keep
-            // the parallel arrays aligned.
-            let metrics = mediaData?.insights?.data ?? []
-            func metricValue(_ name: String) -> CGFloat? {
-                metrics.first { $0.name == name }.map { CGFloat($0.values.first?.value ?? 0) }
+            let insights = mediaData?.insights?.data ?? []
+            func insightValue(named name: String) -> CGFloat? {
+                insights.first { $0.name == name }.map { CGFloat($0.values.first?.value ?? 0) }
             }
 
-            if let reach = metricValue("reach"),
-               let views = metricValue("views"),
-               let interactions = metricValue("total_interactions") {
+            if let reach = insightValue(named: InsightName.reach),
+               let views = insightValue(named: InsightName.views),
+               let interactions = insightValue(named: InsightName.totalInteractions) {
                 reachArray.append(reach)
                 viewsArray.append(views)
                 sumLikesCommentsArray.append(interactions)
@@ -100,8 +102,8 @@ extension ProfileDataTransformer {
 
         let engagementRateFollowers = getEngagementByFollowerRates(
             engagementArray: sumLikesCommentsArray, followersCount: profileResponse.followersCount)
-        let engagementRateViews = rates(engagement: sumLikesCommentsArray, dividedBy: viewsArray)
-        let engagementRateReach = rates(engagement: sumLikesCommentsArray, dividedBy: reachArray)
+        let engagementRateViews = percentagesOrZero(of: sumLikesCommentsArray, per: viewsArray)
+        let engagementRateReach = percentagesOrZero(of: sumLikesCommentsArray, per: reachArray)
 
         return SubTransformedProfileModel(
             likeArray: likeArray,
@@ -120,8 +122,7 @@ extension ProfileDataTransformer {
         return engagementArray.map { $0 * 100.0 / CGFloat(followersCount) }
     }
 
-    /// Per-post engagement percentage; 0 where the denominator is 0.
-    private static func rates(engagement: [CGFloat], dividedBy denominators: [CGFloat]) -> [CGFloat] {
+    private static func percentagesOrZero(of engagement: [CGFloat], per denominators: [CGFloat]) -> [CGFloat] {
         denominators.indices.map {
             denominators[$0] == 0 ? 0 : engagement[$0] * 100 / denominators[$0]
         }

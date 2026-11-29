@@ -1,8 +1,6 @@
 import SwiftUI
 import NeumorphicSwiftUI
 
-/// The two-column overview grid. Each item arrives display-ready from the view
-/// model, so the grid only lays out and styles.
 struct OverviewGridView: View {
     let items: [AnalyticsOverviewItem]
 

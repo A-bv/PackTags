@@ -7,8 +7,6 @@ import InstagramGraph
 
 // MARK: - Fixtures
 
-/// Builds a Graph-API-shaped profile JSON; the package models are
-/// Decodable-only, so tests construct them the way production does.
 private func makeProfile(
     followers: Int? = nil,
     // swiftlint:disable:next large_tuple - named per-post metrics, readable at call sites
@@ -118,7 +116,7 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         let model = try #require(ProfileDataTransformer.transform(
             response: profile, metric: .engagement, rawInsights: false))
 
-        #expect(model.rates == [5, 15]) // engagement * 100 / followers
+        #expect(model.rates == [5, 15])
     }
 
     @Test func transform_zeroDenominators_produceZeroRatesInsteadOfNaN() throws {
@@ -841,8 +839,6 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 @MainActor
 @Suite struct AnalyticsViewModelTests {
 
-    /// Returns whatever profile it's seeded with, so the VM's transform/fill pipeline
-    /// can be exercised without networking.
     private final class StubGateway: ConnectedInsightsGatewayProtocol {
         let profile: Profile
         init(profile: Profile) { self.profile = profile }
@@ -853,7 +849,6 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile { profile }
     }
 
-    /// Sleeps before returning, so timeout and cancellation can be exercised.
     private final class DelayedGateway: ConnectedInsightsGatewayProtocol {
         let profile: Profile
         let delay: Duration
@@ -891,7 +886,6 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         task.cancel()
         await task.value
 
-        // Parent cancellation propagated: no late mutation, no false error.
         #expect(sut.profile == nil)
         #expect(sut.loadFailed == false)
     }
@@ -931,7 +925,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
         #expect(sut.transformedProfile == nil)
         #expect(sut.overviewSectionData[0].value == "0")
-        #expect(sut.barChartData.count == 1)   // the seeded placeholder bar
+        #expect(sut.barChartData.count == 1)
     }
 
     @Test func refreshFromCurrentProfile_withoutLoad_isNoOp() throws {
@@ -962,9 +956,9 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         #expect(sut.selectedPostId == 0)
-        #expect(sut.selectedRate == 12) // rates[0]
+        #expect(sut.selectedRate == 12)
         sut.selectPost(id: 1)
-        #expect(sut.selectedRate == 24) // rates[1]
+        #expect(sut.selectedRate == 24)
     }
 
     @Test func gaugeComparison_comparesSelectedRateToAverage() async throws {
@@ -973,11 +967,10 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
         #expect(sut.averageRate == 18)
         #expect(sut.maxRate == 24)
-        // latest 12 vs average 18 -> 33% below
         #expect(sut.gaugeComparison.direction == .below)
         #expect(sut.gaugeComparison.magnitudePercent == 33)
 
-        sut.selectPost(id: 1) // 24 vs 18 -> 33% above
+        sut.selectPost(id: 1)
         #expect(sut.gaugeComparison.direction == .above)
         #expect(sut.gaugeComparison.magnitudePercent == 33)
     }
@@ -987,8 +980,8 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         let latest = sut.selectedPostCaption
-        #expect(latest.contains(10.formatted()))  // likes of post 0
-        #expect(latest.contains(2.formatted()))   // comments of post 0
+        #expect(latest.contains(10.formatted()))
+        #expect(latest.contains(2.formatted()))
 
         sut.selectPost(id: 1)
         let selected = sut.selectedPostCaption
@@ -1018,7 +1011,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
     }
 
     @Test func profileSubtitle_showsHandleAndFollowers() async throws {
-        let sut = makeSUT(profile: try twoPostProfile()) // followers 1000
+        let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
         #expect(sut.profileSubtitle.contains("@packtags"))
@@ -1038,7 +1031,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        let valuesCaption = sut.metricCaption // rawInsights == true
+        let valuesCaption = sut.metricCaption
         sut.showValues(false)
 
         #expect(sut.rawInsights == false)
@@ -1049,9 +1042,9 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        let changed = sut.selectMetric(.reach)
+        let outcome = sut.selectMetric(.reach)
 
-        #expect(changed == true)
+        #expect(outcome == .changed)
         #expect(sut.metric == .reach)
         #expect(sut.barChartData.count == 2)
     }
@@ -1060,7 +1053,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.selectMetric(.engagement) == false)
+        #expect(sut.selectMetric(.engagement) == .alreadySelected)
     }
 
     @Test func performanceChart_isTheGaugeWithBars_forSeveralPosts() async throws {

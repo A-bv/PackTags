@@ -17,7 +17,7 @@ struct AnalyticsView: View {
     private enum Constants {
         static let headerVerticalSpacing: CGFloat = 5
         static let scrollViewVerticalSpacing: CGFloat = 14
-        static let smallScreenWidthLimit: CGFloat = 375 // iPhone 13 mini / SE
+        static let smallScreenWidthLimit: CGFloat = 375
         static let graphSectionHorizontalPadding: CGFloat = 17.5
         static let barGradientColors: [Color] = [.brandAccentDeep, .brandAccentLight]
         static let metricSelectorSpacing: CGFloat = 6
@@ -100,16 +100,16 @@ struct AnalyticsView: View {
     }
 }
 
-// MARK: - User actions (haptics here, state changes in the view model)
+// MARK: - User actions
 private extension AnalyticsView {
     func pickMetric(_ metric: AnalyticsMetric) {
-        if viewModel.selectMetric(metric) {
+        if viewModel.selectMetric(metric) == .changed {
             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         }
     }
 
     func pickMode(values: Bool) {
-        if viewModel.showValues(values) {
+        if viewModel.showValues(values) == .changed {
             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         }
     }
@@ -149,7 +149,7 @@ private extension AnalyticsView {
 
     var backButton: some View {
         CircleCloseButton(accessibilityLabel: Strings.closeAnalytics) {
-            viewModel.reset()
+            viewModel.resetToRawValues()
             dismiss()
         }
     }

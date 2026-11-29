@@ -31,7 +31,6 @@ final class ViewSnapshotTests: XCTestCase {
 
     private func render<V: View>(_ view: V, style: UIUserInterfaceStyle) -> UIImage {
         let host = UIHostingController(rootView: view.neumorphicTheme(.app))
-        // The key window's safe area would push the content down and clip its bottom.
         host.safeAreaRegions = []
         host.overrideUserInterfaceStyle = style
         host.view.backgroundColor = .systemBackground
