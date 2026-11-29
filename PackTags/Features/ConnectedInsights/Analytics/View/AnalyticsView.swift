@@ -179,7 +179,7 @@ private extension AnalyticsView {
             VStack(spacing: Constants.scrollViewVerticalSpacing) {
                 metricSelector
                 captionRow
-                gaugeAndBars
+                performanceChart
             }
             .padding()
             .padding(
@@ -208,30 +208,28 @@ private extension AnalyticsView {
     }
 
     @ViewBuilder
-    var gaugeAndBars: some View {
-        if let postCount = viewModel.transformedProfile?.postsCount {
-            if postCount == 1 {
-                MonoCircleView(
-                    monoCircleValue: viewModel.averageRate,
-                    isRate: !viewModel.rawInsights)
-                Spacer()
-            } else {
-                HeroGaugeView(
-                    value: viewModel.selectedRate,
-                    average: viewModel.averageRate,
-                    maxValue: viewModel.maxRate,
-                    metricTitle: viewModel.metricLabel(viewModel.metric),
-                    isRate: !viewModel.rawInsights,
-                    comparison: viewModel.gaugeComparison)
-                PostBarsView(
-                    posts: viewModel.barChartData,
-                    selectedPostId: viewModel.selectedPostId,
-                    averageRate: viewModel.averageRate,
-                    maxRate: viewModel.maxRate,
-                    colors: Constants.barGradientColors,
-                    caption: viewModel.selectedPostCaption,
-                    onSelect: { viewModel.selectPost(id: $0) })
-            }
+    var performanceChart: some View {
+        switch viewModel.performanceChart {
+        case .singlePostCircle:
+            MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
+            Spacer()
+        case .gaugeWithPostBars:
+            HeroGaugeView(
+                fillFraction: viewModel.gaugeFillFraction,
+                valueText: viewModel.gaugeValueText,
+                metricTitle: viewModel.currentMetricLabel,
+                comparisonText: viewModel.gaugeComparisonText,
+                averageText: viewModel.gaugeAverageText,
+                direction: viewModel.gaugeComparison.direction)
+            PostBarsView(
+                posts: viewModel.barChartData,
+                selectedPostId: viewModel.selectedPostId,
+                averageBarHeight: viewModel.averageBarHeight,
+                colors: Constants.barGradientColors,
+                caption: viewModel.selectedPostCaption,
+                onSelect: { viewModel.selectPost(id: $0) })
+        case nil:
+            EmptyView()
         }
     }
 }

@@ -1074,6 +1074,46 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.selectMetric(.engagement) == false)
     }
 
+    @Test func performanceChart_isTheGaugeWithBars_forSeveralPosts() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+
+        #expect(sut.performanceChart == nil)
+        await sut.load()
+        #expect(sut.performanceChart == .gaugeWithPostBars)
+    }
+
+    @Test func performanceChart_isTheSinglePostCircle_forOnePost() async throws {
+        let sut = makeSUT(profile: try makeProfile(followers: 100, medias: [
+            (likes: 5, comments: 1, reach: 50, impressions: 80, engagement: 6)
+        ]))
+
+        await sut.load()
+
+        #expect(sut.performanceChart == .singlePostCircle)
+    }
+
+    @Test func gaugeTexts_describeTheSelectedPostAgainstTheAverage() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.gaugeFillFraction == 0.5)
+        #expect(sut.gaugeValueText == "12")
+        #expect(sut.gaugeAverageText == "your average  18")
+        #expect(sut.gaugeComparisonText == "33% below your average")
+
+        sut.selectPost(id: 1)
+        #expect(sut.gaugeComparisonText == "33% above your average")
+    }
+
+    @Test func bars_carryTheirRateText_andTheAverageLineHeight() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+
+        await sut.load()
+
+        #expect(sut.barChartData.map(\.rateText) == ["12", "24"])
+        #expect(sut.averageBarHeight == BarChartPostModel.barHeight(rate: 18, maxRate: 24))
+    }
+
     @Test func emptyStateMessage_isNil_whenPostsHaveRates() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()

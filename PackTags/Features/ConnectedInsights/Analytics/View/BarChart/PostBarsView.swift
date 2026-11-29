@@ -1,12 +1,10 @@
 import SwiftUI
 import NeumorphicSwiftUI
 
-/// The recessed bar-chart well plus its selected-post caption.
 struct PostBarsView: View {
     let posts: [BarChartPostModel]
     let selectedPostId: Int
-    let averageRate: Double
-    let maxRate: Double
+    let averageBarHeight: CGFloat
     let colors: [Color]
     let caption: String
     let onSelect: (Int) -> Void
@@ -23,8 +21,7 @@ struct PostBarsView: View {
                 posts: posts,
                 selectedPostId: selectedPostId,
                 colors: colors,
-                averageRate: averageRate,
-                maxRate: maxRate,
+                averageBarHeight: averageBarHeight,
                 onSelect: onSelect)
                 .padding(Constants.wellPadding)
                 .neumorphicInnerShadow(

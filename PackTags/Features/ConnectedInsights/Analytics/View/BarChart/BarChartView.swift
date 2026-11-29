@@ -20,13 +20,8 @@ struct BarChartView: View {
     var posts: [BarChartPostModel]
     var selectedPostId: Int
     var colors: [Color]
-    var averageRate: Double
-    var maxRate: Double
+    var averageBarHeight: CGFloat
     var onSelect: (Int) -> Void
-
-    private var averageBarHeight: CGFloat {
-        BarChartPostModel.barHeight(rate: averageRate, maxRate: maxRate)
-    }
 
     private var postsOldestToLatest: [BarChartPostModel] {
         posts.reversed()
@@ -67,7 +62,7 @@ private extension BarChartView {
             .onTapGesture { select(post) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(post.post))
-            .accessibilityValue(Text(MetricFormatter.compact(Double(post.rate))))
+            .accessibilityValue(Text(post.rateText))
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { select(post) }
     }
@@ -121,14 +116,14 @@ private struct HorizontalLine: Shape {
             id: index,
             post: "\(index + 1)",
             rate: CGFloat(60 - index * 7),
+            rateText: "\(60 - index * 7)",
             barHeight: BarChartPostModel.barHeight(rate: CGFloat(60 - index * 7), maxRate: 60))
     }
     return BarChartView(
         posts: data,
         selectedPostId: 0,
         colors: [.brandAccentDeep, .brandAccentLight],
-        averageRate: 40,
-        maxRate: 60,
+        averageBarHeight: BarChartPostModel.barHeight(rate: 40, maxRate: 60),
         onSelect: { _ in })
     .padding()
 }

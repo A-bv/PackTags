@@ -30,6 +30,10 @@ final class AnalyticsViewModel {
         static let avgLikes = "Avg likes".localized()
         static let avgComments = "Avg comments".localized()
         static let perPost = "per post".localized()
+        static let aboveAverage = "above your average".localized()
+        static let belowAverage = "below your average".localized()
+        static let inLineWithAverage = "in line with your average".localized()
+        static let yourAverage = "your average".localized()
         // The metric definitions use the English sentence as the localization key,
         // so their lines can't wrap.
         // swiftlint:disable line_length
@@ -74,7 +78,7 @@ final class AnalyticsViewModel {
             value: "0",
             systemImageName: "text.bubble.fill")]
 
-    var barChartData: [BarChartPostModel] = [BarChartPostModel(id: 0, post: "", rate: 0, barHeight: 0)]
+    var barChartData: [BarChartPostModel] = [BarChartPostModel(id: 0, post: "", rate: 0, rateText: "", barHeight: 0)]
 
     // MARK: - Init
     init(gateway: any ConnectedInsightsGatewayProtocol, loadTimeout: Double = Constants.loadTimeout) {
@@ -101,6 +105,53 @@ extension AnalyticsViewModel {
 
     var gaugeComparison: GaugeComparison {
         GaugeComparison(value: selectedRate, average: averageRate)
+    }
+
+    var gaugeFillFraction: Double {
+        guard maxRate > 0 else { return 0 }
+        return min(selectedRate / maxRate, 1)
+    }
+
+    var gaugeValueText: String {
+        MetricFormatter.text(for: selectedRate, isRate: showsRates)
+    }
+
+    var gaugeAverageText: String {
+        "\(Strings.yourAverage)  \(MetricFormatter.text(for: averageRate, isRate: showsRates))"
+    }
+
+    var gaugeComparisonText: String {
+        switch gaugeComparison.direction {
+        case .above: return "\(gaugeComparison.magnitudePercent)% \(Strings.aboveAverage)"
+        case .below: return "\(gaugeComparison.magnitudePercent)% \(Strings.belowAverage)"
+        case .inLine: return Strings.inLineWithAverage
+        }
+    }
+
+    var averageBarHeight: CGFloat {
+        BarChartPostModel.barHeight(rate: averageRate, maxRate: maxRate)
+    }
+}
+
+// MARK: - Chart choice
+
+extension AnalyticsViewModel {
+    enum PerformanceChart {
+        case singlePostCircle
+        case gaugeWithPostBars
+    }
+
+    var performanceChart: PerformanceChart? {
+        guard let postsCount = transformedProfile?.postsCount else { return nil }
+        return postsCount == 1 ? .singlePostCircle : .gaugeWithPostBars
+    }
+
+    var showsRates: Bool {
+        !rawInsights
+    }
+
+    var currentMetricLabel: String {
+        metricLabel(metric)
     }
 }
 
@@ -282,6 +333,7 @@ extension AnalyticsViewModel {
                 id: index,
                 post: "\(index + 1)",
                 rate: rate,
+                rateText: MetricFormatter.compact(Double(rate)),
                 barHeight: BarChartPostModel.barHeight(rate: rate, maxRate: maxRate))
         }
     }

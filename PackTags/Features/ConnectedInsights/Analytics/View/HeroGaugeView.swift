@@ -2,19 +2,12 @@ import SwiftUI
 import NeumorphicSwiftUI
 
 struct HeroGaugeView: View {
-    let value: Double
-    let average: Double
-    let maxValue: Double
+    let fillFraction: Double
+    let valueText: String
     let metricTitle: String
-    let isRate: Bool
-    let comparison: GaugeComparison
-
-    private enum Strings {
-        static let aboveAverage = "above your average".localized()
-        static let belowAverage = "below your average".localized()
-        static let inLineWithAverage = "in line with your average".localized()
-        static let yourAverage = "your average".localized()
-    }
+    let comparisonText: String
+    let averageText: String
+    let direction: GaugeComparisonDirection
 
     private enum Constants {
         static let diameter: CGFloat = 176
@@ -30,11 +23,6 @@ struct HeroGaugeView: View {
         static let gradientStart = Color.brandAccentLight
         static let gradientEnd = Color.brandAccentDeep
         static let trackColor = Color.brandAccent.opacity(0.12)
-    }
-
-    private var filledFraction: CGFloat {
-        guard maxValue > 0 else { return 0 }
-        return CGFloat(min(value / maxValue, 1))
     }
 
     var body: some View {
@@ -66,7 +54,7 @@ private extension HeroGaugeView {
 
     var progressRing: some View {
         Circle()
-            .trim(from: 0, to: filledFraction)
+            .trim(from: 0, to: fillFraction)
             .stroke(
                 LinearGradient(Constants.gradientStart, Constants.gradientEnd),
                 style: StrokeStyle(lineWidth: Constants.ringLineWidth, lineCap: .round))
@@ -76,7 +64,7 @@ private extension HeroGaugeView {
 
     var centerContent: some View {
         VStack(spacing: Constants.valueToLabelSpacing) {
-            Text(MetricFormatter.text(for: value, isRate: isRate))
+            Text(valueText)
                 .font(.largeTitle)
                 .fontWeight(.bold)
                 .foregroundColor(Color(UIColor.label))
@@ -92,11 +80,11 @@ private extension HeroGaugeView {
         HStack(spacing: Constants.comparisonSpacing) {
             comparisonBadge
             VStack(alignment: .leading, spacing: Constants.comparisonTextSpacing) {
-                Text(comparisonHeadline)
+                Text(comparisonText)
                     .font(.subheadline)
                     .fontWeight(.bold)
                     .foregroundColor(Color(UIColor.label))
-                Text("\(Strings.yourAverage)  \(MetricFormatter.text(for: average, isRate: isRate))")
+                Text(averageText)
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -111,16 +99,8 @@ private extension HeroGaugeView {
             .neumorphicInnerShadow(in: Circle())
     }
 
-    var comparisonHeadline: String {
-        switch comparison.direction {
-        case .above: return "\(comparison.magnitudePercent)% \(Strings.aboveAverage)"
-        case .below: return "\(comparison.magnitudePercent)% \(Strings.belowAverage)"
-        case .inLine: return Strings.inLineWithAverage
-        }
-    }
-
     var comparisonSymbolName: String {
-        switch comparison.direction {
+        switch direction {
         case .above: return "arrow.up"
         case .below: return "arrow.down"
         case .inLine: return "equal"
@@ -128,7 +108,7 @@ private extension HeroGaugeView {
     }
 
     var comparisonColor: Color {
-        switch comparison.direction {
+        switch direction {
         case .above: return .green
         case .below: return .red
         case .inLine: return .secondary
@@ -140,11 +120,11 @@ private extension HeroGaugeView {
     ZStack {
         Color.bgFillColor.ignoresSafeArea()
         HeroGaugeView(
-            value: 468,
-            average: 498,
-            maxValue: 702,
+            fillFraction: 0.67,
+            valueText: "468",
             metricTitle: "Engagement",
-            isRate: false,
-            comparison: GaugeComparison(value: 468, average: 498))
+            comparisonText: "6% below your average",
+            averageText: "your average  498",
+            direction: .below)
     }
 }
