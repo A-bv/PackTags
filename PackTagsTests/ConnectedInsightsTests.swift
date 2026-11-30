@@ -55,6 +55,24 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
     return try JSONDecoder().decode([InstagramPost].self, from: data)
 }
 
+private struct SummaryPostFixture {
+    var caption: String?
+    var likes: Int?
+    var mediaType: String?
+}
+
+private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [InstagramPost] {
+    let json = fixtures.map { fixture -> [String: Any] in
+        var fields: [String: Any] = [:]
+        if let caption = fixture.caption { fields["caption"] = caption }
+        if let likes = fixture.likes { fields["like_count"] = likes }
+        if let mediaType = fixture.mediaType { fields["media_type"] = mediaType }
+        return fields
+    }
+    let data = try JSONSerialization.data(withJSONObject: json)
+    return try JSONDecoder().decode([InstagramPost].self, from: data)
+}
+
 // MARK: - ProfileDataTransformer
 
 @Suite struct ProfileDataTransformerTests {
@@ -419,6 +437,39 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(sut.hasNoResults)
     }
 
+    @Test func topPostFacts_describeHashtagsPerPostTypicalLikesAndTopFormat() async throws {
+        let posts = try makeSummaryPosts([
+            SummaryPostFixture(caption: "#sea #sun", likes: 1_200, mediaType: "VIDEO"),
+            SummaryPostFixture(caption: "#sea #sun #sky", likes: 1_600, mediaType: "VIDEO"),
+            SummaryPostFixture(caption: "#sea", likes: 900, mediaType: "IMAGE")
+        ])
+        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository())
+
+        await sut.loadDefaultFeed()
+
+        #expect(sut.topPostFacts.map(\.label) == ["Hashtags per post", "Typical likes", "Top format"])
+        #expect(sut.topPostFacts.map(\.value) == ["2", "1.2K", "Videos"])
+        #expect(sut.topPostFacts.map(\.systemImageName) == ["number", "heart", "play.rectangle"])
+    }
+
+    @Test func topPostFacts_leaveOutFactsWithoutData() async throws {
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun", "#sea"])),
+            hashtagRepository: SpyHashtagRepository())
+
+        await sut.loadDefaultFeed()
+
+        #expect(sut.topPostFacts.map(\.label) == ["Hashtags per post"])
+    }
+
+    @Test func topPostFacts_areEmpty_whenTheSearchFindsNoPosts() async {
+        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository())
+
+        await sut.loadDefaultFeed()
+
+        #expect(sut.topPostFacts.isEmpty)
+    }
+
     private func waitUntilTheGatewayReceivesARequest(_ gateway: DelayedRecordingGateway) async {
         while gateway.requested.isEmpty { await Task.yield() }
     }
@@ -703,6 +754,64 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(TagProminence(postCount: 5, mostUsedPostCount: 10) == .medium)
         #expect(TagProminence(postCount: 3, mostUsedPostCount: 10) == .low)
         #expect(TagProminence(postCount: 0, mostUsedPostCount: 0) == .low)
+    }
+}
+
+// MARK: - TopPostsSummary
+
+@Suite struct TopPostsSummaryTests {
+
+    @Test func hashtagsPerPost_isTheRoundedAverageHashtagCount() throws {
+        let posts = try makePosts(captions: ["#a #b", "#a #b #c", nil])
+
+        #expect(TopPostsSummary(posts: posts).hashtagsPerPost == 2)
+    }
+
+    @Test func typicalLikes_isTheMiddleLikeCount_forAnOddNumberOfPosts() throws {
+        let posts = try makeSummaryPosts([
+            SummaryPostFixture(likes: 10), SummaryPostFixture(likes: 300), SummaryPostFixture(likes: 20)
+        ])
+
+        #expect(TopPostsSummary(posts: posts).typicalLikes == 20)
+    }
+
+    @Test func typicalLikes_averagesTheTwoMiddleLikeCounts_forAnEvenNumberOfPosts() throws {
+        let posts = try makeSummaryPosts([
+            SummaryPostFixture(likes: 10), SummaryPostFixture(likes: 40),
+            SummaryPostFixture(likes: 20), SummaryPostFixture(likes: 100), SummaryPostFixture()
+        ])
+
+        #expect(TopPostsSummary(posts: posts).typicalLikes == 30)
+    }
+
+    @Test func mostCommonFormat_isTheMostFrequentMediaType() throws {
+        let posts = try makeSummaryPosts([
+            SummaryPostFixture(mediaType: "IMAGE"), SummaryPostFixture(mediaType: "IMAGE"),
+            SummaryPostFixture(mediaType: "VIDEO"), SummaryPostFixture(mediaType: "REEL")
+        ])
+
+        #expect(TopPostsSummary(posts: posts).mostCommonFormat == .photos)
+    }
+
+    @Test func mostCommonFormat_breaksTiesInFavorOfVideosThenCarousels() throws {
+        let photosAndCarousels = try makeSummaryPosts([
+            SummaryPostFixture(mediaType: "IMAGE"), SummaryPostFixture(mediaType: "CAROUSEL_ALBUM")
+        ])
+        let everyFormatOnce = try makeSummaryPosts([
+            SummaryPostFixture(mediaType: "IMAGE"), SummaryPostFixture(mediaType: "CAROUSEL_ALBUM"),
+            SummaryPostFixture(mediaType: "VIDEO")
+        ])
+
+        #expect(TopPostsSummary(posts: photosAndCarousels).mostCommonFormat == .carousels)
+        #expect(TopPostsSummary(posts: everyFormatOnce).mostCommonFormat == .videos)
+    }
+
+    @Test func noPosts_leaveEveryFactMissing() {
+        let summary = TopPostsSummary(posts: [])
+
+        #expect(summary.hashtagsPerPost == nil)
+        #expect(summary.typicalLikes == nil)
+        #expect(summary.mostCommonFormat == nil)
     }
 }
 

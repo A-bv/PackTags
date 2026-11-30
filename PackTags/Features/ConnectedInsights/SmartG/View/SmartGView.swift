@@ -42,6 +42,10 @@ struct SmartGView: View {
                                     canCopy: smartGViewModel.canCopyHashtags,
                                     onToggle: toggle,
                                     onCopy: copyHashtags)
+                                if !smartGViewModel.topPostFacts.isEmpty {
+                                    TopPostsSummaryView(facts: smartGViewModel.topPostFacts)
+                                        .padding(.top)
+                                }
                                 StoryCardCarouselView(cards: smartGViewModel.postCards)
                                     .padding(.vertical)
                                 if !smartGViewModel.recentSearches.rows.isEmpty {

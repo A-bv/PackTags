@@ -71,6 +71,10 @@ struct DemoConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
             "#travel #wanderlust #nature #landscape #sunset",
             "#travel #trip #adventure #explore #wanderlust"
         ]
-        return captions.map { ["caption": $0] }
+        let likes = [1_840, 920, 2_300, 1_310, 760, 1_550, 2_010, 1_120, 980, 1_430]
+        let formats = ["VIDEO", "VIDEO", "CAROUSEL_ALBUM", "VIDEO", "IMAGE", "CAROUSEL_ALBUM", "VIDEO", "IMAGE", "CAROUSEL_ALBUM", "VIDEO"]
+        return captions.indices.map { index -> [String: Any] in
+            ["caption": captions[index], "like_count": likes[index], "media_type": formats[index]]
+        }
     }
 }

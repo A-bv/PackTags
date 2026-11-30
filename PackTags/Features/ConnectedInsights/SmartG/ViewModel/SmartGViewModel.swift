@@ -24,6 +24,12 @@ final class SmartGViewModel {
         static let copyHashtags = "Copy %d hashtags".localized()
         static let copySelected = "Copy %d selected".localized()
         static let copyOneSelected = "Copy 1 selected".localized()
+        static let hashtagsPerPost = "Hashtags per post".localized()
+        static let typicalLikes = "Typical likes".localized()
+        static let topFormat = "Top format".localized()
+        static let videos = "Videos".localized()
+        static let carousels = "Carousels".localized()
+        static let photos = "Photos".localized()
     }
 
     private enum Constants {
@@ -35,6 +41,7 @@ final class SmartGViewModel {
     private(set) var selectedHashtagNames: Set<String> = []
     private(set) var postCards: [HashtagPostCard] = []
     private(set) var analyzedPostCount = 0
+    private var topPostsSummary: TopPostsSummary?
 
     var loading = true
     var couldNotReachInstagram = false
@@ -126,6 +133,42 @@ extension SmartGViewModel {
     }
 }
 
+// MARK: - Top posts summary
+
+extension SmartGViewModel {
+    var topPostFacts: [TopPostFact] {
+        guard let summary = topPostsSummary else { return [] }
+        let hashtagsFact = summary.hashtagsPerPost.map {
+            TopPostFact(id: "hashtags", label: Strings.hashtagsPerPost, value: "\($0)", systemImageName: "number")
+        }
+        let likesFact = summary.typicalLikes.map {
+            TopPostFact(
+                id: "likes", label: Strings.typicalLikes,
+                value: MetricFormatter.compact(Double($0), noDecimal: true), systemImageName: "heart")
+        }
+        let formatFact = summary.mostCommonFormat.map {
+            TopPostFact(id: "format", label: Strings.topFormat, value: name(of: $0), systemImageName: symbolName(of: $0))
+        }
+        return [hashtagsFact, likesFact, formatFact].compactMap { $0 }
+    }
+
+    private func name(of format: TopPostsSummary.Format) -> String {
+        switch format {
+        case .videos: return Strings.videos
+        case .carousels: return Strings.carousels
+        case .photos: return Strings.photos
+        }
+    }
+
+    private func symbolName(of format: TopPostsSummary.Format) -> String {
+        switch format {
+        case .videos: return "play.rectangle"
+        case .carousels: return "square.stack"
+        case .photos: return "photo"
+        }
+    }
+}
+
 // MARK: - Cloud display
 
 extension SmartGViewModel {
@@ -195,6 +238,7 @@ extension SmartGViewModel {
         topHashtags = HashtagRanking.rank(captions: posts.map(\.caption), limit: Constants.topHashtagsLimit)
         postCards = HashtagPostCard.cards(from: posts)
         analyzedPostCount = posts.count
+        topPostsSummary = TopPostsSummary(posts: posts)
     }
 
     private func showFailure(_ error: Error) {
@@ -215,6 +259,7 @@ extension SmartGViewModel {
         topHashtags = []
         postCards = []
         analyzedPostCount = 0
+        topPostsSummary = nil
     }
 
     private static func isConnectivityFailure(_ error: Error) -> Bool {
