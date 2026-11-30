@@ -5,7 +5,6 @@ struct InteractionBarView: View {
     @Bindable var smartGViewModel: SmartGViewModel
 
     @FocusState private var showKeyBoard: Bool
-    @State private var showingSavedHashtags = false
 
     private enum Constants {
         static let textFieldCornerRadius: CGFloat = 15
@@ -13,17 +12,21 @@ struct InteractionBarView: View {
         static let textFieldHorizontalPadding: CGFloat = 14
         static let textFieldVerticalPadding: CGFloat = 12
         static let largestTextSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
+        static let quotaSpacing: CGFloat = 6
+        static let quotaLeadingInset: CGFloat = 4
     }
 
     private enum Strings {
         static let enterHashtagPlaceholder = "Enter a hashtag".localized()
-        static let savedHashtags = "Saved Hashtags".localized()
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Constants.quotaSpacing) {
             textField
-            savedHashtagsButton
+            Text(smartGViewModel.recentSearches.weeklyQuotaText)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .padding(.leading, Constants.quotaLeadingInset)
         }
         .padding(.horizontal)
         .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)
@@ -50,23 +53,6 @@ private extension InteractionBarView {
         .padding(.vertical, Constants.textFieldVerticalPadding)
         .frame(maxWidth: .infinity)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.textFieldCornerRadius))
-    }
-
-    var savedHashtagsButton: some View {
-        Button {
-            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-            showingSavedHashtags = true
-        } label: {
-            Image(systemName: "bookmark")
-                .foregroundColor(.brandAccent)
-        }
-        .buttonStyle(NeumorphicButtonStyle())
-        .accessibilityLabel(Text(Strings.savedHashtags))
-        .popover(isPresented: $showingSavedHashtags) {
-            SmartGSavedTagsView(
-                isPresented: $showingSavedHashtags,
-                viewModel: smartGViewModel.makeSavedHashtagsViewModel())
-        }
     }
 
     func search() {

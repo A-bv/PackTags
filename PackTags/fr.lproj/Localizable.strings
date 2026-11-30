@@ -135,13 +135,10 @@
 "Smart Hashtags" = "Smart Hashtags";
 "Hashtag page search" = "Recherche de hashtags";
 "Enter a hashtag" = "Entrez un hashtag";
-"Instagram allows only 30 saved hashtags per week." = "Instagram limite la sauvegarde de hashtags à 30 par semaine.";
 "Oups! Could not find hashtags.\nCheck your entry." = "Oups! Aucun hashtag trouvé.\nVérifiez votre saisie.";
 "Ok" = "OK";
 
 //SmartG saved tags
-"Saved Hashtags" = "Hashtags enregistrés";
-"Saved: %d" = "Enregistrés : %d";
 "1 day left" = "1 jour restant";
 "%d days left" = "%d jours restants";
 
@@ -175,6 +172,10 @@
 "Copied" = "Copié";
 "Tap hashtags to pick the ones to copy" = "Touchez des hashtags pour choisir ceux à copier";
 "Selects the hashtag to copy" = "Sélectionne le hashtag à copier";
+"Recent searches" = "Recherches récentes";
+"%d of %d weekly searches used" = "%d recherches sur %d utilisées cette semaine";
+"%dd" = "%dj";
+"Searches this hashtag again" = "Relance la recherche de ce hashtag";
 "Edit theme" = "Modifier le thème";
 "Instagram redirect" = "Redirection Instagram";
 

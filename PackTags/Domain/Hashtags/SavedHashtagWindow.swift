@@ -2,6 +2,7 @@ import Foundation
 
 enum SavedHashtagWindow {
     static let lengthInDays = 7
+    static let searchLimit = 30
 
     private static let secondsPerDay: TimeInterval = 86_400
 

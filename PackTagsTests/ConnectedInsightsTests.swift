@@ -363,6 +363,25 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(store.recorded == ["#sea"])
     }
 
+    @Test func submitSearch_showsTheSearchAmongTheRecentSearches() async {
+        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository())
+
+        sut.hashtagEntry = "#sea"
+        await sut.submitSearch()
+
+        #expect(sut.recentSearches.rows.map(\.title) == ["#sea"])
+        #expect(sut.recentSearches.weeklyQuotaText == "1 of 30 weekly searches used")
+    }
+
+    @Test func searchAgain_runsTheSearchForThatRecentHashtag() async {
+        let gateway = DelayedRecordingGateway(slowHashtag: "")
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository())
+
+        await sut.searchAgain("#sea")
+
+        #expect(gateway.requested == ["sea"])
+    }
+
     @Test func newerSearchWins_whenAnEarlierSlowSearchCompletesLater() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "slow")
         let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), searchTimeout: 5)
@@ -397,18 +416,18 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
     }
 }
 
-// MARK: - SavedHashtagsViewModel
+// MARK: - RecentSearchesViewModel
 
 @MainActor
-@Suite struct SavedHashtagsViewModelTests {
+@Suite struct RecentSearchesViewModelTests {
     private let now = Date(timeIntervalSince1970: 1_000_000)
     private let day: TimeInterval = 86_400
 
-    private func makeSUT(saved: [SavedHashtag]) -> SavedHashtagsViewModel {
+    private func makeSUT(saved: [SavedHashtag]) -> RecentSearchesViewModel {
         let repository = SpyHashtagRepository()
         repository.saved = saved
         let fixedNow = now
-        return SavedHashtagsViewModel(repository: repository, now: { fixedNow })
+        return RecentSearchesViewModel(repository: repository, now: { fixedNow })
     }
 
     @Test func load_keepsOnlyHashtagsStillInsideTheWindow_newestFirst() {
@@ -432,9 +451,19 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         sut.load()
 
         #expect(sut.rows.map(\.timeLeft) == ["7 days left", "1 day left"])
+        #expect(sut.rows.map(\.shortTimeLeft) == ["7d", "1d"])
     }
 
-    @Test func savedCountText_countsOnlyTheHashtagsStillInsideTheWindow() {
+    @Test func load_showsEachSearchAsAHashtag_whateverWasTyped() {
+        let sut = makeSUT(saved: [SavedHashtag(title: "sea", searchDate: now), SavedHashtag(title: "#sun", searchDate: now - 60)])
+
+        sut.load()
+
+        #expect(sut.rows.map(\.hashtag) == ["#sea", "#sun"])
+        #expect(sut.rows.map(\.title) == ["sea", "#sun"])
+    }
+
+    @Test func weeklyQuotaText_countsOnlyTheHashtagsStillInsideTheWindow() {
         let sut = makeSUT(saved: [
             SavedHashtag(title: "#a", searchDate: now),
             SavedHashtag(title: "#b", searchDate: now - 9 * day)
@@ -442,7 +471,7 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
 
         sut.load()
 
-        #expect(sut.savedCountText == "Saved: 1")
+        #expect(sut.weeklyQuotaText == "1 of 30 weekly searches used")
     }
 }
 
@@ -664,7 +693,10 @@ private final class FakeClipboard: ClipboardProtocol {
 private final class SpyHashtagRepository: HashtagRepositoryProtocol {
     private(set) var recorded: [String] = []
     var saved: [SavedHashtag] = []
-    func recordSearch(_ hashtag: String) { recorded.append(hashtag) }
+    func recordSearch(_ hashtag: String) {
+        recorded.append(hashtag)
+        saved.append(SavedHashtag(title: hashtag, searchDate: Date()))
+    }
     func savedHashtags() -> [SavedHashtag] { saved }
 }
 

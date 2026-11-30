@@ -14,6 +14,8 @@ final class SmartGViewModel {
     @ObservationIgnored private let clipboard: any ClipboardProtocol
     @ObservationIgnored private let searchTimeout: Double
 
+    let recentSearches: RecentSearchesViewModel
+
     private enum Strings {
         static let defaultHashtag = "travel"
         static let onePost = "1 post".localized()
@@ -57,9 +59,11 @@ final class SmartGViewModel {
         self.hashtagRepository = hashtagRepository
         self.clipboard = clipboard
         self.searchTimeout = searchTimeout
+        recentSearches = RecentSearchesViewModel(repository: hashtagRepository)
     }
 
     func loadDefaultFeed() async {
+        recentSearches.load()
         await runSearch(hashtag: Strings.defaultHashtag)
     }
 
@@ -71,6 +75,7 @@ final class SmartGViewModel {
 
         searchedHashtag = hashtag
         hashtagRepository.recordSearch(entryAsTyped)
+        recentSearches.load()
         await runSearch(hashtag: hashtag)
         return .started
     }
@@ -79,8 +84,9 @@ final class SmartGViewModel {
         await runSearch(hashtag: lastSearchedHashtag)
     }
 
-    func makeSavedHashtagsViewModel() -> SavedHashtagsViewModel {
-        SavedHashtagsViewModel(repository: hashtagRepository)
+    func searchAgain(_ hashtag: String) async {
+        hashtagEntry = hashtag
+        await submitSearch()
     }
 }
 

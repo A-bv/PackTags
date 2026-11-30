@@ -44,6 +44,11 @@ struct SmartGView: View {
                                     onCopy: copyHashtags)
                                 StoryCardCarouselView(cards: smartGViewModel.postCards)
                                     .padding(.vertical)
+                                if !smartGViewModel.recentSearches.rows.isEmpty {
+                                    RecentSearchesView(
+                                        rows: smartGViewModel.recentSearches.rows,
+                                        onSearchAgain: searchAgain)
+                                }
                             }
                             .padding(.top)
                         }
@@ -66,6 +71,11 @@ struct SmartGView: View {
     private func copyHashtags() {
         smartGViewModel.copyHashtags()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    private func searchAgain(_ row: RecentSearchRow) {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        Task { await smartGViewModel.searchAgain(row.title) }
     }
 
     private var connectionFailureRetryView: some View {
