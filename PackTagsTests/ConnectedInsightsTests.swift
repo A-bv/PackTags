@@ -257,6 +257,14 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(sut.copyButtonTitle == "Copy 2 selected")
     }
 
+    @Test func copyButtonTitle_usesTheSingularForOneSelectedHashtag() async throws {
+        let sut = try await makeSearchedSUT()
+
+        sut.toggleSelection(ofHashtagNamed: "#sun")
+
+        #expect(sut.copyButtonTitle == "Copy 1 selected")
+    }
+
     @Test func toggleSelection_selectsThenDeselectsATag() async throws {
         let sut = try await makeSearchedSUT()
 

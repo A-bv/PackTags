@@ -23,6 +23,7 @@ final class SmartGViewModel {
         static let copyOneHashtag = "Copy 1 hashtag".localized()
         static let copyHashtags = "Copy %d hashtags".localized()
         static let copySelected = "Copy %d selected".localized()
+        static let copyOneSelected = "Copy 1 selected".localized()
     }
 
     private enum Constants {
@@ -107,7 +108,9 @@ extension SmartGViewModel {
 
     var copyButtonTitle: String {
         if !selectedHashtagNames.isEmpty {
-            return String(format: Strings.copySelected, selectedHashtagNames.count)
+            return selectedHashtagNames.count == 1
+                ? Strings.copyOneSelected
+                : String(format: Strings.copySelected, selectedHashtagNames.count)
         }
         return topHashtags.count == 1 ? Strings.copyOneHashtag : String(format: Strings.copyHashtags, topHashtags.count)
     }
