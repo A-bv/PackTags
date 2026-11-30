@@ -540,6 +540,25 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         return overlap.isNull ? 0 : overlap.width * overlap.height
     }
 
+    @Test func tagsStartAtRest_andStayWhereTheyAre() {
+        var simulation = TagBounceSimulation(restingFrames: [CGRect(x: 10, y: 10, width: 30, height: 20)], bounds: bounds)
+
+        simulation.advance(by: step)
+
+        #expect(simulation.isAtRest)
+        #expect(simulation.bodies[0].frame.origin == CGPoint(x: 10, y: 10))
+    }
+
+    @Test func aKickedTag_slowsDownAndComesToRest() {
+        var simulation = TagBounceSimulation(restingFrames: [CGRect(x: 40, y: 40, width: 20, height: 20)], bounds: bounds)
+
+        simulation.kick(bodyAt: 0, with: CGVector(dx: TagBounceSimulation.kickSpeed, dy: 0))
+        #expect(!simulation.isAtRest)
+        for _ in 0..<60 { simulation.advance(by: step) }
+
+        #expect(simulation.isAtRest)
+    }
+
     @Test func aTagReachingTheRightEdge_bouncesBack() {
         var simulation = TagBounceSimulation(bodies: [body(x: 75, dx: 300)], bounds: bounds)
 
@@ -566,8 +585,8 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         let gap = simulation.bodies[1].frame.minX - simulation.bodies[0].frame.maxX
         #expect(abs(gap - TagBounceSimulation.minimumGap) < 0.000_1)
         #expect(overlapArea(simulation.bodies[0].frame, simulation.bodies[1].frame) == 0)
-        #expect(simulation.bodies[0].velocity.dx == -30)
-        #expect(simulation.bodies[1].velocity.dx == 30)
+        #expect(simulation.bodies[0].velocity.dx < 0)
+        #expect(simulation.bodies[1].velocity.dx == -simulation.bodies[0].velocity.dx)
     }
 
     @Test func aLongPause_isCappedToOneStep_soTagsCannotJumpOutOfTheWell() {
@@ -578,53 +597,91 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
         #expect(abs(simulation.bodies[0].frame.minX - (40 + 100 * step)) < 0.000_1)
     }
 
-    @Test func tagsStayInsideTheWell_overALongRun() {
+    @Test func tagsStayInsideTheWell_afterRepeatedKicks() {
         let frames = (0..<6).map { CGRect(x: CGFloat($0 % 3) * 32, y: CGFloat($0 / 3) * 40, width: 30, height: 20) }
         let seeds = ["#a", "#b", "#c", "#d", "#e", "#f"].map(TagSeed.init(hashtag:))
-        var simulation = TagBounceSimulation(restingFrames: frames, seeds: seeds, bounds: bounds)
+        var simulation = TagBounceSimulation(restingFrames: frames, bounds: bounds)
 
-        for _ in 0..<2_000 {
-            simulation.advance(by: step)
-            for body in simulation.bodies {
-                #expect(body.frame.minX >= 0 && body.frame.maxX <= bounds.width)
-                #expect(body.frame.minY >= 0 && body.frame.maxY <= bounds.height)
+        for kickNumber in 0..<24 {
+            let kicked = kickNumber % seeds.count
+            simulation.kick(bodyAt: kicked, with: TagBounceSimulation.kickVelocity(for: seeds[kicked], kickNumber: kickNumber))
+            for _ in 0..<20 {
+                simulation.advance(by: step)
+                for body in simulation.bodies {
+                    #expect(body.frame.minX >= 0 && body.frame.maxX <= bounds.width)
+                    #expect(body.frame.minY >= 0 && body.frame.maxY <= bounds.height)
+                }
             }
         }
     }
 
-    @Test func velocity_comesFromTheSeed_withinTheSpeedRange() {
-        for hashtag in ["#travel", "#wanderlust", "#explore", "#nature"] {
-            let velocity = TagBounceSimulation.velocity(for: TagSeed(hashtag: hashtag))
-            let speed = (velocity.dx * velocity.dx + velocity.dy * velocity.dy).squareRoot()
+    @Test func kickVelocity_comesFromTheSeed_andTurnsWithEachKick() {
+        let seed = TagSeed(hashtag: "#travel")
+        let firstKick = TagBounceSimulation.kickVelocity(for: seed, kickNumber: 0)
+        let speed = (firstKick.dx * firstKick.dx + firstKick.dy * firstKick.dy).squareRoot()
 
-            #expect(velocity == TagBounceSimulation.velocity(for: TagSeed(hashtag: hashtag)))
-            #expect(speed >= TagBounceSimulation.slowestSpeed - 0.001)
-            #expect(speed <= TagBounceSimulation.fastestSpeed + 0.001)
-        }
+        #expect(firstKick == TagBounceSimulation.kickVelocity(for: seed, kickNumber: 0))
+        #expect(firstKick != TagBounceSimulation.kickVelocity(for: seed, kickNumber: 1))
+        #expect(abs(speed - TagBounceSimulation.kickSpeed) < 0.000_1)
     }
 }
 
 // MARK: - TagCloudMotion
 
+@MainActor
 @Suite struct TagCloudMotionTests {
-    private let restingFrames = ["#sea": CGRect(x: 10, y: 10, width: 30, height: 20)]
+    private let restingFrames = [
+        "#sea": CGRect(x: 10, y: 10, width: 30, height: 20),
+        "#sun": CGRect(x: 120, y: 60, width: 30, height: 20)
+    ]
     private let bounds = CGSize(width: 200, height: 120)
-    private let start = Date(timeIntervalSince1970: 1_000)
+    private let frame = 1.0 / 60
 
-    @Test func offsets_startAtZero_thenMoveAsTimePasses() {
+    private func preparedMotion() -> TagCloudMotion {
         let motion = TagCloudMotion()
-
-        let first = motion.offsets(at: start, restingFrames: restingFrames, bounds: bounds)
-        let later = motion.offsets(at: start + 1.0 / 60, restingFrames: restingFrames, bounds: bounds)
-
-        #expect(first["#sea"] == .zero)
-        #expect(later["#sea"] != .zero)
+        motion.prepare(restingFrames: restingFrames, bounds: bounds)
+        return motion
     }
 
-    @Test func offsets_areEmpty_beforeTheCloudHasASize() {
-        let motion = TagCloudMotion()
+    @Test func prepare_leavesEveryTagStillAtItsRestingPlace() {
+        let motion = preparedMotion()
 
-        #expect(motion.offsets(at: start, restingFrames: restingFrames, bounds: .zero).isEmpty)
+        motion.advance(by: frame)
+
+        #expect(!motion.isMoving)
+        #expect(motion.offsets.values.allSatisfy { $0 == .zero })
+    }
+
+    @Test func kick_movesATagOnlyAfterAnInteraction_thenSettles() {
+        let motion = preparedMotion()
+
+        motion.kick("#sea")
+        motion.advance(by: frame)
+
+        #expect(motion.kickCount == 1)
+        #expect(motion.offsets["#sea"] != .zero)
+        for _ in 0..<150 { motion.advance(by: frame) }
+        #expect(!motion.isMoving)
+    }
+
+    @Test func kick_ignoresAHashtagThatIsNotInTheCloud() {
+        let motion = preparedMotion()
+
+        motion.kick("#unknown")
+
+        #expect(!motion.isMoving)
+        #expect(motion.kickCount == 0)
+    }
+
+    @Test func prepare_withANewCloud_putsEveryTagBackAtRest() {
+        let motion = preparedMotion()
+        motion.kick("#sea")
+        motion.advance(by: frame)
+
+        motion.prepare(restingFrames: ["#beach": CGRect(x: 0, y: 0, width: 30, height: 20)], bounds: bounds)
+
+        #expect(!motion.isMoving)
+        #expect(motion.offsets.isEmpty)
     }
 }
 

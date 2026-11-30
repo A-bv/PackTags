@@ -5,8 +5,7 @@ struct TagSeed: Hashable {
         case horizontalShare
         case verticalOffset
         case trailingShare
-        case driftDirection
-        case driftSpeed
+        case kickDirection
     }
 
     private static let bitsPerChannel = 10

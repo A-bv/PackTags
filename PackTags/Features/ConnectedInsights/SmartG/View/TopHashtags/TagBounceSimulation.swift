@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 struct TagBounceSimulation {
     struct Body: Equatable {
@@ -6,10 +7,13 @@ struct TagBounceSimulation {
         var velocity: CGVector
     }
 
-    static let slowestSpeed: Double = 10
-    static let fastestSpeed: Double = 18
     static let longestStep: Double = 1.0 / 30
     static let minimumGap: CGFloat = 6
+    static let kickSpeed: Double = 220
+    static let frictionPerSecond: Double = 3
+    static let restingSpeed: Double = 8
+
+    private static let goldenAngleTurn = 0.381_966
 
     private(set) var bodies: [Body]
     let bounds: CGSize
@@ -19,17 +23,23 @@ struct TagBounceSimulation {
         self.bounds = bounds
     }
 
-    init(restingFrames: [CGRect], seeds: [TagSeed], bounds: CGSize) {
-        let bodies = zip(restingFrames, seeds).map { frame, seed in
-            Body(frame: frame, velocity: Self.velocity(for: seed))
-        }
-        self.init(bodies: bodies, bounds: bounds)
+    init(restingFrames: [CGRect], bounds: CGSize) {
+        self.init(bodies: restingFrames.map { Body(frame: $0, velocity: .zero) }, bounds: bounds)
     }
 
-    static func velocity(for seed: TagSeed) -> CGVector {
-        let direction = seed.fraction(channel: .driftDirection) * 2 * .pi
-        let speed = slowestSpeed + seed.fraction(channel: .driftSpeed) * (fastestSpeed - slowestSpeed)
-        return CGVector(dx: cos(direction) * speed, dy: sin(direction) * speed)
+    var isAtRest: Bool {
+        bodies.allSatisfy { $0.velocity == .zero }
+    }
+
+    static func kickVelocity(for seed: TagSeed, kickNumber: Int) -> CGVector {
+        let turn = seed.fraction(channel: .kickDirection) + Double(kickNumber) * goldenAngleTurn
+        let direction = turn * 2 * .pi
+        return CGVector(dx: cos(direction) * kickSpeed, dy: sin(direction) * kickSpeed)
+    }
+
+    mutating func kick(bodyAt index: Int, with velocity: CGVector) {
+        guard bodies.indices.contains(index) else { return }
+        bodies[index].velocity = velocity
     }
 
     mutating func advance(by elapsedSeconds: Double) {
@@ -40,12 +50,22 @@ struct TagBounceSimulation {
         pushApartOverlappingBodies()
         for index in bodies.indices {
             bounceOffEdges(index)
+            slowDown(index, by: step)
         }
     }
 
     private mutating func move(_ index: Int, by step: Double) {
         bodies[index].frame.origin.x += bodies[index].velocity.dx * step
         bodies[index].frame.origin.y += bodies[index].velocity.dy * step
+    }
+
+    private mutating func slowDown(_ index: Int, by step: Double) {
+        let keptShare = exp(-Self.frictionPerSecond * step)
+        let velocity = CGVector(
+            dx: bodies[index].velocity.dx * keptShare,
+            dy: bodies[index].velocity.dy * keptShare)
+        let speed = (velocity.dx * velocity.dx + velocity.dy * velocity.dy).squareRoot()
+        bodies[index].velocity = speed < Self.restingSpeed ? .zero : velocity
     }
 
     private mutating func bounceOffEdges(_ index: Int) {
