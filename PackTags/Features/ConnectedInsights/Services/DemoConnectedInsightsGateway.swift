@@ -1,5 +1,5 @@
 import Foundation
-import InstagramGraph
+import ConnectedInsights
 
 /// Serves canned sample data so the Connected Insights screens (Analytics and
 /// Smart Hashtags) can run without a real Instagram account. The composition
@@ -13,11 +13,15 @@ struct DemoConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
     func setup(facebookToken: String) async throws {}
     func reset() {}
 
-    func searchHashtag(searchedHashtag: String) async throws -> [InstagramPost] {
+    func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] {
         try Self.decode([InstagramPost].self, from: Self.samplePosts)
     }
 
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
+        try Self.decode(Profile.self, from: Self.sampleProfile)
+    }
+
+    func businessDiscovery(account: String) async throws -> Profile {
         try Self.decode(Profile.self, from: Self.sampleProfile)
     }
 

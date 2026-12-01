@@ -23,7 +23,6 @@
 		0207BBB12FD564090007F3D3 /* PackListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BBB02FD564090007F3D3 /* PackListViewModel.swift */; };
 		0207BBB42FD5640A0007F3D3 /* ThemeEditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BBB32FD5640A0007F3D3 /* ThemeEditorViewModel.swift */; };
 		0207BBB62FD56F320007F3D3 /* ConnectedInsightsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BBB52FD56F320007F3D3 /* ConnectedInsightsCoordinator.swift */; };
-		0207BBBD2FD6B08E0007F3D3 /* InstagramGraph in Frameworks */ = {isa = PBXBuildFile; productRef = 0207BBBC2FD6B08E0007F3D3 /* InstagramGraph */; };
 		0207BBC42FD5B0000007F3D3 /* FacebookSessionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BBC32FD5B0000007F3D3 /* FacebookSessionService.swift */; };
 		021044F626446AEF00408CEB /* MetricFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021044F526446AEF00408CEB /* MetricFormatter.swift */; };
 		AB0000000000000000030202 /* Clipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030201 /* Clipboard.swift */; };
@@ -32,7 +31,7 @@
 		021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021D761F275A99D500F54054 /* TransformedProfileModel.swift */; };
 		021EB81428846AD100463B42 /* String+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021EB81328846AD100463B42 /* String+Localized.swift */; };
 		021EB81828846FDE00463B42 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 021EB81A28846FDE00463B42 /* Localizable.strings */; };
-		02211DD02FD7074D002FDB14 /* InstagramGraph in Frameworks */ = {isa = PBXBuildFile; productRef = 02211DCF2FD7074D002FDB14 /* InstagramGraph */; };
+		02211DD02FD7074D002FDB14 /* ConnectedInsights in Frameworks */ = {isa = PBXBuildFile; productRef = 02211DCF2FD7074D002FDB14 /* ConnectedInsights */; };
 		02211DD62FD75F76002FDB14 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02211DD52FD75F76002FDB14 /* TextRecognizer.swift */; };
 		022688932624F9B1007DBD98 /* ThemeCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022688922624F9B1007DBD98 /* ThemeCell.swift */; };
 		0226F19C259EAB93006E086C /* PackCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19B259EAB93006E086C /* PackCell.swift */; };
@@ -364,8 +363,7 @@
 			files = (
 				02FE9ECC28DF5BF000193A15 /* FacebookLogin in Frameworks */,
 				02FE9ECA28DF5BF000193A15 /* FacebookCore in Frameworks */,
-				02211DD02FD7074D002FDB14 /* InstagramGraph in Frameworks */,
-				0207BBBD2FD6B08E0007F3D3 /* InstagramGraph in Frameworks */,
+				02211DD02FD7074D002FDB14 /* ConnectedInsights in Frameworks */,
 				AB0000000000000000001003 /* TapTagKit in Frameworks */,
 				AB0000000000000000001010 /* TableViewControllerCoverKit in Frameworks */,
 				AB0000000000000000002003 /* NeumorphicUIKit in Frameworks */,
@@ -1067,8 +1065,7 @@
 			packageProductDependencies = (
 				02FE9EC928DF5BF000193A15 /* FacebookCore */,
 				02FE9ECB28DF5BF000193A15 /* FacebookLogin */,
-				0207BBBC2FD6B08E0007F3D3 /* InstagramGraph */,
-				02211DCF2FD7074D002FDB14 /* InstagramGraph */,
+				02211DCF2FD7074D002FDB14 /* ConnectedInsights */,
 				AB0000000000000000001002 /* TapTagKit */,
 				AB0000000000000000001009 /* TableViewControllerCoverKit */,
 				AB0000000000000000002002 /* NeumorphicUIKit */,
@@ -1149,7 +1146,7 @@
 			mainGroup = 02FB54FD24FFA2AA00174E34;
 			packageReferences = (
 				02FE9EC828DF5BF000193A15 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */,
-				02211DCE2FD7074D002FDB14 /* XCRemoteSwiftPackageReference "InstagramGraph" */,
+				02211DCE2FD7074D002FDB14 /* XCRemoteSwiftPackageReference "ConnectedInsights" */,
 				AB0000000000000000001001 /* XCRemoteSwiftPackageReference "TapTagKit" */,
 				AB0000000000000000001008 /* XCRemoteSwiftPackageReference "TableViewControllerCoverKit" */,
 				AB0000000000000000002001 /* XCRemoteSwiftPackageReference "NeumorphicUIKit" */,
@@ -1712,12 +1709,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		02211DCE2FD7074D002FDB14 /* XCRemoteSwiftPackageReference "InstagramGraph" */ = {
+		02211DCE2FD7074D002FDB14 /* XCRemoteSwiftPackageReference "ConnectedInsights" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/A-bv/InstagramGraph";
+			repositoryURL = "https://github.com/A-bv/ConnectedInsights";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 3.0.2;
+				minimumVersion = 4.2.0;
 			};
 		};
 		02FE9EC828DF5BF000193A15 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */ = {
@@ -1771,14 +1768,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		0207BBBC2FD6B08E0007F3D3 /* InstagramGraph */ = {
+		02211DCF2FD7074D002FDB14 /* ConnectedInsights */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = InstagramGraph;
-		};
-		02211DCF2FD7074D002FDB14 /* InstagramGraph */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 02211DCE2FD7074D002FDB14 /* XCRemoteSwiftPackageReference "InstagramGraph" */;
-			productName = InstagramGraph;
+			package = 02211DCE2FD7074D002FDB14 /* XCRemoteSwiftPackageReference "ConnectedInsights" */;
+			productName = ConnectedInsights;
 		};
 		02FE9EC928DF5BF000193A15 /* FacebookCore */ = {
 			isa = XCSwiftPackageProductDependency;

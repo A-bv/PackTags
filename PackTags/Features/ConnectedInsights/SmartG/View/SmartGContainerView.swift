@@ -1,6 +1,6 @@
 import SwiftUI
 import CoreData
-import InstagramGraph
+import ConnectedInsights
 
 struct SmartGContainerView: View {
     private let viewModel: SmartGViewModel

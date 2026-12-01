@@ -1,6 +1,6 @@
 import UIKit
 import SwiftUI
-import InstagramGraph
+import ConnectedInsights
 
 /// Presents the Facebook login / Instagram setup flow. A child of
 /// `ConnectedInsightsCoordinator`, it shares the same gateway so a successful login

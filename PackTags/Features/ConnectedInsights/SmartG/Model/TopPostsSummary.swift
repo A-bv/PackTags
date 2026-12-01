@@ -1,5 +1,5 @@
 import Foundation
-import InstagramGraph
+import ConnectedInsights
 
 struct TopPostsSummary: Equatable {
     enum Format: Hashable {

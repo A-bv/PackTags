@@ -1,5 +1,5 @@
 import SwiftUI
-import InstagramGraph
+import ConnectedInsights
 import NeumorphicSwiftUI
 
 struct AnalyticsView: View {

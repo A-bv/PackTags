@@ -1,5 +1,5 @@
 import Foundation
-import InstagramGraph
+import ConnectedInsights
 
 struct HashtagPostCard: Identifiable, Hashable {
     let id: Int

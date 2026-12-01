@@ -1,7 +1,7 @@
 import FBSDKLoginKit
-import InstagramGraph
+import ConnectedInsights
 
-/// Supplies the live, SDK-refreshed Facebook token to the InstagramGraph
+/// Supplies the live, SDK-refreshed Facebook token to the ConnectedInsights
 /// gateway so Graph requests never run on a stale stored copy.
 struct FacebookAccessTokenProvider: InstagramGraphAccessTokenProviding {
     var facebookToken: String? {

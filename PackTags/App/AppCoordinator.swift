@@ -1,5 +1,5 @@
 import UIKit
-import InstagramGraph
+import ConnectedInsights
 
 @MainActor
 final class AppCoordinator: CoordinatorProtocol {

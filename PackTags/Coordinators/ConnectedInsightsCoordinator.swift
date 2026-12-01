@@ -1,6 +1,6 @@
 import UIKit
 import SwiftUI
-import InstagramGraph
+import ConnectedInsights
 
 @MainActor
 final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {

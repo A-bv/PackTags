@@ -1,6 +1,15 @@
 {
-  "originHash" : "af5945a29a4655b3cbadd8ae75adb12fa2ca43ef6dd096e8937fc71081bfe6c1",
+  "originHash" : "da27f2b6f3c71d90868ba0cfc611d074e85005e27caae46f78b35e9c2cd6b171",
   "pins" : [
+    {
+      "identity" : "connectedinsights",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/A-bv/ConnectedInsights",
+      "state" : {
+        "revision" : "3620997e6dd4173603b91f6c1a37ad253d0005b5",
+        "version" : "4.2.0"
+      }
+    },
     {
       "identity" : "facebook-ios-sdk",
       "kind" : "remoteSourceControl",
@@ -8,15 +17,6 @@
       "state" : {
         "revision" : "3818dd2ccb6547c6d320ff68a1bd599789c3a44f",
         "version" : "18.1.0"
-      }
-    },
-    {
-      "identity" : "instagramgraph",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/A-bv/InstagramGraph",
-      "state" : {
-        "revision" : "64e47bd807886c90c3983232fe5ce4e1bea57220",
-        "version" : "3.0.3"
       }
     },
     {

@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import InstagramGraph
+import ConnectedInsights
 
 @MainActor
 @Observable
