@@ -3,7 +3,7 @@ import NeumorphicSwiftUI
 
 struct CircleCloseButton: View {
     private enum Constants {
-        static let diameter: CGFloat = 40
+        static let labelDiameter: CGFloat = 28
     }
 
     let accessibilityLabel: String
@@ -14,9 +14,10 @@ struct CircleCloseButton: View {
             Image(systemName: "xmark")
                 .font(.body.weight(.semibold))
                 .foregroundColor(.secondary)
-                .frame(width: Constants.diameter, height: Constants.diameter)
-                .background(Circle().fill(Color.statsFillColor).neumorphicShadow())
+                .frame(width: Constants.labelDiameter, height: Constants.labelDiameter)
         }
+        .buttonStyle(NeumorphicButtonStyle())
+        .neumorphicMetrics(.circleButton)
         .accessibilityLabel(Text(accessibilityLabel))
     }
 }

@@ -20,19 +20,13 @@ struct AnalyticsView: View {
         static let smallScreenWidthLimit: CGFloat = 375
         static let graphSectionHorizontalPadding: CGFloat = 17.5
         static let barGradientColors: [Color] = [.brandAccentDeep, .brandAccentLight]
-        static let metricSelectorSpacing: CGFloat = 6
-        static let metricSelectorPadding: CGFloat = 6
-        static let metricSelectorCornerRadius: CGFloat = 16
-        static let metricSegmentVerticalPadding: CGFloat = 10
-        static let metricSegmentCornerRadius: CGFloat = 12
+        static let metricSelectorSpacing: CGFloat = 0
+        static let metricSegmentVerticalPadding: CGFloat = 2
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 46
         static let captionToInfoSpacing: CGFloat = 2
-        static let valuesRatesPillPadding: CGFloat = 5
-        static let valuesRatesPillCornerRadius: CGFloat = 12
-        static let valuesRatesSegmentVerticalPadding: CGFloat = 6
-        static let valuesRatesSegmentHorizontalPadding: CGFloat = 9
-        static let valuesRatesSegmentCornerRadius: CGFloat = 9
+        static let infoLabelDiameter: CGFloat = 20
+        static let valuesRatesSegmentHorizontalPadding: CGFloat = 2
     }
 
     @State var viewModel: AnalyticsViewModel
@@ -159,9 +153,13 @@ private extension AnalyticsView {
             showingAlert = true
             UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
         } label: {
-            Image(systemName: "info.circle")
-                .frame(minWidth: 44, minHeight: 44)
+            Image(systemName: "info")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.brandAccent)
+                .frame(width: Constants.infoLabelDiameter, height: Constants.infoLabelDiameter)
         }
+        .buttonStyle(NeumorphicButtonStyle())
+        .neumorphicMetrics(.circleButton)
         .accessibilityLabel(Text(viewModel.infoTitle))
         .alert(isPresented: $showingAlert) {
             Alert(
@@ -241,42 +239,31 @@ private extension AnalyticsView {
             valuesRatesSegment(isValues: true)
             valuesRatesSegment(isValues: false)
         }
-        .padding(Constants.valuesRatesPillPadding)
-        .neumorphicInnerShadow(
-            in: RoundedRectangle(cornerRadius: Constants.valuesRatesPillCornerRadius))
     }
 
-    @ViewBuilder
     func valuesRatesSegment(isValues: Bool) -> some View {
         let isSelected = viewModel.rawInsights == isValues
-        Button { pickMode(values: isValues) } label: {
+        let selection = Binding(get: { isSelected }, set: { _ in pickMode(values: isValues) })
+        return Toggle(isOn: selection) {
             Text(isValues ? Strings.values : Strings.rates)
                 .font(.caption)
                 .fontWeight(isSelected ? .bold : .regular)
                 .foregroundColor(isSelected ? .brandAccent : Color(UIColor.secondaryLabel))
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.vertical, Constants.valuesRatesSegmentVerticalPadding)
                 .padding(.horizontal, Constants.valuesRatesSegmentHorizontalPadding)
-                .background {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: Constants.valuesRatesSegmentCornerRadius)
-                            .fill(Color.statsFillColor)
-                            .neumorphicShadow()
-                    }
-                }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .toggleStyle(NeumorphicToggleStyle())
+        .neumorphicMetrics(.chip)
     }
 }
 
 // MARK: - Metric selector
 private extension AnalyticsView {
-    @ViewBuilder
     func metricSegment(_ metric: AnalyticsMetric) -> some View {
         let isSelected = viewModel.metric == metric
-        Button { pickMetric(metric) } label: {
+        let selection = Binding(get: { isSelected }, set: { _ in pickMetric(metric) })
+        return Toggle(isOn: selection) {
             Text(viewModel.metricLabel(metric))
                 .font(.subheadline)
                 .fontWeight(isSelected ? .bold : .regular)
@@ -285,16 +272,9 @@ private extension AnalyticsView {
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Constants.metricSegmentVerticalPadding)
-                .background {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: Constants.metricSegmentCornerRadius)
-                            .fill(Color.statsFillColor)
-                            .neumorphicShadow()
-                    }
-                }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .toggleStyle(NeumorphicToggleStyle())
+        .neumorphicMetrics(.wideButton)
     }
 
     var metricSelectorLayoutAvoidingLabelClipping: AnyLayout {
@@ -309,9 +289,6 @@ private extension AnalyticsView {
                 metricSegment(metric)
             }
         }
-        .padding(Constants.metricSelectorPadding)
-        .neumorphicInnerShadow(
-            in: RoundedRectangle(cornerRadius: Constants.metricSelectorCornerRadius))
     }
 }
 
