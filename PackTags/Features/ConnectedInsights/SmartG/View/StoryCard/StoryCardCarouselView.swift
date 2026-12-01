@@ -4,26 +4,33 @@ struct StoryCardCarouselView: View {
     private enum Constants {
         static let interMediasPadding: CGFloat = 20
         static let leadingPadding: CGFloat = 20
-        static let bottomPadding: CGFloat = 20
-        static let cardWidth: CGFloat = 190
-        static let cardHeight: CGFloat = 220
+        static let bottomPadding: CGFloat = 8
+        static let cardWidthToHeightRatio: CGFloat = 0.86
+        static let shortestCardHeight: CGFloat = 110
+        static let tallestCardHeight: CGFloat = 220
         static let cardCornerRadius: CGFloat = 12
     }
 
     let cards: [HashtagPostCard]
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Constants.interMediasPadding) {
-                ForEach(cards) { card in
-                    StoryCardView(
-                        card: card,
-                        cardWidth: Constants.cardWidth,
-                        cardHeight: Constants.cardHeight,
-                        cardCornerRadius: Constants.cardCornerRadius)
+        GeometryReader { available in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Constants.interMediasPadding) {
+                    ForEach(cards) { card in
+                        StoryCardView(
+                            card: card,
+                            cardWidth: available.size.height * Constants.cardWidthToHeightRatio,
+                            cardHeight: available.size.height,
+                            cardCornerRadius: Constants.cardCornerRadius)
+                    }
                 }
             }
         }
+        .frame(
+            minHeight: Constants.shortestCardHeight,
+            idealHeight: Constants.shortestCardHeight,
+            maxHeight: Constants.tallestCardHeight)
         .padding(.leading, Constants.leadingPadding)
         .padding(.bottom, Constants.bottomPadding)
     }

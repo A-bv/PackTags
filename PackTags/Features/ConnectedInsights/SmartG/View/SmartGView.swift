@@ -8,6 +8,10 @@ struct SmartGView: View {
         static let retry = "Retry".localized()
     }
 
+    private enum Constants {
+        static let sectionSpacing: CGFloat = 8
+    }
+
     @State var smartGViewModel: SmartGViewModel
     @State private var monitor: NetworkMonitor
 
@@ -22,48 +26,66 @@ struct SmartGView: View {
             if !monitor.isConnected {
                 OfflineView()
             } else {
-                VStack {
+                VStack(spacing: Constants.sectionSpacing) {
                     SmartGHeaderView()
                     InteractionBarView(smartGViewModel: smartGViewModel)
-                    Spacer()
-                    if smartGViewModel.loading {
-                        LoadingView(loading: .constant(true)).opacity(0.8)
-                    } else if smartGViewModel.couldNotReachInstagram {
-                        connectionFailureRetryView
-                    } else if smartGViewModel.hasNoResults {
-                        SmartGErrorStateView()
-                    } else {
-                        ScrollView {
-                            VStack {
-                                TopHashtagsView(
-                                    hashtags: smartGViewModel.cloudHashtags,
-                                    analyzedPostsText: smartGViewModel.analyzedPostsText,
-                                    copyButtonTitle: smartGViewModel.copyButtonTitle,
-                                    canCopy: smartGViewModel.canCopyHashtags,
-                                    onToggle: toggle,
-                                    onCopy: copyHashtags)
-                                if !smartGViewModel.topPostFacts.isEmpty {
-                                    TopPostsSummaryView(facts: smartGViewModel.topPostFacts)
-                                        .padding(.top)
-                                }
-                                StoryCardCarouselView(cards: smartGViewModel.postCards)
-                                    .padding(.vertical)
-                                if !smartGViewModel.recentSearches.rows.isEmpty {
-                                    RecentSearchesView(
-                                        rows: smartGViewModel.recentSearches.rows,
-                                        onSearchAgain: searchAgain)
-                                }
-                            }
-                            .padding(.top)
-                        }
-                        .ignoresSafeArea(.keyboard)
+                    if !smartGViewModel.recentSearches.rows.isEmpty {
+                        RecentSearchesView(
+                            rows: smartGViewModel.recentSearches.rows,
+                            onSearchAgain: searchAgain)
                     }
-                    Spacer()
+                    searchOutcome
+                        .frame(maxHeight: .infinity, alignment: .top)
                 }
             }
         }
         .task {
             await smartGViewModel.loadDefaultFeed()
+        }
+    }
+
+    @ViewBuilder
+    private var searchOutcome: some View {
+        if smartGViewModel.loading {
+            LoadingView(loading: .constant(true))
+                .opacity(0.8)
+                .frame(maxHeight: .infinity)
+        } else if smartGViewModel.couldNotReachInstagram {
+            connectionFailureRetryView
+                .frame(maxHeight: .infinity)
+        } else if smartGViewModel.hasNoResults {
+            SmartGErrorStateView()
+                .frame(maxHeight: .infinity)
+        } else {
+            resultsScrollingOnlyWhenTheyDoNotFit
+        }
+    }
+
+    private var resultsScrollingOnlyWhenTheyDoNotFit: some View {
+        ViewThatFits(in: .vertical) {
+            results
+            ScrollView {
+                results
+            }
+        }
+        .ignoresSafeArea(.keyboard)
+    }
+
+    private var results: some View {
+        VStack(spacing: Constants.sectionSpacing) {
+            TopHashtagsView(
+                hashtags: smartGViewModel.cloudHashtags,
+                analyzedPostsText: smartGViewModel.analyzedPostsText,
+                copyButtonTitle: smartGViewModel.copyButtonTitle,
+                canCopy: smartGViewModel.canCopyHashtags,
+                onToggle: toggle,
+                onCopy: copyHashtags)
+            if !smartGViewModel.topPostFacts.isEmpty {
+                TopPostsSummaryView(facts: smartGViewModel.topPostFacts)
+            }
+            if !smartGViewModel.postCards.isEmpty {
+                StoryCardCarouselView(cards: smartGViewModel.postCards)
+            }
         }
     }
 

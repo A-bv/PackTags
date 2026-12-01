@@ -9,11 +9,11 @@ struct TopHashtagsView: View {
     }
 
     private enum Constants {
-        static let sectionSpacing: CGFloat = 12
+        static let sectionSpacing: CGFloat = 8
         static let wellCornerRadius: CGFloat = 22
-        static let wellPadding: CGFloat = 18
+        static let wellPadding: CGFloat = 12
         static let tagSpacing: CGFloat = 12
-        static let rowSpacing: CGFloat = 12
+        static let rowSpacing: CGFloat = 6
         static let copyButtonVerticalPadding: CGFloat = 4
         static let copiedConfirmationDuration: Duration = .seconds(1.5)
     }
