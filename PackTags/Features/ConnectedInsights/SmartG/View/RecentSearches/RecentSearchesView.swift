@@ -11,7 +11,7 @@ struct RecentSearchesView: View {
         static let sectionSpacing: CGFloat = 4
         static let chipSpacing: CGFloat = 4
         static let chipContentSpacing: CGFloat = 6
-        static let chipHorizontalPadding: CGFloat = 6
+        static let chipHorizontalPadding: CGFloat = 8
         static let chipVerticalPadding: CGFloat = 2
         static let roomForChipShadows: CGFloat = 10
     }
@@ -34,6 +34,7 @@ struct RecentSearchesView: View {
                 .padding(.horizontal)
                 .padding(.vertical, Constants.roomForChipShadows)
             }
+            .scrollClipDisabled()
         }
     }
 
@@ -53,7 +54,6 @@ struct RecentSearchesView: View {
             .padding(.vertical, Constants.chipVerticalPadding)
         }
         .buttonStyle(NeumorphicButtonStyle())
-        .neumorphicMetrics(.chip)
         .accessibilityLabel(Text("\(row.hashtag), \(row.timeLeft)"))
         .accessibilityHint(Text(Strings.searchAgainHint))
     }

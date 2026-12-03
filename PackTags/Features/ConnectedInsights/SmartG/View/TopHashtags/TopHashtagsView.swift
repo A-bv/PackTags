@@ -14,6 +14,7 @@ struct TopHashtagsView: View {
         static let wellPadding: CGFloat = 12
         static let tagSpacing: CGFloat = 12
         static let rowSpacing: CGFloat = 6
+        static let copyButtonHorizontalPadding: CGFloat = 8
         static let copyButtonVerticalPadding: CGFloat = 4
         static let copiedConfirmationDuration: Duration = .seconds(1.5)
     }
@@ -107,11 +108,11 @@ private extension TopHashtagsView {
                 systemImage: showsCopiedConfirmation ? "checkmark" : "doc.on.doc")
                 .font(.headline)
                 .foregroundColor(.brandAccent)
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, Constants.copyButtonHorizontalPadding)
                 .padding(.vertical, Constants.copyButtonVerticalPadding)
         }
         .buttonStyle(NeumorphicButtonStyle())
-        .neumorphicMetrics(.wideButton)
+        .frame(maxWidth: .infinity)
         .disabled(!canCopy)
     }
 
