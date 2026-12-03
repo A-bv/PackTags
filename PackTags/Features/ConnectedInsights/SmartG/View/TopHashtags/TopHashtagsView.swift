@@ -128,8 +128,8 @@ private extension TopHashtagsView {
 
 #Preview {
     TopHashtagsView(
-        hashtags: [("#travel", 10, TagProminence.high), ("#wanderlust", 6, .medium), ("#nature", 3, .low)]
-            .map { CloudHashtag(name: $0.0, postCount: $0.1, prominence: $0.2, isSelected: false, accessibilityLabel: $0.0) },
+        hashtags: ["#travel", "#wanderlust", "#nature"]
+            .map { CloudHashtag(name: $0, isSelected: false, accessibilityLabel: $0) },
         analyzedPostsText: "10 posts",
         copyButtonTitle: "Copy 3 hashtags",
         canCopy: true,

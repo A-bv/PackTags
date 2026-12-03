@@ -173,12 +173,9 @@ extension SmartGViewModel {
 
 extension SmartGViewModel {
     var cloudHashtags: [CloudHashtag] {
-        let mostUsedPostCount = topHashtags.map(\.postCount).max() ?? 0
-        return topHashtags.map { hashtag in
+        topHashtags.map { hashtag in
             CloudHashtag(
                 name: hashtag.name,
-                postCount: hashtag.postCount,
-                prominence: TagProminence(postCount: hashtag.postCount, mostUsedPostCount: mostUsedPostCount),
                 isSelected: selectedHashtagNames.contains(hashtag.name),
                 accessibilityLabel: "\(hashtag.name), \(postCountText(hashtag.postCount))")
         }

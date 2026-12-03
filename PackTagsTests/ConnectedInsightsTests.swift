@@ -232,7 +232,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         #expect(sut.analyzedPostsText == "1 post")
     }
 
-    @Test func cloudHashtags_sizeEachTagByItsShareOfTheMostUsedHashtag() async throws {
+    @Test func cloudHashtags_describeEachHashtagWithItsPostCount() async throws {
         let captions = ["#a #b #c", "#a #b", "#a #b", "#a", "#a", "#a"]
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: captions)),
@@ -240,7 +240,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
         await sut.loadDefaultFeed()
 
-        #expect(sut.cloudHashtags.map(\.prominence) == [.high, .medium, .low])
+        #expect(sut.cloudHashtags.map(\.name) == ["#a", "#b", "#c"])
         #expect(sut.cloudHashtags.first?.accessibilityLabel == "#a, 6 posts")
     }
 
@@ -741,19 +741,6 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
         #expect(!motion.isMoving)
         #expect(motion.offsets.isEmpty)
-    }
-}
-
-// MARK: - TagProminence
-
-@Suite struct TagProminenceTests {
-
-    @Test func prominence_followsTheShareOfTheMostUsedHashtagsPosts() {
-        #expect(TagProminence(postCount: 10, mostUsedPostCount: 10) == .high)
-        #expect(TagProminence(postCount: 7, mostUsedPostCount: 10) == .high)
-        #expect(TagProminence(postCount: 5, mostUsedPostCount: 10) == .medium)
-        #expect(TagProminence(postCount: 3, mostUsedPostCount: 10) == .low)
-        #expect(TagProminence(postCount: 0, mostUsedPostCount: 0) == .low)
     }
 }
 
