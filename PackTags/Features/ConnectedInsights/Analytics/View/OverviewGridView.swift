@@ -39,7 +39,7 @@ struct OverviewGridView: View {
                     .foregroundColor(.brandAccent)
             }
             Text(item.value)
-                .font(.title)
+                .font(.title2)
                 .foregroundColor(Color(UIColor.label))
                 .fontWeight(.bold)
             Text(item.subtitle)

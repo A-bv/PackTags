@@ -91,7 +91,7 @@ private extension HeroGaugeView {
                     .fontWeight(.bold)
                     .foregroundColor(Color(UIColor.label))
                 Text(averageText)
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundColor(.secondary)
             }
         }

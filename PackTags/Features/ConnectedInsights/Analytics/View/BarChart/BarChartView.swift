@@ -71,7 +71,7 @@ private extension BarChartView {
     var averageLine: some View {
         VStack(alignment: .trailing, spacing: 1) {
             Text(Strings.avg)
-                .font(.caption2)
+                .font(.caption)
                 .foregroundColor(.secondary)
             HorizontalLine()
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: Constants.averageLineDash))
@@ -96,7 +96,7 @@ private extension BarChartView {
                 .fontWeight(.semibold)
                 .foregroundColor(.brandAccent)
         }
-        .font(.caption2)
+        .font(.caption)
     }
 
     func select(_ post: BarChartPostModel) {

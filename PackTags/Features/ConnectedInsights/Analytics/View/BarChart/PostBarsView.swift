@@ -27,7 +27,7 @@ struct PostBarsView: View {
                 .neumorphicInnerShadow(
                     in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius))
             Text(caption)
-                .font(.caption)
+                .font(.footnote)
                 .foregroundColor(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

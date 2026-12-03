@@ -151,18 +151,16 @@ private extension AnalyticsView {
     var infoWell: some View {
         VStack(alignment: .leading, spacing: Constants.infoWellSpacing) {
             Label(viewModel.infoTitle, systemImage: "info.circle")
-                .font(.caption.weight(.semibold))
+                .font(.footnote.weight(.semibold))
                 .foregroundColor(.brandAccent)
             Text(viewModel.infoMessage)
-                .font(.caption)
+                .font(.footnote)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Constants.infoWellPadding)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.infoWellCornerRadius))
-        .padding(.horizontal)
-        .padding(.top, Constants.infoWellPadding)
         .accessibilityElement(children: .combine)
     }
 }
@@ -174,6 +172,7 @@ private extension AnalyticsView {
             VStack(spacing: Constants.scrollViewVerticalSpacing) {
                 metricSelector
                 captionRow
+                infoWell
                 performanceChart
             }
             .padding()
@@ -185,7 +184,6 @@ private extension AnalyticsView {
                     trailing: graphPadding))
 
             OverviewGridView(items: viewModel.overviewItems)
-            infoWell
         }
     }
 
@@ -250,7 +248,7 @@ private extension AnalyticsView {
                         .fontWeight(isSelected ? .bold : .regular)
                         .foregroundColor(isSelected ? .brandAccent : Color(UIColor.secondaryLabel))
                 }
-                .font(.caption)
+                .font(.footnote)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, Constants.valuesRatesSegmentHorizontalPadding)
