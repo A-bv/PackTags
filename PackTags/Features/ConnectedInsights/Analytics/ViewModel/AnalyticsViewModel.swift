@@ -17,12 +17,12 @@ final class AnalyticsViewModel {
         static let eR = "Engagement Rate (ER)".localized()
         static let eRR = "Engagement Rate by Reach (ERR)".localized()
         static let eRV = "Engagement Rate by Views (ER Views)".localized()
-        static let ratioToFollower = "Per Follower".localized()
-        static let ratioByReach = "By Reach".localized()
-        static let ratioByViews = "By Views".localized()
-        static let engagementCaption = "Likes + comments per post".localized()
+        static let ratioToFollower = "Interactions ÷ followers".localized()
+        static let ratioByReach = "Interactions ÷ reach".localized()
+        static let ratioByViews = "Interactions ÷ views".localized()
+        static let engagementCaption = "Interactions per post".localized()
         static let reachCaption = "Accounts reached per post".localized()
-        static let viewsCaption = "Video views per post".localized()
+        static let viewsCaption = "Views per post".localized()
         static let latestPost = "Latest post".localized()
         static let selectedPost = "Selected post".localized()
         static let likesWord = "likes".localized()
@@ -35,12 +35,12 @@ final class AnalyticsViewModel {
         static let inLineWithAverage = "in line with your average".localized()
         static let yourAverage = "your average".localized()
         // swiftlint:disable line_length
-        static let engagementDefinition = "Engagement = Likes + Comments\n\nEngagement is a metric used to determine the number of interactions your content receives.".localized()
+        static let engagementDefinition = "Engagement = likes + comments + saves + shares\n\nIt counts every interaction a post receives, as reported by Instagram.".localized()
         static let reachDefinition = "Reach is the total number of people (single accounts) who saw your content.".localized()
         static let viewsDefinition = "Views is how many times your content was played or shown. It is Instagram's metric that replaced the old Impressions, and it is counted separately from Reach, so it can be higher or lower than Reach.".localized()
-        static let eRDefinition = "ER = Likes and Comments / Followers * 100\n\nEngagement Rate is a metric used to determine the number of interactions your content receives, relatively to your followers.".localized()
-        static let eRRDefinition = "ERR = Likes and Comments / Reach * 100\n\nEngagement Rate by Reach is a metric used to determine the number of interactions your content receives, relatively to each single account who saw your content.".localized()
-        static let eRVDefinition = "ER Views = Likes and Comments / Views * 100\n\nEngagement Rate by Views measures interactions against how often your content was shown. Views and Reach are counted differently, so ER Views can be higher or lower than your ERR.".localized()
+        static let eRDefinition = "ER = interactions / followers × 100\n\nEngagement Rate compares the interactions a post receives to your number of followers.".localized()
+        static let eRRDefinition = "ERR = interactions / reach × 100\n\nEngagement Rate by Reach compares the interactions a post receives to the accounts that saw it.".localized()
+        static let eRVDefinition = "ER Views = interactions / views × 100\n\nEngagement Rate by Views compares the interactions a post receives to how many times it was shown. Views and Reach are counted differently, so ER Views can be higher or lower than your ERR.".localized()
         // swiftlint:enable line_length
     }
 
@@ -144,8 +144,8 @@ extension AnalyticsViewModel {
         !rawInsights
     }
 
-    var currentMetricLabel: String {
-        metricLabel(metric)
+    var gaugeTitle: String {
+        selectedPostLabel
     }
 }
 
@@ -249,8 +249,11 @@ extension AnalyticsViewModel {
         else { return " " }
         let likes = profile.likesPerPost[selectedPostId]
         let comments = profile.commentsPerPost[selectedPostId]
-        let label = selectedPostId == 0 ? Strings.latestPost : Strings.selectedPost
-        return "\(label) · \(likes.formatted()) \(Strings.likesWord) · \(comments.formatted()) \(Strings.commentsWord)"
+        return "\(selectedPostLabel) · \(likes.formatted()) \(Strings.likesWord) · \(comments.formatted()) \(Strings.commentsWord)"
+    }
+
+    private var selectedPostLabel: String {
+        selectedPostId == 0 ? Strings.latestPost : Strings.selectedPost
     }
 
     var overviewItems: [AnalyticsOverviewItem] {

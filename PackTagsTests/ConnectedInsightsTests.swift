@@ -1355,15 +1355,31 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.profileSubtitle == "@packtags")
     }
 
-    @Test func metricCaption_switchesBetweenValuesAndRates() async throws {
+    @Test func metricCaption_saysWhatTheValueCounts_andWhatTheRateDividesBy() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        let valuesCaption = sut.metricCaption
-        sut.showValues(false)
+        #expect(sut.metricCaption == "Interactions per post")
 
+        sut.showValues(false)
         #expect(sut.rawInsights == false)
-        #expect(sut.metricCaption != valuesCaption)
+        #expect(sut.metricCaption == "Interactions ÷ followers")
+
+        sut.selectMetric(.reach)
+        #expect(sut.metricCaption == "Interactions ÷ reach")
+
+        sut.selectMetric(.views)
+        #expect(sut.metricCaption == "Interactions ÷ views")
+    }
+
+    @Test func gaugeTitle_namesThePostTheGaugeShows() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.gaugeTitle == "Latest post")
+
+        sut.selectPost(id: 1)
+        #expect(sut.gaugeTitle == "Selected post")
     }
 
     @Test func selectMetric_changesMetricAndRecomputes() async throws {

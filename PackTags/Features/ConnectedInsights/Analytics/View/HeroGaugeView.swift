@@ -4,7 +4,7 @@ import NeumorphicSwiftUI
 struct HeroGaugeView: View {
     let fillFraction: Double
     let valueText: String
-    let metricTitle: String
+    let title: String
     let comparisonText: String
     let averageText: String
     let direction: GaugeComparisonDirection
@@ -68,7 +68,7 @@ private extension HeroGaugeView {
                 .font(.largeTitle)
                 .fontWeight(.bold)
                 .foregroundColor(Color(UIColor.label))
-            Text(metricTitle.uppercased())
+            Text(title.uppercased())
                 .font(.caption)
                 .fontWeight(.semibold)
                 .tracking(Constants.metricLabelTracking)
@@ -122,7 +122,7 @@ private extension HeroGaugeView {
         HeroGaugeView(
             fillFraction: 0.67,
             valueText: "468",
-            metricTitle: "Engagement",
+            title: "Latest post",
             comparisonText: "6% below your average",
             averageText: "your average  498",
             direction: .below)

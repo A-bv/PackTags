@@ -215,7 +215,7 @@ private extension AnalyticsView {
             HeroGaugeView(
                 fillFraction: viewModel.gaugeFillFraction,
                 valueText: viewModel.gaugeValueText,
-                metricTitle: viewModel.currentMetricLabel,
+                title: viewModel.gaugeTitle,
                 comparisonText: viewModel.gaugeComparisonText,
                 averageText: viewModel.gaugeAverageText,
                 direction: viewModel.gaugeComparison.direction)
