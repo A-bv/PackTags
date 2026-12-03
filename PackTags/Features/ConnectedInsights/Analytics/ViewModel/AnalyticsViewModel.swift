@@ -36,12 +36,12 @@ final class AnalyticsViewModel {
         static let inLineWithAverage = "in line with your average".localized()
         static let yourAverage = "your average".localized()
         // swiftlint:disable line_length
-        static let engagementDefinition = "Likes, comments, saves and shares on a post, as counted by Instagram.\nThe higher it is, the more the post made people react.".localized()
-        static let reachDefinition = "The number of different accounts that saw a post.\nIt shows how far the post travelled, beyond your followers too.".localized()
-        static let viewsDefinition = "The number of times a post was displayed or played.\nOne account can count several times, so views are usually higher than reach.".localized()
-        static let eRDefinition = "Interactions divided by your followers, as a percentage.\nIt compares your posts fairly, whatever the size of your audience.".localized()
-        static let eRRDefinition = "Interactions divided by the accounts that saw the post, as a percentage.\nIt shows what share of the people reached reacted.".localized()
-        static let eRVDefinition = "Interactions divided by the number of views, as a percentage.\nIt shows how often a display of the post led to a reaction.".localized()
+        static let engagementDefinition = "How much a post made people react.\nPosts that get reactions are usually shown to more people.".localized()
+        static let reachDefinition = "How many different people saw a post.\nThis is your real audience: growing it is how new people discover you.".localized()
+        static let viewsDefinition = "How many times a post was seen.\nMore views than people reached means the post was worth seeing again.".localized()
+        static let eRDefinition = "Reactions compared to your number of followers.\nIt tells you whether your community is really interested, whatever its size.".localized()
+        static let eRRDefinition = "Reactions compared to the people who saw the post.\nIt tells you whether the post convinced the people it reached.".localized()
+        static let eRVDefinition = "Reactions compared to the number of views.\nIt tells you how often seeing the post was enough to make someone react.".localized()
         // swiftlint:enable line_length
     }
 

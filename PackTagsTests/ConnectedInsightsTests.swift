@@ -1377,18 +1377,18 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         #expect(sut.infoTitle == "Engagement")
-        #expect(sut.infoMessage.hasPrefix("Likes, comments, saves and shares on a post"))
+        #expect(sut.infoMessage.hasPrefix("How much a post made people react."))
 
         sut.showValues(false)
         #expect(sut.infoTitle == "Engagement rate")
-        #expect(sut.infoMessage.hasPrefix("Interactions divided by your followers"))
+        #expect(sut.infoMessage.hasPrefix("Reactions compared to your number of followers."))
 
         sut.selectMetric(.reach)
         #expect(sut.infoTitle == "Engagement rate by reach")
 
         sut.showValues(true)
         #expect(sut.infoTitle == "Reach")
-        #expect(sut.infoMessage.hasPrefix("The number of different accounts"))
+        #expect(sut.infoMessage.hasPrefix("How many different people saw a post."))
     }
 
     @Test func gaugeTitle_namesThePostTheGaugeShows() async throws {
