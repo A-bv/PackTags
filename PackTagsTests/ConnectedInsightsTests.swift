@@ -1379,7 +1379,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.gaugeTitle == "Latest post")
 
         sut.selectPost(id: 1)
-        #expect(sut.gaugeTitle == "Selected post")
+        #expect(sut.gaugeTitle == "This post")
     }
 
     @Test func selectMetric_changesMetricAndRecomputes() async throws {

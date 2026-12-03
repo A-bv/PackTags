@@ -25,6 +25,7 @@ final class AnalyticsViewModel {
         static let viewsCaption = "Views per post".localized()
         static let latestPost = "Latest post".localized()
         static let selectedPost = "Selected post".localized()
+        static let thisPost = "This post".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
         static let avgLikes = "Avg likes".localized()
@@ -145,7 +146,7 @@ extension AnalyticsViewModel {
     }
 
     var gaugeTitle: String {
-        selectedPostLabel
+        selectedPostId == 0 ? Strings.latestPost : Strings.thisPost
     }
 }
 

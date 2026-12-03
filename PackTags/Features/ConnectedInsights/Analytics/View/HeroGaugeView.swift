@@ -17,6 +17,9 @@ struct HeroGaugeView: View {
         static let ringToComparisonSpacing: CGFloat = 12
         static let valueToLabelSpacing: CGFloat = 6
         static let metricLabelTracking: CGFloat = 2
+        static let smallestTitleScale: CGFloat = 0.6
+        static let titleInsetFromRing: CGFloat = 8
+        static let widthInsideRing = diameter - 2 * (ringInsetFromWellEdge + ringLineWidth + titleInsetFromRing)
         static let comparisonSpacing: CGFloat = 10
         static let comparisonTextSpacing: CGFloat = 2
         static let badgeDiameter: CGFloat = 32
@@ -73,6 +76,9 @@ private extension HeroGaugeView {
                 .fontWeight(.semibold)
                 .tracking(Constants.metricLabelTracking)
                 .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(Constants.smallestTitleScale)
+                .frame(maxWidth: Constants.widthInsideRing)
         }
     }
 
