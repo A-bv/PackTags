@@ -14,9 +14,9 @@ final class AnalyticsViewModel {
         static let engagement = "Engagement".localized()
         static let reach = "Reach".localized()
         static let views = "Views".localized()
-        static let eR = "Engagement Rate (ER)".localized()
-        static let eRR = "Engagement Rate by Reach (ERR)".localized()
-        static let eRV = "Engagement Rate by Views (ER Views)".localized()
+        static let eR = "Engagement rate".localized()
+        static let eRR = "Engagement rate by reach".localized()
+        static let eRV = "Engagement rate by views".localized()
         static let ratioToFollower = "Interactions ÷ followers".localized()
         static let ratioByReach = "Interactions ÷ reach".localized()
         static let ratioByViews = "Interactions ÷ views".localized()
@@ -36,12 +36,12 @@ final class AnalyticsViewModel {
         static let inLineWithAverage = "in line with your average".localized()
         static let yourAverage = "your average".localized()
         // swiftlint:disable line_length
-        static let engagementDefinition = "Engagement = likes + comments + saves + shares\n\nIt counts every interaction a post receives, as reported by Instagram.".localized()
-        static let reachDefinition = "Reach is the total number of people (single accounts) who saw your content.".localized()
-        static let viewsDefinition = "Views is how many times your content was played or shown. It is Instagram's metric that replaced the old Impressions, and it is counted separately from Reach, so it can be higher or lower than Reach.".localized()
-        static let eRDefinition = "ER = interactions / followers × 100\n\nEngagement Rate compares the interactions a post receives to your number of followers.".localized()
-        static let eRRDefinition = "ERR = interactions / reach × 100\n\nEngagement Rate by Reach compares the interactions a post receives to the accounts that saw it.".localized()
-        static let eRVDefinition = "ER Views = interactions / views × 100\n\nEngagement Rate by Views compares the interactions a post receives to how many times it was shown. Views and Reach are counted differently, so ER Views can be higher or lower than your ERR.".localized()
+        static let engagementDefinition = "Likes, comments, saves and shares on a post, as counted by Instagram.\nThe higher it is, the more the post made people react.".localized()
+        static let reachDefinition = "The number of different accounts that saw a post.\nIt shows how far the post travelled, beyond your followers too.".localized()
+        static let viewsDefinition = "The number of times a post was displayed or played.\nOne account can count several times, so views are usually higher than reach.".localized()
+        static let eRDefinition = "Interactions divided by your followers, as a percentage.\nIt compares your posts fairly, whatever the size of your audience.".localized()
+        static let eRRDefinition = "Interactions divided by the accounts that saw the post, as a percentage.\nIt shows what share of the people reached reacted.".localized()
+        static let eRVDefinition = "Interactions divided by the number of views, as a percentage.\nIt shows how often a display of the post led to a reaction.".localized()
         // swiftlint:enable line_length
     }
 
@@ -221,14 +221,10 @@ extension AnalyticsViewModel {
 
     var infoMessage: String {
         switch metric {
-        case .engagement: return withoutBlankLines(rawInsights ? Strings.engagementDefinition : Strings.eRDefinition)
-        case .reach: return withoutBlankLines(rawInsights ? Strings.reachDefinition : Strings.eRRDefinition)
-        case .views: return withoutBlankLines(rawInsights ? Strings.viewsDefinition : Strings.eRVDefinition)
+        case .engagement: return rawInsights ? Strings.engagementDefinition : Strings.eRDefinition
+        case .reach: return rawInsights ? Strings.reachDefinition : Strings.eRRDefinition
+        case .views: return rawInsights ? Strings.viewsDefinition : Strings.eRVDefinition
         }
-    }
-
-    private func withoutBlankLines(_ definition: String) -> String {
-        definition.replacingOccurrences(of: "\n\n", with: "\n")
     }
 
     var emptyStateMessage: String? {
