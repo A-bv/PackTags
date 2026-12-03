@@ -1,4 +1,5 @@
 import SwiftUI
+import NeumorphicSwiftUI
 
 struct BarChartView: View {
     private enum Constants {
@@ -8,7 +9,6 @@ struct BarChartView: View {
         static let labelsTopSpacing: CGFloat = 8
         static let averageLineDash: [CGFloat] = [4, 3]
         static let averageLineOpacity: CGFloat = 0.45
-        static let unselectedBarOpacity: CGFloat = 0.35
     }
 
     private enum Strings {
@@ -54,9 +54,11 @@ private extension BarChartView {
         let isSelected = selectedPostId == post.id
         let fill: AnyShapeStyle = isSelected
             ? AnyShapeStyle(LinearGradient(colors.first ?? .brandAccentDeep, colors.last ?? .brandAccentLight))
-            : AnyShapeStyle(Color.brandAccent.opacity(Constants.unselectedBarOpacity))
+            : AnyShapeStyle(Color.statsFillColor)
         return RoundedRectangle(cornerRadius: Constants.barWidth / 2)
             .fill(fill)
+            .neumorphicShadow()
+            .neumorphicMetrics(.raisedBar)
             .frame(width: Constants.barWidth, height: post.barHeight)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
