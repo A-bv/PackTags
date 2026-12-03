@@ -221,10 +221,14 @@ extension AnalyticsViewModel {
 
     var infoMessage: String {
         switch metric {
-        case .engagement: return "\n" + (rawInsights ? Strings.engagementDefinition : Strings.eRDefinition)
-        case .reach: return "\n" + (rawInsights ? Strings.reachDefinition : Strings.eRRDefinition)
-        case .views: return "\n" + (rawInsights ? Strings.viewsDefinition : Strings.eRVDefinition)
+        case .engagement: return withoutBlankLines(rawInsights ? Strings.engagementDefinition : Strings.eRDefinition)
+        case .reach: return withoutBlankLines(rawInsights ? Strings.reachDefinition : Strings.eRRDefinition)
+        case .views: return withoutBlankLines(rawInsights ? Strings.viewsDefinition : Strings.eRVDefinition)
         }
+    }
+
+    private func withoutBlankLines(_ definition: String) -> String {
+        definition.replacingOccurrences(of: "\n\n", with: "\n")
     }
 
     var emptyStateMessage: String? {

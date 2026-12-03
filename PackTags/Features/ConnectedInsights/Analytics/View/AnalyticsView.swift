@@ -6,7 +6,6 @@ struct AnalyticsView: View {
 
     private enum Strings {
         static let analyticsTitle = "Analytics".localized()
-        static let ok = "Ok".localized()
         static let closeAnalytics = "Close analytics".localized()
         static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
         static let retry = "Retry".localized()
@@ -25,12 +24,13 @@ struct AnalyticsView: View {
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 46
         static let captionToInfoSpacing: CGFloat = 2
-        static let infoLabelDiameter: CGFloat = 20
+        static let infoWellSpacing: CGFloat = 4
+        static let infoWellPadding: CGFloat = 12
+        static let infoWellCornerRadius: CGFloat = 14
         static let valuesRatesSegmentHorizontalPadding: CGFloat = 2
     }
 
     @State var viewModel: AnalyticsViewModel
-    @State private var showingAlert = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var monitor: NetworkMonitor
@@ -148,25 +148,22 @@ private extension AnalyticsView {
         }
     }
 
-    var infoButton: some View {
-        Button {
-            showingAlert = true
-            UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
-        } label: {
-            Image(systemName: "info")
-                .font(.subheadline.weight(.semibold))
+    var infoWell: some View {
+        VStack(alignment: .leading, spacing: Constants.infoWellSpacing) {
+            Label(viewModel.infoTitle, systemImage: "info.circle")
+                .font(.caption.weight(.semibold))
                 .foregroundColor(.brandAccent)
-                .frame(width: Constants.infoLabelDiameter, height: Constants.infoLabelDiameter)
+            Text(viewModel.infoMessage)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .buttonStyle(NeumorphicButtonStyle())
-        .neumorphicMetrics(.circleButton)
-        .accessibilityLabel(Text(viewModel.infoTitle))
-        .alert(isPresented: $showingAlert) {
-            Alert(
-                title: Text(viewModel.infoTitle),
-                message: Text(viewModel.infoMessage),
-                dismissButton: .default(Text(Strings.ok)))
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Constants.infoWellPadding)
+        .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.infoWellCornerRadius))
+        .padding(.horizontal)
+        .padding(.top, Constants.infoWellPadding)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -188,6 +185,7 @@ private extension AnalyticsView {
                     trailing: graphPadding))
 
             OverviewGridView(items: viewModel.overviewItems)
+            infoWell
         }
     }
 
@@ -199,7 +197,6 @@ private extension AnalyticsView {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
-            infoButton
             valuesRatesPill
         }
     }

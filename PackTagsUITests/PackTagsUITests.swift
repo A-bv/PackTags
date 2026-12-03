@@ -49,7 +49,7 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(
             profileSubtitle.firstMatch.waitForExistence(timeout: 5),
             "Expected the sample profile to load")
-        XCTAssertTrue(app.buttons["Engagement"].exists, "Expected the engagement metric")
+        XCTAssertTrue(app.switches["Engagement"].exists, "Expected the engagement metric selector")
     }
 
     /// Opens Smart Hashtags, which `-uitests` serves from canned sample data.
