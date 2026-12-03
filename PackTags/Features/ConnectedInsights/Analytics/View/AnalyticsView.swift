@@ -198,9 +198,8 @@ private extension AnalyticsView {
                 .foregroundColor(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .layoutPriority(1)
-            infoButton
             Spacer(minLength: 0)
+            infoButton
             valuesRatesPill
         }
     }
@@ -245,10 +244,16 @@ private extension AnalyticsView {
         let isSelected = viewModel.rawInsights == isValues
         let selection = Binding(get: { isSelected }, set: { _ in pickMode(values: isValues) })
         return Toggle(isOn: selection) {
-            Text(isValues ? Strings.values : Strings.rates)
+            let title = isValues ? Strings.values : Strings.rates
+            Text(title)
+                .fontWeight(.bold)
+                .hidden()
+                .overlay {
+                    Text(title)
+                        .fontWeight(isSelected ? .bold : .regular)
+                        .foregroundColor(isSelected ? .brandAccent : Color(UIColor.secondaryLabel))
+                }
                 .font(.caption)
-                .fontWeight(isSelected ? .bold : .regular)
-                .foregroundColor(isSelected ? .brandAccent : Color(UIColor.secondaryLabel))
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, Constants.valuesRatesSegmentHorizontalPadding)
