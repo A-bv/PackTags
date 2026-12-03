@@ -2,18 +2,19 @@ import SwiftUI
 
 struct BarChartView: View {
     private enum Constants {
-        static let barWidth: CGFloat = 13
+        static let barWidth: CGFloat = 18
         static let barSpacing: CGFloat = 6
         static let areaHeight: CGFloat = BarChartPostModel.maxBarHeight + BarChartPostModel.baselineBarHeight
         static let labelsTopSpacing: CGFloat = 8
         static let averageLineDash: [CGFloat] = [4, 3]
         static let averageLineOpacity: CGFloat = 0.45
-        static let unselectedBarOpacity: CGFloat = 0.18
+        static let unselectedBarOpacity: CGFloat = 0.35
     }
 
     private enum Strings {
         static let avg = "avg".localized()
         static let older = "older".localized()
+        static let tapABar = "tap a bar".localized()
         static let latestPost = "latest post".localized()
     }
 
@@ -85,6 +86,11 @@ private extension BarChartView {
         HStack {
             Text(Strings.older)
                 .foregroundColor(.secondary)
+            Spacer()
+            Text(Strings.tapABar)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .accessibilityHidden(true)
             Spacer()
             Text(Strings.latestPost)
                 .fontWeight(.semibold)
