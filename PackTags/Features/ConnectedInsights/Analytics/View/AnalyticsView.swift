@@ -259,7 +259,6 @@ private extension AnalyticsView {
                 .padding(.horizontal, Constants.valuesRatesSegmentHorizontalPadding)
         }
         .toggleStyle(NeumorphicToggleStyle())
-        .neumorphicMetrics(.chip)
     }
 }
 
@@ -279,7 +278,6 @@ private extension AnalyticsView {
                 .padding(.vertical, Constants.metricSegmentVerticalPadding)
         }
         .toggleStyle(NeumorphicToggleStyle())
-        .neumorphicMetrics(.wideButton)
     }
 
     var metricSelectorLayoutAvoidingLabelClipping: AnyLayout {
