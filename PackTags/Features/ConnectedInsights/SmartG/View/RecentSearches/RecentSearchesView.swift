@@ -4,6 +4,7 @@ import NeumorphicSwiftUI
 struct RecentSearchesView: View {
     private enum Strings {
         static let title = "Recent searches".localized()
+        static let daysLeftInQuota = "days left in the quota".localized()
         static let searchAgainHint = "Searches this hashtag again".localized()
     }
 
@@ -21,10 +22,17 @@ struct RecentSearchesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
-            Text(Strings.title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(Color(UIColor.label))
-                .padding(.horizontal)
+            HStack(alignment: .firstTextBaseline) {
+                Text(Strings.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(Color(UIColor.label))
+                Spacer()
+                Text(Strings.daysLeftInQuota)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Constants.chipSpacing) {
                     ForEach(rows) { row in
