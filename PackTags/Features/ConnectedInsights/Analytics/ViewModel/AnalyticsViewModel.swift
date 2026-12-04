@@ -17,12 +17,14 @@ final class AnalyticsViewModel {
         static let eR = "Engagement rate".localized()
         static let eRR = "Engagement rate by reach".localized()
         static let eRV = "Engagement rate by views".localized()
-        static let ratioToFollower = "Interactions ÷ followers".localized()
-        static let ratioByReach = "Interactions ÷ reach".localized()
-        static let ratioByViews = "Interactions ÷ views".localized()
-        static let engagementCaption = "Interactions per post".localized()
-        static let reachCaption = "Accounts reached per post".localized()
-        static let viewsCaption = "Views per post".localized()
+        static let engagementRateFormula = "Interactions ÷ followers × 100".localized()
+        static let reachRateFormula = "Interactions ÷ reach × 100".localized()
+        static let viewsRateFormula = "Interactions ÷ views × 100".localized()
+        static let engagementFormula = "Likes + comments + saves + shares".localized()
+        static let reachFormula = "Accounts that saw the post".localized()
+        static let viewsFormula = "Times the post was shown".localized()
+        static let numberPerPost = "Number per post".localized()
+        static let percentagePerPost = "Percentage per post".localized()
         static let latestPost = "Latest post".localized()
         static let selectedPost = "Selected post".localized()
         static let thisPost = "This post".localized()
@@ -36,12 +38,12 @@ final class AnalyticsViewModel {
         static let inLineWithAverage = "in line with your average".localized()
         static let yourAverage = "your average".localized()
         // swiftlint:disable line_length
-        static let engagementDefinition = "How much a post made people react.\nPosts that get reactions are usually shown to more people.".localized()
-        static let reachDefinition = "How many different people saw a post.\nThis is your real audience: growing it is how new people discover you.".localized()
-        static let viewsDefinition = "How many times a post was seen.\nMore views than people reached means the post was worth seeing again.".localized()
-        static let eRDefinition = "Reactions compared to your number of followers.\nIt tells you whether your community is really interested, whatever its size.".localized()
-        static let eRRDefinition = "Reactions compared to the people who saw the post.\nIt tells you whether the post convinced the people it reached.".localized()
-        static let eRVDefinition = "Reactions compared to the number of views.\nIt tells you how often seeing the post was enough to make someone react.".localized()
+        static let engagementDefinition = "The more a post makes people react, the more Instagram shows it.".localized()
+        static let reachDefinition = "The higher it is, the more new people discover you.".localized()
+        static let viewsDefinition = "More views than reach means people watched the post again.".localized()
+        static let eRDefinition = "Measures how interested your followers are in a post.".localized()
+        static let eRRDefinition = "The share of people reached who reacted.".localized()
+        static let eRVDefinition = "The number of reactions per 100 views.".localized()
         // swiftlint:enable line_length
     }
 
@@ -195,19 +197,14 @@ extension AnalyticsViewModel {
     }
 
     var metricCaption: String {
-        guard rawInsights else { return metricRatioSubtitle }
-        switch metric {
-        case .engagement: return Strings.engagementCaption
-        case .reach: return Strings.reachCaption
-        case .views: return Strings.viewsCaption
-        }
+        rawInsights ? Strings.numberPerPost : Strings.percentagePerPost
     }
 
-    private var metricRatioSubtitle: String {
+    var infoFormula: String {
         switch metric {
-        case .engagement: return Strings.ratioToFollower
-        case .reach: return Strings.ratioByReach
-        case .views: return Strings.ratioByViews
+        case .engagement: return rawInsights ? Strings.engagementFormula : Strings.engagementRateFormula
+        case .reach: return rawInsights ? Strings.reachFormula : Strings.reachRateFormula
+        case .views: return rawInsights ? Strings.viewsFormula : Strings.viewsRateFormula
         }
     }
 

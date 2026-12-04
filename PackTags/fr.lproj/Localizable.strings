@@ -101,11 +101,13 @@
 "followers" = "abonnés";
 "Values" = "Valeurs";
 "Rates" = "Taux";
-"Interactions per post" = "Interactions par post";
-"Accounts reached per post" = "Comptes touchés par post";
-"Views per post" = "Vues par post";
+"Likes + comments + saves + shares" = "Likes + commentaires + enregistrements + partages";
+"Accounts that saw the post" = "Comptes ayant vu le post";
+"Times the post was shown" = "Affichages du post";
 "Latest post" = "Dernier post";
 "Selected post" = "Post sélectionné";
+"Number per post" = "Nombre par post";
+"Percentage per post" = "Pourcentage par post";
 "This post" = "Ce post";
 "likes" = "likes";
 "comments" = "commentaires";
@@ -121,15 +123,15 @@
 "Engagement rate by views" = "Taux d'engagement par vues";
 "Analytics" = "Analyses";
 "Not connected" = "Non connecté";
-"Interactions ÷ followers" = "Interactions ÷ abonnés";
-"Interactions ÷ reach" = "Interactions ÷ portée";
-"Interactions ÷ views" = "Interactions ÷ vues";
-"How much a post made people react.\nPosts that get reactions are usually shown to more people." = "À quel point un post a fait réagir.\nUn post qui fait réagir est en général montré à plus de monde.";
-"How many different people saw a post.\nThis is your real audience: growing it is how new people discover you." = "Combien de personnes différentes ont vu un post.\nC'est votre audience réelle : la faire grandir, c'est vous faire découvrir.";
-"How many times a post was seen.\nMore views than people reached means the post was worth seeing again." = "Combien de fois un post a été vu.\nPlus de vues que de personnes touchées : le post a donné envie d'être revu.";
-"Reactions compared to your number of followers.\nIt tells you whether your community is really interested, whatever its size." = "Les réactions rapportées à votre nombre d'abonnés.\nIl indique si votre communauté est vraiment intéressée, quelle que soit sa taille.";
-"Reactions compared to the people who saw the post.\nIt tells you whether the post convinced the people it reached." = "Les réactions rapportées aux personnes qui ont vu le post.\nIl indique si le post a convaincu ceux qu'il a touchés.";
-"Reactions compared to the number of views.\nIt tells you how often seeing the post was enough to make someone react." = "Les réactions rapportées au nombre de vues.\nIl indique à quelle fréquence voir le post suffit à faire réagir.";
+"Interactions ÷ followers × 100" = "Interactions ÷ abonnés × 100";
+"Interactions ÷ reach × 100" = "Interactions ÷ portée × 100";
+"Interactions ÷ views × 100" = "Interactions ÷ vues × 100";
+"The more a post makes people react, the more Instagram shows it." = "Plus un post fait réagir, plus Instagram le montre.";
+"The higher it is, the more new people discover you." = "Plus elle est haute, plus de nouvelles personnes vous découvrent.";
+"More views than reach means people watched the post again." = "Plus de vues que de portée : des personnes ont revu le post.";
+"Measures how interested your followers are in a post." = "Mesure l'intérêt de vos abonnés pour un post.";
+"The share of people reached who reacted." = "La part des personnes touchées qui ont réagi.";
+"The number of reactions per 100 views." = "Le nombre de réactions pour 100 vues.";
 
 
 //SmargIGView

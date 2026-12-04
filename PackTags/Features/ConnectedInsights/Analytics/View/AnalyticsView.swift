@@ -24,7 +24,11 @@ struct AnalyticsView: View {
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 46
         static let captionToInfoSpacing: CGFloat = 2
-        static let infoWellSpacing: CGFloat = 4
+        static let infoWellSpacing: CGFloat = 6
+        static let smallestFormulaScale: CGFloat = 0.8
+        static let formulaLabelHorizontalPadding: CGFloat = 8
+        static let formulaLabelVerticalPadding: CGFloat = 3
+        static let formulaLabelFillOpacity: CGFloat = 0.12
         static let infoWellPadding: CGFloat = 12
         static let infoWellCornerRadius: CGFloat = 14
         static let valuesRatesSegmentHorizontalPadding: CGFloat = 2
@@ -153,6 +157,14 @@ private extension AnalyticsView {
             Label(viewModel.infoTitle, systemImage: "info.circle")
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(.brandAccent)
+            Text(viewModel.infoFormula)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.brandAccent)
+                .lineLimit(1)
+                .minimumScaleFactor(Constants.smallestFormulaScale)
+                .padding(.horizontal, Constants.formulaLabelHorizontalPadding)
+                .padding(.vertical, Constants.formulaLabelVerticalPadding)
+                .background(Capsule().fill(Color.brandAccent.opacity(Constants.formulaLabelFillOpacity)))
             Text(viewModel.infoMessage)
                 .font(.footnote)
                 .foregroundColor(.secondary)

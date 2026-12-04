@@ -1355,40 +1355,38 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.profileSubtitle == "@packtags")
     }
 
-    @Test func metricCaption_saysWhatTheValueCounts_andWhatTheRateDividesBy() async throws {
+    @Test func metricCaption_saysWhetherTheGaugeShowsANumberOrAPercentage() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.metricCaption == "Interactions per post")
+        #expect(sut.metricCaption == "Number per post")
 
         sut.showValues(false)
-        #expect(sut.rawInsights == false)
-        #expect(sut.metricCaption == "Interactions ÷ followers")
-
-        sut.selectMetric(.reach)
-        #expect(sut.metricCaption == "Interactions ÷ reach")
-
-        sut.selectMetric(.views)
-        #expect(sut.metricCaption == "Interactions ÷ views")
+        #expect(sut.metricCaption == "Percentage per post")
     }
 
-    @Test func info_explainsTheNumberCurrentlyShown() async throws {
+    @Test func info_givesTheFormulaAndWhyTheShownNumberMatters() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
         #expect(sut.infoTitle == "Engagement")
-        #expect(sut.infoMessage.hasPrefix("How much a post made people react."))
+        #expect(sut.infoFormula == "Likes + comments + saves + shares")
+        #expect(sut.infoMessage == "The more a post makes people react, the more Instagram shows it.")
 
         sut.showValues(false)
         #expect(sut.infoTitle == "Engagement rate")
-        #expect(sut.infoMessage.hasPrefix("Reactions compared to your number of followers."))
+        #expect(sut.infoFormula == "Interactions ÷ followers × 100")
 
         sut.selectMetric(.reach)
-        #expect(sut.infoTitle == "Engagement rate by reach")
+        #expect(sut.infoFormula == "Interactions ÷ reach × 100")
+        #expect(sut.infoMessage == "The share of people reached who reacted.")
+
+        sut.selectMetric(.views)
+        #expect(sut.infoFormula == "Interactions ÷ views × 100")
 
         sut.showValues(true)
-        #expect(sut.infoTitle == "Reach")
-        #expect(sut.infoMessage.hasPrefix("How many different people saw a post."))
+        #expect(sut.infoTitle == "Views")
+        #expect(sut.infoFormula == "Times the post was shown")
     }
 
     @Test func gaugeTitle_namesThePostTheGaugeShows() async throws {
