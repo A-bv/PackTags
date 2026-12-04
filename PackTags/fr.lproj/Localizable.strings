@@ -81,7 +81,7 @@
 
 //AnViewModel
 "Likes" = "Likes";
-"Comments" = "Coms";
+"Comments" = "Commentaires";
 "Average" = "Moyenne";
 "Selection" = "Sélection";
 
@@ -110,9 +110,7 @@
 "This post" = "Ce post";
 "likes" = "likes";
 "comments" = "commentaires";
-"Avg likes" = "Likes moy.";
-"Avg comments" = "Coms moy.";
-"per post" = "par post";
+"average per post" = "moyenne par post";
 "avg" = "moy.";
 "older" = "plus anciens";
 "tap a bar" = "touchez une barre";

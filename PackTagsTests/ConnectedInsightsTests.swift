@@ -1323,8 +1323,8 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         #expect(sut.overviewItems.count == 2)
-        #expect(sut.overviewItems[0].subtitle != " ")
-        #expect(sut.overviewItems[1].subtitle == sut.overviewItems[0].subtitle)
+        #expect(sut.overviewItems.map(\.label) == ["Likes", "Comments"])
+        #expect(sut.overviewItems.map(\.subtitle) == ["average per post", "average per post"])
         #expect(sut.overviewItems[0].value == sut.overviewSectionData[0].value)
     }
 

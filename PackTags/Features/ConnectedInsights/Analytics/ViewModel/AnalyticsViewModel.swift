@@ -29,9 +29,7 @@ final class AnalyticsViewModel {
         static let thisPost = "This post".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
-        static let avgLikes = "Avg likes".localized()
-        static let avgComments = "Avg comments".localized()
-        static let perPost = "per post".localized()
+        static let averagePerPost = "average per post".localized()
         static let aboveAverage = "above your average".localized()
         static let belowAverage = "below your average".localized()
         static let inLineWithAverage = "in line with your average".localized()
@@ -270,9 +268,9 @@ extension AnalyticsViewModel {
         return overviewSectionData.map { cell in
             AnalyticsOverviewItem(
                 id: cell.id,
-                label: isSinglePost ? cell.title : (cell.id == 0 ? Strings.avgLikes : Strings.avgComments),
+                label: cell.title,
                 value: cell.value,
-                subtitle: isSinglePost ? " " : Strings.perPost,
+                subtitle: isSinglePost ? " " : Strings.averagePerPost,
                 systemImageName: cell.systemImageName)
         }
     }
