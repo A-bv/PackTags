@@ -23,7 +23,6 @@ final class ThemeListViewModel {
 
     var themeCount: Int { themes.count }
 
-    /// Row data for the cell at `index`; nil when the index is stale.
     func themeRow(at index: Int) -> ThemeRow? {
         guard themes.indices.contains(index) else { return nil }
         let theme = themes[index]
@@ -48,7 +47,6 @@ final class ThemeListViewModel {
         !settings.hasSeenOnboarding
     }
 
-    /// Call once onboarding finishes; true exactly once per install.
     func consumeFirstTimeTipsAlert() -> Bool {
         guard !settings.tipsAlertShown else { return false }
         settings.tipsAlertShown = true

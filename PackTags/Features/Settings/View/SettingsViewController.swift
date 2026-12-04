@@ -5,8 +5,6 @@ import MessageUI
 final class SettingsViewController: UIViewController {
     private enum Strings {
         static let settingsTitle = "Settings".localized()
-        // Alert title. Deliberately not shared with the catalog's "Instagram" row label
-        // (in SettingsViewModel) — coincidentally the same word, but a different role.
         static let instagram = "Instagram".localized()
         static let mailRecipient = "packtagsapp@gmail.com"
         static let contactUs = "Contact Us".localized()
@@ -47,9 +45,6 @@ final class SettingsViewController: UIViewController {
         case let .shareApp(url):
             presentShareSheet(for: url)
         case let .rateApp(writeReviewURL):
-            // Open the App Store review page directly. We don't pre-screen by sentiment
-            // (the "enjoying? yes→store / no→email" funnel Apple discourages, §5.6);
-            // "Contact Us" is its own row for feedback.
             UIApplication.shared.open(writeReviewURL)
         case let .openWebPage(url):
             presentWebPage(url)
@@ -87,7 +82,6 @@ private extension SettingsViewController {
             activityItems: [url],
             applicationActivities: nil)
 
-        // For iPad, anchor the popover to the screen centre.
         if UIDevice.current.userInterfaceIdiom == .pad {
             let popover = activityViewController.popoverPresentationController
             popover?.sourceRect = CGRect(x: view.center.x, y: view.center.y, width: 0, height: 0)
@@ -100,8 +94,6 @@ private extension SettingsViewController {
 
     func sendSupportEmail() {
         guard MFMailComposeViewController.canSendMail() else {
-            // Mail.app isn't set up — hand off to any other mail handler, or, failing
-            // that, surface the address so the tap never silently does nothing.
             presentMailFallback()
             return
         }

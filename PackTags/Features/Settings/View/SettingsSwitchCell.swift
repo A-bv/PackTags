@@ -9,8 +9,6 @@ final class SettingsSwitchCell: UITableViewCell, ReusableCellProtocol {
         static let labelXOffset: CGFloat = 25
         static let labelWidthOffset: CGFloat = 20
         static let sizeOffset: CGFloat = 12
-        // Default UILabel body size; scaled for Dynamic Type, capped so it stays
-        // within the fixed row height (matching PackCell / ThemeCell).
         static let labelFontSize: CGFloat = 17
         static let labelMaxFontSize: CGFloat = 24
     }
@@ -107,8 +105,6 @@ final class SettingsSwitchCell: UITableViewCell, ReusableCellProtocol {
         mySwitch.isOn = model.isOn
         onToggle = model.onToggle
 
-        // VoiceOver: expose the switch as the cell's element and name what it
-        // toggles, so it reads "<title>, switch button, on/off" — not a bare "on".
         isAccessibilityElement = false
         accessibilityElements = [mySwitch]
         mySwitch.accessibilityLabel = model.title

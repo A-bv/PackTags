@@ -9,8 +9,6 @@ struct FacebookToken {
         self.diagnostic = diagnostic
     }
 
-    /// Reads the live FBSDK session. Note this is presence only — whether the token is
-    /// actually accepted is decided by the Graph API, not by a local expiry check.
     init() {
         guard let token = AccessToken.current else {
             tokenString = nil

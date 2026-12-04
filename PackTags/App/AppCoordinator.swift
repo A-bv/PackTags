@@ -3,8 +3,6 @@ import ConnectedInsights
 
 @MainActor
 final class AppCoordinator: CoordinatorProtocol {
-    /// View controllers hold their coordinator weakly; this reference keeps
-    /// the notebook flow's coordinator alive for the app's lifetime.
     private var notebookCoordinator: NotebookCoordinator?
     let navigationController: UINavigationController
     private let window: UIWindow
@@ -15,8 +13,6 @@ final class AppCoordinator: CoordinatorProtocol {
         self.navigationController = StatusBarForwardingNavigationController()
         let persistence = PersistenceController()
         let appSettings = UserDefaultsAppSettings()
-        // `-uitests` runs the connected features against canned sample data, so UI tests
-        // and screenshots work without a real Instagram account.
         let insightsGateway: any ConnectedInsightsGatewayProtocol =
             ProcessInfo.processInfo.arguments.contains("-uitests")
             ? DemoConnectedInsightsGateway()
@@ -45,8 +41,6 @@ final class AppCoordinator: CoordinatorProtocol {
         }
     }
 
-    /// Surfaces a store-load failure once the window is live (the scene makes it key after
-    /// `start()` returns, so presenting must wait for the next run loop).
     private func presentStoreLoadError() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }

@@ -10,8 +10,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
     private enum Constants {
         static let subButtonCornerRadius = CGFloat(5)
         static let subButtonFontSize = CGFloat(12)
-        // Keeps the blue badge from stretching to the full container height, so it
-        // reads as a compact tag rather than a block nearly as tall as the title.
         static let subButtonBottomInset = CGFloat(8)
         
         static let copyButtonShadowRadius = CGFloat(7)
@@ -78,8 +76,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
             for: .systemFont(ofSize: fontSize, weight: .semibold))
         btn.titleLabel?.adjustsFontForContentSizeCategory = true
         btn.titleLabel?.numberOfLines = 0
-        // Hug the title so the button sizes to "Copy" (down to its minimum) and grows with
-        // Dynamic Type, rather than stretching to fill the available width.
         btn.setContentHuggingPriority(.required, for: .horizontal)
         btn.setContentHuggingPriority(.required, for: .vertical)
 
@@ -131,8 +127,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
 
         subButton.addTarget(self, action: #selector(showMore), for: .touchUpInside)
         
-        // ---------- containerView ----------
-        
         containerView.centerYAnchor.constraint(equalTo: self.contentView.centerYAnchor).isActive = true
         containerView.leadingAnchor.constraint(
             equalTo: self.contentView.leadingAnchor,
@@ -141,19 +135,12 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         containerView.trailingAnchor.constraint(
             equalTo: self.copyButton.leadingAnchor,
             constant: -Constants.value10).isActive = true
-        // Minimum, not fixed: keeps the resting layout but lets the label + badge grow at
-        // large Dynamic Type sizes instead of clipping their descenders (the row is far
-        // taller than this, so there's room).
         containerView.heightAnchor.constraint(
             greaterThanOrEqualToConstant: Constants.value55).isActive = true
-        
-        // ---------- cellLabel ----------
         
         cellLabel.topAnchor.constraint(equalTo: self.containerView.topAnchor).isActive = true
         cellLabel.leadingAnchor.constraint(equalTo: self.containerView.leadingAnchor).isActive = true
         cellLabel.trailingAnchor.constraint(equalTo: self.containerView.trailingAnchor).isActive = true
-        
-        // ---------- subLabel ----------
         
         subButton.topAnchor.constraint(
             equalTo: self.cellLabel.bottomAnchor,
@@ -166,10 +153,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         subButton.trailingAnchor.constraint(
             lessThanOrEqualTo: self.containerView.trailingAnchor).isActive = true
         
-        // ---------- copyButton ----------
-        
-        // Minimums, not fixed: the button keeps its resting size but grows with its title at
-        // large Dynamic Type sizes (its shadow is resized to match in `layoutSubviews`).
         copyButton.widthAnchor.constraint(
             greaterThanOrEqualToConstant: Constants.copyButtonWidth).isActive = true
         copyButton.heightAnchor.constraint(
@@ -183,8 +166,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        // The Copy button grows with Dynamic Type; its neumorphic shadow is baked at the
-        // creation-time size, so resize it to the current bounds and pill radius.
         copyButton.resizeNeumorphicShadows(cornerRadius: copyButton.bounds.height / 2)
     }
 
@@ -194,8 +175,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         self.copyButton.pressUp()
     }
 
-    /// Gives VoiceOver context for the two custom buttons: the copy button announces
-    /// *which* pack it copies, and the badge explains that it reveals the hashtags.
     func configureAccessibility(firstTag: String?) {
         let tag = firstTag ?? ""
         copyButton.accessibilityLabel = "\(Strings.copyLabel) \(tag)"

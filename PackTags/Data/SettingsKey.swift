@@ -1,7 +1,5 @@
 import Foundation
 
-/// Every UserDefaults key the app reads or writes. Raw values are historical
-/// and must not change — shipped devices already store data under these names.
 enum SettingsKey {
     static let hasSeenOnboarding = "isNewUser"
     static let tipsAlertShown = "showTipsAlertShown"

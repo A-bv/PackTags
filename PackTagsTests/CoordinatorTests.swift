@@ -34,8 +34,6 @@ private final class SpyConnectedInsightsCoordinator: ConnectedInsightsProtocol {
     }
 }
 
-/// Records the theme the coordinator asks for (nil = new) and returns a real editor,
-/// so construction can be verified without reaching into the editor's view model.
 @MainActor
 private final class SpyThemeEditorFactory {
     private(set) var capturedThemes: [Theme?] = []
@@ -127,7 +125,7 @@ private func makeTheme(named name: String? = nil) -> Theme {
     private func makeSUT(
         themes: [Theme] = [],
         connectedInsights: ConnectedInsightsProtocol? = nil
-        // swiftlint:disable:next large_tuple - named fixture, destructured at every call site
+        // swiftlint:disable:next large_tuple
     ) -> (sut: NotebookCoordinator, nav: SpyNavigationController, editorFactory: SpyThemeEditorFactory) {
         let nav = SpyNavigationController()
         let repository = FakeThemeRepository()

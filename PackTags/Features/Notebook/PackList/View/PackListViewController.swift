@@ -7,7 +7,6 @@ final class PackListViewController: CoverImageTableViewController {
         static let username = "Username".localized()
         static let enterUsername = "Enter Username".localized()
         static let redirectionAlertMessage = "PackTags will redirect you to this account each, time the copy button is tapped.".localized()
-        // The English sentence is the localization key, so the line can't wrap.
         // swiftlint:disable:next line_length
         static let stopRedirectionAlertMessage = "PackTags will stop redirecting you to this account, each time the copy button is tapped.".localized()
         static let undoRedirection = "Tap the button again to undo.".localized()
@@ -17,25 +16,18 @@ final class PackListViewController: CoverImageTableViewController {
     }
 
     private enum Constants {
-        /// Leaves the copy feedback visible before the app switches to Instagram.
         static let afterCopy: TimeInterval = 0.8
-        /// Lets the Instagram transition start before reordering the table.
         static let afterReorder: TimeInterval = 0.5
-        /// Each row is a sixth of the visible table.
         static let rowsPerScreen: CGFloat = 6
     }
 
     private let viewModel: PackListViewModel
 
-    /// Wired by the coordinator: opens the theme editor, highlighting the
-    /// given pack when non-nil.
     var onEditTheme: ((String?) -> Void)?
 
     private let composeButton = UIBarButtonItem()
     private let instaButton = UIBarButtonItem()
     private let pasteboard = UIPasteboard.general
-    /// The delayed copy → Instagram-redirect → reorder work. Held so it can be
-    /// cancelled when the user leaves this screen, instead of firing later.
     private var instagramRedirectTask: Task<Void, Never>?
 
     private var packs: [String] { viewModel.packs }
@@ -186,7 +178,6 @@ extension PackListViewController {
         presentThemeVC(showingPack: nil)
     }
 
-    /// Opens the editor; a non-nil pack gets highlighted there.
     private func presentThemeVC(showingPack pack: String?) {
         suspendsCoverStatusBarStyle = true
         onEditTheme?(pack)

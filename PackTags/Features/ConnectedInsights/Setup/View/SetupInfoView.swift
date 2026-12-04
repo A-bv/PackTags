@@ -1,10 +1,7 @@
 import SwiftUI
 
-/// Explains the Instagram Business/Creator + linked-Page requirement. SwiftUI port of
-/// the former `InfoSetupIGCreatorViewController`.
 struct SetupInfoView: View {
     private enum Strings {
-        // The English sentence is the localization key, so the line can't wrap.
         // swiftlint:disable:next line_length
         static let intro = "Meta features are only available to Creator/Business Instagram accounts connected to a Facebook page.".localized()
         static let topLabel = "Creator /Business account:".localized()
@@ -24,7 +21,6 @@ struct SetupInfoView: View {
         static let iconTitleSpacing: CGFloat = 8
         static let bulletTextSpacing: CGFloat = 10
         static let bulletSize: CGFloat = 5
-        /// Steps indent so they line up under the title text, past the icon column.
         static let stepsIndent = iconSize + iconTitleSpacing
     }
 
@@ -105,9 +101,6 @@ struct SetupInfoView: View {
                 .resizable()
                 .frame(width: Constants.iconSize, height: Constants.iconSize)
         case .facebook:
-            // No Facebook brand asset ships with the app and SF Symbols have no Facebook
-            // logo, so we use a link glyph (the section is about *linking* a page) tinted
-            // Facebook blue. Swap for an `fbColor` asset if one is added.
             Image(systemName: "link")
                 .font(.system(size: Constants.iconSize * 0.6))
                 .foregroundStyle(.facebookBlue)
@@ -115,8 +108,6 @@ struct SetupInfoView: View {
         }
     }
 
-    /// Splits a localized step block into clean lines, stripping the raw bullet glyphs
-    /// so the view can render its own.
     private func steps(from text: String) -> [String] {
         text
             .split(separator: "\n")

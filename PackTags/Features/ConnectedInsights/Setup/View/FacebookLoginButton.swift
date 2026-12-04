@@ -1,14 +1,8 @@
 import SwiftUI
 import FBSDKLoginKit
 
-/// SwiftUI wrapper around the UIKit `FBLoginButton`. Classic login (`.enabled`) is
-/// mandatory — Limited Login only yields an OIDC token the Instagram Graph calls
-/// can't use. `onComplete` fires on success or error (not on cancel); the caller
-/// validates the resulting token against the Graph.
 struct FacebookLoginButton: UIViewRepresentable {
     let permissions: [String]
-    /// Fires the instant the button starts its login flow (before the consent sheet) —
-    /// the only chance to show feedback while the SDK spins up.
     let onWillLogin: () -> Void
     let onComplete: (Error?) -> Void
     let onCancel: () -> Void

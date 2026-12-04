@@ -36,8 +36,6 @@ final class ThemeListViewController: UITableViewController {
 
     // MARK: - State
 
-    /// Decoded thumbnails keyed by theme id; cleared on every reload so
-    /// scrolling never re-decodes JPEG data row by row.
     private let thumbnailCache = NSCache<NSURL, UIImage>()
 
     // MARK: - Init
@@ -73,8 +71,6 @@ final class ThemeListViewController: UITableViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         applyThemedNavigationBarStyle()
-        // A theme's cover may have been edited while we were on another screen; drop the
-        // decoded thumbnails so the visible rows re-read the latest image data.
         thumbnailCache.removeAllObjects()
         tableView.reloadData()
         updateEmptyState()
@@ -121,7 +117,7 @@ final class ThemeListViewController: UITableViewController {
     private func updateLogo() {
         let logoView = UIImageView(image: UIImage(named: "logo"))
         logoView.isAccessibilityElement = true
-        logoView.accessibilityLabel = "PackTags" // brand name — identical in every locale
+        logoView.accessibilityLabel = "PackTags"
         logoView.accessibilityTraits = .header
         navigationItem.titleView = logoView
     }
@@ -172,8 +168,6 @@ final class ThemeListViewController: UITableViewController {
         guard let row = viewModel.themeRow(at: indexPath.row) else { return cell }
         cell.nameLabel.text = row.name
         cell.themeImageView.image = decodedThumbnail(for: row)
-        // VoiceOver reads the theme name and announces the row as a navigable button;
-        // the cover image is decorative (hidden from a11y inside the cell).
         cell.accessibilityLabel = row.name
         cell.accessibilityTraits = .button
         return cell
@@ -187,7 +181,6 @@ final class ThemeListViewController: UITableViewController {
         return image
     }
 
-    /// Shows a hint instead of a blank table once every theme has been deleted.
     private func updateEmptyState() {
         guard viewModel.themeCount == 0 else {
             tableView.backgroundView = nil
@@ -246,8 +239,6 @@ extension ThemeListViewController {
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        // pushViewController updates the stack synchronously, so a second fast
-        // tap fails this guard instead of pushing the screen twice.
         guard navigationController?.topViewController === self else { return }
         viewModel.selectTheme(at: indexPath.row)
     }

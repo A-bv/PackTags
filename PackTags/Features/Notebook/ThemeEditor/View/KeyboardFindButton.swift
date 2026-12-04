@@ -1,9 +1,5 @@
 import UIKit
 
-/// A magnifier button that floats above the keyboard — visible only while
-/// the keyboard is up — and presents the system find panel
-/// (`UIFindInteraction`, the Notes-style search bar) for the attached
-/// text view.
 final class KeyboardFindButton: UIButton {
 
     private weak var textView: UITextView?
@@ -23,8 +19,6 @@ final class KeyboardFindButton: UIButton {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Enables the system find interaction on `textView` and pins the
-    /// button above the keyboard in `host`.
     func attach(to textView: UITextView, in host: UIView) {
         self.textView = textView
         textView.isFindInteractionEnabled = true

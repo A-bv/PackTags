@@ -6,12 +6,9 @@ final class NotebookCoordinator: CoordinatorProtocol {
     let navigationController: UINavigationController
     let dependencies: AppDependencies
 
-    /// Child coordinators are retained while their flow is on screen.
     private var settingsCoordinator: SettingsCoordinator?
     private var onboardingCoordinator: OnboardingCoordinator?
 
-    /// How the theme editor is built. Injectable so tests can verify the coordinator
-    /// passes the right theme (nil = new) without reaching into the view model.
     private let makeThemeEditor: (Theme?) -> ThemeEditorViewController
 
     init(
@@ -33,8 +30,6 @@ final class NotebookCoordinator: CoordinatorProtocol {
         showThemeList()
     }
 
-    /// The navigation seam handed to the theme-list view model. Exposed so tests can
-    /// invoke the callbacks directly and assert what the coordinator routes to.
     func makeThemeListNavigation() -> ThemeListNavigation {
         ThemeListNavigation(
             selectTheme: { [weak self] theme in self?.showPackList(for: theme) },
@@ -127,7 +122,7 @@ final class NotebookCoordinator: CoordinatorProtocol {
         let viewController = makeThemeEditor(theme)
         viewController.onSave = { _ in
             onSave()
-            ReviewPromptPolicy().promptIfEarned() // Review prompt only after updating an existing theme
+            ReviewPromptPolicy().promptIfEarned()
         }
         viewController.onCancel = onCancel
         if fromSwipe {

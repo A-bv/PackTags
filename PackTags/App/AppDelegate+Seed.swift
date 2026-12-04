@@ -1,8 +1,6 @@
 import Foundation
 
 extension AppDelegate {
-    /// Copies the bundled sample database into Application Support so first-time
-    /// users start with example themes. Must run before the Core Data store loads.
     func seedData() {
         let fileManager = FileManager.default
 
@@ -12,8 +10,6 @@ extension AppDelegate {
             return
         }
 
-        // Replaying onboarding resets hasSeenOnboarding, so this can run on a
-        // device full of user data. Never overwrite an existing store.
         let storeURL = applicationSupportURL.appendingPathComponent("PackTags.sqlite")
         guard !fileManager.fileExists(atPath: storeURL.path) else { return }
 

@@ -1,9 +1,6 @@
 import Foundation
 
-/// Formats analytics metrics into compact display strings (e.g. `1.2K`, `3.4 %`),
-/// honouring the user's locale for the decimal separator so French reads `3,4 %`.
 enum MetricFormatter {
-    /// A compact, human-readable number: `12`, `1.2K`, `3.4M`.
     static func compact(_ value: Double, noDecimal: Bool = false) -> String {
         switch value {
         case ..<0.01:
@@ -19,15 +16,11 @@ enum MetricFormatter {
         }
     }
 
-    /// A metric as display text: a percentage when `isRate`, otherwise a compact value
-    /// with the decimals dropped at or below 100.
     static func text(for value: Double, isRate: Bool) -> String {
         if isRate { return compact(value) + " %" }
         return value <= 100 ? compact(value, noDecimal: true) : compact(value)
     }
 
-    /// Locale-aware number string with up to `fractionDigits` decimals and no trailing
-    /// zeros — so `2.0` renders as `2`, matching the compact style.
     private static func number(_ value: Double, fractionDigits: Int) -> String {
         let formatter = NumberFormatter()
         formatter.locale = .current

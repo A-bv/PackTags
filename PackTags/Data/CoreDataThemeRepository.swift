@@ -79,8 +79,6 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
 
     // MARK: - Core Data ↔ domain
 
-    /// Snapshots a stored record into an immutable domain value. Only the record's URI
-    /// crosses the boundary as `ThemeID` — never the managed object itself.
     private func theme(from entity: ThemeEntity) -> Theme {
         Theme(
             id: ThemeID(rawValue: entity.objectID.uriRepresentation()),
@@ -91,7 +89,6 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
             orderIndex: entity.orderIndex)
     }
 
-    /// Resolves a `ThemeID` back to its managed object, or nil if it was deleted.
     private func entity(for id: ThemeID) -> ThemeEntity? {
         guard let coordinator = context.persistentStoreCoordinator,
               let objectID = coordinator.managedObjectID(forURIRepresentation: id.rawValue) else {

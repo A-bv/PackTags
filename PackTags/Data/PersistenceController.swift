@@ -1,14 +1,6 @@
 @preconcurrency import CoreData
 import os
 
-/// Process-wide cache of managed object models. A model must be loaded only
-/// once per process — loading the same `.momd` twice registers duplicate
-/// NSEntityDescriptions for the same NSManagedObject subclasses and breaks
-/// entity resolution (notably when the parallel test suite creates many
-/// short-lived containers).
-///
-/// The lock holds the cache, so concurrent access is genuinely serialized
-/// rather than merely assumed safe.
 private let modelCache = OSAllocatedUnfairLock(initialState: [String: NSManagedObjectModel]())
 
 private func sharedModel(named name: String) -> NSManagedObjectModel? {
@@ -39,8 +31,6 @@ final class PersistenceController {
             if inMemory {
                 description.url = URL(fileURLWithPath: "/dev/null")
             } else if let storeURL {
-                // Injectable so tests can exercise a real on-disk store (e.g. `destroyStore`)
-                // without touching the app's standard store location.
                 description.url = storeURL
             }
         }
@@ -56,9 +46,6 @@ final class PersistenceController {
         }
     }
 
-    /// Removes the on-disk store so the next launch rebuilds a clean one. The recovery path
-    /// when the store fails to load (typically corruption): destructive — saved data is lost —
-    /// so it's only reachable behind an explicit confirmation.
     func destroyStore() {
         guard let url = container.persistentStoreDescriptions.first?.url else { return }
         do {

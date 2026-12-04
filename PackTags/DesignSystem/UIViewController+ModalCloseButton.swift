@@ -6,8 +6,6 @@ extension UIViewController {
         static let buttonSize: CGFloat = 22
     }
 
-    /// Adds a circular close button in the top-right corner that dismisses the screen.
-    /// For modally presented screens that supply their own chrome.
     func addModalCloseButton() {
         let button = UIButton(primaryAction: UIAction { [weak self] _ in
             self?.dismiss(animated: true)

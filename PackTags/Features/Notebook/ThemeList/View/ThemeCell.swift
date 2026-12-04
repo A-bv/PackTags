@@ -3,7 +3,6 @@ import NeumorphicUIKit
 
 final class ThemeCell: UITableViewCell, ReusableCellProtocol {
     private enum Constants {
-        /// Thumbnail edge length for theme covers; fixed per device class.
         @MainActor static let thumbnailDim: CGFloat = UIScreen.main.bounds.width <= 320 ? 115 : 132
         static let padding5 = CGFloat(5)
         static let supportingViewShadowRadius = CGFloat(5)
@@ -70,8 +69,6 @@ final class ThemeCell: UITableViewCell, ReusableCellProtocol {
     private func setupUI() {
         self.contentView.backgroundColor = .colorBkgd
 
-        // The row is one VoiceOver element labelled with the theme name (set per-row);
-        // the cover image is decorative and shouldn't be focused on its own.
         isAccessibilityElement = true
         accessibilityTraits = .button
         themeImageView.isAccessibilityElement = false
@@ -103,10 +100,6 @@ final class ThemeCell: UITableViewCell, ReusableCellProtocol {
     }
 
     private func setupSupportingViewConstraints() {
-        // The neumorphic backing renders from its creation-time frame, but Auto Layout
-        // needs an explicit size too — without width/height it has only a leading+top
-        // anchor, leaving its layout size ambiguous (the engine logs an ambiguous-height
-        // warning and the laid-out bounds collapse to zero).
         supportingView.leadingAnchor.constraint(
             equalTo: themeImageView.leadingAnchor,
             constant: -Constants.padding5
@@ -121,11 +114,6 @@ final class ThemeCell: UITableViewCell, ReusableCellProtocol {
         supportingView.heightAnchor.constraint(
             equalToConstant: Constants.thumbnailDim
         ).isActive = true
-        // Pin the tallest element to the content view's top and bottom so the cell can
-        // derive a non-zero height on its own. Without this, every subview is only
-        // centerY-anchored and the content view's height is ambiguous (UIKit logs an
-        // "ambiguously suggests a height of zero" warning and falls back to standard
-        // height). Production rows are taller than this minimum, so the slack is absorbed.
         supportingView.topAnchor.constraint(
             greaterThanOrEqualTo: self.contentView.topAnchor,
             constant: Constants.padding5
@@ -139,8 +127,6 @@ final class ThemeCell: UITableViewCell, ReusableCellProtocol {
 
     private func setupContainerViewConstraints() {
         containerView.centerYAnchor.constraint(equalTo: self.contentView.centerYAnchor).isActive = true
-        // A floor, not a fixed height: the container grows with the (uncapped) name at large
-        // Dynamic Type sizes instead of clipping it. The row is taller, so there's room.
         containerView.heightAnchor.constraint(
             greaterThanOrEqualToConstant: Constants.containerViewHeight
         ).isActive = true
@@ -156,8 +142,6 @@ final class ThemeCell: UITableViewCell, ReusableCellProtocol {
     }
 
     private func setupNameLabelConstraints() {
-        // Pinned to all four edges so it wraps within the container's width and drives the
-        // container's (floored) height — keeping the centred look via `textAlignment`.
         nameLabel.topAnchor.constraint(equalTo: containerView.topAnchor).isActive = true
         nameLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor).isActive = true
         nameLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor).isActive = true

@@ -1,11 +1,6 @@
 import Foundation
 import ConnectedInsights
 
-/// Serves canned sample data so the Connected Insights screens (Analytics and
-/// Smart Hashtags) can run without a real Instagram account. The composition
-/// root selects it under the `-uitests` launch argument, for UI tests and
-/// screenshots. The package models are Decodable-only, so the sample data is
-/// built the way production decodes it: from Graph-API-shaped JSON.
 struct DemoConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
     nonisolated init() {}
 

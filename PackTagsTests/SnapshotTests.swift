@@ -4,13 +4,6 @@ import SnapshotTesting
 import NeumorphicSwiftUI
 @testable import PackTags
 
-/// Reference-image tests: render key views in light + dark so appearance regressions
-/// — notably the neumorphic dark-mode behaviour — are caught automatically rather than
-/// by eyeballing the simulator.
-///
-/// Views are rendered through a real key window with a run-loop tick before capture:
-/// SwiftUI text rasterises via `drawHierarchy(afterScreenUpdates:)`, which needs a
-/// screen-update cycle that a synchronous test would otherwise skip (leaving glyphs blank).
 @MainActor
 final class ViewSnapshotTests: XCTestCase {
 
@@ -54,14 +47,10 @@ final class ViewSnapshotTests: XCTestCase {
         assertLightAndDark(SmartGHeaderView())
     }
 
-    /// Neumorphic gauge — the dark-mode behaviour that regressed and was hand-fixed; now
-    /// pinned in both appearances.
     func testMonoCircle() {
         assertLightAndDark(MonoCircleView(monoCircleValue: 12.1, isRate: false))
     }
 
-    /// The UIKit neumorphic cell (CALayer shadows) — covers the exact regression where the
-    /// thumbnail shadow vanished on a dark→light switch.
     func testThemeCell() {
         assertCellLightAndDark(width: 390, height: 160) {
             let cell = ThemeCell(style: .default, reuseIdentifier: nil)
@@ -87,8 +76,6 @@ final class ViewSnapshotTests: XCTestCase {
         }
     }
 
-    /// Renders a UIKit view in a real key window under the given appearance — so the
-    /// neumorphic shadow's `registerForTraitChanges` repaint actually fires before capture.
     private func render(_ view: UIView, size: CGSize, style: UIUserInterfaceStyle) -> UIImage {
         view.frame = CGRect(origin: .zero, size: size)
         view.overrideUserInterfaceStyle = style

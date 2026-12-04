@@ -9,7 +9,7 @@ import ConnectedInsights
 
 private func makeProfile(
     followers: Int? = nil,
-    // swiftlint:disable:next large_tuple - named per-post metrics, readable at call sites
+    // swiftlint:disable:next large_tuple
     medias: [(likes: Int, comments: Int, reach: Int, impressions: Int, engagement: Int)]? = nil
 ) throws -> Profile {
     var profile: [String: Any] = ["id": "1", "username": "packtags"]
@@ -40,7 +40,7 @@ private func makePosts(captions: [String?]) throws -> [InstagramPost] {
     return try JSONDecoder().decode([InstagramPost].self, from: data)
 }
 
-// swiftlint:disable:next large_tuple - named per-post fields, readable at call sites
+// swiftlint:disable:next large_tuple
 private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes: Int?, comments: Int?)])
     throws -> [InstagramPost] {
     let json = posts.map { post -> [String: Any] in
@@ -969,7 +969,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         token: FacebookToken = FacebookToken(tokenString: nil),
         setupError: Error? = nil,
         setupInfoShown: Bool = true
-        // swiftlint:disable:next large_tuple - named fixture, destructured at every call site
+        // swiftlint:disable:next large_tuple
     ) -> (sut: FacebookLoginViewModel, gateway: FakeGateway, session: FakeSession, settings: FakeSettings) {
         let gateway = FakeGateway()
         gateway.setupError = setupError
@@ -1011,8 +1011,8 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.validateSetup()
 
         #expect(sut.result == .sessionExpired)
-        #expect(gateway.setupTokens.isEmpty)   // never reached the Graph
-        #expect(session.resetCount == 1)       // stale session cleared
+        #expect(gateway.setupTokens.isEmpty)
+        #expect(session.resetCount == 1)
     }
 
     @Test func validateSetup_sessionExpired_andResets_onInvalidToken() async {
@@ -1021,7 +1021,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.validateSetup()
 
         #expect(sut.result == .sessionExpired)
-        #expect(session.resetCount == 1)       // self-heals the code-190 case
+        #expect(session.resetCount == 1)
     }
 
     @Test func validateSetup_fails_withoutResetting_onNonAuthError() async {
@@ -1032,7 +1032,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.validateSetup()
 
         if case .failed = sut.result {} else { Issue.record("expected .failed, got \(String(describing: sut.result))") }
-        #expect(session.resetCount == 0)       // not an auth problem — keep the session
+        #expect(session.resetCount == 0)
     }
 
     @Test func validateSetup_marksLoginAttempt_whenRequested() async {
@@ -1049,7 +1049,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.validateSetup(markLoginAttempt: true)
 
         #expect(sut.result == .connected)
-        #expect(sut.connectedViaLogin)   // active login → confirm with "Connected!"
+        #expect(sut.connectedViaLogin)
     }
 
     @Test func validateSetup_doesNotFlagLogin_onPassiveRevalidation() async {
@@ -1058,7 +1058,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.validateSetup(markLoginAttempt: false)
 
         #expect(sut.result == .connected)
-        #expect(!sut.connectedViaLogin)  // passive re-validation → no alert
+        #expect(!sut.connectedViaLogin)
     }
 
     // MARK: login spinner
@@ -1069,7 +1069,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         sut.loginWillStart()
 
         #expect(sut.isLoggingIn)
-        #expect(sut.isBusy)   // button tap → feedback before Facebook's sheet appears
+        #expect(sut.isBusy)
     }
 
     @Test func loginDidCancel_hidesSpinner() {
@@ -1079,7 +1079,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         sut.loginDidCancel()
 
         #expect(!sut.isLoggingIn)
-        #expect(!sut.isBusy)   // backed out of the sheet → no stuck spinner
+        #expect(!sut.isBusy)
     }
 
     @Test func didCompleteLogin_clearsLoginSpinner() async {
@@ -1089,7 +1089,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.didCompleteLogin(error: nil)
 
         #expect(!sut.isLoggingIn)
-        #expect(!sut.isBusy)   // validation finished → spinner cleared
+        #expect(!sut.isBusy)
     }
 
     @Test func didCompleteLogin_connectsAndFlagsLogin_onSuccess() async {

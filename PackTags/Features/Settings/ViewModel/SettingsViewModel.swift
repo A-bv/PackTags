@@ -1,8 +1,6 @@
 import UIKit
 
 final class SettingsViewModel {
-    /// Presentation the view performs on the user's behalf. The view model
-    /// decides *what* (copy, URLs); the view controller decides *how* (present).
     enum ViewEvent {
         case editInstagram(message: String, placeholder: String)
         case shareApp(url: URL)
@@ -48,15 +46,8 @@ final class SettingsViewModel {
         static let disclaimer = "Disclaimer".localized()
     }
 
-    /// Set by the view; the view model calls it to drive control-driven presentation.
     var onViewEvent: ((ViewEvent) -> Void)?
 
-    /// The settings catalog the view renders. Built once, lazily, so the action
-    /// closures can capture a fully-initialised view model.
-    ///
-    /// Intentionally not reactive: the only mutable rows are switches, which write
-    /// straight through `onToggle`, and a fresh view model is built on every visit to
-    /// Settings. Nothing on-screen can go stale, so there is no `onUpdate`/refresh loop.
     lazy var sections: [SettingsSectionModel] = buildSections()
 
     private let settings: any AppSettingsProtocol
@@ -77,7 +68,6 @@ final class SettingsViewModel {
 
     // MARK: - Catalog
 
-    /// The full settings catalog: section order, titles, colors, and which action each row triggers.
     private func buildSections() -> [SettingsSectionModel] {
         let actions = makeActions()
         return [
@@ -103,7 +93,7 @@ final class SettingsViewModel {
     }
 
     private func hashtagsSection(_ actions: SettingsActions) -> SettingsSectionModel {
-        let settings = self.settings // captured by the toggle closures instead of self
+        let settings = self.settings
         return SettingsSectionModel(title: Strings.hashtags, options: [
             .staticCell(model: SettingsOptionModel(
                 title: Strings.quantityPerPack,

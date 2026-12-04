@@ -23,8 +23,6 @@ struct FacebookLoginView: View {
     private let appSettings: any AppSettingsProtocol
     private let onConnected: () -> Void
     private let onClose: () -> Void
-    /// In the feature flow the screen is a step (leave once connected); from Settings
-    /// it's the destination, so a passive re-validation must NOT auto-dismiss it.
     private let dismissWhenAlreadyConnected: Bool
 
     @State private var showInfo = false
@@ -139,10 +137,6 @@ struct FacebookLoginView: View {
         }
     }
 
-    /// Always-visible tracking status. iOS won't let the app flip ATT either way, so
-    /// "Manage" just opens the app's Settings page where the user can turn Allow
-    /// Tracking on or off. The detail line nudges them when it's off (the token-breaking
-    /// state), but the path to change it is there whether it's on or off.
     private var trackingRow: some View {
         VStack(spacing: 6) {
             HStack(spacing: 8) {
@@ -178,7 +172,6 @@ struct FacebookLoginView: View {
     }
 
     private var wrongSetupMessage: String {
-        // Tracking off is the most common cause now (the token gets rejected), so name it.
         if !viewModel.isTrackingAuthorized {
             return Strings.trackingOffDetail
         }

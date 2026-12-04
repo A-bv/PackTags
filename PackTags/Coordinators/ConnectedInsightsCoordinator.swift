@@ -24,8 +24,6 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
         }
     }
 
-    /// Features gate on token validity: `.ready` shows the feature; `.needsSetup` runs
-    /// the login flow (owned by `FacebookLoginCoordinator`), then the feature.
     private func openFeature(_ destination: ConnectedInsightsDestination, from presenter: UIViewController) {
         switch gateway.accessState() {
         case .ready:

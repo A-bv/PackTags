@@ -1,8 +1,5 @@
 import UIKit
 
-/// Owns the Settings flow: the screen itself plus everything it can navigate to
-/// (quantity picker, onboarding replay, Facebook setup). Started as a child of
-/// NotebookCoordinator so that coordinator no longer knows Settings' internals.
 @MainActor
 final class SettingsCoordinator: CoordinatorProtocol {
     let navigationController: UINavigationController
@@ -20,8 +17,6 @@ final class SettingsCoordinator: CoordinatorProtocol {
         navigationController.pushViewController(viewController, animated: true)
     }
 
-    /// The navigation seam handed to the settings view model. Exposed so tests can
-    /// invoke the callbacks directly and assert what the coordinator routes to.
     func makeSettingsNavigation() -> SettingsNavigation {
         SettingsNavigation(
             openQuantityPicker: { [weak self] in self?.showQuantityPicker() },

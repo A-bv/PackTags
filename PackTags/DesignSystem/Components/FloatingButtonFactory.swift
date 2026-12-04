@@ -3,10 +3,8 @@ import UIKit
 @MainActor
 enum FloatingButtonFactory {
     static func createFloatingButton(onView view: UIView) -> UIButton {
-        // Create the button
         let button = UIButton(frame: CGRect(x: 0, y: 0, width: 30, height: 30))
         
-        // Create and configure the gradient layer
         let gradientLayer = CAGradientLayer()
         gradientLayer.frame = button.bounds
         gradientLayer.colors = [UIColor.customPurple.withAlphaComponent(0.5).cgColor, UIColor.systemBlue.withAlphaComponent(0.7).cgColor]
@@ -19,20 +17,17 @@ enum FloatingButtonFactory {
         
         button.accessibilityLabel = "New Theme".localized()
 
-        // Add the plus icon
         let image = UIImage(systemName: "plus", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .medium))
         let imageView = UIImageView(image: image)
         imageView.tintColor = UIColor.colorBkgd
         imageView.translatesAutoresizingMaskIntoConstraints = false
         button.addSubview(imageView)
         
-        // Center the plus icon in the button
         NSLayoutConstraint.activate([
             imageView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             imageView.centerYAnchor.constraint(equalTo: button.centerYAnchor)
         ])
         
-        // Add the button to the view and configure constraints
         view.addSubview(button)
         button.translatesAutoresizingMaskIntoConstraints = false
         let safe = view.safeAreaLayoutGuide

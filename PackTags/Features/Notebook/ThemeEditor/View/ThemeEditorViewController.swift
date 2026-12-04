@@ -65,8 +65,6 @@ final class ThemeEditorViewController: UIViewController {
 
     private var themeImage = UIImage(named: "logoLong")
 
-    /// Set by the coordinator when this editor opens from a pack's "show"
-    /// action; that pack gets highlighted and scrolled into view.
     var packToHighlight: String?
 
     private let imagePicker = ThemeImagePicker()
@@ -171,8 +169,6 @@ final class ThemeEditorViewController: UIViewController {
 
     // MARK: - Cancel
 
-    // The coordinator always presents this editor modally (inside its own
-    // navigation controller), so dismissal is the only exit.
     @objc private func cancel() {
         dismiss(animated: true) { [weak self] in
             self?.onCancel?()
@@ -294,12 +290,9 @@ extension ThemeEditorViewController {
     private func highlight(_ pack: String) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.themeTextView.text = (self.themeTextView.text ?? "") + "\n" // Last for highlight
+            self.themeTextView.text = (self.themeTextView.text ?? "") + "\n"
             guard let match = self.themeTextView.text.range(of: pack + "\n") else { return }
 
-            // Assigning attributedText forces a clean relayout; mutating
-            // textStorage directly leaves TextKit 2 with stale fragments
-            // that render as ghost text.
             let highlight = NSRange(match, in: self.themeTextView.text)
             let highlighted = NSMutableAttributedString(attributedString: self.themeTextView.attributedText)
             highlighted.addAttribute(

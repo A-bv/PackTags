@@ -35,7 +35,6 @@ final class PackListViewModel {
         let badge: String
     }
 
-    /// Presentation data for one pack row; nil when the index is stale.
     func packRow(at index: Int) -> PackRow? {
         guard packs.indices.contains(index) else { return nil }
         let tags = packs[index].components(separatedBy: " ").filter { !$0.isEmpty }
@@ -49,8 +48,6 @@ final class PackListViewModel {
         return PackRow(firstTag: tags.first, badge: badge)
     }
 
-    /// Message shown when a pack's detail button is tapped: the pack's hashtags, or a
-    /// hint to add some when the pack is empty.
     func packDetail(at index: Int) -> String {
         guard packs.indices.contains(index) else { return "" }
         let pack = packs[index]
@@ -59,7 +56,6 @@ final class PackListViewModel {
 
     struct PostCopyAction {
         let shouldMovePackToBottom: Bool
-        /// Non-nil when the app should redirect to the user's Instagram.
         let instagramAppURL: String?
         let instagramWebURL: String?
     }

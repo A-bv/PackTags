@@ -80,8 +80,6 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         @MainActor static let adaptiveImageViewLength = screenWidth <= smallScreenWidthLimit ? 200 : 300
         @MainActor static let fontSize1: CGFloat = screenWidth <= smallScreenWidthLimit ? 15.0 : 20.0
         @MainActor static let fontSize2: CGFloat = fontSize1 - 2
-        // Dynamic Type ceilings (~1.4x of the base sizes, in line with the rest
-        // of the app). The slide frames grow to fit, so larger text never clips.
         static let titleMaxFontSize: CGFloat = 28
         static let subtitleMaxFontSize: CGFloat = 24
     }
@@ -105,7 +103,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
         setupViewHierarchy()
         setupConstraints()
-        view.layoutIfNeeded() // forces viewDidLayoutSubviews so the slide frames have a size
+        view.layoutIfNeeded()
 
         setupGetStartedButton()
         setupScrollView()
@@ -179,8 +177,6 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         scrollView.showsVerticalScrollIndicator = false
     }
 
-    /// Height the label needs for its (possibly Dynamic-Type-scaled) text, never
-    /// below the design's baseline height so default appearance is unchanged.
     private func heightToFit(_ label: UILabel, width: CGFloat, minimum: CGFloat) -> CGFloat {
         let fitted = label.sizeThatFits(
             CGSize(width: width, height: .greatestFiniteMagnitude)).height
@@ -243,8 +239,6 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         slide.addSubview(subtitle)
         slide.addSubview(title)
 
-        // VoiceOver reads each page as one element (the illustration is decorative);
-        // the page control announces "page x of y".
         slide.isAccessibilityElement = true
         slide.accessibilityLabel = "\(titles[index]). \(captions[index])"
 

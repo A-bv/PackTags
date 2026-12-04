@@ -11,8 +11,6 @@ final class SettingsCell: UITableViewCell, ReusableCellProtocol {
         static let labelWidthOffset: CGFloat = 20
         static let contentViewHeightOffset: CGFloat = 12
         static let disclosureIndicatorType: UITableViewCell.AccessoryType = .disclosureIndicator
-        // Default UILabel body size; scaled for Dynamic Type, capped so it stays
-        // within the fixed row height (matching PackCell / ThemeCell).
         static let labelFontSize: CGFloat = 17
         static let labelMaxFontSize: CGFloat = 24
     }
@@ -96,7 +94,6 @@ final class SettingsCell: UITableViewCell, ReusableCellProtocol {
         label.text = model.title
         iconContainer.backgroundColor = model.iconBackgroundColor
 
-        // VoiceOver: read the row as a button (it navigates), not bare static text.
         isAccessibilityElement = true
         accessibilityLabel = model.title
         accessibilityTraits = .button

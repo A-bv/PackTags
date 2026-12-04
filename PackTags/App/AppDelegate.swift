@@ -13,8 +13,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // UI tests launch with `-uitests` to get a deterministic start: sample themes seeded
-        // and onboarding skipped, so the notebook flow is reachable without tapping through it.
         let uiTesting = ProcessInfo.processInfo.arguments.contains("-uitests")
         if uiTesting || !UserDefaultsAppSettings().hasSeenOnboarding { seedData() }
         if uiTesting { UserDefaultsAppSettings().hasSeenOnboarding = true }
@@ -50,19 +48,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         UITextField.appearance().tintColor = color
         UISearchBar.appearance().tintColor = color
         UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = color
-        UITableView.appearance().tintColor = color // Cell buttons
+        UITableView.appearance().tintColor = color
     }
 
     // MARK: - Theme
-    /// Injects the app's palette into the neumorphic packages. Runs before any styled view appears.
     private func configureNeumorphicTheme() {
         Neumorphism.configure(NeumorphicColors(
             surface: .colorBkgd,
             darkShadow: .shadowColor,
             lightShadow: .lightShadowColor,
             bottom: .bottomColor))
-        // The SwiftUI palette (NeumorphicPalette.app) is injected per-screen via
-        // `.neumorphicTheme(_:)` at each SwiftUI root; 3.x reads it from the environment.
     }
     
     // MARK: - UISceneSession Lifecycle

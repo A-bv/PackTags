@@ -22,7 +22,6 @@ import UIKit
         cell.configure(with: SettingsSwitchOptionModel(
             title: "Save & shuffle", iconBackgroundColor: .systemGreen, isOn: true, onToggle: { _ in }))
 
-        // The cell defers to the switch, which now says what it toggles.
         #expect(cell.isAccessibilityElement == false)
         let element = cell.accessibilityElements?.first as? UISwitch
         #expect(element?.accessibilityLabel == "Save & shuffle")

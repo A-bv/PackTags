@@ -1,35 +1,18 @@
 import PhotosUI
 import UIKit
 
-/// Presents the photo library and hands back the picked image with its
-/// orientation normalized. Owns the `PHPickerViewController` delegate so
-/// the host controller doesn't have to. The picker runs out of process,
-/// so no photo-library permission is required.
-///
-/// The picker's *first* presentation spins up that out-of-process extension,
-/// which briefly hangs the main thread — so a spinner is shown before
-/// presenting, otherwise the screen sits frozen with no feedback after the tap.
 @MainActor
 final class ThemeImagePicker: NSObject {
 
     private var completion: ((UIImage) -> Void)?
     private weak var presenter: UIViewController?
 
-    /// True while the loading overlay is on screen. Exposed for tests.
     private(set) var isLoading = false
 
-    /// Presents `picker` from `presenter`, invoking `onPresented` once it's up.
-    /// Injectable so tests can drive presentation synchronously. The default
-    /// defers to the next run loop so the spinner paints before the picker's
-    /// first-launch hitch blocks the main thread.
     var presentPicker: @MainActor (_ presenter: UIViewController,
                                    _ picker: UIViewController,
                                    _ onPresented: @escaping () -> Void) -> Void
         = { presenter, picker, onPresented in
-            // Defer to the next run loop so the loading overlay paints before the picker's
-            // first-launch hitch blocks the main thread. A `@MainActor` Task stays on the
-            // main actor (no Sendable hop, unlike `DispatchQueue.main.async`) while still
-            // yielding the current run-loop turn.
             Task { @MainActor in
                 presenter.present(picker, animated: true, completion: onPresented)
             }
@@ -87,7 +70,7 @@ extension ThemeImagePicker: PHPickerViewControllerDelegate {
 
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
         picker.dismiss(animated: true)
-        guard let provider = results.first?.itemProvider else { // Cancelled
+        guard let provider = results.first?.itemProvider else {
             completion = nil
             return
         }

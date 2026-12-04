@@ -11,7 +11,5 @@ enum AppLogger {
     static let ui = Logger(subsystem: subsystem, category: "ui")
     static let metrics = Logger(subsystem: subsystem, category: "metrics")
 
-    /// Signpost intervals for hot paths (OCR, hashtag search, analytics load) so they show
-    /// up as measurable regions in Instruments' os_signpost track.
     static let signposter = OSSignposter(subsystem: subsystem, category: .pointsOfInterest)
 }

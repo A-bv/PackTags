@@ -9,7 +9,7 @@ extension UINavigationBar {
         
         if put {
             nbl.shadowRadius = 5
-            nbl.shadowOpacity = 0.4 // 0.35
+            nbl.shadowOpacity = 0.4
         } else {
             nbl.shadowRadius = 0
             nbl.shadowOpacity = 0.0

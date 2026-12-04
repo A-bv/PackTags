@@ -26,7 +26,6 @@ import CoreData
             }
         }
 
-        // Seed a theme into a real on-disk store.
         let persistence = PersistenceController(storeURL: url)
         #expect(persistence.loadError == nil)
         let repo = CoreDataThemeRepository(context: persistence.viewContext)
@@ -35,7 +34,6 @@ import CoreData
 
         persistence.destroyStore()
 
-        // Reopening the same location must yield a fresh, empty store.
         let reopened = PersistenceController(storeURL: url)
         #expect(CoreDataThemeRepository(context: reopened.viewContext).fetchAll().isEmpty)
     }
@@ -392,10 +390,6 @@ import CoreData
 
 // MARK: - SettingsKey contract
 
-/// These raw values are the app's on-disk contract: shipped devices already
-/// store data under these exact strings. Renaming one orphans user data —
-/// most dangerously hasSeenOnboarding, whose loss would re-trigger first-run
-/// seeding in AppDelegate and overwrite the user's database with samples.
 @Suite struct SettingsKeyContractTests {
 
     @Test func rawValues_matchTheShippedOnDiskContract() {
@@ -623,7 +617,7 @@ import CoreData
         sut.themeTitle = "Updated"
         sut.save(rawText: "#new #new", imageData: nil, thumbnailData: nil)
 
-        #expect(repository.fetchAll().count == 1)            // updated in place, not duplicated
+        #expect(repository.fetchAll().count == 1)
         #expect(sut.theme?.name == "Updated")
         #expect(sut.theme?.content == "#new")
     }
@@ -647,7 +641,7 @@ import CoreData
         let result = sut.shuffleContent(rawText: "#sea #sea #sun")
 
         let tags = Set(result.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init))
-        #expect(tags == ["#sea", "#sun"])   // shuffle order varies; the set must not
+        #expect(tags == ["#sea", "#sun"])
     }
 
     @Test func contentForDisplay_withNoTheme_isNil() {
