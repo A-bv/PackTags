@@ -28,6 +28,10 @@ struct BarChartView: View {
         posts.reversed()
     }
 
+    private var latestPostIsSelected: Bool {
+        selectedPostId == posts.first?.id
+    }
+
     var body: some View {
         VStack(spacing: Constants.labelsTopSpacing) {
             ZStack(alignment: .bottom) {
@@ -93,8 +97,8 @@ private extension BarChartView {
                 .accessibilityHidden(true)
             Spacer()
             Text(Strings.latestPost)
-                .fontWeight(.semibold)
-                .foregroundColor(.brandAccent)
+                .fontWeight(latestPostIsSelected ? .semibold : .regular)
+                .foregroundColor(latestPostIsSelected ? .brandAccent : .secondary)
         }
         .font(.caption)
     }
