@@ -38,9 +38,9 @@ final class AnalyticsViewModel {
         static let engagementDefinition = "The more a post makes people react, the more Instagram shows it.".localized()
         static let reachDefinition = "The higher it is, the more different accounts see you.".localized()
         static let viewsDefinition = "More views than reach means accounts watched the post again.".localized()
-        static let eRDefinition = "Measures how interested your followers are in a post.".localized()
-        static let eRRDefinition = "Measures how interested the accounts that saw the post are.".localized()
-        static let eRVDefinition = "Measures the interest raised each time the post is shown.".localized()
+        static let eRDefinition = "The engagement earned per 100 followers.".localized()
+        static let eRRDefinition = "The engagement earned per 100 accounts that saw the post.".localized()
+        static let eRVDefinition = "The engagement earned per 100 views.".localized()
         // swiftlint:enable line_length
     }
 

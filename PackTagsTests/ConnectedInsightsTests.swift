@@ -1393,7 +1393,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
         sut.selectMetric(.reach)
         #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "reach", "×", "100"])
-        #expect(sut.info.message == "Measures how interested the accounts that saw the post are.")
+        #expect(sut.info.message == "The engagement earned per 100 accounts that saw the post.")
 
         sut.selectMetric(.views)
         #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "views", "×", "100"])
