@@ -1389,14 +1389,14 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
         sut.showValues(false)
         #expect(sut.info.title == "Engagement rate")
-        #expect(sut.info.formulaParts.map(\.text) == ["Interactions", "÷", "followers", "×", "100"])
+        #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "followers", "×", "100"])
 
         sut.selectMetric(.reach)
-        #expect(sut.info.formulaParts.map(\.text) == ["Interactions", "÷", "reach", "×", "100"])
+        #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "reach", "×", "100"])
         #expect(sut.info.message == "The share of people reached who reacted.")
 
         sut.selectMetric(.views)
-        #expect(sut.info.formulaParts.map(\.text) == ["Interactions", "÷", "views", "×", "100"])
+        #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "views", "×", "100"])
 
         sut.showValues(true)
         #expect(sut.info.title == "Views")
