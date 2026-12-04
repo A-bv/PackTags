@@ -1365,28 +1365,29 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.metricCaption == "Percentage per post")
     }
 
-    @Test func info_givesTheFormulaAndWhyTheShownNumberMatters() async throws {
+    @Test func info_givesTheFormulaInSeparatePartsAndWhyTheShownNumberMatters() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
         #expect(sut.infoTitle == "Engagement")
-        #expect(sut.infoFormula == "Likes + comments + saves + shares")
+        #expect(sut.infoFormulaParts.map(\.text) == ["Likes", "+", "comments", "+", "saves", "+", "shares"])
+        #expect(sut.infoFormulaParts.map(\.kind) == [.term, .operation, .term, .operation, .term, .operation, .term])
         #expect(sut.infoMessage == "The more a post makes people react, the more Instagram shows it.")
 
         sut.showValues(false)
         #expect(sut.infoTitle == "Engagement rate")
-        #expect(sut.infoFormula == "Interactions ÷ followers × 100")
+        #expect(sut.infoFormulaParts.map(\.text) == ["Interactions", "÷", "followers", "×", "100"])
 
         sut.selectMetric(.reach)
-        #expect(sut.infoFormula == "Interactions ÷ reach × 100")
+        #expect(sut.infoFormulaParts.map(\.text) == ["Interactions", "÷", "reach", "×", "100"])
         #expect(sut.infoMessage == "The share of people reached who reacted.")
 
         sut.selectMetric(.views)
-        #expect(sut.infoFormula == "Interactions ÷ views × 100")
+        #expect(sut.infoFormulaParts.map(\.text) == ["Interactions", "÷", "views", "×", "100"])
 
         sut.showValues(true)
         #expect(sut.infoTitle == "Views")
-        #expect(sut.infoFormula == "Times the post was shown")
+        #expect(sut.infoFormulaParts.map(\.text) == ["Times the post was shown"])
     }
 
     @Test func gaugeTitle_namesThePostTheGaugeShows() async throws {

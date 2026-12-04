@@ -200,7 +200,9 @@ extension AnalyticsViewModel {
         rawInsights ? Strings.numberPerPost : Strings.percentagePerPost
     }
 
-    var infoFormula: String {
+    var infoFormulaParts: [FormulaPart] { FormulaPart.parts(of: infoFormula) }
+
+    private var infoFormula: String {
         switch metric {
         case .engagement: return rawInsights ? Strings.engagementFormula : Strings.engagementRateFormula
         case .reach: return rawInsights ? Strings.reachFormula : Strings.reachRateFormula
