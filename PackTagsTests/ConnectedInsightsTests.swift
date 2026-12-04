@@ -1365,29 +1365,42 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.metricCaption == "Percentage per post")
     }
 
+    @Test func infoInEveryState_listsTheSixExplanationsIncludingTheShownOne() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.infoInEveryState.count == 6)
+        #expect(Set(sut.infoInEveryState.map(\.id)).count == 6)
+        #expect(sut.infoInEveryState.contains(sut.info))
+
+        sut.showValues(false)
+        sut.selectMetric(.views)
+        #expect(sut.infoInEveryState.contains(sut.info))
+    }
+
     @Test func info_givesTheFormulaInSeparatePartsAndWhyTheShownNumberMatters() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.infoTitle == "Engagement")
-        #expect(sut.infoFormulaParts.map(\.text) == ["Likes", "+", "comments", "+", "saves", "+", "shares"])
-        #expect(sut.infoFormulaParts.map(\.kind) == [.term, .operation, .term, .operation, .term, .operation, .term])
-        #expect(sut.infoMessage == "The more a post makes people react, the more Instagram shows it.")
+        #expect(sut.info.title == "Engagement")
+        #expect(sut.info.formulaParts.map(\.text) == ["Likes", "+", "comments", "+", "saves", "+", "shares"])
+        #expect(sut.info.formulaParts.map(\.kind) == [.term, .operation, .term, .operation, .term, .operation, .term])
+        #expect(sut.info.message == "The more a post makes people react, the more Instagram shows it.")
 
         sut.showValues(false)
-        #expect(sut.infoTitle == "Engagement rate")
-        #expect(sut.infoFormulaParts.map(\.text) == ["Interactions", "÷", "followers", "×", "100"])
+        #expect(sut.info.title == "Engagement rate")
+        #expect(sut.info.formulaParts.map(\.text) == ["Interactions", "÷", "followers", "×", "100"])
 
         sut.selectMetric(.reach)
-        #expect(sut.infoFormulaParts.map(\.text) == ["Interactions", "÷", "reach", "×", "100"])
-        #expect(sut.infoMessage == "The share of people reached who reacted.")
+        #expect(sut.info.formulaParts.map(\.text) == ["Interactions", "÷", "reach", "×", "100"])
+        #expect(sut.info.message == "The share of people reached who reacted.")
 
         sut.selectMetric(.views)
-        #expect(sut.infoFormulaParts.map(\.text) == ["Interactions", "÷", "views", "×", "100"])
+        #expect(sut.info.formulaParts.map(\.text) == ["Interactions", "÷", "views", "×", "100"])
 
         sut.showValues(true)
-        #expect(sut.infoTitle == "Views")
-        #expect(sut.infoFormulaParts.map(\.text) == ["Times the post was shown"])
+        #expect(sut.info.title == "Views")
+        #expect(sut.info.formulaParts.map(\.text) == ["Times the post was shown"])
     }
 
     @Test func gaugeTitle_namesThePostTheGaugeShows() async throws {

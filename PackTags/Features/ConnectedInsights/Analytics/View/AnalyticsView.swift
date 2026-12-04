@@ -141,20 +141,29 @@ private extension AnalyticsView {
     }
 
     var infoWell: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(viewModel.infoInEveryState) { info in
+                infoContent(info).hidden()
+            }
+            infoContent(viewModel.info)
+        }
+        .padding(Constants.infoWellPadding)
+        .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.infoWellCornerRadius))
+        .accessibilityElement(children: .combine)
+    }
+
+    func infoContent(_ info: AnalyticsInfo) -> some View {
         VStack(alignment: .leading, spacing: Constants.infoWellSpacing) {
-            Label(viewModel.infoTitle, systemImage: "info.circle")
+            Label(info.title, systemImage: "info.circle")
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(.brandAccent)
-            FormulaView(parts: viewModel.infoFormulaParts)
-            Text(viewModel.infoMessage)
+            FormulaView(parts: info.formulaParts)
+            Text(info.message)
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Constants.infoWellPadding)
-        .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.infoWellCornerRadius))
-        .accessibilityElement(children: .combine)
     }
 }
 

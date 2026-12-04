@@ -200,29 +200,43 @@ extension AnalyticsViewModel {
         rawInsights ? Strings.numberPerPost : Strings.percentagePerPost
     }
 
-    var infoFormulaParts: [FormulaPart] { FormulaPart.parts(of: infoFormula) }
+    var info: AnalyticsInfo { info(for: metric, showingValues: rawInsights) }
 
-    private var infoFormula: String {
-        switch metric {
-        case .engagement: return rawInsights ? Strings.engagementFormula : Strings.engagementRateFormula
-        case .reach: return rawInsights ? Strings.reachFormula : Strings.reachRateFormula
-        case .views: return rawInsights ? Strings.viewsFormula : Strings.viewsRateFormula
+    var infoInEveryState: [AnalyticsInfo] {
+        AnalyticsMetric.allCases.flatMap { metric in
+            [true, false].map { info(for: metric, showingValues: $0) }
         }
     }
 
-    var infoTitle: String {
+    private func info(for metric: AnalyticsMetric, showingValues: Bool) -> AnalyticsInfo {
+        AnalyticsInfo(
+            id: "\(metric)-\(showingValues)",
+            title: infoTitle(for: metric, showingValues: showingValues),
+            formulaParts: FormulaPart.parts(of: infoFormula(for: metric, showingValues: showingValues)),
+            message: infoMessage(for: metric, showingValues: showingValues))
+    }
+
+    private func infoFormula(for metric: AnalyticsMetric, showingValues: Bool) -> String {
         switch metric {
-        case .engagement: return rawInsights ? Strings.engagement : Strings.eR
-        case .reach: return rawInsights ? Strings.reach : Strings.eRR
-        case .views: return rawInsights ? Strings.views : Strings.eRV
+        case .engagement: return showingValues ? Strings.engagementFormula : Strings.engagementRateFormula
+        case .reach: return showingValues ? Strings.reachFormula : Strings.reachRateFormula
+        case .views: return showingValues ? Strings.viewsFormula : Strings.viewsRateFormula
         }
     }
 
-    var infoMessage: String {
+    private func infoTitle(for metric: AnalyticsMetric, showingValues: Bool) -> String {
         switch metric {
-        case .engagement: return rawInsights ? Strings.engagementDefinition : Strings.eRDefinition
-        case .reach: return rawInsights ? Strings.reachDefinition : Strings.eRRDefinition
-        case .views: return rawInsights ? Strings.viewsDefinition : Strings.eRVDefinition
+        case .engagement: return showingValues ? Strings.engagement : Strings.eR
+        case .reach: return showingValues ? Strings.reach : Strings.eRR
+        case .views: return showingValues ? Strings.views : Strings.eRV
+        }
+    }
+
+    private func infoMessage(for metric: AnalyticsMetric, showingValues: Bool) -> String {
+        switch metric {
+        case .engagement: return showingValues ? Strings.engagementDefinition : Strings.eRDefinition
+        case .reach: return showingValues ? Strings.reachDefinition : Strings.eRRDefinition
+        case .views: return showingValues ? Strings.viewsDefinition : Strings.eRVDefinition
         }
     }
 

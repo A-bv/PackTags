@@ -160,6 +160,7 @@
 		AB0000000000000000010292 /* ClosureTapGestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010291 /* ClosureTapGestureRecognizer.swift */; };
 		AB0000000000000000010302 /* AnalyticsMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010301 /* AnalyticsMetric.swift */; };
 		AB0000000000000000020302 /* GaugeComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020301 /* GaugeComparison.swift */; };
+		AB0000000000000000032212 /* AnalyticsInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032211 /* AnalyticsInfo.swift */; };
 		AB0000000000000000031912 /* FormulaPart.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031911 /* FormulaPart.swift */; };
 		AB0000000000000000020402 /* HeroGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020401 /* HeroGaugeView.swift */; };
 		AB0000000000000000032112 /* WrappingRowsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032111 /* WrappingRowsLayout.swift */; };
@@ -344,6 +345,7 @@
 		AB0000000000000000010291 /* ClosureTapGestureRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClosureTapGestureRecognizer.swift; sourceTree = "<group>"; };
 		AB0000000000000000010301 /* AnalyticsMetric.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsMetric.swift; sourceTree = "<group>"; };
 		AB0000000000000000020301 /* GaugeComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeComparison.swift; sourceTree = "<group>"; };
+		AB0000000000000000032211 /* AnalyticsInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsInfo.swift; sourceTree = "<group>"; };
 		AB0000000000000000031911 /* FormulaPart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaPart.swift; sourceTree = "<group>"; };
 		AB0000000000000000020401 /* HeroGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroGaugeView.swift; sourceTree = "<group>"; };
 		AB0000000000000000032111 /* WrappingRowsLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrappingRowsLayout.swift; sourceTree = "<group>"; };
@@ -695,6 +697,7 @@
 				020621562666DBCC0072C404 /* BarChartPostModel.swift */,
 				AB0000000000000000010301 /* AnalyticsMetric.swift */,
 				AB0000000000000000020301 /* GaugeComparison.swift */,
+				AB0000000000000000032211 /* AnalyticsInfo.swift */,
 				AB0000000000000000031911 /* FormulaPart.swift */,
 				021D761F275A99D500F54054 /* TransformedProfileModel.swift */,
 				02AD94AE29A9820400D893E5 /* SubTransformedProfileModel.swift */,
@@ -1296,6 +1299,7 @@
 				020621572666DBCC0072C404 /* BarChartPostModel.swift in Sources */,
 				AB0000000000000000010302 /* AnalyticsMetric.swift in Sources */,
 				AB0000000000000000020302 /* GaugeComparison.swift in Sources */,
+				AB0000000000000000032212 /* AnalyticsInfo.swift in Sources */,
 				AB0000000000000000031912 /* FormulaPart.swift in Sources */,
 				AB0000000000000000020402 /* HeroGaugeView.swift in Sources */,
 				AB0000000000000000032112 /* WrappingRowsLayout.swift in Sources */,
