@@ -13,7 +13,6 @@ struct InteractionBarView: View {
         static let textFieldVerticalPadding: CGFloat = 12
         static let largestTextSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
         static let quotaSpacing: CGFloat = 6
-        static let quotaLeadingInset: CGFloat = 4
     }
 
     private enum Strings {
@@ -26,7 +25,6 @@ struct InteractionBarView: View {
             Text(smartGViewModel.recentSearches.weeklyQuotaText)
                 .font(.caption)
                 .foregroundColor(.secondary)
-                .padding(.leading, Constants.quotaLeadingInset)
         }
         .padding(.horizontal)
         .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)

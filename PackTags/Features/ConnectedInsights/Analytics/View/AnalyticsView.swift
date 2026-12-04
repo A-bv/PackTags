@@ -16,8 +16,6 @@ struct AnalyticsView: View {
     private enum Constants {
         static let headerVerticalSpacing: CGFloat = 5
         static let scrollViewVerticalSpacing: CGFloat = 14
-        static let smallScreenWidthLimit: CGFloat = 375
-        static let graphSectionHorizontalPadding: CGFloat = 17.5
         static let barGradientColors: [Color] = [.brandAccentDeep, .brandAccentLight]
         static let metricSelectorSpacing: CGFloat = 0
         static let metricSegmentVerticalPadding: CGFloat = 2
@@ -45,40 +43,34 @@ struct AnalyticsView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Color.bgFillColor
-                    .ignoresSafeArea()
+        ZStack {
+            Color.bgFillColor
+                .ignoresSafeArea()
 
-                VStack {
-                    header
+            VStack {
+                header
 
-                    Spacer()
+                Spacer()
 
-                    if !monitor.isConnected {
-                        OfflineView()
-                    } else if viewModel.loadFailed {
-                        errorRetryView
-                    } else if viewModel.profile == nil {
-                        LoadingView(loading: .constant(true))
-                    } else if let message = viewModel.emptyStateMessage {
-                        Text(message)
-                            .multilineTextAlignment(.center)
-                    } else {
-                        scrollView(graphPadding: graphPadding(forWidth: geometry.size.width))
-                    }
-
-                    Spacer()
+                if !monitor.isConnected {
+                    OfflineView()
+                } else if viewModel.loadFailed {
+                    errorRetryView
+                } else if viewModel.profile == nil {
+                    LoadingView(loading: .constant(true))
+                } else if let message = viewModel.emptyStateMessage {
+                    Text(message)
+                        .multilineTextAlignment(.center)
+                } else {
+                    scrollView
                 }
+
+                Spacer()
             }
         }
         .task {
             await viewModel.load()
         }
-    }
-
-    private func graphPadding(forWidth width: CGFloat) -> CGFloat {
-        width < Constants.smallScreenWidthLimit ? 0 : Constants.graphSectionHorizontalPadding
     }
 
     private var errorRetryView: some View {
@@ -179,7 +171,7 @@ private extension AnalyticsView {
 
 // MARK: - Body content
 private extension AnalyticsView {
-    func scrollView(graphPadding: CGFloat) -> some View {
+    var scrollView: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: Constants.scrollViewVerticalSpacing) {
                 metricSelector
@@ -188,12 +180,6 @@ private extension AnalyticsView {
                 performanceChart
             }
             .padding()
-            .padding(
-                EdgeInsets(
-                    top: 0,
-                    leading: graphPadding,
-                    bottom: 0,
-                    trailing: graphPadding))
 
             OverviewGridView(items: viewModel.overviewItems)
         }

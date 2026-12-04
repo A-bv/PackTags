@@ -6,10 +6,9 @@ struct OverviewGridView: View {
 
     private enum Constants {
         static let columnsCount: Int = 2
-        static let columnsSpacing: CGFloat = 20
+        static let columnsSpacing: CGFloat = 16
         static let rowSpacing: CGFloat = 6
         static let cellCornerRadius: CGFloat = 15
-        static let horizontalPadding: CGFloat = 20
     }
 
     private var columns: [GridItem] {
@@ -24,7 +23,7 @@ struct OverviewGridView: View {
                 cell(item)
             }
         }
-        .padding(.horizontal, Constants.horizontalPadding)
+        .padding(.horizontal)
     }
 
     private func cell(_ item: AnalyticsOverviewItem) -> some View {

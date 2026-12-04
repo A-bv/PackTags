@@ -39,6 +39,7 @@ struct TopHashtagsView: View {
             Text(Strings.pickToCopy)
                 .font(.caption)
                 .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity)
             copyButton
         }
         .padding(.horizontal)
