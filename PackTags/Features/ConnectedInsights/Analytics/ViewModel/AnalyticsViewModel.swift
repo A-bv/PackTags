@@ -26,7 +26,6 @@ final class AnalyticsViewModel {
         static let numberPerPost = "Number per post".localized()
         static let percentagePerPost = "Percentage per post".localized()
         static let latestPost = "Latest post".localized()
-        static let selectedPost = "Selected post".localized()
         static let thisPost = "This post".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
@@ -39,11 +38,11 @@ final class AnalyticsViewModel {
         static let yourAverage = "your average".localized()
         // swiftlint:disable line_length
         static let engagementDefinition = "The more a post makes people react, the more Instagram shows it.".localized()
-        static let reachDefinition = "The higher it is, the more new people discover you.".localized()
-        static let viewsDefinition = "More views than reach means people watched the post again.".localized()
+        static let reachDefinition = "The higher it is, the more different accounts see you.".localized()
+        static let viewsDefinition = "More views than reach means accounts watched the post again.".localized()
         static let eRDefinition = "Measures how interested your followers are in a post.".localized()
-        static let eRRDefinition = "The share of people reached who reacted.".localized()
-        static let eRVDefinition = "The number of reactions per 100 views.".localized()
+        static let eRRDefinition = "Measures how interested the accounts that saw the post are.".localized()
+        static let eRVDefinition = "Measures the interest raised each time the post is shown.".localized()
         // swiftlint:enable line_length
     }
 
@@ -263,11 +262,7 @@ extension AnalyticsViewModel {
         else { return " " }
         let likes = profile.likesPerPost[selectedPostId]
         let comments = profile.commentsPerPost[selectedPostId]
-        return "\(selectedPostLabel) · \(likes.formatted()) \(Strings.likesWord) · \(comments.formatted()) \(Strings.commentsWord)"
-    }
-
-    private var selectedPostLabel: String {
-        selectedPostId == 0 ? Strings.latestPost : Strings.selectedPost
+        return "\(gaugeTitle) · \(likes.formatted()) \(Strings.likesWord) · \(comments.formatted()) \(Strings.commentsWord)"
     }
 
     var overviewItems: [AnalyticsOverviewItem] {

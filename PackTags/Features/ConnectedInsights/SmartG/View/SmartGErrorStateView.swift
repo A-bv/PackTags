@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SmartGErrorStateView: View {
     private enum Strings {
-        static let errorState = "Oups! Could not find hashtags.\nCheck your entry.".localized()
+        static let errorState = "Oops! Could not find hashtags.\nCheck your entry.".localized()
     }
     
     private enum Constants {
