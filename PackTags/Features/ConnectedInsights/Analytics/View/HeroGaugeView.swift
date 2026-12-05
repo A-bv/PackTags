@@ -17,11 +17,11 @@ struct HeroGaugeView: View {
         static let ringStartRotationDegrees: Double = -90
         static let fullTurnDegrees: Double = 360
         static let ringRadius = diameter / 2 - ringInsetFromWellEdge
-        static let averageLineWidth: CGFloat = 3
-        static let averageLineLength: CGFloat = ringLineWidth + 6
-        static let averageMarkerShadowOpacity: CGFloat = 0.4
-        static let averageMarkerShadowRadius: CGFloat = 2
-        static let averageMarkerShadowDrop: CGFloat = 1
+        static let averageLineWidth: CGFloat = 2.5
+        static let averageLineLength: CGFloat = ringLineWidth + 12
+        static let averageLineFadedEndOpacity: CGFloat = 0
+        static let averageLineGlowOpacity: CGFloat = 0.55
+        static let averageLineGlowRadius: CGFloat = 3
         static let ringToComparisonSpacing: CGFloat = 12
         static let valueToLabelSpacing: CGFloat = 6
         static let metricLabelTracking: CGFloat = 2
@@ -76,14 +76,18 @@ private extension HeroGaugeView {
 
     var averageMarker: some View {
         Capsule()
-            .fill(Color.white)
+            .fill(averageLineFadingAtBothEnds)
             .frame(width: Constants.averageLineWidth, height: Constants.averageLineLength)
             .shadow(
-                color: Color.brandAccent.opacity(Constants.averageMarkerShadowOpacity),
-                radius: Constants.averageMarkerShadowRadius,
-                y: Constants.averageMarkerShadowDrop)
+                color: Color.brandAccent.opacity(Constants.averageLineGlowOpacity),
+                radius: Constants.averageLineGlowRadius)
             .offset(y: -Constants.ringRadius)
             .rotationEffect(.degrees(Constants.fullTurnDegrees * averageFraction))
+    }
+
+    var averageLineFadingAtBothEnds: LinearGradient {
+        let fadedEnd = Color.white.opacity(Constants.averageLineFadedEndOpacity)
+        return LinearGradient(colors: [fadedEnd, .white, .white, fadedEnd], startPoint: .top, endPoint: .bottom)
     }
 
     var centerContent: some View {
