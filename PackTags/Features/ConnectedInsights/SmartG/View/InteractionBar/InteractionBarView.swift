@@ -22,9 +22,7 @@ struct InteractionBarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.quotaSpacing) {
             textField
-            Text(smartGViewModel.recentSearches.weeklyQuotaText)
-                .font(.caption)
-                .foregroundColor(.secondary)
+            quotaOrRecentSearches
         }
         .padding(.horizontal, SmartGLayout.screenMargin)
         .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)
@@ -51,6 +49,31 @@ private extension InteractionBarView {
         .padding(.vertical, Constants.textFieldVerticalPadding)
         .frame(maxWidth: .infinity)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.textFieldCornerRadius))
+    }
+
+    var showsRecentSearches: Bool {
+        showKeyBoard && !smartGViewModel.recentSearches.rows.isEmpty
+    }
+
+    var quotaOrRecentSearches: some View {
+        ZStack(alignment: .leading) {
+            Text(smartGViewModel.recentSearches.weeklyQuotaText)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .opacity(showsRecentSearches ? 0 : 1)
+                .accessibilityHidden(showsRecentSearches)
+            RecentSearchesView(rows: smartGViewModel.recentSearches.rows, onSearchAgain: searchAgain)
+                .opacity(showsRecentSearches ? 1 : 0)
+                .allowsHitTesting(showsRecentSearches)
+                .accessibilityHidden(!showsRecentSearches)
+        }
+        .animation(.easeInOut, value: showsRecentSearches)
+    }
+
+    func searchAgain(_ row: RecentSearchRow) {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        showKeyBoard = false
+        Task { await smartGViewModel.searchAgain(row.title) }
     }
 
     func search() {
