@@ -584,6 +584,57 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     }
 }
 
+// MARK: - TagCloudDrag
+
+@Suite struct TagCloudDragTests {
+    private let bounds = CGSize(width: 100, height: 100)
+    private let restingFrame = CGRect(x: 40, y: 40, width: 20, height: 20)
+
+    @Test func tags_startWhereTheLayoutPutThem() {
+        let sut = TagCloudDrag()
+
+        #expect(sut.offset(of: "#travel") == .zero)
+        #expect(sut.stackingPosition(of: "#travel") == 0)
+    }
+
+    @Test func drag_movesTheTagByTheTranslation() {
+        var sut = TagCloudDrag()
+
+        sut.drag("#travel", by: CGSize(width: 10, height: -5), restingFrame: restingFrame, bounds: bounds)
+
+        #expect(sut.offset(of: "#travel") == CGSize(width: 10, height: -5))
+    }
+
+    @Test func drag_keepsTheTagInsideTheCloud() {
+        var sut = TagCloudDrag()
+
+        sut.drag("#travel", by: CGSize(width: 500, height: -500), restingFrame: restingFrame, bounds: bounds)
+
+        #expect(sut.offset(of: "#travel") == CGSize(width: 40, height: -40))
+    }
+
+    @Test func aSecondDrag_startsFromWhereTheTagWasDropped() {
+        var sut = TagCloudDrag()
+        sut.drag("#travel", by: CGSize(width: 10, height: 0), restingFrame: restingFrame, bounds: bounds)
+        sut.endDrag()
+
+        sut.drag("#travel", by: CGSize(width: 5, height: 5), restingFrame: restingFrame, bounds: bounds)
+
+        #expect(sut.offset(of: "#travel") == CGSize(width: 15, height: 5))
+    }
+
+    @Test func theLastDraggedTag_goesOverTheOthers() {
+        var sut = TagCloudDrag()
+        sut.drag("#travel", by: .zero, restingFrame: restingFrame, bounds: bounds)
+        sut.endDrag()
+        sut.drag("#beach", by: .zero, restingFrame: restingFrame, bounds: bounds)
+        sut.endDrag()
+
+        #expect(sut.stackingPosition(of: "#beach") > sut.stackingPosition(of: "#travel"))
+        #expect(sut.stackingPosition(of: "#travel") > sut.stackingPosition(of: "#nature"))
+    }
+}
+
 // MARK: - TopPostsSummary
 
 @Suite struct TopPostsSummaryTests {

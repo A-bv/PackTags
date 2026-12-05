@@ -41,6 +41,7 @@
 		AB0000000000000000031502 /* TopPostsSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031501 /* TopPostsSummary.swift */; };
 		AB0000000000000000031102 /* RecentSearchRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031101 /* RecentSearchRow.swift */; };
 		AB0000000000000000031002 /* CloudHashtag.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031001 /* CloudHashtag.swift */; };
+		AB0000000000000000032302 /* TagCloudDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032301 /* TagCloudDrag.swift */; };
 		0234E7BB287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0234E7BA287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift */; };
 		02385E082A64430E0050FFDE /* ExternalLinkOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */; };
 		023D2B972A4D085E006E2D35 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023D2B962A4D085E006E2D35 /* LoadingView.swift */; };
@@ -227,6 +228,7 @@
 		AB0000000000000000031501 /* TopPostsSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPostsSummary.swift; sourceTree = "<group>"; };
 		AB0000000000000000031101 /* RecentSearchRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentSearchRow.swift; sourceTree = "<group>"; };
 		AB0000000000000000031001 /* CloudHashtag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudHashtag.swift; sourceTree = "<group>"; };
+		AB0000000000000000032301 /* TagCloudDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudDrag.swift; sourceTree = "<group>"; };
 		0234E7BA287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarForwardingNavigationController.swift; sourceTree = "<group>"; };
 		02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLinkOpener.swift; sourceTree = "<group>"; };
 		023D2B962A4D085E006E2D35 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
@@ -611,6 +613,7 @@
 				AB0000000000000000031501 /* TopPostsSummary.swift */,
 				AB0000000000000000031101 /* RecentSearchRow.swift */,
 				AB0000000000000000031001 /* CloudHashtag.swift */,
+				AB0000000000000000032301 /* TagCloudDrag.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -1234,6 +1237,7 @@
 				AB0000000000000000031502 /* TopPostsSummary.swift in Sources */,
 				AB0000000000000000031102 /* RecentSearchRow.swift in Sources */,
 				AB0000000000000000031002 /* CloudHashtag.swift in Sources */,
+				AB0000000000000000032302 /* TagCloudDrag.swift in Sources */,
 				029122842B8AAF56007EB7ED /* SmartGErrorStateView.swift in Sources */,
 				02B0D74D2A48B73700EF1500 /* BarChartView.swift in Sources */,
 				AB0000000000000000020502 /* PostBarsView.swift in Sources */,
