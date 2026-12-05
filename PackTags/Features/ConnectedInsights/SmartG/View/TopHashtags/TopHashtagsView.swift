@@ -28,11 +28,7 @@ struct TopHashtagsView: View {
     let onToggle: (CloudHashtag) -> Void
     let onCopy: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsCopiedConfirmation = false
-    @State private var motion = TagCloudMotion()
-    @State private var tagSizes: [String: CGSize] = [:]
-    @State private var cloudSize: CGSize = .zero
 
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
@@ -68,43 +64,15 @@ private extension TopHashtagsView {
     var cloudWell: some View {
         cloudLayout {
             ForEach(hashtags, id: \.name) { hashtag in
-                FloatingTagView(hashtag: hashtag, onTap: { selectAndKick(hashtag) })
-                    .onGeometryChange(for: CGSize.self) { proxy in
-                        proxy.size
-                    } action: { size in
-                        tagSizes[hashtag.name] = size
-                    }
-                    .offset(motion.offsets[hashtag.name] ?? .zero)
+                FloatingTagView(hashtag: hashtag, onTap: { onToggle(hashtag) })
                     .layoutValue(key: TagSeedKey.self, value: TagSeed(hashtag: hashtag.name))
             }
         }
-        .onGeometryChange(for: CGSize.self) { proxy in
-            proxy.size
-        } action: { size in
-            cloudSize = size
-        }
-        .onChange(of: tagSizes) { prepareMotionAtRest() }
-        .onChange(of: cloudSize) { prepareMotionAtRest() }
-        .task(id: motion.kickCount) { await motion.settle() }
         .padding(Constants.wellPadding)
         .neumorphicInnerShadow(
             in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius),
             depth: Constants.wellDepth,
             radius: Constants.wellShadowRadius)
-    }
-
-    func selectAndKick(_ hashtag: CloudHashtag) {
-        onToggle(hashtag)
-        guard !reduceMotion else { return }
-        motion.kick(hashtag.name)
-    }
-
-    func prepareMotionAtRest() {
-        let names = hashtags.map(\.name)
-        let sizes = names.compactMap { tagSizes[$0] }
-        guard sizes.count == names.count else { return }
-        let frames = cloudLayout.restingFrames(sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudSize.width)
-        motion.prepare(restingFrames: Dictionary(uniqueKeysWithValues: zip(names, frames)), bounds: cloudSize)
     }
 
     var copyButton: some View {

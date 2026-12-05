@@ -65,7 +65,7 @@ struct TagCloudLayout: Layout {
         }
     }
 
-    func restingFrames(sizes: [CGSize], seeds: [TagSeed], width: CGFloat) -> [CGRect] {
+    private func restingFrames(sizes: [CGSize], seeds: [TagSeed], width: CGFloat) -> [CGRect] {
         Self.frames(
             for: sizes, seeds: seeds, width: width, spacing: spacing, rowSpacing: rowSpacing,
             maxRowWidthShare: maxRowWidthShare, maxVerticalOffset: maxVerticalOffset)
