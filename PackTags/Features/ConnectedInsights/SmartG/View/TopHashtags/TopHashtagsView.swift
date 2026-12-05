@@ -44,7 +44,7 @@ struct TopHashtagsView: View {
                 .frame(maxWidth: .infinity)
             copyButton
         }
-        .padding(.horizontal)
+        .padding(.horizontal, SmartGLayout.screenMargin)
     }
 }
 

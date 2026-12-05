@@ -26,7 +26,7 @@ struct InteractionBarView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
-        .padding(.horizontal)
+        .padding(.horizontal, SmartGLayout.screenMargin)
         .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)
     }
 }

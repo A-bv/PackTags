@@ -87,6 +87,7 @@ struct SmartGView: View {
                 StoryCardCarouselView(cards: smartGViewModel.postCards)
             }
         }
+        .padding(.bottom, SmartGLayout.bottomMargin)
     }
 
     private func toggle(_ hashtag: CloudHashtag) {

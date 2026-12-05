@@ -28,6 +28,7 @@
 		AB0000000000000000030202 /* Clipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030201 /* Clipboard.swift */; };
 		021AFD5C278A1BE40008735E /* AlertPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021AFD5B278A1BE40008735E /* AlertPresenter.swift */; };
 		021D76172759A00D00F54054 /* SmartGView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021D76162759A00D00F54054 /* SmartGView.swift */; };
+		AB0000000000000000032402 /* SmartGLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032401 /* SmartGLayout.swift */; };
 		021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021D761F275A99D500F54054 /* TransformedProfileModel.swift */; };
 		021EB81428846AD100463B42 /* String+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021EB81328846AD100463B42 /* String+Localized.swift */; };
 		021EB81828846FDE00463B42 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 021EB81A28846FDE00463B42 /* Localizable.strings */; };
@@ -215,6 +216,7 @@
 		AB0000000000000000030201 /* Clipboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clipboard.swift; sourceTree = "<group>"; };
 		021AFD5B278A1BE40008735E /* AlertPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertPresenter.swift; sourceTree = "<group>"; };
 		021D76162759A00D00F54054 /* SmartGView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGView.swift; sourceTree = "<group>"; };
+		AB0000000000000000032401 /* SmartGLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGLayout.swift; sourceTree = "<group>"; };
 		021D761F275A99D500F54054 /* TransformedProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransformedProfileModel.swift; sourceTree = "<group>"; };
 		021EB81328846AD100463B42 /* String+Localized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Localized.swift"; sourceTree = "<group>"; };
 		021EB81928846FDE00463B42 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -720,6 +722,7 @@
 			children = (
 				02F89B2829743EF9008F363D /* SmartGContainerView.swift */,
 				021D76162759A00D00F54054 /* SmartGView.swift */,
+				AB0000000000000000032401 /* SmartGLayout.swift */,
 				02F89B2A29743FE4008F363D /* SmartGHeaderView.swift */,
 				AB0000000000000000031701 /* TopPostsSummaryView.swift */,
 				029122832B8AAF56007EB7ED /* SmartGErrorStateView.swift */,
@@ -1232,6 +1235,7 @@
 				0226F19C259EAB93006E086C /* PackCell.swift in Sources */,
 				021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */,
 				021D76172759A00D00F54054 /* SmartGView.swift in Sources */,
+				AB0000000000000000032402 /* SmartGLayout.swift in Sources */,
 				0229864227BD9CBA0048F9E9 /* HashtagPostCard.swift in Sources */,
 				AB0000000000000000031602 /* TopPostFact.swift in Sources */,
 				AB0000000000000000031502 /* TopPostsSummary.swift in Sources */,

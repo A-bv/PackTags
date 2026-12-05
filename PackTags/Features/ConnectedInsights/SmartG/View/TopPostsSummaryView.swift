@@ -26,8 +26,9 @@ struct TopPostsSummaryView: View {
                     card(for: fact)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal)
+        .padding(.horizontal, SmartGLayout.screenMargin)
     }
 
     private func card(for fact: TopPostFact) -> some View {
@@ -45,7 +46,7 @@ struct TopPostsSummaryView: View {
                 .foregroundColor(.secondary)
                 .lineLimit(2)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(Constants.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: Constants.cardCornerRadius)
