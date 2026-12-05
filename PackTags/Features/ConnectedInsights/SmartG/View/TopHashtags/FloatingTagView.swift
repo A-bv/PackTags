@@ -8,8 +8,13 @@ struct FloatingTagView: View {
     private enum Constants {
         static let padding: CGFloat = 10
         static let cornerRadius: CGFloat = 10
-        static let unselectedFillOpacity: CGFloat = 0.7
-        static let selectedBorderWidth: CGFloat = 2
+        static let seeThroughFillOpacity: CGFloat = 0.55
+        static let lightEdgeOpacity: CGFloat = 0.45
+        static let lightEdgeWidth: CGFloat = 1
+        static let selectedBadgeOverhang: CGFloat = 7
+        static let shadowOpacity: CGFloat = 0.28
+        static let shadowRadius: CGFloat = 5
+        static let shadowDrop: CGFloat = 4
     }
 
     let hashtag: CloudHashtag
@@ -19,10 +24,15 @@ struct FloatingTagView: View {
         Button(action: onTap) {
             Text(hashtag.name)
                 .font(.headline)
-                .foregroundColor(textColor)
+                .foregroundColor(.white)
                 .padding(Constants.padding)
                 .background(shape.fill(fillColor))
-                .overlay(shape.strokeBorder(Color.brandAccent, lineWidth: borderWidth))
+                .overlay(shape.strokeBorder(lightEdgeColor, lineWidth: Constants.lightEdgeWidth))
+                .overlay(alignment: .topTrailing) { selectedBadge }
+                .shadow(
+                    color: Color.brandAccent.opacity(Constants.shadowOpacity),
+                    radius: Constants.shadowRadius,
+                    y: Constants.shadowDrop)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(hashtag.accessibilityLabel))
@@ -37,14 +47,20 @@ private extension FloatingTagView {
     }
 
     var fillColor: Color {
-        hashtag.isSelected ? .statsFillColor : Color.brandAccent.opacity(Constants.unselectedFillOpacity)
+        hashtag.isSelected ? .brandAccent : Color.brandAccent.opacity(Constants.seeThroughFillOpacity)
     }
 
-    var textColor: Color {
-        hashtag.isSelected ? .brandAccent : .white
+    var lightEdgeColor: Color {
+        Color.white.opacity(Constants.lightEdgeOpacity)
     }
 
-    var borderWidth: CGFloat {
-        hashtag.isSelected ? Constants.selectedBorderWidth : 0
+    @ViewBuilder var selectedBadge: some View {
+        if hashtag.isSelected {
+            Image(systemName: "checkmark.circle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.brandAccent, Color.white)
+                .font(.subheadline.weight(.bold))
+                .offset(x: Constants.selectedBadgeOverhang, y: -Constants.selectedBadgeOverhang)
+        }
     }
 }

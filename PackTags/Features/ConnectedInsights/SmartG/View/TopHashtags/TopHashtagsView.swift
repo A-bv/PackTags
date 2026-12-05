@@ -9,13 +9,15 @@ struct TopHashtagsView: View {
     }
 
     private enum Constants {
-        static let sectionSpacing: CGFloat = 8
+        static let sectionSpacing: CGFloat = 12
         static let wellCornerRadius: CGFloat = 22
-        static let wellPadding: CGFloat = 12
+        static let wellPadding: CGFloat = 18
+        static let wellDepth: CGFloat = 9
+        static let wellShadowRadius: CGFloat = 9
         static let tagSpacing: CGFloat = 12
-        static let rowSpacing: CGFloat = 6
+        static let rowSpacing: CGFloat = 8
         static let copyButtonHorizontalPadding: CGFloat = 8
-        static let copyButtonVerticalPadding: CGFloat = 4
+        static let copyButtonVerticalPadding: CGFloat = 6
         static let copiedConfirmationDuration: Duration = .seconds(1.5)
     }
 
@@ -85,7 +87,10 @@ private extension TopHashtagsView {
         .onChange(of: cloudSize) { prepareMotionAtRest() }
         .task(id: motion.kickCount) { await motion.settle() }
         .padding(Constants.wellPadding)
-        .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius))
+        .neumorphicInnerShadow(
+            in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius),
+            depth: Constants.wellDepth,
+            radius: Constants.wellShadowRadius)
     }
 
     func selectAndKick(_ hashtag: CloudHashtag) {
@@ -111,9 +116,9 @@ private extension TopHashtagsView {
                 .foregroundColor(.brandAccent)
                 .padding(.horizontal, Constants.copyButtonHorizontalPadding)
                 .padding(.vertical, Constants.copyButtonVerticalPadding)
+                .frame(maxWidth: .infinity)
         }
         .buttonStyle(NeumorphicButtonStyle())
-        .frame(maxWidth: .infinity)
         .disabled(!canCopy)
     }
 

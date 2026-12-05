@@ -10,10 +10,10 @@ struct RecentSearchesView: View {
 
     private enum Constants {
         static let sectionSpacing: CGFloat = 4
-        static let chipSpacing: CGFloat = 4
+        static let chipSpacing: CGFloat = 12
         static let chipContentSpacing: CGFloat = 6
-        static let chipHorizontalPadding: CGFloat = 8
-        static let chipVerticalPadding: CGFloat = 2
+        static let chipHorizontalPadding: CGFloat = 10
+        static let chipVerticalPadding: CGFloat = 4
         static let roomForChipShadows: CGFloat = 10
     }
 
