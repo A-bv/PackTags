@@ -17,11 +17,8 @@ struct HeroGaugeView: View {
         static let ringStartRotationDegrees: Double = -90
         static let fullTurnDegrees: Double = 360
         static let ringRadius = diameter / 2 - ringInsetFromWellEdge
-        static let averageLineWidth: CGFloat = 2.5
-        static let averageLineLength: CGFloat = ringLineWidth + 12
-        static let averageLineFadedEndOpacity: CGFloat = 0
-        static let averageLineGlowOpacity: CGFloat = 0.55
-        static let averageLineGlowRadius: CGFloat = 3
+        static let averageCutWidth: CGFloat = 3
+        static let averageCutLength: CGFloat = ringLineWidth + 2
         static let ringToComparisonSpacing: CGFloat = 12
         static let valueToLabelSpacing: CGFloat = 6
         static let metricLabelTracking: CGFloat = 2
@@ -50,12 +47,20 @@ private extension HeroGaugeView {
         ZStack {
             Color.clear
                 .neumorphicInnerShadow(in: Circle())
-            trackRing
-            progressRing
-            averageMarker
+            ringCutAtTheAverage
             centerContent
         }
         .frame(width: Constants.diameter, height: Constants.diameter)
+    }
+
+    var ringCutAtTheAverage: some View {
+        ZStack {
+            trackRing
+            progressRing
+            averageCut
+                .blendMode(.destinationOut)
+        }
+        .compositingGroup()
     }
 
     var trackRing: some View {
@@ -74,20 +79,11 @@ private extension HeroGaugeView {
             .rotationEffect(.degrees(Constants.ringStartRotationDegrees))
     }
 
-    var averageMarker: some View {
-        Capsule()
-            .fill(averageLineFadingAtBothEnds)
-            .frame(width: Constants.averageLineWidth, height: Constants.averageLineLength)
-            .shadow(
-                color: Color.brandAccent.opacity(Constants.averageLineGlowOpacity),
-                radius: Constants.averageLineGlowRadius)
+    var averageCut: some View {
+        Rectangle()
+            .frame(width: Constants.averageCutWidth, height: Constants.averageCutLength)
             .offset(y: -Constants.ringRadius)
             .rotationEffect(.degrees(Constants.fullTurnDegrees * averageFraction))
-    }
-
-    var averageLineFadingAtBothEnds: LinearGradient {
-        let fadedEnd = Color.white.opacity(Constants.averageLineFadedEndOpacity)
-        return LinearGradient(colors: [fadedEnd, .white, .white, fadedEnd], startPoint: .top, endPoint: .bottom)
     }
 
     var centerContent: some View {
