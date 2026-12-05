@@ -1454,6 +1454,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         #expect(sut.gaugeFillFraction == 0.5)
+        #expect(sut.gaugeAverageFraction == 0.75)
         #expect(sut.gaugeValueText == "12")
         #expect(sut.gaugeAverageText == "your average  18")
         #expect(sut.gaugeComparisonText == "33% below your average")

@@ -3,6 +3,7 @@ import NeumorphicSwiftUI
 
 struct HeroGaugeView: View {
     let fillFraction: Double
+    let averageFraction: Double
     let valueText: String
     let title: String
     let comparisonText: String
@@ -14,6 +15,10 @@ struct HeroGaugeView: View {
         static let ringLineWidth: CGFloat = 11
         static let ringInsetFromWellEdge: CGFloat = 16
         static let ringStartRotationDegrees: Double = -90
+        static let fullTurnDegrees: Double = 360
+        static let ringRadius = diameter / 2 - ringInsetFromWellEdge
+        static let averageMarkerWidth: CGFloat = 3
+        static let averageMarkerLength: CGFloat = ringLineWidth + 8
         static let ringToComparisonSpacing: CGFloat = 12
         static let valueToLabelSpacing: CGFloat = 6
         static let metricLabelTracking: CGFloat = 2
@@ -44,6 +49,7 @@ private extension HeroGaugeView {
                 .neumorphicInnerShadow(in: Circle())
             trackRing
             progressRing
+            averageMarker
             centerContent
         }
         .frame(width: Constants.diameter, height: Constants.diameter)
@@ -63,6 +69,14 @@ private extension HeroGaugeView {
                 style: StrokeStyle(lineWidth: Constants.ringLineWidth, lineCap: .round))
             .padding(Constants.ringInsetFromWellEdge)
             .rotationEffect(.degrees(Constants.ringStartRotationDegrees))
+    }
+
+    var averageMarker: some View {
+        Capsule()
+            .fill(Color(UIColor.label))
+            .frame(width: Constants.averageMarkerWidth, height: Constants.averageMarkerLength)
+            .offset(y: -Constants.ringRadius)
+            .rotationEffect(.degrees(Constants.fullTurnDegrees * averageFraction))
     }
 
     var centerContent: some View {
@@ -127,6 +141,7 @@ private extension HeroGaugeView {
         Color.bgFillColor.ignoresSafeArea()
         HeroGaugeView(
             fillFraction: 0.67,
+            averageFraction: 0.71,
             valueText: "468",
             title: "Latest post",
             comparisonText: "6% below your average",

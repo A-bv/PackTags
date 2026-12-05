@@ -106,6 +106,11 @@ extension AnalyticsViewModel {
         return min(selectedRate / maxRate, 1)
     }
 
+    var gaugeAverageFraction: Double {
+        guard maxRate > 0 else { return 0 }
+        return min(averageRate / maxRate, 1)
+    }
+
     var gaugeValueText: String {
         MetricFormatter.text(for: selectedRate, isRate: showsRates)
     }

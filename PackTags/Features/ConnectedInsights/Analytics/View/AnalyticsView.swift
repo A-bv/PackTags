@@ -204,6 +204,7 @@ private extension AnalyticsView {
         case .gaugeWithPostBars:
             HeroGaugeView(
                 fillFraction: viewModel.gaugeFillFraction,
+                averageFraction: viewModel.gaugeAverageFraction,
                 valueText: viewModel.gaugeValueText,
                 title: viewModel.gaugeTitle,
                 comparisonText: viewModel.gaugeComparisonText,
