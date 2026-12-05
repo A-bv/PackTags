@@ -114,12 +114,21 @@ extension SmartGViewModel {
     }
 
     var copyButtonTitle: String {
-        if !selectedHashtagNames.isEmpty {
-            return selectedHashtagNames.count == 1
-                ? Strings.copyOneSelected
-                : String(format: Strings.copySelected, selectedHashtagNames.count)
-        }
-        return topHashtags.count == 1 ? Strings.copyOneHashtag : String(format: Strings.copyHashtags, topHashtags.count)
+        selectedHashtagNames.isEmpty
+            ? titleForCopyingAllHashtags
+            : titleForCopying(selectedCount: selectedHashtagNames.count)
+    }
+
+    var copyButtonTitlesInEveryState: [String] {
+        [titleForCopyingAllHashtags, titleForCopying(selectedCount: 1), titleForCopying(selectedCount: topHashtags.count)]
+    }
+
+    private var titleForCopyingAllHashtags: String {
+        topHashtags.count == 1 ? Strings.copyOneHashtag : String(format: Strings.copyHashtags, topHashtags.count)
+    }
+
+    private func titleForCopying(selectedCount: Int) -> String {
+        selectedCount == 1 ? Strings.copyOneSelected : String(format: Strings.copySelected, selectedCount)
     }
 
     func copyHashtags() {

@@ -283,6 +283,12 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         #expect(sut.copyButtonTitle == "Copy 1 selected")
     }
 
+    @Test func copyButtonTitlesInEveryState_holdTheLongestTitleSoTheButtonKeepsOneWidth() async throws {
+        let sut = try await makeSearchedSUT()
+
+        #expect(sut.copyButtonTitlesInEveryState == ["Copy 3 hashtags", "Copy 1 selected", "Copy 3 selected"])
+    }
+
     @Test func toggleSelection_selectsThenDeselectsATag() async throws {
         let sut = try await makeSearchedSUT()
 

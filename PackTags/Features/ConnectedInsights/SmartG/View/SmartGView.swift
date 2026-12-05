@@ -77,6 +77,7 @@ struct SmartGView: View {
                 hashtags: smartGViewModel.cloudHashtags,
                 analyzedPostsText: smartGViewModel.analyzedPostsText,
                 copyButtonTitle: smartGViewModel.copyButtonTitle,
+                copyButtonTitlesInEveryState: smartGViewModel.copyButtonTitlesInEveryState,
                 canCopy: smartGViewModel.canCopyHashtags,
                 onToggle: toggle,
                 onCopy: copyHashtags)
