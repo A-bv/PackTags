@@ -16,7 +16,7 @@ struct TopHashtagsView: View {
         static let tagSpacing: CGFloat = 12
         static let rowSpacing: CGFloat = 8
         static let copyButtonHorizontalPadding: CGFloat = 20
-        static let copyButtonVerticalPadding: CGFloat = 6
+        static let copyButtonVerticalPadding: CGFloat = 8
         static let copiedConfirmationDuration: Duration = .seconds(1.5)
         static let shortestDragDistance: CGFloat = 8
     }

@@ -6,10 +6,11 @@ struct RecentSearchesView: View {
     }
 
     private enum Constants {
-        static let chipSpacing: CGFloat = 8
-        static let chipContentSpacing: CGFloat = 4
-        static let chipHorizontalPadding: CGFloat = 10
-        static let chipVerticalPadding: CGFloat = 4
+        static let chipSpacing: CGFloat = 10
+        static let chipContentSpacing: CGFloat = 5
+        static let chipHorizontalPadding: CGFloat = 12
+        static let chipVerticalPadding: CGFloat = 7
+        static let smallestTapTarget: CGFloat = 44
         static let chipFillOpacity: CGFloat = 0.12
     }
 
@@ -44,6 +45,8 @@ struct RecentSearchesView: View {
             .padding(.horizontal, Constants.chipHorizontalPadding)
             .padding(.vertical, Constants.chipVerticalPadding)
             .background(Capsule().fill(Color.brandAccent.opacity(Constants.chipFillOpacity)))
+            .frame(minHeight: Constants.smallestTapTarget)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(row.hashtag), \(row.timeLeft)"))

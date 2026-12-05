@@ -6,7 +6,8 @@ struct FloatingTagView: View {
     }
 
     private enum Constants {
-        static let padding: CGFloat = 10
+        static let horizontalPadding: CGFloat = 10
+        static let verticalPadding: CGFloat = 11
         static let cornerRadius: CGFloat = 10
         static let seeThroughFillOpacity: CGFloat = 0.55
         static let lightEdgeOpacity: CGFloat = 0.45
@@ -25,7 +26,8 @@ struct FloatingTagView: View {
             Text(hashtag.name)
                 .font(.headline)
                 .foregroundColor(.white)
-                .padding(Constants.padding)
+                .padding(.horizontal, Constants.horizontalPadding)
+                .padding(.vertical, Constants.verticalPadding)
                 .background(shape.fill(fillColor))
                 .overlay(shape.strokeBorder(lightEdgeColor, lineWidth: Constants.lightEdgeWidth))
                 .overlay(alignment: .topTrailing) { selectedBadge }
