@@ -17,8 +17,11 @@ struct HeroGaugeView: View {
         static let ringStartRotationDegrees: Double = -90
         static let fullTurnDegrees: Double = 360
         static let ringRadius = diameter / 2 - ringInsetFromWellEdge
-        static let averageMarkerWidth: CGFloat = 3
-        static let averageMarkerLength: CGFloat = ringLineWidth + 8
+        static let averageMarkerDiameter: CGFloat = ringLineWidth + 4
+        static let averageMarkerBorderWidth: CGFloat = 2.5
+        static let averageMarkerShadowOpacity: CGFloat = 0.25
+        static let averageMarkerShadowRadius: CGFloat = 2
+        static let averageMarkerShadowDrop: CGFloat = 1
         static let ringToComparisonSpacing: CGFloat = 12
         static let valueToLabelSpacing: CGFloat = 6
         static let metricLabelTracking: CGFloat = 2
@@ -72,9 +75,14 @@ private extension HeroGaugeView {
     }
 
     var averageMarker: some View {
-        Capsule()
-            .fill(Color(UIColor.label))
-            .frame(width: Constants.averageMarkerWidth, height: Constants.averageMarkerLength)
+        Circle()
+            .fill(Color.white)
+            .overlay(Circle().strokeBorder(Color.brandAccent, lineWidth: Constants.averageMarkerBorderWidth))
+            .frame(width: Constants.averageMarkerDiameter, height: Constants.averageMarkerDiameter)
+            .shadow(
+                color: Color.brandAccent.opacity(Constants.averageMarkerShadowOpacity),
+                radius: Constants.averageMarkerShadowRadius,
+                y: Constants.averageMarkerShadowDrop)
             .offset(y: -Constants.ringRadius)
             .rotationEffect(.degrees(Constants.fullTurnDegrees * averageFraction))
     }
