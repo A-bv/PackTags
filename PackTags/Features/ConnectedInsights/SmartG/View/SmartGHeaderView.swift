@@ -27,7 +27,7 @@ struct SmartGHeaderView: View {
             Spacer()
             CircleCloseButton(accessibilityLabel: Strings.close) { dismiss() }
         }
-        .padding()
+        .padding([.horizontal, .top])
     }
 }
 

@@ -9,12 +9,12 @@ struct RecentSearchesView: View {
     }
 
     private enum Constants {
-        static let sectionSpacing: CGFloat = 4
+        static let sectionSpacing: CGFloat = 0
         static let chipSpacing: CGFloat = 12
         static let chipContentSpacing: CGFloat = 6
         static let chipHorizontalPadding: CGFloat = 10
         static let chipVerticalPadding: CGFloat = 4
-        static let roomForChipShadows: CGFloat = 10
+        static let titleToChipsSpacing: CGFloat = 10
     }
 
     let rows: [RecentSearchRow]
@@ -40,7 +40,7 @@ struct RecentSearchesView: View {
                     }
                 }
                 .padding(.horizontal)
-                .padding(.vertical, Constants.roomForChipShadows)
+                .padding(.top, Constants.titleToChipsSpacing)
             }
             .scrollClipDisabled()
         }

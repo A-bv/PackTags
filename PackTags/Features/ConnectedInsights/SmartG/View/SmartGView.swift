@@ -9,7 +9,7 @@ struct SmartGView: View {
     }
 
     private enum Constants {
-        static let sectionSpacing: CGFloat = 16
+        static let sectionSpacing: CGFloat = 20
     }
 
     @State var smartGViewModel: SmartGViewModel

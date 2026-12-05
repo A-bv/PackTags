@@ -3,7 +3,7 @@ import SwiftUI
 struct StoryCardCarouselView: View {
     private enum Constants {
         static let interMediasPadding: CGFloat = 20
-        static let leadingPadding: CGFloat = 20
+        static let leadingPadding: CGFloat = 16
         static let bottomPadding: CGFloat = 8
         static let cardWidthToHeightRatio: CGFloat = 0.86
         static let shortestCardHeight: CGFloat = 110
