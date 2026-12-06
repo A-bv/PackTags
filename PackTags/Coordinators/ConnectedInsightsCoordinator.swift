@@ -6,10 +6,15 @@ import ConnectedInsights
 final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
     private let gateway: any ConnectedInsightsGatewayProtocol
     private let fbLogin: FacebookLoginCoordinator
-    private lazy var smartTagsPersistence = PersistenceController(modelName: "SmartTags")
+    private let hashtagRepository: any HashtagRepositoryProtocol
 
-    init(settings: any AppSettingsProtocol, gateway: any ConnectedInsightsGatewayProtocol) {
+    init(
+        settings: any AppSettingsProtocol,
+        gateway: any ConnectedInsightsGatewayProtocol,
+        hashtagRepository: any HashtagRepositoryProtocol
+    ) {
         self.gateway = gateway
+        self.hashtagRepository = hashtagRepository
         self.fbLogin = FacebookLoginCoordinator(gateway: gateway, settings: settings)
     }
 
@@ -43,7 +48,7 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
             present(AnalyticsView(gateway: gateway), from: presenter)
         case .smartG:
             present(
-                SmartGContainerView(gateway: gateway, context: smartTagsPersistence.viewContext),
+                SmartGContainerView(gateway: gateway, hashtagRepository: hashtagRepository),
                 from: presenter)
         default:
             return

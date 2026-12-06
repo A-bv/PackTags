@@ -12,6 +12,7 @@ final class AppCoordinator: CoordinatorProtocol {
         self.window = window
         self.navigationController = StatusBarForwardingNavigationController()
         let persistence = PersistenceController()
+        let smartTagsPersistence = PersistenceController(modelName: "SmartTags")
         let appSettings = UserDefaultsAppSettings()
         let insightsGateway: any ConnectedInsightsGatewayProtocol =
             ProcessInfo.processInfo.arguments.contains("-uitests")
@@ -21,7 +22,10 @@ final class AppCoordinator: CoordinatorProtocol {
             persistence: persistence,
             themeRepository: CoreDataThemeRepository(context: persistence.viewContext),
             appSettings: appSettings,
-            connectedInsights: ConnectedInsightsCoordinator(settings: appSettings, gateway: insightsGateway)
+            connectedInsights: ConnectedInsightsCoordinator(
+                settings: appSettings,
+                gateway: insightsGateway,
+                hashtagRepository: CoreDataHashtagRepository(context: smartTagsPersistence.viewContext))
         )
     }
 

@@ -1,14 +1,11 @@
 import SwiftUI
-import CoreData
 import ConnectedInsights
 
 struct SmartGContainerView: View {
     private let viewModel: SmartGViewModel
 
-    init(gateway: any ConnectedInsightsGatewayProtocol, context: NSManagedObjectContext) {
-        viewModel = SmartGViewModel(
-            gateway: gateway,
-            hashtagRepository: CoreDataHashtagRepository(context: context))
+    init(gateway: any ConnectedInsightsGatewayProtocol, hashtagRepository: any HashtagRepositoryProtocol) {
+        viewModel = SmartGViewModel(gateway: gateway, hashtagRepository: hashtagRepository)
     }
 
     var body: some View {
@@ -19,5 +16,6 @@ struct SmartGContainerView: View {
 #Preview {
     SmartGContainerView(
         gateway: UnavailableConnectedInsightsGateway(),
-        context: PersistenceController(modelName: "SmartTags", inMemory: true).viewContext)
+        hashtagRepository: CoreDataHashtagRepository(
+            context: PersistenceController(modelName: "SmartTags", inMemory: true).viewContext))
 }
