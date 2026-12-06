@@ -41,15 +41,55 @@ The highlights are below; the full breakdown (every concurrency, testing, observ
 
 ## Architecture
 
-MVVM-C (Model, View, ViewModel, Coordinator) over a Domain / Repository core, wired by one composition root. Two data sources share one shape: local data flows through repositories over Core Data; remote data is decoded into value models by the `InstagramGraph` package behind an `async` gateway, so the app target contains no networking code of its own.
+The app follows MVVM-C (Model, View, ViewModel, Coordinator) over a domain layer, which splits the code into these roles:
+
+- **Models** are plain data, with one kind per source and a conversion between them. For example, the ConnectedInsights package decodes Graph API answers into value models like `InstagramPost`, and the repository turns Core Data entities into the domain's `Theme`.
+- **Views** are what the user sees and taps (the Screens and Design system cards in the diagram), built with UIKit and SwiftUI, e.g. UIKit for the offline notebook and SwiftUI for the connected features. The coordinators host the SwiftUI screens in a `UIHostingController`, and a few UIKit views go the other way through `UIViewRepresentable`, e.g. the `FBSDKLoginKit` login button.
+- **The ViewModel** holds a screen's state and logic, so it can be tested without the UI, e.g. `AnalyticsViewModel` maps Graph insights through `ProfileDataTransformer`.
+- **Coordinators** build each screen and make every navigation decision, so screens never present each other. The ViewModel comes from the coordinator or from a SwiftUI container, e.g. `NotebookCoordinator` builds `ThemeListViewModel`, and `SmartGContainerView` builds `SmartGViewModel`.
+
+`AppCoordinator` is the composition root: it builds every shared part once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`) and hands them to the other coordinators through their `init`. At launch, `AppDelegate` also starts the Facebook SDK. The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
 
 <p align="center">
-  <a href="docs/architecture.svg"><img src="docs/architecture.svg" alt="MVVM-C architecture: a coordinator creates a View and ViewModel; the ViewModel uses the Domain layer and persists through a Repository (Core Data) or the InstagramGraph gateway (Meta Graph API); AppDependencies injects everything." width="100%"></a>
+  <a href="docs/architecture-dark.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, signs in through Sign-in and fetches data through the Service. The Repository writes to the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.">
+    </picture>
+  </a>
+  <br>
+  <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
 <p align="center">
   <a href="docs/coordinators.svg"><img src="docs/coordinators.svg" alt="Coordinator tree: AppCoordinator starts NotebookCoordinator (ThemeList, PackList, ThemeEditor; children SettingsCoordinator with Settings and QuantityPicker, and OnboardingCoordinator with Onboarding) and ConnectedInsightsCoordinator (SmartG, Analytics; child FacebookLoginCoordinator with FacebookLoginView and SetupInfoView)." width="100%"></a>
 </p>
+
+<details>
+<summary><b>Built with</b></summary>
+
+| Role | Libraries |
+| --- | --- |
+| Screens, Design system | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
+| Screens | [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
+| Sign-in | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk) |
+| Service | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
+| Tests | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
+
+</details>
+
+<details>
+<summary><b>Architecture alternatives</b></summary>
+
+Each common alternative for an iOS app solves a problem this app does not have:
+
+- **MVC** keeps logic and navigation in the view controllers. Here UIKit and SwiftUI screens share the same flows, so one place deciding navigation keeps both working the same way.
+- **MVVM without coordinators** lets each screen present the next one. Here several flows open the same screens, so screens that present each other would be tied together.
+- **TCA** (The Composable Architecture) sends every change through one store and its reducers. Here most state stays inside one screen, so a shared store would add code without solving anything.
+- **VIPER** splits each screen into five parts. Here a ViewModel and a coordinator already do what the presenter, interactor and router would do.
+- **Clean Architecture** adds use cases between the ViewModels and the data. Here the Domain layer already holds the rules, so use cases would only pass calls through.
+
+</details>
 
 The conventions the codebase holds to (layering, DI, naming, who presents what) are documented in **[docs/CONVENTIONS.md](docs/CONVENTIONS.md)**.
 
