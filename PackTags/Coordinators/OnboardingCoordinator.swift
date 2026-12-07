@@ -13,9 +13,13 @@ final class OnboardingCoordinator: CoordinatorProtocol {
     }
 
     func start() {
-        let viewController = OnboardingViewController(appSettings: appSettings)
+        let viewModel = OnboardingViewModel(appSettings: appSettings, navigation: makeOnboardingNavigation())
+        let viewController = OnboardingViewController(viewModel: viewModel)
         viewController.modalPresentationStyle = .fullScreen
-        viewController.onDismiss = { [weak self] in self?.onFinish?() }
         navigationController.present(viewController, animated: true)
+    }
+
+    func makeOnboardingNavigation() -> OnboardingNavigation {
+        OnboardingNavigation(didFinish: { [weak self] in self?.onFinish?() })
     }
 }

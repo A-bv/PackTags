@@ -7,7 +7,7 @@ final class NotebookCoordinator: CoordinatorProtocol {
     let dependencies: AppDependencies
 
     private var settingsCoordinator: SettingsCoordinator?
-    private var onboardingCoordinator: OnboardingCoordinator?
+    private(set) var onboardingCoordinator: OnboardingCoordinator?
 
     private let makeThemeEditor: (Theme?, ThemeEditorNavigation) -> ThemeEditorViewController
 

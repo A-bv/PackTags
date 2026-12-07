@@ -286,9 +286,8 @@ private func makeTheme(named name: String? = nil) -> Theme {
         let (sut, nav, _) = makeSUT()
         let root = try startedRoot(sut, nav)
         root.onViewDidAppear?()
-        let onboarding = nav.presentedVC as? OnboardingViewController
 
-        onboarding?.onDismiss?()
+        sut.onboardingCoordinator?.makeOnboardingNavigation().didFinish()
 
         #expect(nav.presentedVC is UIAlertController)
     }

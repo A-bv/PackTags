@@ -50,8 +50,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
     // MARK: - Dependencies & callbacks
 
-    private let appSettings: any AppSettingsProtocol
-    var onDismiss: (() -> Void)?
+    private let viewModel: OnboardingViewModel
 
     // MARK: - Constants
 
@@ -86,8 +85,8 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
     // MARK: - Init
 
-    init(appSettings: any AppSettingsProtocol) {
-        self.appSettings = appSettings
+    init(viewModel: OnboardingViewModel) {
+        self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -119,7 +118,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         if isBeingDismissed {
-            onDismiss?()
+            viewModel.didDismiss()
         }
     }
 
@@ -279,7 +278,7 @@ extension OnboardingViewController {
     }
 
     @objc private func didTap(_ sender: UIButton) {
-        appSettings.hasSeenOnboarding = true
+        viewModel.markAsSeen()
         dismiss(animated: true)
     }
 }

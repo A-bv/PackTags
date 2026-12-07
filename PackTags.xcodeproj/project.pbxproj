@@ -138,6 +138,8 @@
 		AB0000000000000000002013 /* NeumorphicSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB0000000000000000002012 /* NeumorphicSwiftUI */; };
 		AB0000000000000000003002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000003001 /* PrivacyInfo.xcprivacy */; };
 		AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000004001 /* ThemeListNavigation.swift */; };
+		AB0000000000000000032704 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032703 /* OnboardingViewModel.swift */; };
+		AB0000000000000000032702 /* OnboardingNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032701 /* OnboardingNavigation.swift */; };
 		AB0000000000000000032602 /* ThemeEditorNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032601 /* ThemeEditorNavigation.swift */; };
 		AB0000000000000000032502 /* PackListNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032501 /* PackListNavigation.swift */; };
 		AB0000000000000000005002 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000005001 /* SettingsViewModel.swift */; };
@@ -323,6 +325,8 @@
 		AB0000000000000000000941 /* ThemeImagePickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePickerTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000003001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AB0000000000000000004001 /* ThemeListNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListNavigation.swift; sourceTree = "<group>"; };
+		AB0000000000000000032703 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
+		AB0000000000000000032701 /* OnboardingNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingNavigation.swift; sourceTree = "<group>"; };
 		AB0000000000000000032601 /* ThemeEditorNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorNavigation.swift; sourceTree = "<group>"; };
 		AB0000000000000000032501 /* PackListNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListNavigation.swift; sourceTree = "<group>"; };
 		AB0000000000000000005001 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
@@ -575,7 +579,9 @@
 		02A4235A2843FFF300A25067 /* Onboarding */ = {
 			isa = PBXGroup;
 			children = (
+				AB0000000000000000032701 /* OnboardingNavigation.swift */,
 				AB00000000000000000103C0 /* View */,
+				AB0000000000000000032710 /* ViewModel */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -1045,6 +1051,14 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		AB0000000000000000032710 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000032703 /* OnboardingViewModel.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
 		AB00000000000000000103C0 /* View */ = {
 			isa = PBXGroup;
 			children = (
@@ -1339,6 +1353,8 @@
 				026D16DC2A3E474500228DEA /* ProfileDataTransformer.swift in Sources */,
 				02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */,
 				AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */,
+				AB0000000000000000032704 /* OnboardingViewModel.swift in Sources */,
+				AB0000000000000000032702 /* OnboardingNavigation.swift in Sources */,
 				AB0000000000000000032602 /* ThemeEditorNavigation.swift in Sources */,
 				AB0000000000000000032502 /* PackListNavigation.swift in Sources */,
 				02385E082A64430E0050FFDE /* ExternalLinkOpener.swift in Sources */,

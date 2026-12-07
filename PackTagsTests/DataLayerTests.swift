@@ -768,3 +768,37 @@ import CoreData
 extension ThemeEditorNavigation {
     static var ignored: ThemeEditorNavigation { ThemeEditorNavigation(didSave: {}, didCancel: {}) }
 }
+
+@Suite struct OnboardingViewModelTests {
+
+    private final class FakeSettings: AppSettingsProtocol {
+        var hasSeenOnboarding = false
+        var tipsAlertShown = false
+        var tagsPerPack = 30
+        var saveAndShuffle = false
+        var keepPacksOrder = false
+        var openInstagramAfterCopy = false
+        var instagramUsername: String?
+        var pressedFacebookLoginButton = false
+        var setupInfoShown = false
+    }
+
+    @Test func markAsSeen_recordsThatOnboardingWasSeen() {
+        let settings = FakeSettings()
+        let sut = OnboardingViewModel(appSettings: settings, navigation: OnboardingNavigation(didFinish: {}))
+
+        sut.markAsSeen()
+
+        #expect(settings.hasSeenOnboarding)
+    }
+
+    @Test func didDismiss_tellsTheCoordinatorOnboardingFinished() {
+        var finished = false
+        let sut = OnboardingViewModel(
+            appSettings: FakeSettings(), navigation: OnboardingNavigation(didFinish: { finished = true }))
+
+        sut.didDismiss()
+
+        #expect(finished)
+    }
+}
