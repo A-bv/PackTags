@@ -20,28 +20,27 @@ struct FacebookLoginView: View {
     }
 
     @State private var viewModel: FacebookLoginViewModel
-    private let appSettings: any AppSettingsProtocol
     private let onConnected: () -> Void
     private let onClose: () -> Void
+    private let onShowSetupInfo: () -> Void
     private let dismissWhenAlreadyConnected: Bool
 
-    @State private var showInfo = false
     @State private var showWrongSetup = false
     @State private var showTrackingInfo = false
     @State private var showConnected = false
 
     init(
         viewModel: FacebookLoginViewModel,
-        appSettings: any AppSettingsProtocol,
         dismissWhenAlreadyConnected: Bool = true,
         onConnected: @escaping () -> Void,
-        onClose: @escaping () -> Void
+        onClose: @escaping () -> Void,
+        onShowSetupInfo: @escaping () -> Void
     ) {
         _viewModel = State(initialValue: viewModel)
-        self.appSettings = appSettings
         self.dismissWhenAlreadyConnected = dismissWhenAlreadyConnected
         self.onConnected = onConnected
         self.onClose = onClose
+        self.onShowSetupInfo = onShowSetupInfo
     }
 
     var body: some View {
@@ -74,7 +73,7 @@ struct FacebookLoginView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(Strings.setupHelp) { showInfo = true }
+                    Button(Strings.setupHelp, action: onShowSetupInfo)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onClose) { Image(systemName: "xmark") }
@@ -85,16 +84,6 @@ struct FacebookLoginView: View {
             .task {
                 if viewModel.hasSeenSetupInfo { await viewModel.onAppear() }
             }
-            .onAppear {
-                if !viewModel.hasSeenSetupInfo && !showInfo { showInfo = true }
-            }
-            .fullScreenCover(
-                isPresented: $showInfo,
-                onDismiss: { Task { await viewModel.onAppear() } },
-                content: {
-                    SetupInfoView(appSettings: appSettings, onClose: { showInfo = false })
-                        .presentationBackground(.clear)
-                })
             .onChange(of: viewModel.result) { _, result in
                 switch result {
                 case .connected:
@@ -187,7 +176,7 @@ struct FacebookLoginView: View {
         viewModel: FacebookLoginViewModel(
             gateway: UnavailableConnectedInsightsGateway(),
             settings: UserDefaultsAppSettings()),
-        appSettings: UserDefaultsAppSettings(),
         onConnected: {},
-        onClose: {})
+        onClose: {},
+        onShowSetupInfo: {})
 }

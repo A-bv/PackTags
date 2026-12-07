@@ -18,31 +18,44 @@ final class FacebookLoginCoordinator {
         onConnected: (() -> Void)? = nil
     ) {
         let viewModel = FacebookLoginViewModel(gateway: gateway, settings: settings)
+        weak var loginScreen: UIViewController?
+        let showInfoOverLogin = { [weak self] in
+            guard let self, let loginScreen else { return }
+            showInfo(from: loginScreen, onClosed: { Task { await viewModel.onAppear() } })
+        }
         let view = FacebookLoginView(
             viewModel: viewModel,
-            appSettings: settings,
             dismissWhenAlreadyConnected: dismissWhenAlreadyConnected,
             onConnected: { [weak presenter] in
                 presenter?.dismiss(animated: true) { onConnected?() }
             },
             onClose: { [weak presenter] in
                 presenter?.dismiss(animated: true)
-            })
-        present(view, from: presenter)
+            },
+            onShowSetupInfo: showInfoOverLogin)
+        loginScreen = present(view, from: presenter) { [settings] in
+            if !settings.setupInfoShown { showInfoOverLogin() }
+        }
     }
 
-    func showInfo(from presenter: UIViewController) {
+    func showInfo(from presenter: UIViewController, onClosed: (() -> Void)? = nil) {
         let view = SetupInfoView(appSettings: settings, onClose: { [weak presenter] in
-            presenter?.dismiss(animated: true)
+            presenter?.dismiss(animated: true) { onClosed?() }
         })
         present(view, from: presenter)
     }
 
-    private func present(_ view: some View, from presenter: UIViewController) {
+    @discardableResult
+    private func present(
+        _ view: some View,
+        from presenter: UIViewController,
+        completion: (() -> Void)? = nil
+    ) -> UIViewController {
         let host = UIHostingController(rootView: view.neumorphicTheme(.app))
         host.view.backgroundColor = .clear
         host.modalPresentationStyle = .overFullScreen
         host.modalTransitionStyle = .coverVertical
-        presenter.present(host, animated: true)
+        presenter.present(host, animated: true, completion: completion)
+        return host
     }
 }
