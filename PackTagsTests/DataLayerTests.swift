@@ -288,11 +288,34 @@ import CoreData
         var setupInfoShown = false
     }
 
-    private func makeSUT(content: String? = "#a #b #c") -> (PackListViewModel, FakeSettings) {
+    private func makeSUT(
+        content: String? = "#a #b #c",
+        clipboard: FakeClipboard = FakeClipboard()
+    ) -> (PackListViewModel, FakeSettings) {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
         let theme = repository.add(name: nil, content: content, image: nil, thumbnail: nil)
         let settings = FakeSettings()
-        return (PackListViewModel(theme: theme, repository: repository, settings: settings), settings)
+        return (PackListViewModel(theme: theme, repository: repository, settings: settings, clipboard: clipboard), settings)
+    }
+
+    @Test func copyPack_putsThatPackOnTheClipboard() {
+        let clipboard = FakeClipboard()
+        let (sut, _) = makeSUT(clipboard: clipboard)
+        sut.loadPacks()
+
+        sut.copyPack(at: 1)
+
+        #expect(clipboard.string == sut.packs[1])
+    }
+
+    @Test func copyPack_ignoresAnIndexOutsideThePacks() {
+        let clipboard = FakeClipboard()
+        let (sut, _) = makeSUT(clipboard: clipboard)
+        sut.loadPacks()
+
+        sut.copyPack(at: 9)
+
+        #expect(clipboard.string == nil)
     }
 
     @Test func loadPacks_chunksContentByTagsPerPack() {

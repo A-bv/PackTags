@@ -10,16 +10,23 @@ final class PackListViewModel {
 
     private let repository: any ThemeRepositoryProtocol
     private let settings: any AppSettingsProtocol
+    private let clipboard: any ClipboardProtocol
     private var theme: Theme
     private(set) var packs: [String] = []
 
     var title: String { theme.name ?? "" }
     var coverImageData: Data? { theme.image }
 
-    init(theme: Theme, repository: any ThemeRepositoryProtocol, settings: any AppSettingsProtocol) {
+    init(
+        theme: Theme,
+        repository: any ThemeRepositoryProtocol,
+        settings: any AppSettingsProtocol,
+        clipboard: any ClipboardProtocol
+    ) {
         self.theme = theme
         self.repository = repository
         self.settings = settings
+        self.clipboard = clipboard
     }
 
     func loadPacks() {
@@ -46,6 +53,11 @@ final class PackListViewModel {
         case let count: badge = " + \(count - 1) \(Strings.more) "
         }
         return PackRow(firstTag: tags.first, badge: badge)
+    }
+
+    func copyPack(at index: Int) {
+        guard packs.indices.contains(index) else { return }
+        clipboard.string = packs[index]
     }
 
     func packDetail(at index: Int) -> String {

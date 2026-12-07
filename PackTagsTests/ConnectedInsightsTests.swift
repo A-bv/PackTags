@@ -745,7 +745,7 @@ private struct StubHashtagGateway: ConnectedInsightsGatewayProtocol, @unchecked 
     }
 }
 
-private final class FakeClipboard: ClipboardProtocol {
+final class FakeClipboard: ClipboardProtocol {
     var string: String?
 }
 

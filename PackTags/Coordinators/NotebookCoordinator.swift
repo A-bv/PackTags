@@ -61,7 +61,11 @@ final class NotebookCoordinator: CoordinatorProtocol {
     // MARK: - From ThemeList
 
     private func showPackList(for theme: Theme) {
-        let viewModel = PackListViewModel(theme: theme, repository: dependencies.themeRepository, settings: dependencies.appSettings)
+        let viewModel = PackListViewModel(
+            theme: theme,
+            repository: dependencies.themeRepository,
+            settings: dependencies.appSettings,
+            clipboard: UIPasteboard.general)
         let viewController = PackListViewController(
             style: .plain,
             viewModel: viewModel)

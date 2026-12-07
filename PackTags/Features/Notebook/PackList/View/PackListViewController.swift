@@ -27,7 +27,6 @@ final class PackListViewController: CoverImageTableViewController {
 
     private let composeButton = UIBarButtonItem()
     private let instaButton = UIBarButtonItem()
-    private let pasteboard = UIPasteboard.general
     private var instagramRedirectTask: Task<Void, Never>?
 
     private var packs: [String] { viewModel.packs }
@@ -135,7 +134,6 @@ extension PackListViewController {
     private func configureCell(indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeue(PackCell.self, for: indexPath)
 
-        let pack = self.packs[indexPath.row]
         let row = viewModel.packRow(at: indexPath.row)
 
         cell.cellLabel.text = row?.firstTag
@@ -143,7 +141,7 @@ extension PackListViewController {
         cell.configureAccessibility(firstTag: row?.firstTag)
 
         cell.buttonTapCallback = { [weak self] in
-            self?.pasteboard.string = pack
+            self?.viewModel.copyPack(at: indexPath.row)
             self?.goInsta(packIdx: indexPath.row)
         }
 
