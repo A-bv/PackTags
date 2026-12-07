@@ -601,7 +601,7 @@ import CoreData
 
     private func makeSUT(theme: Theme? = nil) -> ThemeEditorViewModel {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
-        return ThemeEditorViewModel(theme: theme, repository: repository, settings: FakeSettings())
+        return ThemeEditorViewModel(theme: theme, repository: repository, settings: FakeSettings(), navigation: .ignored)
     }
 
     @Test func canSave_requiresATitle() {
@@ -612,9 +612,22 @@ import CoreData
         #expect(sut.canSave)
     }
 
+    @Test func didClose_afterSaving_tellsTheCoordinatorItSaved() {
+        var events: [String] = []
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let sut = ThemeEditorViewModel(
+            theme: nil, repository: repository, settings: FakeSettings(),
+            navigation: ThemeEditorNavigation(didSave: { events.append("save") }, didCancel: { events.append("cancel") }))
+
+        sut.didClose(afterSaving: true)
+        sut.didClose(afterSaving: false)
+
+        #expect(events == ["save", "cancel"])
+    }
+
     @Test func save_createsANewThemeWithSanitizedContent() {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
-        let sut = ThemeEditorViewModel(theme: nil, repository: repository, settings: FakeSettings())
+        let sut = ThemeEditorViewModel(theme: nil, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Travel"
 
         sut.save(rawText: "#sea #sea and some #sun", imageData: nil, thumbnailData: nil)
@@ -657,7 +670,7 @@ import CoreData
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
         let existing = repository.add(name: "Old", content: "#old", image: nil, thumbnail: nil)
 
-        let sut = ThemeEditorViewModel(theme: existing, repository: repository, settings: FakeSettings())
+        let sut = ThemeEditorViewModel(theme: existing, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Updated"
         sut.save(rawText: "#new #new", imageData: nil, thumbnailData: nil)
 
@@ -668,7 +681,7 @@ import CoreData
 
     @Test func save_storesImageAndThumbnailData() {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
-        let sut = ThemeEditorViewModel(theme: nil, repository: repository, settings: FakeSettings())
+        let sut = ThemeEditorViewModel(theme: nil, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Travel"
         let image = Data([0x01, 0x02])
         let thumbnail = Data([0x03])
@@ -697,7 +710,7 @@ import CoreData
         let theme = repository.add(name: nil, content: "#a #b #c #d", image: nil, thumbnail: nil)
         let settings = FakeSettings()
         settings.tagsPerPack = 2
-        let sut = ThemeEditorViewModel(theme: theme, repository: repository, settings: settings)
+        let sut = ThemeEditorViewModel(theme: theme, repository: repository, settings: settings, navigation: .ignored)
 
         #expect(sut.contentForDisplay() == "#a #b\n\n#c #d")
     }
@@ -750,4 +763,8 @@ import CoreData
 
         #expect(try savedTitles(in: context) == ["#new", "#recent"])
     }
+}
+
+extension ThemeEditorNavigation {
+    static var ignored: ThemeEditorNavigation { ThemeEditorNavigation(didSave: {}, didCancel: {}) }
 }

@@ -37,6 +37,7 @@ private final class SpyConnectedInsightsCoordinator: ConnectedInsightsProtocol {
 @MainActor
 private final class SpyThemeEditorFactory {
     private(set) var capturedThemes: [Theme?] = []
+    private(set) var capturedNavigations: [ThemeEditorNavigation] = []
     private let repository: any ThemeRepositoryProtocol
     private let settings: any AppSettingsProtocol
 
@@ -45,9 +46,11 @@ private final class SpyThemeEditorFactory {
         self.settings = settings
     }
 
-    func make(_ theme: Theme?) -> ThemeEditorViewController {
+    func make(_ theme: Theme?, navigation: ThemeEditorNavigation) -> ThemeEditorViewController {
         capturedThemes.append(theme)
-        return ThemeEditorViewController(viewModel: ThemeEditorViewModel(theme: theme, repository: repository, settings: settings))
+        capturedNavigations.append(navigation)
+        return ThemeEditorViewController(viewModel: ThemeEditorViewModel(
+            theme: theme, repository: repository, settings: settings, navigation: navigation))
     }
 }
 
@@ -248,23 +251,21 @@ private func makeTheme(named name: String? = nil) -> Theme {
         store.launchCount = 8
         var reviewRequests = 0
         let policy = ReviewPromptPolicy(store: store, presentReview: { reviewRequests += 1; return true })
-        let (sut, nav, _) = makeSUT(themes: [theme], reviewPrompt: policy)
+        let (sut, _, editorFactory) = makeSUT(themes: [theme], reviewPrompt: policy)
         sut.makePackListNavigation(for: theme).editTheme(nil) { _ in }
-        let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
 
-        editor?.onSave?(nil)
+        editorFactory.capturedNavigations.last?.didSave()
 
         #expect(reviewRequests == 1)
     }
 
     @Test func savingTheEditedTheme_tellsThePackListTheEditorClosedAfterASave() {
         let theme = makeTheme(named: "Travel")
-        let (sut, nav, _) = makeSUT(themes: [theme])
+        let (sut, _, editorFactory) = makeSUT(themes: [theme])
         var closedAfterSave: Bool?
         sut.makePackListNavigation(for: theme).editTheme(nil) { saved in closedAfterSave = saved }
-        let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
 
-        editor?.onSave?(nil)
+        editorFactory.capturedNavigations.last?.didSave()
 
         #expect(closedAfterSave == true)
     }

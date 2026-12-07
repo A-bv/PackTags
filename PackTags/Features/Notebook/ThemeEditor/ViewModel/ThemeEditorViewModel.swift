@@ -4,17 +4,24 @@ final class ThemeEditorViewModel {
     private let repository: any ThemeRepositoryProtocol
     private let settings: any AppSettingsProtocol
     private let deduplicator: TagDeduplicator
+    private let navigation: ThemeEditorNavigation
     private(set) var theme: Theme?
     var themeTitle: String
     var tagsPerPack: Int { settings.tagsPerPack }
     var isNewTheme: Bool { theme == nil }
     var canSave: Bool { !themeTitle.isEmpty }
 
-    init(theme: Theme?, repository: any ThemeRepositoryProtocol, settings: any AppSettingsProtocol) {
+    init(
+        theme: Theme?,
+        repository: any ThemeRepositoryProtocol,
+        settings: any AppSettingsProtocol,
+        navigation: ThemeEditorNavigation
+    ) {
         self.theme = theme
         self.repository = repository
         self.settings = settings
         self.deduplicator = TagDeduplicator(repository: repository)
+        self.navigation = navigation
         self.themeTitle = theme?.name ?? ""
     }
 
@@ -48,6 +55,10 @@ final class ThemeEditorViewModel {
 
     func contentByPrepending(recognizedText: String, to currentText: String) -> String {
         currentText.isEmpty ? recognizedText : recognizedText + "\n\n" + currentText
+    }
+
+    func didClose(afterSaving saved: Bool) {
+        saved ? navigation.didSave() : navigation.didCancel()
     }
 
     func save(rawText: String, imageData: Data?, thumbnailData: Data?) {

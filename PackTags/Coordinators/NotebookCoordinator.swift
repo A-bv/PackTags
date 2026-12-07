@@ -9,20 +9,21 @@ final class NotebookCoordinator: CoordinatorProtocol {
     private var settingsCoordinator: SettingsCoordinator?
     private var onboardingCoordinator: OnboardingCoordinator?
 
-    private let makeThemeEditor: (Theme?) -> ThemeEditorViewController
+    private let makeThemeEditor: (Theme?, ThemeEditorNavigation) -> ThemeEditorViewController
 
     init(
         navigationController: UINavigationController,
         dependencies: AppDependencies,
-        makeThemeEditor: ((Theme?) -> ThemeEditorViewController)? = nil
+        makeThemeEditor: ((Theme?, ThemeEditorNavigation) -> ThemeEditorViewController)? = nil
     ) {
         self.navigationController = navigationController
         self.dependencies = dependencies
-        self.makeThemeEditor = makeThemeEditor ?? { theme in
+        self.makeThemeEditor = makeThemeEditor ?? { theme, navigation in
             ThemeEditorViewController(viewModel: ThemeEditorViewModel(
                 theme: theme,
                 repository: dependencies.themeRepository,
-                settings: dependencies.appSettings))
+                settings: dependencies.appSettings,
+                navigation: navigation))
         }
     }
 
@@ -74,8 +75,7 @@ final class NotebookCoordinator: CoordinatorProtocol {
     }
 
     private func showNewThemeEditor(onSave: @escaping () -> Void) {
-        let viewController = makeThemeEditor(nil)
-        viewController.onSave = { _ in onSave() }
+        let viewController = makeThemeEditor(nil, ThemeEditorNavigation(didSave: onSave, didCancel: {}))
         presentInNavController(viewController, transition: .coverVertical)
     }
 
@@ -127,12 +127,13 @@ final class NotebookCoordinator: CoordinatorProtocol {
         onSave: @escaping () -> Void,
         onCancel: @escaping () -> Void
     ) {
-        let viewController = makeThemeEditor(theme)
-        viewController.onSave = { [weak self] _ in
-            onSave()
-            self?.dependencies.reviewPrompt.promptIfEarned()
-        }
-        viewController.onCancel = onCancel
+        let navigation = ThemeEditorNavigation(
+            didSave: { [weak self] in
+                onSave()
+                self?.dependencies.reviewPrompt.promptIfEarned()
+            },
+            didCancel: onCancel)
+        let viewController = makeThemeEditor(theme, navigation)
         if fromSwipe {
             viewController.packToHighlight = chosenPack
         }

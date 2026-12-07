@@ -69,11 +69,6 @@ final class ThemeEditorViewController: UIViewController {
 
     private let imagePicker = ThemeImagePicker()
 
-    // MARK: - Callbacks
-
-    var onSave: ((Theme?) -> Void)?
-    var onCancel: (() -> Void)?
-
     // MARK: - Init
 
     init(viewModel: ThemeEditorViewModel) {
@@ -161,9 +156,8 @@ final class ThemeEditorViewController: UIViewController {
         let thumbnailData = themeImage?.resized(to: Constants.thumbnailSize)
             .jpegData(compressionQuality: Constants.jpegQuality)
         viewModel.save(rawText: themeTextView.text, imageData: imageData, thumbnailData: thumbnailData)
-        let savedTheme = viewModel.theme
         dismiss(animated: true) { [weak self] in
-            self?.onSave?(savedTheme)
+            self?.viewModel.didClose(afterSaving: true)
         }
     }
 
@@ -171,7 +165,7 @@ final class ThemeEditorViewController: UIViewController {
 
     @objc private func cancel() {
         dismiss(animated: true) { [weak self] in
-            self?.onCancel?()
+            self?.viewModel.didClose(afterSaving: false)
         }
     }
 }
