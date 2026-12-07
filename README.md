@@ -46,13 +46,7 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 - **Models** are plain data, with one kind per source and a conversion between them. For example, the ConnectedInsights package decodes Graph API answers into value models like `InstagramPost`, and the repository turns Core Data entities into the domain's `Theme`.
 - **Views** are what the user sees and taps (the Screens and Design system cards in the diagram), built with UIKit for the notebook, onboarding and settings, and SwiftUI for the connected features. The coordinators host the SwiftUI screens in a `UIHostingController`, and a few UIKit views go the other way through `UIViewRepresentable`, e.g. the `FBSDKLoginKit` login button.
 - **The ViewModel** holds a screen's state and logic, so it can be tested without the UI, e.g. `AnalyticsViewModel` maps Graph insights through `ProfileDataTransformer`.
-- **Coordinators** build each screen and decide every move from one screen to another; a screen presents only alerts and system sheets, e.g. share, mail or the photo picker. The ViewModel comes from the coordinator or, for SwiftUI screens, from the view itself, e.g. `NotebookCoordinator` builds `ThemeListViewModel`, and `AnalyticsView` builds `AnalyticsViewModel`.
-
-`AppCoordinator` is the composition root: it builds the shared parts the screens use, once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`), and hands them to the other coordinators through their `init`. At launch, `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run. The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
-
-In MVVM-C, coordinators handle the navigation of a flow. When a user does something that leads elsewhere, the screen's ViewModel reports that action to the coordinator in charge, and the coordinator decides which screen to show next.
-
-Coordinators form a tree. The app starts one root coordinator, and features can be split into child coordinators: to launch a child, its parent calls its `start()` method. A coordinator needed by several flows is created once and shared. The tree can be read directly in `Coordinators/`, in each coordinator's `show…` methods.
+- **Coordinators** build each screen and decide every move from one screen to another; a screen presents only alerts and system sheets, e.g. share, mail or the photo picker. The ViewModel comes from the coordinator or, for some SwiftUI screens, from the view itself, e.g. `NotebookCoordinator` builds `ThemeListViewModel`, and `AnalyticsView` builds `AnalyticsViewModel`.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -94,6 +88,20 @@ Each common alternative for an iOS app solves a problem this app does not have:
 The conventions the codebase holds to (layering, DI, naming, who presents what) are documented in **[docs/CONVENTIONS.md](docs/CONVENTIONS.md)**.
 
 > **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
+
+### Entry
+
+`AppCoordinator` is the composition root: it builds the shared parts the screens use, once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`), and hands them to the other coordinators through their `init`. At launch, `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run.
+
+### Navigation
+
+In MVVM-C, coordinators handle the navigation of a flow. When a user does something that leads elsewhere, the screen, or its ViewModel, reports that action to the coordinator in charge, and the coordinator decides which screen to show next.
+
+Coordinators form a tree. The app starts one root coordinator, and features can be split into child coordinators: to launch a child, its parent calls its `start()` method. A coordinator needed by several flows is created once and shared. The tree can be read directly in `Coordinators/`, in each coordinator's `show…` methods.
+
+### Persistence
+
+The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
 
 ## Build & run
 
