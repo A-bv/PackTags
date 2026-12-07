@@ -45,10 +45,10 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
     private func presentFeature(_ destination: ConnectedInsightsDestination, from presenter: UIViewController) {
         switch destination {
         case .analytics:
-            present(AnalyticsView(gateway: gateway), from: presenter)
+            present(AnalyticsView(viewModel: AnalyticsViewModel(gateway: gateway)), from: presenter)
         case .smartG:
             present(
-                SmartGContainerView(gateway: gateway, hashtagRepository: hashtagRepository),
+                SmartGView(viewModel: SmartGViewModel(gateway: gateway, hashtagRepository: hashtagRepository)),
                 from: presenter)
         default:
             return

@@ -33,8 +33,8 @@ struct AnalyticsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var monitor: NetworkMonitor
 
-    init(gateway: any ConnectedInsightsGatewayProtocol, monitor: NetworkMonitor = NetworkMonitor()) {
-        _viewModel = State(initialValue: AnalyticsViewModel(gateway: gateway))
+    init(viewModel: AnalyticsViewModel, monitor: NetworkMonitor = NetworkMonitor()) {
+        _viewModel = State(initialValue: viewModel)
         _monitor = State(initialValue: monitor)
     }
 
@@ -288,5 +288,5 @@ private extension AnalyticsView {
 }
 
 #Preview {
-    AnalyticsView(gateway: UnavailableConnectedInsightsGateway())
+    AnalyticsView(viewModel: AnalyticsViewModel(gateway: UnavailableConnectedInsightsGateway()))
 }
