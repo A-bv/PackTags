@@ -107,7 +107,7 @@
   <text class="nm" x="174" y="884">ViewModel</text>
   <text class="ds" x="174" y="904">Holds one screen's state and logic.</text>
   <rect class="pill p-kb" x="174" y="913.5" width="50.5" height="16" rx="8"/><text class="k kb" x="181" y="925" textLength="36.5">FILES</text><text class="tn" x="232.5" y="925">Features/**/NameViewModel.swift</text>
-  <rect class="pill p-kp" x="174" y="933.5" width="78.9" height="16" rx="8"/><text class="k kp" x="181" y="945" textLength="64.9">FRAMEWORK</text><text class="tn" x="260.9" y="945">Observation (@Observable)</text>
+  <rect class="pill p-kp" x="174" y="933.5" width="64.7" height="16" rx="8"/><text class="k kp" x="181" y="945" textLength="50.7">LIBRARY</text><text class="tn" x="246.7" y="945">Observation (@Observable)</text>
   <rect class="card" x="158" y="1006" width="324" height="76" rx="10" filter="url(#sh)"/>
   <text class="nm" x="174" y="1028">Domain</text>
   <text class="ds" x="174" y="1048">Product rules and data contracts, with no UI.</text>

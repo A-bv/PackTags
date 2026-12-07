@@ -41,28 +41,24 @@ The highlights are below; the full breakdown (every concurrency, testing, observ
 
 ## Architecture
 
-The app follows MVVM-C (Model, View, ViewModel, Coordinator) over a domain layer, which splits the code into these roles:
+The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the code into these roles over a domain layer:
 
 - **Models** are plain data, with one kind per source and a conversion between them. For example, the ConnectedInsights package decodes Graph API answers into value models like `InstagramPost`, and the repository turns Core Data entities into the domain's `Theme`.
-- **Views** are what the user sees and taps (the Screens and Design system cards in the diagram), built with UIKit and SwiftUI, e.g. UIKit for the offline notebook and SwiftUI for the connected features. The coordinators host the SwiftUI screens in a `UIHostingController`, and a few UIKit views go the other way through `UIViewRepresentable`, e.g. the `FBSDKLoginKit` login button.
+- **Views** are what the user sees and taps (the Screens and Design system cards in the diagram), built with UIKit for the notebook, onboarding and settings, and SwiftUI for the connected features. The coordinators host the SwiftUI screens in a `UIHostingController`, and a few UIKit views go the other way through `UIViewRepresentable`, e.g. the `FBSDKLoginKit` login button.
 - **The ViewModel** holds a screen's state and logic, so it can be tested without the UI, e.g. `AnalyticsViewModel` maps Graph insights through `ProfileDataTransformer`.
-- **Coordinators** build each screen and make every navigation decision, so screens never present each other. The ViewModel comes from the coordinator or from a SwiftUI container, e.g. `NotebookCoordinator` builds `ThemeListViewModel`, and `SmartGContainerView` builds `SmartGViewModel`.
+- **Coordinators** build each screen and decide every move from one screen to another; a screen presents only alerts and system sheets, e.g. share, mail or the photo picker. The ViewModel comes from the coordinator or, for SwiftUI screens, from the view itself, e.g. `NotebookCoordinator` builds `ThemeListViewModel`, and `AnalyticsView` builds `AnalyticsViewModel`.
 
-`AppCoordinator` is the composition root: it builds every shared part once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`) and hands them to the other coordinators through their `init`. At launch, `AppDelegate` also starts the Facebook SDK. The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
+`AppCoordinator` is the composition root: it builds the shared parts the screens use, once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`), and hands them to the other coordinators through their `init`. It starts `NotebookCoordinator`, which runs the notebook with Settings and Onboarding as children; `ConnectedInsightsCoordinator` is shared and opened from Notebook and Settings, and it hands the Facebook setup to `FacebookLoginCoordinator`. At launch, `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run. The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, signs in through Sign-in and fetches data through the Service. The Repository writes to the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, signs in through Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.">
     </picture>
   </a>
   <br>
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
-</p>
-
-<p align="center">
-  <a href="docs/coordinators.svg"><img src="docs/coordinators.svg" alt="Coordinator tree: AppCoordinator starts NotebookCoordinator (ThemeList, PackList, ThemeEditor; children SettingsCoordinator with Settings and QuantityPicker, and OnboardingCoordinator with Onboarding) and ConnectedInsightsCoordinator (SmartG, Analytics; child FacebookLoginCoordinator with FacebookLoginView and SetupInfoView)." width="100%"></a>
 </p>
 
 <details>
