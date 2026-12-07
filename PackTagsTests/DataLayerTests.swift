@@ -290,12 +290,19 @@ import CoreData
 
     private func makeSUT(
         content: String? = "#a #b #c",
-        clipboard: FakeClipboard = FakeClipboard()
+        clipboard: FakeClipboard = FakeClipboard(),
+        navigation: PackListNavigation = PackListNavigation(editTheme: { _, _ in })
     ) -> (PackListViewModel, FakeSettings) {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
         let theme = repository.add(name: nil, content: content, image: nil, thumbnail: nil)
         let settings = FakeSettings()
-        return (PackListViewModel(theme: theme, repository: repository, settings: settings, clipboard: clipboard), settings)
+        let viewModel = PackListViewModel(
+            theme: theme,
+            repository: repository,
+            settings: settings,
+            clipboard: clipboard,
+            navigation: navigation)
+        return (viewModel, settings)
     }
 
     @Test func copyPack_putsThatPackOnTheClipboard() {
@@ -306,6 +313,20 @@ import CoreData
         sut.copyPack(at: 1)
 
         #expect(clipboard.string == sut.packs[1])
+    }
+
+    @Test func editTheme_asksTheCoordinatorAndReportsWhenTheEditorCloses() {
+        var requestedPack: String?
+        var closedAfterSave: Bool?
+        let (sut, _) = makeSUT(navigation: PackListNavigation(editTheme: { pack, onClose in
+            requestedPack = pack
+            onClose(true)
+        }))
+
+        sut.editTheme(highlighting: "#a #b") { saved in closedAfterSave = saved }
+
+        #expect(requestedPack == "#a #b")
+        #expect(closedAfterSave == true)
     }
 
     @Test func copyPack_ignoresAnIndexOutsideThePacks() {

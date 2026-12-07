@@ -11,6 +11,7 @@ final class PackListViewModel {
     private let repository: any ThemeRepositoryProtocol
     private let settings: any AppSettingsProtocol
     private let clipboard: any ClipboardProtocol
+    private let navigation: PackListNavigation
     private var theme: Theme
     private(set) var packs: [String] = []
 
@@ -21,12 +22,14 @@ final class PackListViewModel {
         theme: Theme,
         repository: any ThemeRepositoryProtocol,
         settings: any AppSettingsProtocol,
-        clipboard: any ClipboardProtocol
+        clipboard: any ClipboardProtocol,
+        navigation: PackListNavigation
     ) {
         self.theme = theme
         self.repository = repository
         self.settings = settings
         self.clipboard = clipboard
+        self.navigation = navigation
     }
 
     func loadPacks() {
@@ -53,6 +56,10 @@ final class PackListViewModel {
         case let count: badge = " + \(count - 1) \(Strings.more) "
         }
         return PackRow(firstTag: tags.first, badge: badge)
+    }
+
+    func editTheme(highlighting pack: String?, onClose: @escaping (_ saved: Bool) -> Void) {
+        navigation.editTheme(pack, onClose)
     }
 
     func copyPack(at index: Int) {

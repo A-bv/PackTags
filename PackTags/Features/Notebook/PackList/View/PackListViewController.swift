@@ -23,7 +23,6 @@ final class PackListViewController: CoverImageTableViewController {
 
     private let viewModel: PackListViewModel
 
-    var onEditTheme: ((String?) -> Void)?
 
     private let composeButton = UIBarButtonItem()
     private let instaButton = UIBarButtonItem()
@@ -86,7 +85,7 @@ final class PackListViewController: CoverImageTableViewController {
 
 // MARK: - Editor round trip (called by the coordinator)
 extension PackListViewController {
-    func editorDidSave() {
+    private func editorDidSave() {
         viewModel.loadPacks()
         tableView.reloadData()
         navigationItem.title = viewModel.title
@@ -94,7 +93,7 @@ extension PackListViewController {
         suspendsCoverStatusBarStyle = false
     }
 
-    func editorDidClose() {
+    private func editorDidClose() {
         suspendsCoverStatusBarStyle = false
     }
 }
@@ -178,7 +177,13 @@ extension PackListViewController {
 
     private func presentThemeVC(showingPack pack: String?) {
         suspendsCoverStatusBarStyle = true
-        onEditTheme?(pack)
+        viewModel.editTheme(highlighting: pack) { [weak self] saved in
+            if saved {
+                self?.editorDidSave()
+            } else {
+                self?.editorDidClose()
+            }
+        }
     }
 }
 

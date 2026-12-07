@@ -179,7 +179,6 @@ private func makeTheme(named name: String? = nil) -> Theme {
         let pushed = nav.pushedVC as? PackListViewController
         pushed?.loadViewIfNeeded()
         #expect(pushed?.title == "Travel")
-        #expect(pushed?.onEditTheme != nil)
     }
 
     @Test func createTheme_presentsANewEditor() {
@@ -225,10 +224,8 @@ private func makeTheme(named name: String? = nil) -> Theme {
     @Test func editingTheme_presentsTheEditorForThatTheme() {
         let theme = makeTheme(named: "Travel")
         let (sut, nav, editorFactory) = makeSUT(themes: [theme])
-        sut.makeThemeListNavigation().selectTheme(theme)
-        let packList = nav.pushedVC as? PackListViewController
 
-        packList?.onEditTheme?(nil)
+        sut.makePackListNavigation(for: theme).editTheme(nil) { _ in }
 
         #expect(editorFactory.capturedThemes.last! == theme)
         let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
@@ -238,10 +235,8 @@ private func makeTheme(named name: String? = nil) -> Theme {
     @Test func editingPackFromSwipe_highlightsThatPack() {
         let theme = makeTheme(named: "Travel")
         let (sut, nav, _) = makeSUT(themes: [theme])
-        sut.makeThemeListNavigation().selectTheme(theme)
-        let packList = nav.pushedVC as? PackListViewController
 
-        packList?.onEditTheme?("#travel")
+        sut.makePackListNavigation(for: theme).editTheme("#travel") { _ in }
 
         let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
         #expect(editor?.packToHighlight == "#travel")
@@ -254,13 +249,24 @@ private func makeTheme(named name: String? = nil) -> Theme {
         var reviewRequests = 0
         let policy = ReviewPromptPolicy(store: store, presentReview: { reviewRequests += 1; return true })
         let (sut, nav, _) = makeSUT(themes: [theme], reviewPrompt: policy)
-        sut.makeThemeListNavigation().selectTheme(theme)
-        (nav.pushedVC as? PackListViewController)?.onEditTheme?(nil)
+        sut.makePackListNavigation(for: theme).editTheme(nil) { _ in }
         let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
 
         editor?.onSave?(nil)
 
         #expect(reviewRequests == 1)
+    }
+
+    @Test func savingTheEditedTheme_tellsThePackListTheEditorClosedAfterASave() {
+        let theme = makeTheme(named: "Travel")
+        let (sut, nav, _) = makeSUT(themes: [theme])
+        var closedAfterSave: Bool?
+        sut.makePackListNavigation(for: theme).editTheme(nil) { saved in closedAfterSave = saved }
+        let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
+
+        editor?.onSave?(nil)
+
+        #expect(closedAfterSave == true)
     }
 
     // MARK: Onboarding (first appearance)

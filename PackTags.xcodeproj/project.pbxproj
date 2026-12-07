@@ -138,6 +138,7 @@
 		AB0000000000000000002013 /* NeumorphicSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB0000000000000000002012 /* NeumorphicSwiftUI */; };
 		AB0000000000000000003002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000003001 /* PrivacyInfo.xcprivacy */; };
 		AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000004001 /* ThemeListNavigation.swift */; };
+		AB0000000000000000032502 /* PackListNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032501 /* PackListNavigation.swift */; };
 		AB0000000000000000005002 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000005001 /* SettingsViewModel.swift */; };
 		AB0000000000000000005102 /* SettingsNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000005101 /* SettingsNavigation.swift */; };
 		AB0000000000000000006002 /* SettingsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000006001 /* SettingsCoordinator.swift */; };
@@ -321,6 +322,7 @@
 		AB0000000000000000000941 /* ThemeImagePickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePickerTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000003001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AB0000000000000000004001 /* ThemeListNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListNavigation.swift; sourceTree = "<group>"; };
+		AB0000000000000000032501 /* PackListNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListNavigation.swift; sourceTree = "<group>"; };
 		AB0000000000000000005001 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		AB0000000000000000005101 /* SettingsNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNavigation.swift; sourceTree = "<group>"; };
 		AB0000000000000000006001 /* SettingsCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsCoordinator.swift; sourceTree = "<group>"; };
@@ -589,6 +591,7 @@
 		02A4235C2844007200A25067 /* PackList */ = {
 			isa = PBXGroup;
 			children = (
+				AB0000000000000000032501 /* PackListNavigation.swift */,
 				02AEA5E725B9D2B00063076F /* View */,
 				0207BBAF2FD564090007F3D3 /* ViewModel */,
 			);
@@ -1333,6 +1336,7 @@
 				026D16DC2A3E474500228DEA /* ProfileDataTransformer.swift in Sources */,
 				02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */,
 				AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */,
+				AB0000000000000000032502 /* PackListNavigation.swift in Sources */,
 				02385E082A64430E0050FFDE /* ExternalLinkOpener.swift in Sources */,
 				029122862B8B3FA5007EB7ED /* FloatingButtonFactory.swift in Sources */,
 				AB0000000000000000008002 /* UITableView+Reusable.swift in Sources */,

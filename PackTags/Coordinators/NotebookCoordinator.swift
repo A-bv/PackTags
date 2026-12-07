@@ -65,18 +65,11 @@ final class NotebookCoordinator: CoordinatorProtocol {
             theme: theme,
             repository: dependencies.themeRepository,
             settings: dependencies.appSettings,
-            clipboard: UIPasteboard.general)
+            clipboard: UIPasteboard.general,
+            navigation: makePackListNavigation(for: theme))
         let viewController = PackListViewController(
             style: .plain,
             viewModel: viewModel)
-        viewController.onEditTheme = { [weak self, weak viewController] pack in
-            self?.showThemeEditor(
-                for: theme,
-                fromSwipe: pack != nil,
-                chosenPack: pack ?? "",
-                onSave: { viewController?.editorDidSave() },
-                onCancel: { viewController?.editorDidClose() })
-        }
         navigationController.pushViewController(viewController, animated: true)
     }
 
@@ -115,6 +108,17 @@ final class NotebookCoordinator: CoordinatorProtocol {
     }
 
     // MARK: - From PackListViewController
+
+    func makePackListNavigation(for theme: Theme) -> PackListNavigation {
+        PackListNavigation(editTheme: { [weak self] pack, onClose in
+            self?.showThemeEditor(
+                for: theme,
+                fromSwipe: pack != nil,
+                chosenPack: pack ?? "",
+                onSave: { onClose(true) },
+                onCancel: { onClose(false) })
+        })
+    }
 
     private func showThemeEditor(
         for theme: Theme,
