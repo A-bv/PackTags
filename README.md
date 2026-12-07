@@ -48,7 +48,11 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 - **The ViewModel** holds a screen's state and logic, so it can be tested without the UI, e.g. `AnalyticsViewModel` maps Graph insights through `ProfileDataTransformer`.
 - **Coordinators** build each screen and decide every move from one screen to another; a screen presents only alerts and system sheets, e.g. share, mail or the photo picker. The ViewModel comes from the coordinator or, for SwiftUI screens, from the view itself, e.g. `NotebookCoordinator` builds `ThemeListViewModel`, and `AnalyticsView` builds `AnalyticsViewModel`.
 
-`AppCoordinator` is the composition root: it builds the shared parts the screens use, once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`), and hands them to the other coordinators through their `init`. It starts `NotebookCoordinator`, which runs the notebook with Settings and Onboarding as children; `ConnectedInsightsCoordinator` is shared and opened from Notebook and Settings, and it hands the Facebook setup to `FacebookLoginCoordinator`. At launch, `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run. The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
+`AppCoordinator` is the composition root: it builds the shared parts the screens use, once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`), and hands them to the other coordinators through their `init`. At launch, `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run. The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
+
+In MVVM-C, coordinators handle the navigation of a flow. When a user does something that leads elsewhere, the screen's ViewModel reports that action to the coordinator in charge, and the coordinator decides which screen to show next.
+
+Coordinators form a tree. The app starts one root coordinator, and features can be split into child coordinators: to launch a child, its parent calls its `start()` method. A coordinator needed by several flows is created once and shared. The tree can be read directly in `Coordinators/`, in each coordinator's `show…` methods.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
