@@ -17,22 +17,23 @@ final class FacebookLoginCoordinator {
         dismissWhenAlreadyConnected: Bool = true,
         onConnected: (() -> Void)? = nil
     ) {
-        let viewModel = FacebookLoginViewModel(gateway: gateway, settings: settings)
         weak var loginScreen: UIViewController?
-        let showInfoOverLogin = { [weak self] in
+        weak var loginViewModel: FacebookLoginViewModel?
+        let showInfoOverLogin: () -> Void = { [weak self] in
             guard let self, let loginScreen else { return }
-            showInfo(from: loginScreen, onClosed: { Task { await viewModel.onAppear() } })
+            showInfo(from: loginScreen, onClosed: { Task { await loginViewModel?.onAppear() } })
         }
-        let view = FacebookLoginView(
-            viewModel: viewModel,
-            dismissWhenAlreadyConnected: dismissWhenAlreadyConnected,
-            onConnected: { [weak presenter] in
-                presenter?.dismiss(animated: true) { onConnected?() }
-            },
-            onClose: { [weak presenter] in
-                presenter?.dismiss(animated: true)
-            },
-            onShowSetupInfo: showInfoOverLogin)
+        let finishConnected: () -> Void = { [weak presenter] in
+            presenter?.dismiss(animated: true) { onConnected?() }
+        }
+        let navigation = FacebookLoginNavigation(
+            close: { [weak presenter] in presenter?.dismiss(animated: true) },
+            didConnect: finishConnected,
+            didFindExistingConnection: { if dismissWhenAlreadyConnected { finishConnected() } },
+            showSetupInfo: showInfoOverLogin)
+        let viewModel = FacebookLoginViewModel(gateway: gateway, settings: settings, navigation: navigation)
+        loginViewModel = viewModel
+        let view = FacebookLoginView(viewModel: viewModel)
         loginScreen = present(view, from: presenter) { [settings] in
             if !settings.setupInfoShown { showInfoOverLogin() }
         }

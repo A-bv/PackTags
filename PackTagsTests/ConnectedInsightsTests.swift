@@ -862,10 +862,28 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         func promptOrOpenSettings() async { promptCount += 1 }
     }
 
+    @Test func navigationActions_reachTheCoordinatorAndClearTheResult() {
+        var events: [String] = []
+        let (sut, _, _, _) = makeSUT(navigation: FacebookLoginNavigation(
+            close: { events.append("close") },
+            didConnect: { events.append("connected") },
+            didFindExistingConnection: { events.append("existing") },
+            showSetupInfo: { events.append("info") }))
+
+        sut.showSetupInfo()
+        sut.confirmConnected()
+        sut.acknowledgeExistingConnection()
+        sut.close()
+
+        #expect(events == ["info", "connected", "existing", "close"])
+        #expect(sut.result == nil)
+    }
+
     private func makeSUT(
         token: FacebookToken = FacebookToken(tokenString: nil),
         setupError: Error? = nil,
-        setupInfoShown: Bool = true
+        setupInfoShown: Bool = true,
+        navigation: FacebookLoginNavigation = .ignored
         // swiftlint:disable:next large_tuple
     ) -> (sut: FacebookLoginViewModel, gateway: FakeGateway, session: FakeSession, settings: FakeSettings) {
         let gateway = FakeGateway()
@@ -874,7 +892,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         session.token = token
         let settings = FakeSettings()
         settings.setupInfoShown = setupInfoShown
-        let sut = FacebookLoginViewModel(gateway: gateway, settings: settings, facebookSessionService: session)
+        let sut = FacebookLoginViewModel(gateway: gateway, settings: settings, navigation: navigation, facebookSessionService: session)
         return (sut, gateway, session, settings)
     }
 
@@ -993,7 +1011,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         let session = FakeSession()
         session.token = FacebookToken(tokenString: "token-123")
         let sut = FacebookLoginViewModel(
-            gateway: FakeGateway(), settings: FakeSettings(),
+            gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
             facebookSessionService: session)
 
         await sut.didCompleteLogin(error: nil)
@@ -1022,7 +1040,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         session.token = FacebookToken(tokenString: "token-123")
         let tracking = FakeTracking(authorized: true)
         let sut = FacebookLoginViewModel(
-            gateway: FakeGateway(), settings: FakeSettings(),
+            gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
             facebookSessionService: session, tracking: tracking)
 
         await sut.onAppear()
@@ -1035,7 +1053,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
     @Test func handleTrackingTap_routesToTheAuthorizer() async {
         let tracking = FakeTracking(authorized: false)
         let sut = FacebookLoginViewModel(
-            gateway: FakeGateway(), settings: FakeSettings(),
+            gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
             facebookSessionService: FakeSession(), tracking: tracking)
 
         await sut.handleTrackingTap()
@@ -1046,7 +1064,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
     @Test func didCompleteLogin_failsOnError() async {
         let sut = FacebookLoginViewModel(
-            gateway: FakeGateway(), settings: FakeSettings(),
+            gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
             facebookSessionService: FakeSession())
 
         await sut.didCompleteLogin(error: oauthError)
@@ -1374,5 +1392,11 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         #expect(sut.emptyStateMessage == nil)
+    }
+}
+
+extension FacebookLoginNavigation {
+    static var ignored: FacebookLoginNavigation {
+        FacebookLoginNavigation(close: {}, didConnect: {}, didFindExistingConnection: {}, showSetupInfo: {})
     }
 }

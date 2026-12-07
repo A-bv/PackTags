@@ -20,27 +20,13 @@ struct FacebookLoginView: View {
     }
 
     @State private var viewModel: FacebookLoginViewModel
-    private let onConnected: () -> Void
-    private let onClose: () -> Void
-    private let onShowSetupInfo: () -> Void
-    private let dismissWhenAlreadyConnected: Bool
 
     @State private var showWrongSetup = false
     @State private var showTrackingInfo = false
     @State private var showConnected = false
 
-    init(
-        viewModel: FacebookLoginViewModel,
-        dismissWhenAlreadyConnected: Bool = true,
-        onConnected: @escaping () -> Void,
-        onClose: @escaping () -> Void,
-        onShowSetupInfo: @escaping () -> Void
-    ) {
+    init(viewModel: FacebookLoginViewModel) {
         _viewModel = State(initialValue: viewModel)
-        self.dismissWhenAlreadyConnected = dismissWhenAlreadyConnected
-        self.onConnected = onConnected
-        self.onClose = onClose
-        self.onShowSetupInfo = onShowSetupInfo
     }
 
     var body: some View {
@@ -73,10 +59,10 @@ struct FacebookLoginView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(Strings.setupHelp, action: onShowSetupInfo)
+                    Button(Strings.setupHelp) { viewModel.showSetupInfo() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onClose) { Image(systemName: "xmark") }
+                    Button { viewModel.close() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel(Text(Strings.close))
                 }
             }
@@ -90,8 +76,7 @@ struct FacebookLoginView: View {
                     if viewModel.connectedViaLogin {
                         showConnected = true
                     } else {
-                        viewModel.clearResult()
-                        if dismissWhenAlreadyConnected { onConnected() }
+                        viewModel.acknowledgeExistingConnection()
                     }
                 case .sessionExpired, .failed:
                     showWrongSetup = true
@@ -116,10 +101,7 @@ struct FacebookLoginView: View {
                 Text(Strings.trackingInfoMessage)
             }
             .alert(Strings.connectedTitle, isPresented: $showConnected) {
-                Button(Strings.ok) {
-                    viewModel.clearResult()
-                    onConnected()
-                }
+                Button(Strings.ok) { viewModel.confirmConnected() }
             } message: {
                 Text(Strings.connectedMessage)
             }
@@ -172,11 +154,8 @@ struct FacebookLoginView: View {
 }
 
 #Preview {
-    FacebookLoginView(
-        viewModel: FacebookLoginViewModel(
-            gateway: UnavailableConnectedInsightsGateway(),
-            settings: UserDefaultsAppSettings()),
-        onConnected: {},
-        onClose: {},
-        onShowSetupInfo: {})
+    FacebookLoginView(viewModel: FacebookLoginViewModel(
+        gateway: UnavailableConnectedInsightsGateway(),
+        settings: UserDefaultsAppSettings(),
+        navigation: FacebookLoginNavigation(close: {}, didConnect: {}, didFindExistingConnection: {}, showSetupInfo: {})))
 }

@@ -27,6 +27,7 @@ final class FacebookLoginViewModel {
     private let settings: any AppSettingsProtocol
     private let facebookSessionService: any FacebookSessionServiceProtocol
     private let tracking: any AppTrackingAuthorizerProtocol
+    private let navigation: FacebookLoginNavigation
 
     var hasSeenSetupInfo: Bool { settings.setupInfoShown }
     var isBusy: Bool { isLoggingIn || isValidating }
@@ -34,6 +35,7 @@ final class FacebookLoginViewModel {
     init(
         gateway: any ConnectedInsightsGatewayProtocol,
         settings: any AppSettingsProtocol,
+        navigation: FacebookLoginNavigation,
         facebookSessionService: any FacebookSessionServiceProtocol = FacebookSessionService(),
         tracking: any AppTrackingAuthorizerProtocol = AppTrackingAuthorizer()
     ) {
@@ -41,7 +43,26 @@ final class FacebookLoginViewModel {
         self.settings = settings
         self.facebookSessionService = facebookSessionService
         self.tracking = tracking
+        self.navigation = navigation
         self.isTrackingAuthorized = tracking.isAuthorized
+    }
+
+    func close() {
+        navigation.close()
+    }
+
+    func showSetupInfo() {
+        navigation.showSetupInfo()
+    }
+
+    func confirmConnected() {
+        clearResult()
+        navigation.didConnect()
+    }
+
+    func acknowledgeExistingConnection() {
+        clearResult()
+        navigation.didFindExistingConnection()
     }
 
     func onAppear() async {
