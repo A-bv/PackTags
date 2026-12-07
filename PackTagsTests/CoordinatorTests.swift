@@ -124,7 +124,8 @@ private func makeTheme(named name: String? = nil) -> Theme {
 
     private func makeSUT(
         themes: [Theme] = [],
-        connectedInsights: ConnectedInsightsProtocol? = nil
+        connectedInsights: ConnectedInsightsProtocol? = nil,
+        reviewPrompt: ReviewPromptPolicy = ReviewPromptPolicy(store: FakeReviewPromptStore(), presentReview: { false })
         // swiftlint:disable:next large_tuple
     ) -> (sut: NotebookCoordinator, nav: SpyNavigationController, editorFactory: SpyThemeEditorFactory) {
         let nav = SpyNavigationController()
@@ -135,7 +136,8 @@ private func makeTheme(named name: String? = nil) -> Theme {
             persistence: PersistenceController(inMemory: true),
             themeRepository: repository,
             appSettings: settings,
-            connectedInsights: connectedInsights ?? SpyConnectedInsightsCoordinator())
+            connectedInsights: connectedInsights ?? SpyConnectedInsightsCoordinator(),
+            reviewPrompt: reviewPrompt)
         let editorFactory = SpyThemeEditorFactory(repository: repository, settings: settings)
         let sut = NotebookCoordinator(
             navigationController: nav,
@@ -245,6 +247,22 @@ private func makeTheme(named name: String? = nil) -> Theme {
         #expect(editor?.packToHighlight == "#travel")
     }
 
+    @Test func savingTheEditedTheme_asksTheInjectedPolicyForAReview() {
+        let theme = makeTheme(named: "Travel")
+        let store = FakeReviewPromptStore()
+        store.launchCount = 8
+        var reviewRequests = 0
+        let policy = ReviewPromptPolicy(store: store, presentReview: { reviewRequests += 1; return true })
+        let (sut, nav, _) = makeSUT(themes: [theme], reviewPrompt: policy)
+        sut.makeThemeListNavigation().selectTheme(theme)
+        (nav.pushedVC as? PackListViewController)?.onEditTheme?(nil)
+        let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
+
+        editor?.onSave?(nil)
+
+        #expect(reviewRequests == 1)
+    }
+
     // MARK: Onboarding (first appearance)
 
     @Test func firstAppearance_presentsOnboardingFullScreen() throws {
@@ -281,7 +299,8 @@ private func makeTheme(named name: String? = nil) -> Theme {
             persistence: PersistenceController(inMemory: true),
             themeRepository: FakeThemeRepository(),
             appSettings: FakeAppSettings(),
-            connectedInsights: connectedInsights ?? SpyConnectedInsightsCoordinator())
+            connectedInsights: connectedInsights ?? SpyConnectedInsightsCoordinator(),
+            reviewPrompt: ReviewPromptPolicy(store: FakeReviewPromptStore(), presentReview: { false }))
         return (SettingsCoordinator(navigationController: nav, dependencies: dependencies), nav)
     }
 

@@ -25,7 +25,8 @@ final class AppCoordinator: CoordinatorProtocol {
             connectedInsights: ConnectedInsightsCoordinator(
                 settings: appSettings,
                 gateway: insightsGateway,
-                hashtagRepository: CoreDataHashtagRepository(context: smartTagsPersistence.viewContext))
+                hashtagRepository: CoreDataHashtagRepository(context: smartTagsPersistence.viewContext)),
+            reviewPrompt: ReviewPromptPolicy()
         )
     }
 
@@ -34,6 +35,7 @@ final class AppCoordinator: CoordinatorProtocol {
     }
 
     func start() {
+        dependencies.reviewPrompt.registerLaunch()
         window.rootViewController = navigationController
 
         let coordinator = NotebookCoordinator(navigationController: navigationController, dependencies: dependencies)

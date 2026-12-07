@@ -1,15 +1,15 @@
 import Testing
 @testable import PackTags
 
+final class FakeReviewPromptStore: ReviewPromptStoreProtocol {
+    var launchCount = 0
+    func incrementLaunchCount() { launchCount += 1 }
+    var lastPromptedVersion: String?
+    var lastPromptedBuild: String?
+}
+
 @MainActor
 @Suite struct ReviewPromptPolicyTests {
-
-    private final class FakeReviewPromptStore: ReviewPromptStoreProtocol {
-        var launchCount = 0
-        func incrementLaunchCount() { launchCount += 1 }
-        var lastPromptedVersion: String?
-        var lastPromptedBuild: String?
-    }
 
     @Test func registerLaunch_incrementsCount() {
         let store = FakeReviewPromptStore()

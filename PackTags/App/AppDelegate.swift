@@ -23,8 +23,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
         ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
 
-        ReviewPromptPolicy().registerLaunch()
-
         return true
     }
     

@@ -120,9 +120,9 @@ final class NotebookCoordinator: CoordinatorProtocol {
         onCancel: @escaping () -> Void
     ) {
         let viewController = makeThemeEditor(theme)
-        viewController.onSave = { _ in
+        viewController.onSave = { [weak self] _ in
             onSave()
-            ReviewPromptPolicy().promptIfEarned()
+            self?.dependencies.reviewPrompt.promptIfEarned()
         }
         viewController.onCancel = onCancel
         if fromSwipe {
