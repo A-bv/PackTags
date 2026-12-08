@@ -41,14 +41,44 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
-    func testSmartHashtagsOpensWithSampleData() throws {
-        let app = launchedApp()
+    private func openSmartHashtags(in app: XCUIApplication) {
         let smartHashtags = app.buttons["Smart Hashtags"]
         XCTAssertTrue(smartHashtags.waitForExistence(timeout: 5), "Expected the Smart Hashtags button")
         smartHashtags.tap()
+    }
+
+    @MainActor
+    func testSmartHashtagsOpensWithSampleData() throws {
+        let app = launchedApp()
+        openSmartHashtags(in: app)
         XCTAssertTrue(
             app.staticTexts["Hashtag page search"].waitForExistence(timeout: 5),
             "Expected the Smart Hashtags screen to open")
+    }
+
+    @MainActor
+    func testSmartHashtagsCopiesTheEditedSelection() throws {
+        let app = launchedApp()
+        openSmartHashtags(in: app)
+        let poolTags = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#' AND label CONTAINS ','"))
+        let selectedTags = poolTags.matching(NSPredicate(format: "selected == true"))
+        XCTAssertTrue(poolTags.firstMatch.waitForExistence(timeout: 5), "Expected the pool of sample hashtags")
+        XCTAssertGreaterThan(selectedTags.count, 0, "Expected the most used hashtags to be preselected")
+
+        for _ in 0..<poolTags.count where selectedTags.count > 0 {
+            selectedTags.firstMatch.tap()
+        }
+        let chooseHashtags = app.buttons["Choose hashtags"]
+        XCTAssertTrue(chooseHashtags.waitForExistence(timeout: 2), "Expected the copy button to ask for a choice")
+        XCTAssertFalse(chooseHashtags.isEnabled, "Expected nothing to copy without a selection")
+
+        poolTags.firstMatch.tap()
+        let copyOneHashtag = app.buttons["Copy 1 hashtag"]
+        XCTAssertTrue(copyOneHashtag.waitForExistence(timeout: 2), "Expected the copy button to count the selection")
+        copyOneHashtag.tap()
+
+        XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: 2), "Expected the copy to be confirmed")
+        XCTAssertEqual(app.state, .runningForeground, "Expected the app to survive the copy")
     }
 
     @MainActor
