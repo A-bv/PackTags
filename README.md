@@ -36,8 +36,8 @@ The highlights are below; the full breakdown (every concurrency, testing, observ
 - Swift 6 language mode with `SWIFT_STRICT_CONCURRENCY = complete`: the whole target compiles under full data-race checking, not the opt-in minimal mode.
 - Structured concurrency with real cancellation: a custom `withThrowingTimeout` that races work against `Task.sleep` in a task group and cancels the loser, plus generation-token guards that discard superseded searches.
 - Protocol-driven DI from a single composition root: no app singletons; every dependency arrives through `init`, so every unit test runs against fakes.
-- Modular by extraction: networking, tag editing, and the reusable UI live in five first-party Swift packages ([`InstagramGraph`](https://github.com/A-bv/InstagramGraph), [`TapTagKit`](https://github.com/A-bv/TapTagKit), [`TableViewControllerCoverKit`](https://github.com/A-bv/TableViewControllerCoverKit), [`NeumorphicUIKit`](https://github.com/A-bv/NeumorphicUIKit), [`NeumorphicSwiftUI`](https://github.com/A-bv/NeumorphicSwiftUI)) maintained separately from the app.
-- Accessibility and performance as CI gates: automated `performAccessibilityAudit()` UI tests and a cold-launch `XCTApplicationLaunchMetric` baseline that gates regressions.
+- Modular by extraction: networking, tag editing, and the reusable UI live in five first-party Swift packages ([`ConnectedInsights`](https://github.com/A-bv/ConnectedInsights), [`TapTagKit`](https://github.com/A-bv/TapTagKit), [`TableViewControllerCoverKit`](https://github.com/A-bv/TableViewControllerCoverKit), [`NeumorphicUIKit`](https://github.com/A-bv/NeumorphicUIKit), [`NeumorphicSwiftUI`](https://github.com/A-bv/NeumorphicSwiftUI)) maintained separately from the app.
+- Accessibility as a CI gate: automated `performAccessibilityAudit()` UI tests run in CI, next to a cold-launch `XCTApplicationLaunchMetric` test that measures launch time.
 
 ## Architecture
 

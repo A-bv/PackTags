@@ -1,4 +1,4 @@
-# PackTags — Engineering
+# PackTags: Engineering
 
 The full set of techniques behind the app, grouped by concern. The README carries the
 highlights; this is the complete breakdown.
@@ -10,16 +10,16 @@ highlights; this is the complete breakdown.
 - `@MainActor` isolation throughout, with documented `@unchecked Sendable` and region-isolation handling where the strict-concurrency checker needs it.
 
 ## Architecture & testability
-- MVVM-C. Coordinators own every navigation decision; views never present each other. ([conventions](CONVENTIONS.md))
+- MVVM-C. Coordinators decide every move from one screen to another; a screen presents only alerts and system sheets. ([conventions](CONVENTIONS.md))
 - Protocol-driven DI from a single composition root. No app singletons; every dependency arrives through `init`, so every unit test runs against fakes.
 - Pure domain layer. Hashtag parsing and pack-chunking are value types with no UIKit and no persistence import.
 - Repository pattern over Core Data, behind protocols, on in-memory stores in tests.
-- Modular by extraction. Networking, tag editing, and the reusable UI live in five first-party Swift packages ([`InstagramGraph`](https://github.com/A-bv/InstagramGraph), [`TapTagKit`](https://github.com/A-bv/TapTagKit), [`TableViewControllerCoverKit`](https://github.com/A-bv/TableViewControllerCoverKit), [`NeumorphicUIKit`](https://github.com/A-bv/NeumorphicUIKit), [`NeumorphicSwiftUI`](https://github.com/A-bv/NeumorphicSwiftUI)) maintained separately from the app.
+- Modular by extraction. Networking, tag editing, and the reusable UI live in five first-party Swift packages ([`ConnectedInsights`](https://github.com/A-bv/ConnectedInsights), [`TapTagKit`](https://github.com/A-bv/TapTagKit), [`TableViewControllerCoverKit`](https://github.com/A-bv/TableViewControllerCoverKit), [`NeumorphicUIKit`](https://github.com/A-bv/NeumorphicUIKit), [`NeumorphicSwiftUI`](https://github.com/A-bv/NeumorphicSwiftUI)) maintained separately from the app.
 
 ## Production quality
 - Observability: `os.Logger` categories (no `print`), `OSSignposter` intervals on hot paths for Instruments, and MetricKit capture of crashes, hangs, and launch time.
 - Accessibility as a CI gate: automated `performAccessibilityAudit()` UI tests, pervasive Dynamic Type via `UIFontMetrics`, and deliberate VoiceOver labels and traits.
-- Performance baseline: a cold-launch `XCTApplicationLaunchMetric` test that gates regressions.
+- Launch performance: a cold-launch `XCTApplicationLaunchMetric` test measures launch time on every run.
 - Fully localized in English and French, with a privacy manifest (`PrivacyInfo.xcprivacy`).
 
 ## Tests & tooling
