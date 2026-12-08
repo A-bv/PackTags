@@ -3,13 +3,13 @@ import NeumorphicUIKit
 
 final class ThemeCell: UITableViewCell, ReusableCellProtocol {
     private enum Constants {
-        @MainActor static let thumbnailDim: CGFloat = UIScreen.main.bounds.width <= 320 ? 115 : 132
+        static let thumbnailDim = CGFloat(132)
         static let padding5 = CGFloat(5)
         static let supportingViewShadowRadius = CGFloat(5)
         static let themeImageViewCornerRadius = CGFloat(10)
         static let supportingViewCornerRadius = CGFloat(15)
         static let nameLabelFontSize = CGFloat(19)
-        @MainActor static let thumbnailDimReducedBy10 = thumbnailDim - CGFloat(10)
+        static let thumbnailDimReducedBy10 = thumbnailDim - CGFloat(10)
         static let padding20 = CGFloat(20)
         static let themeImageViewLeadingPadding = CGFloat(30)
         static let containerViewHeight = CGFloat(40)
