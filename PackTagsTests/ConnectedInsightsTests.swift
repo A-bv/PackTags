@@ -221,7 +221,7 @@ private extension SmartGViewModel {
         #expect(sut.topHashtags.map(\.name) == ["#sea", "#sun"])
     }
 
-    @Test func search_ranksTopHashtagsAndBuildsPostCards() async throws {
+    @Test func search_ranksTheTopHashtags() async throws {
         let posts = try makeCardPosts([
             (caption: "#sea #sun", imageURL: "https://example.com/1.jpg", likes: 3, comments: 1),
             (caption: "#sea #sky", imageURL: nil, likes: 2, comments: 1),
@@ -234,7 +234,6 @@ private extension SmartGViewModel {
 
         #expect(sut.topHashtags.first == RankedHashtag(name: "#sea", postCount: 3))
         #expect(sut.topHashtags.count == 3)
-        #expect(sut.postCards.map(\.id) == [0, 2])
         #expect(!sut.hasNoResults)
     }
 
@@ -746,40 +745,6 @@ private extension SmartGViewModel {
 
         #expect(summary.hashtagsPerPost == nil)
         #expect(summary.mostCommonFormat == nil)
-    }
-}
-
-// MARK: - HashtagPostCard
-
-@Suite struct HashtagPostCardTests {
-
-    @Test func cards_keepOnlyPostsWithAnImageAndBothCounts() throws {
-        let posts = try makeCardPosts([
-            (caption: "#sea", imageURL: "https://example.com/1.jpg", likes: 5, comments: 1),
-            (caption: "#sun", imageURL: nil, likes: 5, comments: 1),
-            (caption: "#sky", imageURL: "https://example.com/3.jpg", likes: nil, comments: 1)
-        ])
-
-        #expect(HashtagPostCard.cards(from: posts).map(\.id) == [0])
-    }
-
-    @Test func cards_keepEachPostsOwnHashtagCount_whenAnEarlierPostHasNoCaption() throws {
-        let posts = try makeCardPosts([
-            (caption: nil, imageURL: "https://example.com/1.jpg", likes: 2, comments: 1),
-            (caption: "#cars #auto", imageURL: "https://example.com/2.jpg", likes: 4, comments: 3)
-        ])
-
-        #expect(HashtagPostCard.cards(from: posts).map(\.hashtagCount) == [nil, "2"])
-    }
-
-    @Test func cards_hideZeroCounts_andUseCompactNumbers() throws {
-        let posts = try makeCardPosts([
-            (caption: "#sea", imageURL: "https://example.com/1.jpg", likes: 1_200, comments: 0)
-        ])
-
-        let card = try #require(HashtagPostCard.cards(from: posts).first)
-        #expect(card.likes == MetricFormatter.compact(1_200, noDecimal: true))
-        #expect(card.comments == nil)
     }
 }
 

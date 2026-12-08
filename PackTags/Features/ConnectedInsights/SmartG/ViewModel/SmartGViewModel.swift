@@ -37,7 +37,6 @@ final class SmartGViewModel {
 
     private(set) var topHashtags: [RankedHashtag] = []
     private(set) var selectedHashtagNames: Set<String> = []
-    private(set) var postCards: [HashtagPostCard] = []
     private(set) var analyzedPostCount = 0
     private(set) var resultsHashtag = ""
     private var topPostsSummary: TopPostsSummary?
@@ -53,7 +52,7 @@ final class SmartGViewModel {
     }
 
     var hasNoResults: Bool {
-        hasSearched && !couldNotReachInstagram && topHashtags.isEmpty && postCards.isEmpty
+        hasSearched && !couldNotReachInstagram && topHashtags.isEmpty
     }
 
     private var searchedHashtag = ""
@@ -230,7 +229,6 @@ extension SmartGViewModel {
 
     private func apply(_ posts: [InstagramPost]) {
         topHashtags = HashtagRanking.rank(captions: posts.map(\.caption), limit: Constants.topHashtagsLimit)
-        postCards = HashtagPostCard.cards(from: posts)
         analyzedPostCount = posts.count
         topPostsSummary = TopPostsSummary(posts: posts)
         selectedHashtagNames = Set(topHashtags.prefix(preselectedCount).map(\.name))
@@ -256,7 +254,6 @@ extension SmartGViewModel {
     private func showNoResults() {
         selectedHashtagNames = []
         topHashtags = []
-        postCards = []
         analyzedPostCount = 0
         topPostsSummary = nil
     }

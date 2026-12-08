@@ -79,9 +79,6 @@ struct SmartGView: View {
             if let formatTip = smartGViewModel.formatTip {
                 FormatTipView(tip: formatTip)
             }
-            if !smartGViewModel.postCards.isEmpty {
-                StoryCardCarouselView(cards: smartGViewModel.postCards)
-            }
         }
         .padding(.bottom, SmartGLayout.bottomMargin)
     }
