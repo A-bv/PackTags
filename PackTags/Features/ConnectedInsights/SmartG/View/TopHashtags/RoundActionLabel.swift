@@ -1,0 +1,28 @@
+import SwiftUI
+
+struct RoundActionIcon: View {
+    private enum Constants {
+        static let diameter: CGFloat = 36
+    }
+
+    let systemName: String
+    let isEnabled: Bool
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.title3.weight(.semibold))
+            .foregroundColor(isEnabled ? .brandAccent : .secondary)
+            .frame(width: Constants.diameter, height: Constants.diameter)
+    }
+}
+
+struct RoundActionCaption: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .multilineTextAlignment(.center)
+    }
+}

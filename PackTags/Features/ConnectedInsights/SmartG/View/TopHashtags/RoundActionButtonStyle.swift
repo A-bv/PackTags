@@ -1,10 +1,9 @@
 import SwiftUI
 import NeumorphicSwiftUI
 
-struct CopyButtonStyle: ButtonStyle {
+struct RoundActionButtonStyle: ButtonStyle {
     private enum Constants {
         static let recessedSlotInnerPadding: CGFloat = 10
-        static let recessedSlotCornerRadius: CGFloat = 10
     }
 
     @Environment(\.isEnabled) private var isEnabled
@@ -15,7 +14,7 @@ struct CopyButtonStyle: ButtonStyle {
         } else {
             configuration.label
                 .padding(Constants.recessedSlotInnerPadding)
-                .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.recessedSlotCornerRadius))
+                .neumorphicInnerShadow(in: Circle())
         }
     }
 }

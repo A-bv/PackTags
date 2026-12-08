@@ -1,13 +1,13 @@
 import SwiftUI
+import NeumorphicSwiftUI
 
 struct SaveToThemeMenu: View {
     private enum Strings {
-        static let saveToTheme = "Save to a theme".localized()
+        static let addToTheme = "Add to a theme".localized()
     }
 
     private enum Constants {
-        static let labelHorizontalPadding: CGFloat = 12
-        static let labelVerticalPadding: CGFloat = 8
+        static let captionSpacing: CGFloat = 10
     }
 
     let newThemeTitle: String
@@ -18,23 +18,24 @@ struct SaveToThemeMenu: View {
     let onSave: (Theme) -> Void
 
     var body: some View {
-        Menu {
-            Button(newThemeTitle, systemImage: "plus", action: onSaveInNewTheme)
-            Divider()
-            ForEach(themes) { theme in
-                Button(title(theme)) { onSave(theme) }
+        VStack(spacing: Constants.captionSpacing) {
+            Menu {
+                Button(newThemeTitle, systemImage: "plus", action: onSaveInNewTheme)
+                Divider()
+                ForEach(themes) { theme in
+                    Button(title(theme)) { onSave(theme) }
+                }
+            } label: {
+                RoundActionIcon(systemName: "rectangle.stack.badge.plus", isEnabled: canSave)
             }
-        } label: {
-            Image(systemName: "square.and.arrow.down")
-                .font(.headline)
-                .foregroundColor(canSave ? .brandAccent : .secondary)
-                .padding(.horizontal, Constants.labelHorizontalPadding)
-                .padding(.vertical, Constants.labelVerticalPadding)
+            .menuStyle(.button)
+            .buttonStyle(RoundActionButtonStyle())
+            .neumorphicMetrics(.roundActionButton)
+            .disabled(!canSave)
+            .accessibilityLabel(Strings.addToTheme)
+            RoundActionCaption(text: Strings.addToTheme)
+                .accessibilityHidden(true)
         }
-        .menuStyle(.button)
-        .buttonStyle(CopyButtonStyle())
-        .disabled(!canSave)
-        .accessibilityLabel(Strings.saveToTheme)
     }
 }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import NeumorphicSwiftUI
 
 struct CopyHashtagsButton: View {
     private enum Strings {
@@ -6,8 +7,7 @@ struct CopyHashtagsButton: View {
     }
 
     private enum Constants {
-        static let labelHorizontalPadding: CGFloat = 20
-        static let labelVerticalPadding: CGFloat = 8
+        static let captionSpacing: CGFloat = 10
         static let copiedConfirmationDuration: Duration = .seconds(1.5)
     }
 
@@ -19,29 +19,28 @@ struct CopyHashtagsButton: View {
     @State private var showsCopiedConfirmation = false
 
     var body: some View {
-        Button(action: copyAndConfirm) {
-            labelKeepingOneSize
+        VStack(spacing: Constants.captionSpacing) {
+            Button(action: copyAndConfirm) {
+                RoundActionIcon(systemName: visibleSymbol, isEnabled: canCopy || showsCopiedConfirmation)
+            }
+            .buttonStyle(RoundActionButtonStyle())
+            .neumorphicMetrics(.roundActionButton)
+            .disabled(!canCopy && !showsCopiedConfirmation)
+            .accessibilityLabel(visibleTitle)
+            captionKeepingOneSize
+                .accessibilityHidden(true)
         }
-        .buttonStyle(CopyButtonStyle())
-        .disabled(!canCopy && !showsCopiedConfirmation)
     }
 }
 
 private extension CopyHashtagsButton {
-    var labelKeepingOneSize: some View {
+    var captionKeepingOneSize: some View {
         ZStack {
-            ForEach(Array(titlesInEveryState.enumerated()), id: \.offset) { _, title in
-                label(title, systemImage: "doc.on.doc", color: .brandAccent).hidden()
+            ForEach(Array((titlesInEveryState + [Strings.copied]).enumerated()), id: \.offset) { _, title in
+                RoundActionCaption(text: title).hidden()
             }
-            label(Strings.copied, systemImage: "checkmark", color: .brandAccent).hidden()
-            visibleLabel
+            RoundActionCaption(text: visibleTitle)
         }
-        .padding(.horizontal, Constants.labelHorizontalPadding)
-        .padding(.vertical, Constants.labelVerticalPadding)
-    }
-
-    var visibleLabel: some View {
-        label(visibleTitle, systemImage: visibleSymbol, color: canCopy ? .brandAccent : .secondary)
     }
 
     var visibleTitle: String {
@@ -51,12 +50,6 @@ private extension CopyHashtagsButton {
     var visibleSymbol: String {
         if showsCopiedConfirmation { return "checkmark" }
         return canCopy ? "doc.on.doc" : "hand.tap"
-    }
-
-    func label(_ title: String, systemImage: String, color: Color) -> some View {
-        Label(title, systemImage: systemImage)
-            .font(.headline)
-            .foregroundColor(color)
     }
 
     func copyAndConfirm() {
