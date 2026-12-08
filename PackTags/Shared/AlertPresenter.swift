@@ -17,7 +17,7 @@ enum AlertPresenter {
         static let ok = "Ok".localized()
         static let storeErrorTitle = "Couldn't open your data".localized()
         // swiftlint:disable:next line_length
-        static let storeErrorMessage = "Your saved packs couldn't be loaded. You can reset the app's data to recover — this permanently removes saved packs — or close this and try again later.".localized()
+        static let storeErrorMessage = "Your saved packs couldn't be loaded. You can reset the app's data to recover, which permanently removes saved packs, or close this and try again later.".localized()
         static let resetData = "Reset data".localized()
         static let storeResetTitle = "Data reset".localized()
         static let storeResetMessage = "Please reopen PackTags to start fresh.".localized()
