@@ -802,3 +802,43 @@ extension ThemeEditorNavigation {
         #expect(finished)
     }
 }
+
+@Suite struct QuantityPickerViewModelTests {
+
+    private final class FakeSettings: AppSettingsProtocol {
+        var hasSeenOnboarding = false
+        var tipsAlertShown = false
+        var tagsPerPack = 30
+        var saveAndShuffle = false
+        var keepPacksOrder = false
+        var openInstagramAfterCopy = false
+        var instagramUsername: String?
+        var pressedFacebookLoginButton = false
+        var setupInfoShown = false
+    }
+
+    @Test func listsQuantitiesFromThirtyDownToFive() {
+        let sut = QuantityPickerViewModel(appSettings: FakeSettings())
+
+        #expect(sut.quantityCount == 26)
+        #expect(sut.title(at: 0) == "30")
+        #expect(sut.title(at: 25) == "5")
+    }
+
+    @Test func selectedIndex_pointsAtTheSavedQuantity() {
+        let settings = FakeSettings()
+        settings.tagsPerPack = 10
+        let sut = QuantityPickerViewModel(appSettings: settings)
+
+        #expect(sut.title(at: sut.selectedIndex) == "10")
+    }
+
+    @Test func select_savesTheChosenQuantity() {
+        let settings = FakeSettings()
+        let sut = QuantityPickerViewModel(appSettings: settings)
+
+        sut.select(at: 20)
+
+        #expect(settings.tagsPerPack == 10)
+    }
+}

@@ -138,6 +138,7 @@
 		AB0000000000000000002013 /* NeumorphicSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = AB0000000000000000002012 /* NeumorphicSwiftUI */; };
 		AB0000000000000000003002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000003001 /* PrivacyInfo.xcprivacy */; };
 		AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000004001 /* ThemeListNavigation.swift */; };
+		AB0000000000000000032902 /* QuantityPickerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032901 /* QuantityPickerViewModel.swift */; };
 		AB0000000000000000032802 /* FacebookLoginNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032801 /* FacebookLoginNavigation.swift */; };
 		AB0000000000000000032704 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032703 /* OnboardingViewModel.swift */; };
 		AB0000000000000000032702 /* OnboardingNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032701 /* OnboardingNavigation.swift */; };
@@ -326,6 +327,7 @@
 		AB0000000000000000000941 /* ThemeImagePickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePickerTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000003001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AB0000000000000000004001 /* ThemeListNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListNavigation.swift; sourceTree = "<group>"; };
+		AB0000000000000000032901 /* QuantityPickerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityPickerViewModel.swift; sourceTree = "<group>"; };
 		AB0000000000000000032801 /* FacebookLoginNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginNavigation.swift; sourceTree = "<group>"; };
 		AB0000000000000000032703 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		AB0000000000000000032701 /* OnboardingNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingNavigation.swift; sourceTree = "<group>"; };
@@ -984,8 +986,17 @@
 			isa = PBXGroup;
 			children = (
 				AB000000000000000000020A /* View */,
+				AB0000000000000000032910 /* ViewModel */,
 			);
 			path = QuantityPicker;
+			sourceTree = "<group>";
+		};
+		AB0000000000000000032910 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000032901 /* QuantityPickerViewModel.swift */,
+			);
+			path = ViewModel;
 			sourceTree = "<group>";
 		};
 		AB000000000000000000020A /* View */ = {
@@ -1356,6 +1367,7 @@
 				026D16DC2A3E474500228DEA /* ProfileDataTransformer.swift in Sources */,
 				02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */,
 				AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */,
+				AB0000000000000000032902 /* QuantityPickerViewModel.swift in Sources */,
 				AB0000000000000000032802 /* FacebookLoginNavigation.swift in Sources */,
 				AB0000000000000000032704 /* OnboardingViewModel.swift in Sources */,
 				AB0000000000000000032702 /* OnboardingNavigation.swift in Sources */,

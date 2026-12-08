@@ -3,14 +3,12 @@ import UIKit
 final class QuantityPickerViewController: UIViewController {
     private enum Constants {
         static let pickerNumberOfComponents = 1
-        static let defaultRowIndex = 0
-        static let pickerValues = Array((5...30).reversed())
     }
 
-    private let appSettings: any AppSettingsProtocol
+    private let viewModel: QuantityPickerViewModel
 
-    init(appSettings: any AppSettingsProtocol) {
-        self.appSettings = appSettings
+    init(viewModel: QuantityPickerViewModel) {
+        self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -22,18 +20,16 @@ final class QuantityPickerViewController: UIViewController {
         super.viewDidLoad()
         setupUI()
     }
-    
+
     private func setupUI() {
         self.view.applyBlur()
         addModalCloseButton()
-        
+
         let pickerView = UIPickerView()
         pickerView.delegate = self
         pickerView.dataSource = self
         pickerView.center = self.view.center
-        
-        let selectedRowIndex = Constants.pickerValues.firstIndex(of: appSettings.tagsPerPack) ?? Constants.defaultRowIndex
-        pickerView.selectRow(selectedRowIndex, inComponent: 0, animated: false)
+        pickerView.selectRow(viewModel.selectedIndex, inComponent: 0, animated: false)
         self.view.addSubview(pickerView)
     }
 }
@@ -42,16 +38,16 @@ extension QuantityPickerViewController: UIPickerViewDelegate, UIPickerViewDataSo
     func numberOfComponents(in pickerView: UIPickerView) -> Int {
         Constants.pickerNumberOfComponents
     }
-    
+
     func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int {
-        Constants.pickerValues.count
+        viewModel.quantityCount
     }
-    
+
     func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
-        String(Constants.pickerValues[row])
+        viewModel.title(at: row)
     }
-    
+
     func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
-        appSettings.tagsPerPack = Constants.pickerValues[row]
+        viewModel.select(at: row)
     }
 }

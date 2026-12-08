@@ -27,7 +27,7 @@ final class SettingsCoordinator: CoordinatorProtocol {
     }
 
     private func showQuantityPicker() {
-        let viewController = QuantityPickerViewController(appSettings: dependencies.appSettings)
+        let viewController = QuantityPickerViewController(viewModel: QuantityPickerViewModel(appSettings: dependencies.appSettings))
         viewController.modalPresentationStyle = .overFullScreen
         viewController.modalTransitionStyle = .crossDissolve
         navigationController.present(viewController, animated: true)
