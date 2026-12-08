@@ -20,7 +20,6 @@ final class AnalyticsViewModel {
         static let engagementRateFormula = "Engagement ÷ followers × 100".localized()
         static let reachRateFormula = "Engagement ÷ reach × 100".localized()
         static let viewsRateFormula = "Engagement ÷ views × 100".localized()
-        static let engagementFormula = "Likes + comments + saves + shares".localized()
         static let reachFormula = "Accounts that saw the post".localized()
         static let viewsFormula = "Times the post was shown".localized()
         static let numberPerPost = "Number per post".localized()
@@ -29,6 +28,8 @@ final class AnalyticsViewModel {
         static let thisPost = "This post".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
+        static let savesWord = "saves".localized()
+        static let sharesWord = "shares".localized()
         static let averagePerPost = "average per post".localized()
         static let aboveAverage = "above your average".localized()
         static let belowAverage = "below your average".localized()
@@ -48,6 +49,13 @@ final class AnalyticsViewModel {
         static let stalledLoadTimeout: Double = 15
     }
 
+    private enum Symbols {
+        static let likes = "suit.heart.fill"
+        static let comments = "text.bubble.fill"
+        static let saves = "bookmark.fill"
+        static let shares = "paperplane.fill"
+    }
+
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
     @ObservationIgnored private let loadTimeout: Double
 
@@ -65,12 +73,12 @@ final class AnalyticsViewModel {
             id: 0,
             title: Strings.likes,
             value: "0",
-            systemImageName: "suit.heart.fill"),
+            systemImageName: Symbols.likes),
         AnalyticsOverviewModel(
             id: 1,
             title: Strings.comments,
             value: "0",
-            systemImageName: "text.bubble.fill")]
+            systemImageName: Symbols.comments)]
 
     var barChartData: [BarChartPostModel] = [BarChartPostModel(id: 0, post: "", rate: 0, rateText: "", barHeight: 0)]
 
@@ -214,13 +222,24 @@ extension AnalyticsViewModel {
         AnalyticsInfo(
             id: "\(metric)-\(showingValues)",
             title: infoTitle(for: metric, showingValues: showingValues),
-            formulaParts: FormulaPart.parts(of: infoFormula(for: metric, showingValues: showingValues)),
+            formulaParts: formulaParts(for: metric, showingValues: showingValues),
             message: infoMessage(for: metric, showingValues: showingValues))
+    }
+
+    private func formulaParts(for metric: AnalyticsMetric, showingValues: Bool) -> [FormulaPart] {
+        guard metric == .engagement, showingValues else {
+            return FormulaPart.parts(of: infoFormula(for: metric, showingValues: showingValues))
+        }
+        return FormulaPart.icons(adding: [
+            (Strings.likesWord, Symbols.likes),
+            (Strings.commentsWord, Symbols.comments),
+            (Strings.savesWord, Symbols.saves),
+            (Strings.sharesWord, Symbols.shares)])
     }
 
     private func infoFormula(for metric: AnalyticsMetric, showingValues: Bool) -> String {
         switch metric {
-        case .engagement: return showingValues ? Strings.engagementFormula : Strings.engagementRateFormula
+        case .engagement: return Strings.engagementRateFormula
         case .reach: return showingValues ? Strings.reachFormula : Strings.reachRateFormula
         case .views: return showingValues ? Strings.viewsFormula : Strings.viewsRateFormula
         }

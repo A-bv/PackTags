@@ -1,9 +1,10 @@
 import Foundation
 
 struct FormulaPart: Identifiable, Equatable {
-    enum Kind {
+    enum Kind: Equatable {
         case term
         case operation
+        case icon(systemImageName: String)
     }
 
     let id: Int
@@ -11,6 +12,14 @@ struct FormulaPart: Identifiable, Equatable {
     let kind: Kind
 
     private static let operationSymbols: Set<String> = ["+", "÷", "×"]
+
+    static func icons(adding terms: [(text: String, systemImageName: String)]) -> [FormulaPart] {
+        terms
+            .flatMap { [("+", Kind.operation), ($0.text, Kind.icon(systemImageName: $0.systemImageName))] }
+            .dropFirst()
+            .enumerated()
+            .map { FormulaPart(id: $0.offset, text: $0.element.0, kind: $0.element.1) }
+    }
 
     static func parts(of formula: String) -> [FormulaPart] {
         var texts: [(text: String, kind: Kind)] = []

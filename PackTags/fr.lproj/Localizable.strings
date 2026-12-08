@@ -97,7 +97,6 @@
 "followers" = "abonnés";
 "Values" = "Valeurs";
 "Rates" = "Taux";
-"Likes + comments + saves + shares" = "Likes + commentaires + enregistrements + partages";
 "Accounts that saw the post" = "Comptes ayant vu le post";
 "Times the post was shown" = "Affichages du post";
 "Latest post" = "Dernier post";
@@ -106,6 +105,8 @@
 "This post" = "Ce post";
 "likes" = "likes";
 "comments" = "commentaires";
+"saves" = "enregistrements";
+"shares" = "partages";
 "average per post" = "moyenne par post";
 "avg" = "moy.";
 "older" = "plus anciens";

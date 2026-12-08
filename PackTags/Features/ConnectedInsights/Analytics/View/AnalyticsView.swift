@@ -14,7 +14,7 @@ struct AnalyticsView: View {
 
     private enum Constants {
         static let headerVerticalSpacing: CGFloat = 5
-        static let scrollViewVerticalSpacing: CGFloat = 14
+        static let scrollViewVerticalSpacing: CGFloat = 20
         static let scrollBottomMargin: CGFloat = 32
         static let scrollTopFadeHeight: CGFloat = 16
         static let barGradientColors: [Color] = [.brandAccentDeep, .brandAccentLight]
@@ -23,8 +23,8 @@ struct AnalyticsView: View {
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 46
         static let captionToInfoSpacing: CGFloat = 2
-        static let infoWellSpacing: CGFloat = 6
-        static let infoWellPadding: CGFloat = 12
+        static let infoWellSpacing: CGFloat = 10
+        static let infoWellPadding: CGFloat = 16
         static let infoWellCornerRadius: CGFloat = 14
         static let valuesRatesSegmentHorizontalPadding: CGFloat = 2
     }

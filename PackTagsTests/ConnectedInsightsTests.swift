@@ -1399,8 +1399,12 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         #expect(sut.info.title == "Engagement")
-        #expect(sut.info.formulaParts.map(\.text) == ["Likes", "+", "comments", "+", "saves", "+", "shares"])
-        #expect(sut.info.formulaParts.map(\.kind) == [.term, .operation, .term, .operation, .term, .operation, .term])
+        #expect(sut.info.formulaParts.map(\.text) == ["likes", "+", "comments", "+", "saves", "+", "shares"])
+        #expect(sut.info.formulaParts.map(\.kind) == [
+            .icon(systemImageName: "suit.heart.fill"), .operation,
+            .icon(systemImageName: "text.bubble.fill"), .operation,
+            .icon(systemImageName: "bookmark.fill"), .operation,
+            .icon(systemImageName: "paperplane.fill")])
         #expect(sut.info.message == "The more a post makes people react, the more Instagram shows it.")
 
         sut.showValues(false)
