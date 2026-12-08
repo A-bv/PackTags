@@ -35,9 +35,7 @@ The highlights are below; the full breakdown (every concurrency, testing, observ
 
 - Swift 6 language mode with `SWIFT_STRICT_CONCURRENCY = complete`: the whole target compiles under full data-race checking, not the opt-in minimal mode.
 - Structured concurrency with real cancellation: a custom `withThrowingTimeout` that races work against `Task.sleep` in a task group and cancels the loser, plus generation-token guards that discard superseded searches.
-- Protocol-driven DI from a single composition root: no app singletons; every dependency arrives through `init`, so every unit test runs against fakes.
 - Modular by extraction: networking, tag editing, and the reusable UI live in five first-party Swift packages ([`ConnectedInsights`](https://github.com/A-bv/ConnectedInsights), [`TapTagKit`](https://github.com/A-bv/TapTagKit), [`TableViewControllerCoverKit`](https://github.com/A-bv/TableViewControllerCoverKit), [`NeumorphicUIKit`](https://github.com/A-bv/NeumorphicUIKit), [`NeumorphicSwiftUI`](https://github.com/A-bv/NeumorphicSwiftUI)) maintained separately from the app.
-- Accessibility as a CI gate: automated `performAccessibilityAudit()` UI tests run in CI, next to a cold-launch `XCTApplicationLaunchMetric` test that measures launch time.
 
 ## Architecture
 
@@ -117,11 +115,27 @@ open PackTags.xcodeproj                          # SPM resolves packages on open
 
 Run the **PackTags** scheme on any iOS 17+ simulator. The notebook works offline out of the box; the connected features additionally need real Facebook credentials in `Secrets.xcconfig` and an Instagram Business account, which the app walks you through linking.
 
+## Tests
+
+- **Unit tests** (`PackTagsTests`, Swift Testing) cover the view models, coordinators, repositories and domain rules. Every dependency arrives through `init`, so they run against fakes and in-memory Core Data stores, with no network.
+- **Snapshot tests** (`PackTagsTests/SnapshotTests.swift`, swift-snapshot-testing) record a few views in light and dark mode.
+- **UI tests** (`PackTagsUITests`, XCUITest) launch the app with the `-uitests` argument, which swaps the Instagram service for sample data. They open Analytics and Smart Hashtags, run `performAccessibilityAudit()` on the theme and pack lists, and measure cold launch time with `XCTApplicationLaunchMetric`.
+
+On every push to `main` and every pull request, CI runs SwiftLint, then builds the app with placeholder Facebook credentials and runs all three suites on an iPhone simulator.
+
 ```sh
-# tests: any iOS 17+ simulator works; swap the name below for one you have
+# any iOS 17+ simulator works; swap the name below for one you have
 xcodebuild test -scheme PackTags \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
+
+## Privacy
+
+- **The notebook needs no account.** Themes, packs and recent searches are kept in Core Data on the device, and settings in `UserDefaults`. Tags lifted from a screenshot are read on the device with Vision, and the image comes through `PHPickerViewController`, so the app never asks for access to the photo library.
+- **The connected features talk only to Meta.** After a Facebook login, the app calls the Meta Graph API at `graph.facebook.com` with the user's token.
+- **App Tracking Transparency.** The tracking prompt only appears when the user opens the Facebook setup, because Meta ties the Graph token to it (see the worked example above). The Facebook SDK's automatic event logging and advertiser ID collection are turned off in `Info.plist`.
+- **Privacy manifest.** `PrivacyInfo.xcprivacy` declares no tracking, no collected data, and one required-reason API, `UserDefaults` (reason `CA92.1`).
+- **Diagnostics stay local.** MetricKit crash and performance reports are only written to the device log.
 
 ## Author
 
