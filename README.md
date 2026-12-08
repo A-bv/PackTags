@@ -66,8 +66,9 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 | --- | --- |
 | Screens, Design system | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
 | Screens | [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
-| Sign-in | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk) |
+| Sign-in | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk), with Apple's AppTrackingTransparency |
 | Service | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
+| Web API | the Meta Graph API, at `graph.facebook.com` |
 | Tests | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
 
 </details>
@@ -101,7 +102,7 @@ Coordinators form a tree. The app starts one root coordinator, and features can 
 
 ### Persistence
 
-The repositories implement contracts defined in the Domain, so the rules never depend on Core Data.
+The repositories implement contracts defined in the Domain, so the rules never depend on Core Data. The Core Data stack itself lives in one file, `PersistenceController.swift`.
 
 ## Build & run
 
