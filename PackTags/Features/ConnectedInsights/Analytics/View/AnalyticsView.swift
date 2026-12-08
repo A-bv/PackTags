@@ -1,5 +1,4 @@
 import SwiftUI
-import ConnectedInsights
 import NeumorphicSwiftUI
 
 struct AnalyticsView: View {
