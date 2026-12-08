@@ -104,27 +104,42 @@ private extension TopHashtagsView {
 
     var copyButton: some View {
         Button(action: copyAndConfirm) {
-            ZStack {
-                ForEach(Array(copyButtonTitlesInEveryState.enumerated()), id: \.offset) { _, title in
-                    copyLabel(title, systemImage: "doc.on.doc").hidden()
-                }
-                copyLabel(Strings.copied, systemImage: "checkmark").hidden()
-                copyLabel(
-                    showsCopiedConfirmation ? Strings.copied : copyButtonTitle,
-                    systemImage: showsCopiedConfirmation ? "checkmark" : "doc.on.doc")
-            }
-            .padding(.horizontal, Constants.copyButtonHorizontalPadding)
-            .padding(.vertical, Constants.copyButtonVerticalPadding)
+            copyLabelKeepingOneSize
         }
-        .buttonStyle(NeumorphicButtonStyle())
+        .buttonStyle(CopyButtonStyle())
+        .disabled(!canCopy && !showsCopiedConfirmation)
         .frame(maxWidth: .infinity)
-        .disabled(!canCopy)
     }
 
-    func copyLabel(_ title: String, systemImage: String) -> some View {
+    var copyLabelKeepingOneSize: some View {
+        ZStack {
+            ForEach(Array(copyButtonTitlesInEveryState.enumerated()), id: \.offset) { _, title in
+                copyLabel(title, systemImage: "doc.on.doc", color: .brandAccent).hidden()
+            }
+            copyLabel(Strings.copied, systemImage: "checkmark", color: .brandAccent).hidden()
+            visibleCopyLabel
+        }
+        .padding(.horizontal, Constants.copyButtonHorizontalPadding)
+        .padding(.vertical, Constants.copyButtonVerticalPadding)
+    }
+
+    var visibleCopyLabel: some View {
+        copyLabel(visibleCopyTitle, systemImage: visibleCopySymbol, color: canCopy ? .brandAccent : .secondary)
+    }
+
+    var visibleCopyTitle: String {
+        showsCopiedConfirmation ? Strings.copied : copyButtonTitle
+    }
+
+    var visibleCopySymbol: String {
+        if showsCopiedConfirmation { return "checkmark" }
+        return canCopy ? "doc.on.doc" : "hand.tap"
+    }
+
+    func copyLabel(_ title: String, systemImage: String, color: Color) -> some View {
         Label(title, systemImage: systemImage)
             .font(.headline)
-            .foregroundColor(.brandAccent)
+            .foregroundColor(color)
     }
 
     func copyAndConfirm() {
@@ -143,7 +158,7 @@ private extension TopHashtagsView {
             .map { CloudHashtag(name: $0, isSelected: false, prominence: 0.5, accessibilityLabel: $0) },
         title: "Hashtags of the 10 top posts for #travel",
         copyButtonTitle: "Copy 3 hashtags",
-        copyButtonTitlesInEveryState: ["Copy 3 hashtags", "Copy 1 selected", "Copy 3 selected"],
+        copyButtonTitlesInEveryState: ["Choose hashtags", "Copy 1 hashtag", "Copy 3 hashtags"],
         canCopy: true,
         onToggle: { _ in },
         onCopy: {})

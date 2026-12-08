@@ -265,17 +265,18 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         return sut
     }
 
-    @Test func copyHashtags_withoutSelection_copiesTheTopHashtagsOnOneLine() async throws {
+    @Test func search_preselectsAsManyTopHashtagsAsTheTopPostsUse() async throws {
         let clipboard = FakeClipboard()
         let sut = try await makeSearchedSUT(clipboard: clipboard)
 
         sut.copyHashtags()
 
-        #expect(clipboard.string == "#sea #sun #sky")
-        #expect(sut.copyButtonTitle == "Copy 3 hashtags")
+        #expect(sut.selectedHashtagNames == ["#sea", "#sun"])
+        #expect(clipboard.string == "#sea #sun")
+        #expect(sut.copyButtonTitle == "Copy 2 hashtags")
     }
 
-    @Test func copyHashtags_withSelection_copiesOnlyTheSelectedInRankOrder() async throws {
+    @Test func copyHashtags_copiesTheEditedSelectionInRankOrder() async throws {
         let clipboard = FakeClipboard()
         let sut = try await makeSearchedSUT(clipboard: clipboard)
 
@@ -283,8 +284,8 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         sut.toggleSelection(ofHashtagNamed: "#sea")
         sut.copyHashtags()
 
-        #expect(clipboard.string == "#sea #sky")
-        #expect(sut.copyButtonTitle == "Copy 2 selected")
+        #expect(clipboard.string == "#sun #sky")
+        #expect(sut.copyButtonTitle == "Copy 2 hashtags")
     }
 
     @Test func copyButtonTitle_usesTheSingularForOneSelectedHashtag() async throws {
@@ -292,33 +293,47 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
         sut.toggleSelection(ofHashtagNamed: "#sun")
 
-        #expect(sut.copyButtonTitle == "Copy 1 selected")
+        #expect(sut.copyButtonTitle == "Copy 1 hashtag")
+    }
+
+    @Test func copyButton_asksToChooseHashtags_whenNoneIsSelected() async throws {
+        let clipboard = FakeClipboard()
+        clipboard.string = "kept"
+        let sut = try await makeSearchedSUT(clipboard: clipboard)
+
+        sut.toggleSelection(ofHashtagNamed: "#sea")
+        sut.toggleSelection(ofHashtagNamed: "#sun")
+        sut.copyHashtags()
+
+        #expect(!sut.canCopyHashtags)
+        #expect(sut.copyButtonTitle == "Choose hashtags")
+        #expect(clipboard.string == "kept")
     }
 
     @Test func copyButtonTitlesInEveryState_holdTheLongestTitleSoTheButtonKeepsOneWidth() async throws {
         let sut = try await makeSearchedSUT()
 
-        #expect(sut.copyButtonTitlesInEveryState == ["Copy 3 hashtags", "Copy 1 selected", "Copy 3 selected"])
+        #expect(sut.copyButtonTitlesInEveryState == ["Choose hashtags", "Copy 1 hashtag", "Copy 3 hashtags"])
     }
 
     @Test func toggleSelection_selectsThenDeselectsATag() async throws {
         let sut = try await makeSearchedSUT()
 
-        sut.toggleSelection(ofHashtagNamed: "#sun")
-        #expect(sut.cloudHashtags.filter(\.isSelected).map(\.name) == ["#sun"])
+        sut.toggleSelection(ofHashtagNamed: "#sky")
+        #expect(sut.cloudHashtags.filter(\.isSelected).map(\.name) == ["#sea", "#sun", "#sky"])
 
-        sut.toggleSelection(ofHashtagNamed: "#sun")
-        #expect(sut.cloudHashtags.allSatisfy { !$0.isSelected })
+        sut.toggleSelection(ofHashtagNamed: "#sky")
+        #expect(sut.cloudHashtags.filter(\.isSelected).map(\.name) == ["#sea", "#sun"])
     }
 
-    @Test func newSearch_clearsTheSelection() async throws {
+    @Test func newSearch_replacesTheEditedSelectionWithItsOwnPreselection() async throws {
         let sut = try await makeSearchedSUT()
-        sut.toggleSelection(ofHashtagNamed: "#sea")
+        sut.toggleSelection(ofHashtagNamed: "#sky")
 
         sut.hashtagEntry = "#beach"
         await sut.submitSearch()
 
-        #expect(sut.selectedHashtagNames.isEmpty)
+        #expect(sut.selectedHashtagNames == ["#sea", "#sun"])
     }
 
     @Test func copyHashtags_leavesTheClipboard_whenThereIsNothingToCopy() {

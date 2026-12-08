@@ -24,8 +24,7 @@ final class SmartGViewModel {
         static let poolTitle = "Hashtags of the %d top posts for #%@".localized()
         static let copyOneHashtag = "Copy 1 hashtag".localized()
         static let copyHashtags = "Copy %d hashtags".localized()
-        static let copySelected = "Copy %d selected".localized()
-        static let copyOneSelected = "Copy 1 selected".localized()
+        static let chooseHashtags = "Choose hashtags".localized()
         static let hashtagsPerPost = "Hashtags per post".localized()
         static let typicalLikes = "Typical likes".localized()
         static let topFormat = "Top format".localized()
@@ -37,6 +36,7 @@ final class SmartGViewModel {
     private enum Constants {
         static let searchTimeout: Double = 15
         static let topHashtagsLimit = 10
+        static let fewestPreselectedHashtags = 1
     }
 
     private(set) var topHashtags: [RankedHashtag] = []
@@ -117,21 +117,15 @@ extension SmartGViewModel {
     }
 
     var copyButtonTitle: String {
-        selectedHashtagNames.isEmpty
-            ? titleForCopyingAllHashtags
-            : titleForCopying(selectedCount: selectedHashtagNames.count)
+        canCopyHashtags ? titleForCopying(count: hashtagsToCopy.count) : Strings.chooseHashtags
     }
 
     var copyButtonTitlesInEveryState: [String] {
-        [titleForCopyingAllHashtags, titleForCopying(selectedCount: 1), titleForCopying(selectedCount: topHashtags.count)]
+        [Strings.chooseHashtags, titleForCopying(count: 1), titleForCopying(count: topHashtags.count)]
     }
 
-    private var titleForCopyingAllHashtags: String {
-        topHashtags.count == 1 ? Strings.copyOneHashtag : String(format: Strings.copyHashtags, topHashtags.count)
-    }
-
-    private func titleForCopying(selectedCount: Int) -> String {
-        selectedCount == 1 ? Strings.copyOneSelected : String(format: Strings.copySelected, selectedCount)
+    private func titleForCopying(count: Int) -> String {
+        count == 1 ? Strings.copyOneHashtag : String(format: Strings.copyHashtags, count)
     }
 
     func copyHashtags() {
@@ -140,8 +134,7 @@ extension SmartGViewModel {
     }
 
     private var hashtagsToCopy: [RankedHashtag] {
-        guard !selectedHashtagNames.isEmpty else { return topHashtags }
-        return topHashtags.filter { selectedHashtagNames.contains($0.name) }
+        topHashtags.filter { selectedHashtagNames.contains($0.name) }
     }
 }
 
@@ -248,11 +241,15 @@ extension SmartGViewModel {
     }
 
     private func apply(_ posts: [InstagramPost]) {
-        selectedHashtagNames = []
         topHashtags = HashtagRanking.rank(captions: posts.map(\.caption), limit: Constants.topHashtagsLimit)
         postCards = HashtagPostCard.cards(from: posts)
         analyzedPostCount = posts.count
         topPostsSummary = TopPostsSummary(posts: posts)
+        selectedHashtagNames = Set(topHashtags.prefix(preselectedCount).map(\.name))
+    }
+
+    private var preselectedCount: Int {
+        max(topPostsSummary?.hashtagsPerPost ?? 0, Constants.fewestPreselectedHashtags)
     }
 
     private func showFailure(_ error: Error) {
