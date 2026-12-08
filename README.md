@@ -64,12 +64,12 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 
 | Role | Name |
 | --- | --- |
-| Screens, Design system | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
-| Screens | [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
-| Sign-in | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk), with Apple's AppTrackingTransparency |
-| Service | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
-| Web API | the Meta Graph API, at `graph.facebook.com` |
-| Tests | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
+| Screens, Design system | `LIBRARY` [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
+| Screens | `LIBRARY` [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
+| Sign-in | `LIBRARY` [Facebook SDK](https://github.com/facebook/facebook-ios-sdk), with Apple's AppTrackingTransparency |
+| Service | `LIBRARY` [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
+| Web API | `EXTERNAL` the Meta Graph API, at `graph.facebook.com` |
+| Tests | `LIBRARY` [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
 
 </details>
 
