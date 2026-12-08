@@ -40,7 +40,8 @@ final class FacebookLoginCoordinator {
     }
 
     func showInfo(from presenter: UIViewController, onClosed: (() -> Void)? = nil) {
-        let view = SetupInfoView(appSettings: settings, onClose: { [weak presenter] in
+        settings.setupInfoShown = true
+        let view = SetupInfoView(onClose: { [weak presenter] in
             presenter?.dismiss(animated: true) { onClosed?() }
         })
         present(view, from: presenter)

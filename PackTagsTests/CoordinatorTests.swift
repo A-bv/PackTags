@@ -338,3 +338,17 @@ private func makeTheme(named name: String? = nil) -> Theme {
         #expect(connectedInsights.presenter === nav)
     }
 }
+
+// MARK: - FacebookLoginCoordinator
+
+@Suite @MainActor struct FacebookLoginCoordinatorTests {
+
+    @Test func showInfo_recordsThatTheSetupInfoWasShown() {
+        let settings = FakeAppSettings()
+        let sut = FacebookLoginCoordinator(gateway: UnavailableConnectedInsightsGateway(), settings: settings)
+
+        sut.showInfo(from: UIViewController())
+
+        #expect(settings.setupInfoShown)
+    }
+}

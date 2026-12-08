@@ -34,7 +34,6 @@ struct SetupInfoView: View {
         case facebook
     }
 
-    let appSettings: any AppSettingsProtocol
     let onClose: () -> Void
 
     var body: some View {
@@ -70,7 +69,6 @@ struct SetupInfoView: View {
                 .padding()
             }
         }
-        .onAppear { appSettings.setupInfoShown = true }
     }
 
     private func section(icon: SectionIcon, label: String, text: String) -> some View {
@@ -117,5 +115,5 @@ struct SetupInfoView: View {
 }
 
 #Preview {
-    SetupInfoView(appSettings: UserDefaultsAppSettings(), onClose: {})
+    SetupInfoView(onClose: {})
 }
