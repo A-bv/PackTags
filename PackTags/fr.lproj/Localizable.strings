@@ -157,7 +157,8 @@
 "Theme options" = "Options du thème";
 "Shows the pack's hashtags" = "Affiche les hashtags du pack";
 "Close" = "Fermer";
-"Top hashtags" = "Meilleurs hashtags";
+"Hashtags of the top post for #%@" = "Hashtags du meilleur post de #%@";
+"Hashtags of the %d top posts for #%@" = "Hashtags des %d meilleurs posts de #%@";
 "1 post" = "1 post";
 "%d posts" = "%d posts";
 "Copy 1 hashtag" = "Copier 1 hashtag";

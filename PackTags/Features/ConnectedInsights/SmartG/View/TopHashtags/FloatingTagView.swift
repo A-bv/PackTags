@@ -8,6 +8,8 @@ struct FloatingTagView: View {
     private enum Constants {
         static let horizontalPadding: CGFloat = 10
         static let verticalPadding: CGFloat = 11
+        static let leastUsedFontSize: CGFloat = 13
+        static let mostUsedFontSize: CGFloat = 24
         static let cornerRadius: CGFloat = 10
         static let seeThroughFillOpacity: CGFloat = 0.55
         static let lightEdgeOpacity: CGFloat = 0.45
@@ -24,7 +26,7 @@ struct FloatingTagView: View {
     var body: some View {
         Button(action: onTap) {
             Text(hashtag.name)
-                .font(.headline)
+                .font(fontSizedByUse)
                 .foregroundColor(.white)
                 .padding(.horizontal, Constants.horizontalPadding)
                 .padding(.vertical, Constants.verticalPadding)
@@ -46,6 +48,12 @@ struct FloatingTagView: View {
 private extension FloatingTagView {
     var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Constants.cornerRadius)
+    }
+
+    var fontSizedByUse: Font {
+        let size = Constants.leastUsedFontSize
+            + (Constants.mostUsedFontSize - Constants.leastUsedFontSize) * hashtag.prominence
+        return .system(size: UIFontMetrics(forTextStyle: .headline).scaledValue(for: size), weight: .semibold)
     }
 
     var fillColor: Color {

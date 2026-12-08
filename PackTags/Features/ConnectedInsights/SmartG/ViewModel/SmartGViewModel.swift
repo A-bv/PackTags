@@ -20,6 +20,8 @@ final class SmartGViewModel {
         static let defaultHashtag = "travel"
         static let onePost = "1 post".localized()
         static let postCount = "%d posts".localized()
+        static let poolTitleForOnePost = "Hashtags of the top post for #%@".localized()
+        static let poolTitle = "Hashtags of the %d top posts for #%@".localized()
         static let copyOneHashtag = "Copy 1 hashtag".localized()
         static let copyHashtags = "Copy %d hashtags".localized()
         static let copySelected = "Copy %d selected".localized()
@@ -41,6 +43,7 @@ final class SmartGViewModel {
     private(set) var selectedHashtagNames: Set<String> = []
     private(set) var postCards: [HashtagPostCard] = []
     private(set) var analyzedPostCount = 0
+    private(set) var resultsHashtag = ""
     private var topPostsSummary: TopPostsSummary?
 
     var loading = true
@@ -182,16 +185,20 @@ extension SmartGViewModel {
 
 extension SmartGViewModel {
     var cloudHashtags: [CloudHashtag] {
-        topHashtags.map { hashtag in
+        let mostUsedPostCount = topHashtags.map(\.postCount).max() ?? 1
+        return topHashtags.map { hashtag in
             CloudHashtag(
                 name: hashtag.name,
                 isSelected: selectedHashtagNames.contains(hashtag.name),
+                prominence: Double(hashtag.postCount) / Double(mostUsedPostCount),
                 accessibilityLabel: "\(hashtag.name), \(postCountText(hashtag.postCount))")
         }
     }
 
-    var analyzedPostsText: String {
-        postCountText(analyzedPostCount)
+    var poolTitle: String {
+        analyzedPostCount == 1
+            ? String(format: Strings.poolTitleForOnePost, resultsHashtag)
+            : String(format: Strings.poolTitle, analyzedPostCount, resultsHashtag)
     }
 
     private func postCountText(_ count: Int) -> String {
@@ -236,6 +243,7 @@ extension SmartGViewModel {
         try Task.checkCancellation()
         guard isLatestSearch(generation) else { return }
         apply(posts)
+        resultsHashtag = hashtag
         hasSearched = true
     }
 

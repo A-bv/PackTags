@@ -219,17 +219,28 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         await sut.loadDefaultFeed()
 
         #expect(sut.analyzedPostCount == 3)
-        #expect(sut.analyzedPostsText == "3 posts")
+        #expect(sut.poolTitle == "Hashtags of the 3 top posts for #travel")
     }
 
-    @Test func analyzedPostsText_usesTheSingularForOnePost() async throws {
+    @Test func poolTitle_usesTheSingularForOnePost() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea"])),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
-        #expect(sut.analyzedPostsText == "1 post")
+        #expect(sut.poolTitle == "Hashtags of the top post for #travel")
+    }
+
+    @Test func poolTitle_namesTheTypedHashtagWithoutItsSign() async throws {
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea", "#sun"])),
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+        sut.hashtagEntry = "#beach"
+
+        await sut.submitSearch()
+
+        #expect(sut.poolTitle == "Hashtags of the 2 top posts for #beach")
     }
 
     @Test func cloudHashtags_describeEachHashtagWithItsPostCount() async throws {
@@ -242,6 +253,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
         #expect(sut.cloudHashtags.map(\.name) == ["#a", "#b", "#c"])
         #expect(sut.cloudHashtags.first?.accessibilityLabel == "#a, 6 posts")
+        #expect(sut.cloudHashtags.map(\.prominence) == [1, 0.5, 1.0 / 6])
     }
 
     private func makeSearchedSUT(clipboard: FakeClipboard = FakeClipboard()) async throws -> SmartGViewModel {

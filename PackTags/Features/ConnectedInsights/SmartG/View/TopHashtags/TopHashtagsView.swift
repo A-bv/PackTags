@@ -3,7 +3,6 @@ import NeumorphicSwiftUI
 
 struct TopHashtagsView: View {
     private enum Strings {
-        static let title = "Top hashtags".localized()
         static let copied = "Copied".localized()
     }
 
@@ -22,7 +21,7 @@ struct TopHashtagsView: View {
     }
 
     let hashtags: [CloudHashtag]
-    let analyzedPostsText: String
+    let title: String
     let copyButtonTitle: String
     let copyButtonTitlesInEveryState: [String]
     let canCopy: Bool
@@ -46,15 +45,11 @@ struct TopHashtagsView: View {
 
 private extension TopHashtagsView {
     var header: some View {
-        HStack {
-            Text(Strings.title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(Color(UIColor.label))
-            Spacer()
-            Text(analyzedPostsText)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-        }
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(Color(UIColor.label))
+            .lineLimit(2)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     var cloudLayout: TagCloudLayout {
@@ -145,8 +140,8 @@ private extension TopHashtagsView {
 #Preview {
     TopHashtagsView(
         hashtags: ["#travel", "#wanderlust", "#nature"]
-            .map { CloudHashtag(name: $0, isSelected: false, accessibilityLabel: $0) },
-        analyzedPostsText: "10 posts",
+            .map { CloudHashtag(name: $0, isSelected: false, prominence: 0.5, accessibilityLabel: $0) },
+        title: "Hashtags of the 10 top posts for #travel",
         copyButtonTitle: "Copy 3 hashtags",
         copyButtonTitlesInEveryState: ["Copy 3 hashtags", "Copy 1 selected", "Copy 3 selected"],
         canCopy: true,

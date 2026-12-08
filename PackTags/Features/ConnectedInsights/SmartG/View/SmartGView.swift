@@ -69,7 +69,7 @@ struct SmartGView: View {
         VStack(spacing: Constants.sectionSpacing) {
             TopHashtagsView(
                 hashtags: smartGViewModel.cloudHashtags,
-                analyzedPostsText: smartGViewModel.analyzedPostsText,
+                title: smartGViewModel.poolTitle,
                 copyButtonTitle: smartGViewModel.copyButtonTitle,
                 copyButtonTitlesInEveryState: smartGViewModel.copyButtonTitlesInEveryState,
                 canCopy: smartGViewModel.canCopyHashtags,
