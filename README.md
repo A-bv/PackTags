@@ -139,7 +139,16 @@ cp Secrets.xcconfig.template Secrets.xcconfig   # placeholder is enough to build
 open PackTags.xcodeproj                          # SPM resolves packages on open
 ```
 
-Run the **PackTags** scheme on any iOS 17+ simulator. The notebook works offline out of the box; the connected features additionally need real Facebook credentials in `Secrets.xcconfig` and an Instagram Business account, which the app walks you through linking.
+The notebook works offline out of the box; the connected features also need real Facebook credentials in `Secrets.xcconfig` and an Instagram Business account, which the app walks you through linking.
+
+Press **⌘R** to run the **PackTags** scheme and **⌘U** to run the tests, or from the terminal:
+
+```sh
+xcodebuild test -scheme PackTags \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
+Replace `iPhone 17 Pro` with any iOS 17+ simulator listed by `xcrun simctl list devices available`.
 
 ## Tests
 
@@ -148,12 +157,6 @@ Run the **PackTags** scheme on any iOS 17+ simulator. The notebook works offline
 - **UI tests** (`PackTagsUITests`, XCUITest) launch the app with the `-uitests` argument, which swaps the Instagram service for sample data. They open Analytics and Smart Hashtags, run `performAccessibilityAudit()` on the theme and pack lists, and measure cold launch time with `XCTApplicationLaunchMetric`.
 
 On every push to `main` and every pull request, CI runs SwiftLint, then builds the app with placeholder Facebook credentials and runs all three suites on an iPhone simulator.
-
-```sh
-# any iOS 17+ simulator works; swap the name below for one you have
-xcodebuild test -scheme PackTags \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
-```
 
 ## Privacy
 
