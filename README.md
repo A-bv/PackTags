@@ -62,7 +62,7 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 <details>
 <summary><b>Built with</b></summary>
 
-| Role | Libraries |
+| Role | Name |
 | --- | --- |
 | Screens, Design system | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
 | Screens | [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
