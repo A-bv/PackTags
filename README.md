@@ -69,14 +69,14 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 <details>
 <summary><b>Built with</b></summary>
 
-| Role | Name |
-| --- | --- |
-| Screens, Design system | `LIBRARY` [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
-| Screens | `LIBRARY` [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
-| Sign-in | `LIBRARY` [Facebook SDK](https://github.com/facebook/facebook-ios-sdk), with Apple's AppTrackingTransparency |
-| Service | `LIBRARY` [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
-| Web API | `EXTERNAL` the Meta Graph API, at `graph.facebook.com` |
-| Tests | `LIBRARY` [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
+| Role | Kind | Name |
+| --- | --- | --- |
+| Design system | `LIBRARY` | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
+| Screens | `LIBRARY` | [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
+| Sign-in | `LIBRARY` | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk), with Apple's AppTrackingTransparency |
+| Service | `LIBRARY` | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
+| Web API | `EXTERNAL` | the Meta Graph API, at `graph.facebook.com` |
+| Tests | `LIBRARY` | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
 
 </details>
 
