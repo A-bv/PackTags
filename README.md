@@ -124,8 +124,6 @@ Coordinators form a tree. The app starts one root coordinator, and features can 
 - **Core Data stack:** it lives in one file, `PersistenceController.swift`, so tests build an in-memory one with `PersistenceController(inMemory: true)`.
 - **Settings:** `UserDefaults` sits behind `AppSettingsProtocol`, so tests give a fake one.
 
-The conventions the codebase holds to (layering, DI, naming, who presents what) are documented in **[docs/CONVENTIONS.md](docs/CONVENTIONS.md)**.
-
 > **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
 
 ## Build & run

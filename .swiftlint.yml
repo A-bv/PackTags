@@ -12,7 +12,7 @@ line_length:
   ignores_urls: true
   ignores_interpolated_strings: true
   # Localization keys are full English sentences (the key doubles as the
-  # English copy — see docs/CONVENTIONS.md), so a handful of key literals
+  # English copy), so a handful of key literals
   # can't wrap; those carry a swiftlint:disable with a rationale in place.
 
 trailing_whitespace:
