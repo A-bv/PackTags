@@ -8,6 +8,8 @@ struct FloatingTagView: View {
     private enum Constants {
         static let horizontalPadding: CGFloat = 10
         static let verticalPadding: CGFloat = 11
+        static let compactVerticalPadding: CGFloat = 6
+        static let compactFontScale: CGFloat = 0.85
         static let leastUsedFontSize: CGFloat = 13
         static let mostUsedFontSize: CGFloat = 24
         static let cornerRadius: CGFloat = 10
@@ -21,6 +23,7 @@ struct FloatingTagView: View {
     }
 
     let hashtag: CloudHashtag
+    var isCompact = false
     let onTap: () -> Void
 
     var body: some View {
@@ -29,7 +32,7 @@ struct FloatingTagView: View {
                 .font(fontSizedByUse)
                 .foregroundColor(.white)
                 .padding(.horizontal, Constants.horizontalPadding)
-                .padding(.vertical, Constants.verticalPadding)
+                .padding(.vertical, isCompact ? Constants.compactVerticalPadding : Constants.verticalPadding)
                 .background(shape.fill(fillColor))
                 .overlay(shape.strokeBorder(lightEdgeColor, lineWidth: Constants.lightEdgeWidth))
                 .overlay(alignment: .topTrailing) { selectedBadge }
@@ -51,8 +54,9 @@ private extension FloatingTagView {
     }
 
     var fontSizedByUse: Font {
-        let size = Constants.leastUsedFontSize
+        let fullSize = Constants.leastUsedFontSize
             + (Constants.mostUsedFontSize - Constants.leastUsedFontSize) * hashtag.prominence
+        let size = isCompact ? fullSize * Constants.compactFontScale : fullSize
         return .system(size: UIFontMetrics(forTextStyle: .headline).scaledValue(for: size), weight: .semibold)
     }
 

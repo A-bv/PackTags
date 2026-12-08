@@ -22,6 +22,7 @@ final class SmartGViewModel {
         static let postCount = "%d posts".localized()
         static let poolTitleForOnePost = "Hashtags of the top post for #%@".localized()
         static let poolTitle = "Hashtags of the %d top posts for #%@".localized()
+        static let emptyPoolTitle = "Hashtags of the top posts".localized()
         static let copyOneHashtag = "Copy 1 hashtag".localized()
         static let copyHashtags = "Copy %d hashtags".localized()
         static let chooseHashtags = "Choose hashtags".localized()
@@ -50,13 +51,11 @@ final class SmartGViewModel {
 
     var loading = false
     var couldNotReachInstagram = false
-    var hashtagEntry = ""
+    var hashtagEntry = "" {
+        didSet { emptyThePoolWhenTheEntryIsCleared() }
+    }
 
     private(set) var hasSearched = false
-
-    var showsExplainer: Bool {
-        !hasSearched && !loading
-    }
 
     var hasNoResults: Bool {
         hasSearched && !couldNotReachInstagram && topHashtags.isEmpty
@@ -242,7 +241,8 @@ extension SmartGViewModel {
     }
 
     var poolTitle: String {
-        analyzedPostCount == 1
+        guard !topHashtags.isEmpty else { return Strings.emptyPoolTitle }
+        return analyzedPostCount == 1
             ? String(format: Strings.poolTitleForOnePost, resultsHashtag)
             : String(format: Strings.poolTitle, analyzedPostCount, resultsHashtag)
     }
@@ -322,6 +322,17 @@ extension SmartGViewModel {
         topHashtags = []
         analyzedPostCount = 0
         topPostsSummary = nil
+    }
+
+    private func emptyThePoolWhenTheEntryIsCleared() {
+        guard hashtagEntry.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, hasSearched || loading else { return }
+        searchGeneration += 1
+        loading = false
+        couldNotReachInstagram = false
+        hasSearched = false
+        searchedHashtag = ""
+        saveConfirmation = nil
+        showNoResults()
     }
 
     private static func isConnectivityFailure(_ error: Error) -> Bool {

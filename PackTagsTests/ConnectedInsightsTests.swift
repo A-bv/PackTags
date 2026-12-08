@@ -203,26 +203,46 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 @MainActor
 @Suite struct SmartGViewModelTests {
 
-    @Test func opening_showsTheExplainer_withoutSearchingAnything() {
+    @Test func opening_showsAnEmptyPool_withoutSearchingAnything() {
         let repository = SpyHashtagRepository()
         let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: []), hashtagRepository: repository, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         sut.loadRecentSearches()
 
-        #expect(sut.showsExplainer)
+        #expect(sut.cloudHashtags.isEmpty)
+        #expect(sut.poolTitle == "Hashtags of the top posts")
         #expect(!sut.loading)
         #expect(repository.recorded.isEmpty)
     }
 
-    @Test func search_replacesTheExplainerWithTheResults() async throws {
+    @Test func search_fillsThePool() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun"])),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
-        #expect(!sut.showsExplainer)
         #expect(sut.topHashtags.map(\.name) == ["#sea", "#sun"])
+    }
+
+    @Test func clearingTheEntry_emptiesThePool() async throws {
+        let sut = try await makeSearchedSUT()
+
+        sut.hashtagEntry = " "
+
+        #expect(sut.cloudHashtags.isEmpty)
+        #expect(!sut.hasSearched)
+        #expect(sut.formatTip == nil)
+        #expect(!sut.canCopyHashtags)
+    }
+
+    @Test func clearingTheEntry_letsTheSameHashtagBeSearchedAgain() async throws {
+        let sut = try await makeSearchedSUT()
+        sut.hashtagEntry = ""
+
+        await sut.search("#travel")
+
+        #expect(!sut.cloudHashtags.isEmpty)
     }
 
     @Test func search_ranksTheTopHashtags() async throws {

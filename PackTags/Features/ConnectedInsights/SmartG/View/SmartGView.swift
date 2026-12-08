@@ -8,11 +8,9 @@ struct SmartGView: View {
     }
 
     private enum Constants {
-        static let sectionSpacing: CGFloat = 20
-        static let pinnedButtonVerticalPadding: CGFloat = 12
-        static let pinnedButtonSpacing: CGFloat = 16
+        static let sectionSpacing: CGFloat = 24
+        static let actionButtonSpacing: CGFloat = 48
         static let saveConfirmationDuration: Duration = .seconds(2)
-        static let saveConfirmationLift: CGFloat = 28
     }
 
     @State var smartGViewModel: SmartGViewModel
@@ -33,7 +31,6 @@ struct SmartGView: View {
                     SmartGHeaderView()
                     InteractionBarView(smartGViewModel: smartGViewModel)
                     searchOutcome
-                        .frame(maxHeight: .infinity, alignment: .top)
                 }
             }
         }
@@ -45,50 +42,53 @@ struct SmartGView: View {
 
     @ViewBuilder
     private var searchOutcome: some View {
-        if smartGViewModel.loading {
-            LoadingView(loading: .constant(true))
-                .opacity(0.8)
-                .frame(maxHeight: .infinity)
-        } else if smartGViewModel.couldNotReachInstagram {
+        if smartGViewModel.couldNotReachInstagram {
             connectionFailureRetryView
                 .frame(maxHeight: .infinity)
         } else if smartGViewModel.hasNoResults {
             SmartGErrorStateView()
                 .frame(maxHeight: .infinity)
-        } else if smartGViewModel.showsExplainer {
-            SmartGExplainerView()
         } else {
-            resultsScrollingOnlyWhenTheyDoNotFit
-                .frame(maxHeight: .infinity, alignment: .top)
-                .safeAreaInset(edge: .bottom, spacing: 0) { pinnedButtons }
+            hashtagPool
         }
     }
 
-    private var resultsScrollingOnlyWhenTheyDoNotFit: some View {
-        ViewThatFits(in: .vertical) {
-            results
-            ScrollView {
-                results
-            }
-        }
-        .ignoresSafeArea(.keyboard)
-    }
-
-    private var results: some View {
+    private var hashtagPool: some View {
         VStack(spacing: Constants.sectionSpacing) {
             TopHashtagsView(
                 hashtags: smartGViewModel.cloudHashtags,
                 title: smartGViewModel.poolTitle,
-                onToggle: toggle)
-            if let formatTip = smartGViewModel.formatTip {
-                FormatTipView(tip: formatTip)
-            }
+                onToggle: toggle,
+                placeholder: { poolPlaceholder })
+            formatTipLine
+            actionButtons
         }
         .padding(.bottom, SmartGLayout.bottomMargin)
+        .ignoresSafeArea(.keyboard)
     }
 
-    private var pinnedButtons: some View {
-        HStack(spacing: Constants.pinnedButtonSpacing) {
+    @ViewBuilder
+    private var poolPlaceholder: some View {
+        if smartGViewModel.loading {
+            LoadingView(loading: .constant(true))
+                .opacity(0.8)
+        } else {
+            SmartGExplainerView()
+        }
+    }
+
+    private var formatTipLine: some View {
+        ZStack {
+            FormatTipView(tip: smartGViewModel.formatTip ?? .lineKeeper)
+                .opacity(smartGViewModel.formatTip == nil || smartGViewModel.saveConfirmation != nil ? 0 : 1)
+                .accessibilityHidden(smartGViewModel.formatTip == nil || smartGViewModel.saveConfirmation != nil)
+            saveConfirmation
+        }
+        .animation(.easeInOut, value: smartGViewModel.saveConfirmation)
+    }
+
+    private var actionButtons: some View {
+        HStack(alignment: .top, spacing: Constants.actionButtonSpacing) {
             CopyHashtagsButton(
                 title: smartGViewModel.copyButtonTitle,
                 titlesInEveryState: smartGViewModel.copyButtonTitlesInEveryState,
@@ -103,20 +103,16 @@ struct SmartGView: View {
                 onSave: saveSelection(to:))
         }
         .frame(maxWidth: .infinity)
-        .overlay(alignment: .top) { saveConfirmation }
         .padding(.horizontal, SmartGLayout.screenMargin)
-        .padding(.vertical, Constants.pinnedButtonVerticalPadding)
-        .background(Color.bgFillColor)
         .task(id: smartGViewModel.saveConfirmation) { await clearSaveConfirmationAfterAWhile() }
     }
 
     @ViewBuilder
     private var saveConfirmation: some View {
         if let confirmation = smartGViewModel.saveConfirmation {
-            Text(confirmation)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .offset(y: -Constants.saveConfirmationLift)
+            Label(confirmation, systemImage: "checkmark.circle")
+                .font(.subheadline)
+                .foregroundColor(.brandAccent)
                 .transition(.opacity)
         }
     }
@@ -135,7 +131,7 @@ struct SmartGView: View {
         guard smartGViewModel.saveConfirmation != nil else { return }
         try? await Task.sleep(for: Constants.saveConfirmationDuration)
         guard !Task.isCancelled else { return }
-        withAnimation { smartGViewModel.clearSaveConfirmation() }
+        smartGViewModel.clearSaveConfirmation()
     }
 
     private func toggle(_ hashtag: CloudHashtag) {

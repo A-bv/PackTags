@@ -1,5 +1,4 @@
 import SwiftUI
-import NeumorphicSwiftUI
 
 struct SmartGExplainerView: View {
     private enum Strings {
@@ -11,10 +10,6 @@ struct SmartGExplainerView: View {
     private enum Constants {
         static let stepSpacing: CGFloat = 18
         static let iconWidth: CGFloat = 28
-        static let wellPadding: CGFloat = 20
-        static let wellCornerRadius: CGFloat = 22
-        static let wellDepth: CGFloat = 9
-        static let wellShadowRadius: CGFloat = 9
     }
 
     var body: some View {
@@ -24,30 +19,23 @@ struct SmartGExplainerView: View {
             step(Strings.copyStep, systemImage: "doc.on.doc")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Constants.wellPadding)
-        .neumorphicInnerShadow(
-            in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius),
-            depth: Constants.wellDepth,
-            radius: Constants.wellShadowRadius)
-        .padding(.horizontal, SmartGLayout.screenMargin)
     }
 
     private func step(_ text: String, systemImage: String) -> some View {
         Label {
             Text(text)
-                .foregroundColor(Color(UIColor.label))
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: systemImage)
-                .foregroundColor(.brandAccent)
                 .frame(width: Constants.iconWidth)
         }
         .font(.subheadline)
+        .foregroundColor(.secondary)
     }
 }
 
 #Preview {
     SmartGExplainerView()
-        .padding(.vertical)
+        .padding()
         .background(Color.bgFillColor)
 }

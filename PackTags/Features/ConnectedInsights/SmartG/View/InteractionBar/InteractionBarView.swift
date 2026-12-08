@@ -12,7 +12,7 @@ struct InteractionBarView: View {
         static let textFieldHorizontalPadding: CGFloat = 14
         static let textFieldVerticalPadding: CGFloat = 12
         static let largestTextSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
-        static let quotaSpacing: CGFloat = 4
+        static let quotaSpacing: CGFloat = 12
     }
 
     private enum Strings {

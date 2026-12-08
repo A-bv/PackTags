@@ -1,25 +1,28 @@
 import SwiftUI
 import NeumorphicSwiftUI
 
-struct TopHashtagsView: View {
-    private enum Constants {
-        static let sectionSpacing: CGFloat = 12
-        static let wellCornerRadius: CGFloat = 22
-        static let wellPadding: CGFloat = 18
-        static let wellDepth: CGFloat = 9
-        static let wellShadowRadius: CGFloat = 9
-        static let tagSpacing: CGFloat = 12
-        static let rowSpacing: CGFloat = 8
-        static let shortestDragDistance: CGFloat = 8
-    }
+private enum Constants {
+    static let sectionSpacing: CGFloat = 12
+    static let wellCornerRadius: CGFloat = 22
+    static let wellPadding: CGFloat = 22
+    static let wellDepth: CGFloat = 9
+    static let wellShadowRadius: CGFloat = 9
+    static let tagSpacing: CGFloat = 12
+    static let rowSpacing: CGFloat = 8
+    static let compactRowSpacing: CGFloat = 4
+    static let shortestDragDistance: CGFloat = 8
+}
 
+struct TopHashtagsView<Placeholder: View>: View {
     let hashtags: [CloudHashtag]
     let title: String
     let onToggle: (CloudHashtag) -> Void
+    @ViewBuilder let placeholder: () -> Placeholder
 
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
     @State private var cloudSize: CGSize = .zero
+    @State private var showsCompactCloud = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
@@ -39,14 +42,37 @@ private extension TopHashtagsView {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    var cloudLayout: TagCloudLayout {
-        TagCloudLayout(spacing: Constants.tagSpacing, rowSpacing: Constants.rowSpacing)
+    func cloudLayout(isCompact: Bool) -> TagCloudLayout {
+        TagCloudLayout(
+            spacing: Constants.tagSpacing,
+            rowSpacing: isCompact ? Constants.compactRowSpacing : Constants.rowSpacing)
     }
 
     var cloudWell: some View {
-        cloudLayout {
+        Group {
+            if hashtags.isEmpty {
+                placeholder()
+            } else {
+                ViewThatFits(in: .vertical) {
+                    cloud(isCompact: false)
+                    cloud(isCompact: true)
+                    ScrollView { cloud(isCompact: true) }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(Constants.wellPadding)
+        .neumorphicInnerShadow(
+            in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius),
+            depth: Constants.wellDepth,
+            radius: Constants.wellShadowRadius)
+    }
+
+    func cloud(isCompact: Bool) -> some View {
+        let layout = cloudLayout(isCompact: isCompact)
+        return layout {
             ForEach(hashtags, id: \.name) { hashtag in
-                FloatingTagView(hashtag: hashtag, onTap: { onToggle(hashtag) })
+                FloatingTagView(hashtag: hashtag, isCompact: isCompact, onTap: { onToggle(hashtag) })
                     .onGeometryChange(for: CGSize.self) { proxy in
                         proxy.size
                     } action: { size in
@@ -62,13 +88,9 @@ private extension TopHashtagsView {
             proxy.size
         } action: { size in
             cloudSize = size
+            showsCompactCloud = isCompact
         }
         .onChange(of: hashtags.map(\.name)) { drag = TagCloudDrag() }
-        .padding(Constants.wellPadding)
-        .neumorphicInnerShadow(
-            in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius),
-            depth: Constants.wellDepth,
-            radius: Constants.wellShadowRadius)
     }
 
     func dragGesture(for hashtag: CloudHashtag) -> some Gesture {
@@ -84,7 +106,7 @@ private extension TopHashtagsView {
         let names = hashtags.map(\.name)
         let sizes = names.compactMap { tagSizes[$0] }
         guard sizes.count == names.count else { return [:] }
-        let frames = cloudLayout.restingFrames(
+        let frames = cloudLayout(isCompact: showsCompactCloud).restingFrames(
             sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudSize.width)
         return Dictionary(uniqueKeysWithValues: zip(names, frames))
     }
@@ -95,7 +117,8 @@ private extension TopHashtagsView {
         hashtags: ["#travel", "#wanderlust", "#nature"]
             .map { CloudHashtag(name: $0, isSelected: false, prominence: 0.5, accessibilityLabel: $0) },
         title: "Hashtags of the 10 top posts for #travel",
-        onToggle: { _ in })
+        onToggle: { _ in },
+        placeholder: { SmartGExplainerView() })
     .padding(.vertical)
     .background(Color.bgFillColor)
 }
