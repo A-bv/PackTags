@@ -147,7 +147,7 @@
   <path class="link c3" d="M158.0,606.0 C77.6,606.0 97.7,678.4 97.7,750.8 M97.7,770.8 C97.7,843.2 77.6,915.6 158.0,915.6" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="158.0" cy="606.0" r="3.2"/>
   <path class="link c6" d="M320.0,978.0 L320.0,992.0 M320.0,1012.0 L320.0,1026.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="320.0" cy="978.0" r="3.2"/>
   <path class="link c6" d="M482.0,901.2 C674.0,901.2 674.0,744.9 674.0,588.6 M674.0,568.6 C674.0,412.3 674.0,256.0 738.0,256.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="901.2" r="3.2"/>
-  <path class="link c6" d="M482.0,930.0 L582.5,930.0 M637.5,930.0 L738.0,930.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="930.0" r="3.2"/>
+  <path class="link c6" d="M482.0,930.0 L554.0,930.0 M666.0,930.0 L738.0,930.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="930.0" r="3.2"/>
   <path class="link c6" d="M482.0,958.8 C542.2,958.8 542.2,1014.5 602.5,1014.5 M648.5,1014.5 C693.2,1014.5 693.2,1048.8 738.0,1048.8" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="958.8" r="3.2"/>
   <path class="link c5" d="M900.0,294.0 L900.0,308.0 M900.0,328.0 L900.0,342.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="900.0" cy="294.0" r="3.2"/>
   <path class="link c0" d="M900.0,1026.0 L900.0,1012.0 M900.0,992.0 L900.0,978.0" marker-end="url(#a-c0)"/><circle class="start h-c0" cx="900.0" cy="1026.0" r="3.2"/>
@@ -161,7 +161,7 @@
   <rect class="lbl-bg" x="58.2" y="750.8" width="79.0" height="20.0"/><text class="lbl t-c3" x="97.7" y="764.4" text-anchor="middle">send actions</text>
   <text class="lbl t-c6" x="320.0" y="1005.6" text-anchor="middle">apply rules</text>
   <rect class="lbl-bg" x="633.0" y="568.6" width="82.0" height="20.0"/><text class="lbl t-c6" x="674.0" y="582.2" text-anchor="middle">read and save</text>
-  <rect class="lbl-bg" x="582.5" y="921.0" width="55.0" height="18"/><text class="lbl t-c6" x="610.0" y="933.6" text-anchor="middle">sign in</text>
+  <rect class="lbl-bg" x="554.0" y="921.0" width="112.0" height="18"/><text class="lbl t-c6" x="610.0" y="933.6" text-anchor="middle">check the session</text>
   <rect class="lbl-bg" x="602.5" y="1005.5" width="46.0" height="18"/><text class="lbl t-c6" x="625.5" y="1018.1" text-anchor="middle">fetch</text>
   <text class="lbl t-c5" x="900.0" y="321.6" text-anchor="middle">reads and writes</text>
   <text class="lbl t-c0" x="900.0" y="1005.6" text-anchor="middle">gets token</text>

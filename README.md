@@ -53,13 +53,13 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 - **Models** are plain data, with one kind per source and a conversion between them. For example, the ConnectedInsights package decodes Graph API answers into value models like `InstagramPost`, and the repository turns Core Data entities into the domain's `Theme`.
 - **Views** are what the user sees and taps (the Screens and Design system cards in the diagram), built with UIKit for the notebook, onboarding and settings, and SwiftUI for the connected features. The coordinators host the SwiftUI screens in a `UIHostingController`, and a few UIKit views go the other way through `UIViewRepresentable`, e.g. the `FBSDKLoginKit` login button.
 - **The ViewModel** holds a screen's state and logic, so it can be tested without the UI, e.g. `AnalyticsViewModel` maps Graph insights through `ProfileDataTransformer`.
-- **Coordinators** build each screen and decide every move from one screen to another; a screen presents only alerts and system sheets, e.g. share, mail or the photo picker. The coordinator also builds each screen's ViewModel and injects it, e.g. `NotebookCoordinator` builds `ThemeListViewModel`.
+- **Coordinators** build each screen and decide every move from one screen to another; a screen presents only alerts and system sheets, e.g. share, mail or the photo picker. The coordinator that opens a screen also builds its ViewModel and injects it, e.g. `NotebookCoordinator` builds `ThemeListViewModel`.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, signs in through Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, checks the session with Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.">
     </picture>
   </a>
   <br>
