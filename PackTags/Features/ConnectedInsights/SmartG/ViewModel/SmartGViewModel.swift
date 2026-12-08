@@ -12,6 +12,7 @@ final class SmartGViewModel {
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
     @ObservationIgnored private let hashtagRepository: any HashtagRepositoryProtocol
     @ObservationIgnored private let clipboard: any ClipboardProtocol
+    @ObservationIgnored private let themeRepository: any ThemeRepositoryProtocol
     @ObservationIgnored private let searchTimeout: Double
 
     let recentSearches: RecentSearchesViewModel
@@ -27,6 +28,10 @@ final class SmartGViewModel {
         static let videosLead = "Videos lead the top posts".localized()
         static let carouselsLead = "Carousels lead the top posts".localized()
         static let photosLead = "Photos lead the top posts".localized()
+        static let newTheme = "New theme %@".localized()
+        static let untitledTheme = "Untitled theme".localized()
+        static let savedIn = "Saved in %@".localized()
+        static let alreadyInYourThemes = "Already in your themes".localized()
     }
 
     private enum Constants {
@@ -40,6 +45,8 @@ final class SmartGViewModel {
     private(set) var analyzedPostCount = 0
     private(set) var resultsHashtag = ""
     private var topPostsSummary: TopPostsSummary?
+    private(set) var themes: [Theme] = []
+    private(set) var saveConfirmation: String?
 
     var loading = false
     var couldNotReachInstagram = false
@@ -63,17 +70,23 @@ final class SmartGViewModel {
         gateway: any ConnectedInsightsGatewayProtocol,
         hashtagRepository: any HashtagRepositoryProtocol,
         clipboard: any ClipboardProtocol,
+        themeRepository: any ThemeRepositoryProtocol,
         searchTimeout: Double = Constants.searchTimeout
     ) {
         self.gateway = gateway
         self.hashtagRepository = hashtagRepository
         self.clipboard = clipboard
+        self.themeRepository = themeRepository
         self.searchTimeout = searchTimeout
         recentSearches = RecentSearchesViewModel(repository: hashtagRepository)
     }
 
     func loadRecentSearches() {
         recentSearches.load()
+    }
+
+    func loadThemes() {
+        themes = themeRepository.fetchAll()
     }
 
     @discardableResult
@@ -133,6 +146,59 @@ extension SmartGViewModel {
 
     private var hashtagsToCopy: [RankedHashtag] {
         topHashtags.filter { selectedHashtagNames.contains($0.name) }
+    }
+}
+
+// MARK: - Save to a theme
+
+extension SmartGViewModel {
+    var newThemeTitle: String {
+        String(format: Strings.newTheme, newThemeName)
+    }
+
+    func title(of theme: Theme) -> String {
+        theme.name ?? Strings.untitledTheme
+    }
+
+    func saveSelection(to theme: Theme) {
+        let added = hashtagsNotYetSaved(currentThemeContent: theme.content)
+        guard !added.isEmpty else { return confirmNothingNewWasSaved() }
+        var updated = theme
+        updated.content = ([theme.content].compactMap { $0 } + added).joined(separator: " ")
+        themeRepository.update(updated)
+        confirmSaved(in: title(of: updated))
+    }
+
+    func saveSelectionInNewTheme() {
+        let added = hashtagsNotYetSaved(currentThemeContent: nil)
+        guard !added.isEmpty else { return confirmNothingNewWasSaved() }
+        themeRepository.add(name: newThemeName, content: added.joined(separator: " "), image: nil, thumbnail: nil)
+        confirmSaved(in: newThemeName)
+    }
+
+    func clearSaveConfirmation() {
+        saveConfirmation = nil
+    }
+
+    private var newThemeName: String {
+        "#\(resultsHashtag)"
+    }
+
+    private func hashtagsNotYetSaved(currentThemeContent: String?) -> [String] {
+        let alreadyInTheme = Set(currentThemeContent.map(HashtagParser.parse) ?? [])
+        let selection = hashtagsToCopy.map(\.name).joined(separator: " ")
+        let notStoredElsewhere = TagDeduplicator(repository: themeRepository)
+            .sanitize(rawText: selection, currentThemeContent: currentThemeContent, shuffle: false)
+        return HashtagParser.parse(notStoredElsewhere).filter { !alreadyInTheme.contains($0) }
+    }
+
+    private func confirmSaved(in themeName: String) {
+        loadThemes()
+        saveConfirmation = String(format: Strings.savedIn, themeName)
+    }
+
+    private func confirmNothingNewWasSaved() {
+        saveConfirmation = Strings.alreadyInYourThemes
     }
 }
 

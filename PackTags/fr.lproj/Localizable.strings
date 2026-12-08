@@ -165,6 +165,11 @@
 "Copy %d hashtags" = "Copier %d hashtags";
 "Choose hashtags" = "Choisissez des hashtags";
 "Copied" = "Copié";
+"Save to a theme" = "Enregistrer dans un thème";
+"New theme %@" = "Nouveau thème %@";
+"Untitled theme" = "Thème sans titre";
+"Saved in %@" = "Enregistré dans %@";
+"Already in your themes" = "Déjà dans vos thèmes";
 "Selects the hashtag to copy" = "Sélectionne le hashtag à copier";
 "%d searches left this week" = "%d recherches restantes cette semaine";
 "1 search left this week" = "1 recherche restante cette semaine";

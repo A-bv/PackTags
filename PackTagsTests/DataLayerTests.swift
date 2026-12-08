@@ -113,7 +113,7 @@ import CoreData
         createTheme: @escaping (@escaping () -> Void) -> Void = { _ in },
         openSettings: @escaping () -> Void = {},
         openAnalytics: @escaping () -> Void = {},
-        openSmartG: @escaping () -> Void = {}
+        openSmartG: @escaping (@escaping () -> Void) -> Void = { _ in }
     ) -> ThemeListNavigation {
         ThemeListNavigation(
             selectTheme: selectTheme,
@@ -236,11 +236,23 @@ import CoreData
 
     @Test func openSmartG_firesNavigation() {
         var fired = false
-        let (sut, _) = makeSUT(navigation: noopNavigation(openSmartG: { fired = true }))
+        let (sut, _) = makeSUT(navigation: noopNavigation(openSmartG: { _ in fired = true }))
 
         sut.openSmartG()
 
         #expect(fired)
+    }
+
+    @Test func openSmartG_reloadsTheThemes_whenSmartHashtagsCloses() {
+        var closeSmartG: () -> Void = {}
+        let (sut, repository) = makeSUT(navigation: noopNavigation(openSmartG: { onClose in closeSmartG = onClose }))
+        sut.loadThemes()
+        sut.openSmartG()
+
+        repository.add(name: "#travel", content: "#sea", image: nil, thumbnail: nil)
+        closeSmartG()
+
+        #expect(sut.themeCount == 1)
     }
 
     @Test func reorderTheme_persistsTheNewOrder() {

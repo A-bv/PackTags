@@ -18,14 +18,16 @@ final class AppCoordinator: CoordinatorProtocol {
             ProcessInfo.processInfo.arguments.contains("-uitests")
             ? DemoConnectedInsightsGateway()
             : ConnectedInsightsGateway(tokenProvider: FacebookAccessTokenProvider())
+        let themeRepository = CoreDataThemeRepository(context: persistence.viewContext)
         self.dependencies = AppDependencies(
             persistence: persistence,
-            themeRepository: CoreDataThemeRepository(context: persistence.viewContext),
+            themeRepository: themeRepository,
             appSettings: appSettings,
             connectedInsights: ConnectedInsightsCoordinator(
                 settings: appSettings,
                 gateway: insightsGateway,
-                hashtagRepository: CoreDataHashtagRepository(context: smartTagsPersistence.viewContext)),
+                hashtagRepository: CoreDataHashtagRepository(context: smartTagsPersistence.viewContext),
+                themeRepository: themeRepository),
             reviewPrompt: ReviewPromptPolicy(store: ReviewPromptStore())
         )
     }

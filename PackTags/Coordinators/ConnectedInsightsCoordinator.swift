@@ -7,21 +7,24 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
     private let gateway: any ConnectedInsightsGatewayProtocol
     private let fbLogin: FacebookLoginCoordinator
     private let hashtagRepository: any HashtagRepositoryProtocol
+    private let themeRepository: any ThemeRepositoryProtocol
 
     init(
         settings: any AppSettingsProtocol,
         gateway: any ConnectedInsightsGatewayProtocol,
-        hashtagRepository: any HashtagRepositoryProtocol
+        hashtagRepository: any HashtagRepositoryProtocol,
+        themeRepository: any ThemeRepositoryProtocol
     ) {
         self.gateway = gateway
         self.hashtagRepository = hashtagRepository
+        self.themeRepository = themeRepository
         self.fbLogin = FacebookLoginCoordinator(gateway: gateway, settings: settings)
     }
 
-    func open(_ destination: ConnectedInsightsDestination, from presenter: UIViewController) {
+    func open(_ destination: ConnectedInsightsDestination, from presenter: UIViewController, onClose: @escaping () -> Void) {
         switch destination {
         case .analytics, .smartG:
-            openFeature(destination, from: presenter)
+            openFeature(destination, from: presenter, onClose: onClose)
         case .setup:
             fbLogin.start(from: presenter, dismissWhenAlreadyConnected: false)
         case .setupInfo:
@@ -29,27 +32,38 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
         }
     }
 
-    private func openFeature(_ destination: ConnectedInsightsDestination, from presenter: UIViewController) {
+    private func openFeature(
+        _ destination: ConnectedInsightsDestination,
+        from presenter: UIViewController,
+        onClose: @escaping () -> Void
+    ) {
         switch gateway.accessState() {
         case .ready:
             AppLogger.insights.info("Access ready; presenting \(String(describing: destination), privacy: .public).")
-            presentFeature(destination, from: presenter)
+            presentFeature(destination, from: presenter, onClose: onClose)
         case .needsSetup(let error):
             AppLogger.insights.info("\(error.localizedDescription, privacy: .private) Presenting setup flow for \(String(describing: destination), privacy: .public).")
             fbLogin.start(from: presenter) { [weak self] in
-                self?.presentFeature(destination, from: presenter)
+                self?.presentFeature(destination, from: presenter, onClose: onClose)
             }
         }
     }
 
-    private func presentFeature(_ destination: ConnectedInsightsDestination, from presenter: UIViewController) {
+    private func presentFeature(
+        _ destination: ConnectedInsightsDestination,
+        from presenter: UIViewController,
+        onClose: @escaping () -> Void
+    ) {
         switch destination {
         case .analytics:
-            present(AnalyticsView(viewModel: AnalyticsViewModel(gateway: gateway)), from: presenter)
+            present(AnalyticsView(viewModel: AnalyticsViewModel(gateway: gateway)).onDisappear(perform: onClose), from: presenter)
         case .smartG:
-            present(
-                SmartGView(viewModel: SmartGViewModel(gateway: gateway, hashtagRepository: hashtagRepository, clipboard: UIPasteboard.general)),
-                from: presenter)
+            let viewModel = SmartGViewModel(
+                gateway: gateway,
+                hashtagRepository: hashtagRepository,
+                clipboard: UIPasteboard.general,
+                themeRepository: themeRepository)
+            present(SmartGView(viewModel: viewModel).onDisappear(perform: onClose), from: presenter)
         default:
             return
         }

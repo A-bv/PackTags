@@ -27,10 +27,12 @@ private final class SpyNavigationController: UINavigationController {
 private final class SpyConnectedInsightsCoordinator: ConnectedInsightsProtocol {
     private(set) var openedDestination: ConnectedInsightsDestination?
     private(set) var presenter: UIViewController?
+    private(set) var onClose: (() -> Void)?
 
-    func open(_ destination: ConnectedInsightsDestination, from presenter: UIViewController) {
+    func open(_ destination: ConnectedInsightsDestination, from presenter: UIViewController, onClose: @escaping () -> Void) {
         openedDestination = destination
         self.presenter = presenter
+        self.onClose = onClose
     }
 }
 
@@ -216,10 +218,13 @@ private func makeTheme(named name: String? = nil) -> Theme {
         let connectedInsights = SpyConnectedInsightsCoordinator()
         let (sut, nav, _) = makeSUT(connectedInsights: connectedInsights)
 
-        sut.makeThemeListNavigation().openSmartG()
+        var closed = false
+        sut.makeThemeListNavigation().openSmartG { closed = true }
+        connectedInsights.onClose?()
 
         #expect(connectedInsights.openedDestination == .smartG)
         #expect(connectedInsights.presenter === nav)
+        #expect(closed)
     }
 
     // MARK: Editing a theme (from the pack list)

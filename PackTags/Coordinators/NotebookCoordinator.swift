@@ -37,7 +37,7 @@ final class NotebookCoordinator: CoordinatorProtocol {
             createTheme: { [weak self] onCreated in self?.showNewThemeEditor(onSave: onCreated) },
             openSettings: { [weak self] in self?.showSettings() },
             openAnalytics: { [weak self] in self?.showAnalytics() },
-            openSmartG: { [weak self] in self?.showSmartG() }
+            openSmartG: { [weak self] onClose in self?.showSmartG(onClose: onClose) }
         )
     }
 
@@ -103,8 +103,8 @@ final class NotebookCoordinator: CoordinatorProtocol {
         presentConnectedInsights(.analytics)
     }
 
-    private func showSmartG() {
-        presentConnectedInsights(.smartG)
+    private func showSmartG(onClose: @escaping () -> Void) {
+        dependencies.connectedInsights.open(.smartG, from: navigationController, onClose: onClose)
     }
 
     // MARK: - From PackListViewController

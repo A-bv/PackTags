@@ -89,6 +89,7 @@ private extension InteractionBarView {
             gateway: UnavailableConnectedInsightsGateway(),
             hashtagRepository: CoreDataHashtagRepository(
                 context: PersistenceController(modelName: "SmartTags", inMemory: true).viewContext),
-            clipboard: UIPasteboard.general))
+            clipboard: UIPasteboard.general,
+            themeRepository: CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)))
     .padding()
 }

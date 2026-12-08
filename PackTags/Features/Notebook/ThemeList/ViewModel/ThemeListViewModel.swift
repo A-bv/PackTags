@@ -39,7 +39,9 @@ final class ThemeListViewModel {
     func createTheme() { navigation.createTheme { [weak self] in self?.loadThemes() } }
     func openSettings() { navigation.openSettings() }
     func openAnalytics() { navigation.openAnalytics() }
-    func openSmartG() { navigation.openSmartG() }
+    func openSmartG() {
+        navigation.openSmartG { [weak self] in self?.loadThemes() }
+    }
 
     // MARK: - Onboarding
 

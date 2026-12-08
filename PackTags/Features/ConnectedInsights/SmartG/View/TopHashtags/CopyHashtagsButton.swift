@@ -24,7 +24,6 @@ struct CopyHashtagsButton: View {
         }
         .buttonStyle(CopyButtonStyle())
         .disabled(!canCopy && !showsCopiedConfirmation)
-        .frame(maxWidth: .infinity)
     }
 }
 

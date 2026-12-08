@@ -78,6 +78,10 @@ private extension SmartGViewModel {
     }
 }
 
+private func makeThemeRepository() -> CoreDataThemeRepository {
+    CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+}
+
 // MARK: - ProfileDataTransformer
 
 @Suite struct ProfileDataTransformerTests {
@@ -201,7 +205,7 @@ private extension SmartGViewModel {
 
     @Test func opening_showsTheExplainer_withoutSearchingAnything() {
         let repository = SpyHashtagRepository()
-        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: []), hashtagRepository: repository, clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: []), hashtagRepository: repository, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         sut.loadRecentSearches()
 
@@ -213,7 +217,7 @@ private extension SmartGViewModel {
     @Test func search_replacesTheExplainerWithTheResults() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun"])),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -228,7 +232,7 @@ private extension SmartGViewModel {
             (caption: "#sea #sun", imageURL: "https://example.com/3.jpg", likes: 9, comments: 4)
         ])
         let sut = SmartGViewModel(
-            gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -240,7 +244,7 @@ private extension SmartGViewModel {
     @Test func search_countsTheAnalyzedPosts() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea", nil, "#sun"])),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -251,7 +255,7 @@ private extension SmartGViewModel {
     @Test func poolTitle_usesTheSingularForOnePost() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea"])),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -261,7 +265,7 @@ private extension SmartGViewModel {
     @Test func poolTitle_namesTheTypedHashtagWithoutItsSign() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea", "#sun"])),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
         sut.hashtagEntry = "#beach"
 
         await sut.submitSearch()
@@ -273,7 +277,7 @@ private extension SmartGViewModel {
         let captions = ["#a #b #c", "#a #b", "#a #b", "#a", "#a", "#a"]
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: captions)),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -282,13 +286,72 @@ private extension SmartGViewModel {
         #expect(sut.cloudHashtags.map(\.prominence) == [1, 0.5, 1.0 / 6])
     }
 
-    private func makeSearchedSUT(clipboard: FakeClipboard = FakeClipboard()) async throws -> SmartGViewModel {
+    private func makeSearchedSUT(
+        clipboard: FakeClipboard = FakeClipboard(),
+        themeRepository: CoreDataThemeRepository = makeThemeRepository()
+    ) async throws -> SmartGViewModel {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun #sky", "#sea #sun", "#sea"])),
             hashtagRepository: SpyHashtagRepository(),
-            clipboard: clipboard)
+            clipboard: clipboard,
+            themeRepository: themeRepository)
         await sut.search("#travel")
         return sut
+    }
+
+    @Test func saveSelectionInNewTheme_createsAThemeNamedAfterTheSearch() async throws {
+        let themes = makeThemeRepository()
+        let sut = try await makeSearchedSUT(themeRepository: themes)
+
+        sut.saveSelectionInNewTheme()
+
+        let saved = try #require(themes.fetchAll().first)
+        #expect(saved.name == "#travel")
+        #expect(saved.content == "#sea #sun")
+        #expect(sut.themes.map(\.id) == [saved.id])
+        #expect(sut.saveConfirmation == "Saved in #travel")
+    }
+
+    @Test func saveSelection_appendsOnlyTheHashtagsTheThemeLacks() async throws {
+        let themes = makeThemeRepository()
+        let theme = themes.add(name: "Voyage", content: "#sun #beach", image: nil, thumbnail: nil)
+        let sut = try await makeSearchedSUT(themeRepository: themes)
+
+        sut.saveSelection(to: theme)
+
+        #expect(themes.fetchAll().first?.content == "#sun #beach #sea")
+        #expect(sut.saveConfirmation == "Saved in Voyage")
+    }
+
+    @Test func saveSelection_skipsHashtagsAlreadyStoredInAnotherTheme() async throws {
+        let themes = makeThemeRepository()
+        themes.add(name: "Mer", content: "#sea", image: nil, thumbnail: nil)
+        let target = themes.add(name: "Ciel", content: "#cloud", image: nil, thumbnail: nil)
+        let sut = try await makeSearchedSUT(themeRepository: themes)
+
+        sut.saveSelection(to: target)
+
+        #expect(themes.fetchAll().first { $0.id == target.id }?.content == "#cloud #sun")
+    }
+
+    @Test func saveSelectionInNewTheme_createsNothing_whenEveryHashtagIsAlreadyStored() async throws {
+        let themes = makeThemeRepository()
+        themes.add(name: "Voyage", content: "#sea #sun", image: nil, thumbnail: nil)
+        let sut = try await makeSearchedSUT(themeRepository: themes)
+
+        sut.saveSelectionInNewTheme()
+
+        #expect(themes.fetchAll().count == 1)
+        #expect(sut.saveConfirmation == "Already in your themes")
+    }
+
+    @Test func clearSaveConfirmation_hidesTheConfirmation() async throws {
+        let sut = try await makeSearchedSUT()
+        sut.saveSelectionInNewTheme()
+
+        sut.clearSaveConfirmation()
+
+        #expect(sut.saveConfirmation == nil)
     }
 
     @Test func search_preselectsAsManyTopHashtagsAsTheTopPostsUse() async throws {
@@ -368,7 +431,8 @@ private extension SmartGViewModel {
         let sut = SmartGViewModel(
             gateway: UnavailableConnectedInsightsGateway(),
             hashtagRepository: SpyHashtagRepository(),
-            clipboard: clipboard)
+            clipboard: clipboard,
+            themeRepository: makeThemeRepository())
 
         sut.copyHashtags()
 
@@ -379,7 +443,7 @@ private extension SmartGViewModel {
     @Test func search_showsTheConnectionFailure_whenOffline() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.networkError(URLError(.notConnectedToInternet))),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -391,7 +455,7 @@ private extension SmartGViewModel {
     @Test func search_whenServerRejectsHashtag_showsNoResultsNotConnectionFailure() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: "")),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -402,7 +466,7 @@ private extension SmartGViewModel {
 
     @Test func submitSearch_startsOncePerDistinctHashtag() async {
         let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
         let sameHashtagWithoutHashSign = "sea"
 
         sut.hashtagEntry = "#sea"
@@ -416,7 +480,7 @@ private extension SmartGViewModel {
     @Test func submitSearch_recordsANewEntryAsTyped_exactlyOnce() async {
         let store = SpyHashtagRepository()
         let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard())
+            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
@@ -428,7 +492,7 @@ private extension SmartGViewModel {
     @Test func submitSearch_trimsSpacesAroundTheEntry() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "")
         let store = SpyHashtagRepository()
-        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: store, clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: store, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         sut.hashtagEntry = "  #sea \n"
         #expect(await sut.submitSearch() == .started)
@@ -439,7 +503,7 @@ private extension SmartGViewModel {
 
     @Test func submitSearch_ignoresABlankEntry_insteadOfSavingAnEmptyHashtag() async {
         let store = SpyHashtagRepository()
-        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
 
@@ -449,7 +513,7 @@ private extension SmartGViewModel {
     }
 
     @Test func submitSearch_showsTheSearchAmongTheRecentSearches() async {
-        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
@@ -460,7 +524,7 @@ private extension SmartGViewModel {
 
     @Test func searchAgain_runsTheSearchForThatRecentHashtag() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "")
-        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.searchAgain("#sea")
 
@@ -469,7 +533,7 @@ private extension SmartGViewModel {
 
     @Test func newerSearchWins_whenAnEarlierSlowSearchCompletesLater() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "slow")
-        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), searchTimeout: 5)
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository(), searchTimeout: 5)
 
         sut.hashtagEntry = "slow"
         async let slowSearch = sut.submitSearch()
@@ -487,7 +551,7 @@ private extension SmartGViewModel {
     }
 
     @Test func emptyResult_showsNoResults_notTheConnectionFailure() async {
-        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -502,7 +566,7 @@ private extension SmartGViewModel {
             SummaryPostFixture(caption: "#sea #sun #sky", mediaType: "VIDEO"),
             SummaryPostFixture(caption: "#sea", mediaType: "IMAGE")
         ])
-        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -512,7 +576,7 @@ private extension SmartGViewModel {
     @Test func formatTip_isMissing_whenThePostsHaveNoMediaType() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun", "#sea"])),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
@@ -520,7 +584,7 @@ private extension SmartGViewModel {
     }
 
     @Test func formatTip_isMissing_whenTheSearchFindsNoPosts() async {
-        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         await sut.search("#travel")
 
