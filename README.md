@@ -93,15 +93,22 @@ Each common alternative for an iOS app solves a problem this app does not have:
 
 </details>
 
-### Entry
+### Workflow
 
-`AppCoordinator` is the composition root: it builds the shared parts the screens use, once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`), and hands them to the other coordinators through their `init`. At launch, `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run.
+One Smart Hashtags search, from launch to the copied hashtags:
 
-### Navigation
+1. **Launch.** `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run. In the *App*, `AppCoordinator` is the composition root: it builds the shared parts once (the two Core Data stores, the settings and the *Service*, `ConnectedInsightsGateway`) and hands them to the other *Coordinators* through their `init`.
+2. **Display.** `AppCoordinator` starts `NotebookCoordinator`, which builds the first *Screen* and its ViewModel (on first run, the onboarding shows over it). The screen takes its colours and styles from the *Design system*.
+3. **Navigation.** Tapping "#" tells the screen's *ViewModel* (`ThemeListViewModel.openSmartG`), which reports it to the coordinator in charge, and the coordinator decides which screen to show next: `NotebookCoordinator` asks `ConnectedInsightsCoordinator` to open Smart Hashtags. Coordinators form a tree: a parent launches a child through its `start()` or `open(…)` method, and a coordinator needed by several flows is created once and shared. The tree can be read directly in `Coordinators/`, in each coordinator's `show…` methods.
+4. **Access.** The coordinator asks the Service whether access is ready. If not, it starts `FacebookLoginCoordinator` first: the login button signs the user in through *Sign-in*, and Smart Hashtags opens after the login.
+5. **Search.** `SmartGViewModel` records the search through the *Repository*, which writes it in the *Local store*, then asks the Service, which calls the *Web API* with the token it gets from Sign-in.
+6. **Result.** A *Domain* rule, `HashtagRanking`, ranks the hashtags of the top posts. The screen shows them sized by use, with the most used preselected, and the ViewModel copies the selection to the clipboard.
 
-In MVVM-C, coordinators handle the navigation of a flow. When a user does something that leads elsewhere, the screen's ViewModel reports that action to the coordinator in charge, and the coordinator decides which screen to show next.
+Left out of the diagram:
 
-Coordinators form a tree. The app starts one root coordinator, and features can be split into child coordinators: to launch a child, its parent calls its `start()` method. A coordinator needed by several flows is created once and shared. The tree can be read directly in `Coordinators/`, in each coordinator's `show…` methods.
+- **Pictures.** They load directly through `URLSession` (`CachedAsyncImage`), not through the Service.
+- **Child ViewModel.** `SmartGViewModel` builds `RecentSearchesViewModel` itself, instead of getting it from a coordinator.
+- **App services.** MetricKit reports (`MetricsReporter`), the review prompt (`ReviewPromptPolicy`) and the connection watcher (`NetworkMonitor`).
 
 ### Logic
 
@@ -112,7 +119,7 @@ Coordinators form a tree. The app starts one root coordinator, and features can 
 
 ### Networking
 
-- **Package:** every API call lives in the service package behind `ConnectedInsightsGatewayProtocol`, so the app holds no API code and UI tests swap in a gateway with sample data. Only pictures load directly, through `URLSession`.
+- **Package:** every API call lives in the service package behind `ConnectedInsightsGatewayProtocol`, so the app holds no API code and UI tests swap in a gateway with sample data.
 - **`async/await`:** every call that reaches the network is `async throws`, so the app waits for the API without freezing the screen.
 - **Typed errors:** the package throws typed errors, e.g. `ConnectedInsightsError.missingFacebookToken`, so the login screen can tell a failure a new login fixes from one it does not.
 - **Offline:** `NetworkMonitor` watches the connection with `NWPathMonitor`, so Analytics and Smart Hashtags show an offline screen instead of a failing request.
