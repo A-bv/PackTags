@@ -2,6 +2,8 @@
 
 **Status:** Accepted (2026-06-18); phase 1 shipped 2026-06-19 — keep Facebook Login + the Instagram Graph API, gated behind App Tracking Transparency. Migrating to Instagram Login is deferred to phase 2.
 
+> **Note (2026-12-08):** the `InstagramGraph` package named in this record has since been renamed `ConnectedInsights`. The record keeps the name it had at the time.
+
 ---
 
 ## Context
