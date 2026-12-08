@@ -15,6 +15,8 @@ struct AnalyticsView: View {
     private enum Constants {
         static let headerVerticalSpacing: CGFloat = 5
         static let scrollViewVerticalSpacing: CGFloat = 14
+        static let scrollBottomMargin: CGFloat = 32
+        static let scrollTopFadeHeight: CGFloat = 16
         static let barGradientColors: [Color] = [.brandAccentDeep, .brandAccentLight]
         static let metricSelectorSpacing: CGFloat = 0
         static let metricSegmentVerticalPadding: CGFloat = 2
@@ -62,6 +64,7 @@ struct AnalyticsView: View {
 
                 Spacer()
             }
+            .ignoresSafeArea(.container, edges: .bottom)
         }
         .task {
             await viewModel.load()
@@ -179,6 +182,16 @@ private extension AnalyticsView {
             .padding()
 
             OverviewGridView(items: viewModel.overviewItems)
+                .padding(.bottom, Constants.scrollBottomMargin)
+        }
+        .mask { scrollFadingAtTheTop }
+    }
+
+    var scrollFadingAtTheTop: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                .frame(height: Constants.scrollTopFadeHeight)
+            Rectangle()
         }
     }
 
