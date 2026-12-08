@@ -31,7 +31,12 @@ final class FacebookLoginCoordinator {
             didConnect: finishConnected,
             didFindExistingConnection: { if dismissWhenAlreadyConnected { finishConnected() } },
             showSetupInfo: showInfoOverLogin)
-        let viewModel = FacebookLoginViewModel(gateway: gateway, settings: settings, navigation: navigation)
+        let viewModel = FacebookLoginViewModel(
+            gateway: gateway,
+            settings: settings,
+            navigation: navigation,
+            facebookSessionService: FacebookSessionService(),
+            tracking: AppTrackingAuthorizer())
         loginViewModel = viewModel
         let view = FacebookLoginView(viewModel: viewModel)
         loginScreen = present(view, from: presenter) { [settings] in

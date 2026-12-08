@@ -11,7 +11,7 @@ struct ReviewPromptPolicy {
     private let presentReview: @MainActor () -> Bool
 
     init(
-        store: any ReviewPromptStoreProtocol = ReviewPromptStore(),
+        store: any ReviewPromptStoreProtocol,
         presentReview: @MainActor @escaping () -> Bool = ReviewPromptPolicy.presentStoreKitReview
     ) {
         self.store = store

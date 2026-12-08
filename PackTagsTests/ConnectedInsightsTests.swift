@@ -201,7 +201,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             (caption: "#sea #sun", imageURL: "https://example.com/3.jpg", likes: 9, comments: 4)
         ])
         let sut = SmartGViewModel(
-            gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository())
+            gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -214,7 +214,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func search_countsTheAnalyzedPosts() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea", nil, "#sun"])),
-            hashtagRepository: SpyHashtagRepository())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -225,7 +225,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func analyzedPostsText_usesTheSingularForOnePost() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea"])),
-            hashtagRepository: SpyHashtagRepository())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -236,7 +236,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         let captions = ["#a #b #c", "#a #b", "#a #b", "#a", "#a", "#a"]
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: captions)),
-            hashtagRepository: SpyHashtagRepository())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -326,7 +326,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func loadDefaultFeed_showsTheConnectionFailure_whenOffline() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.networkError(URLError(.notConnectedToInternet))),
-            hashtagRepository: SpyHashtagRepository())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -338,7 +338,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func search_whenServerRejectsHashtag_showsNoResultsNotConnectionFailure() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: "")),
-            hashtagRepository: SpyHashtagRepository())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -349,7 +349,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
     @Test func submitSearch_startsOncePerDistinctHashtag() async {
         let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository())
+            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
         let sameHashtagWithoutHashSign = "sea"
 
         sut.hashtagEntry = "#sea"
@@ -363,7 +363,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func submitSearch_recordsANewEntryAsTyped_exactlyOnce() async {
         let store = SpyHashtagRepository()
         let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store)
+            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard())
 
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
@@ -375,7 +375,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func submitSearch_trimsSpacesAroundTheEntry() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "")
         let store = SpyHashtagRepository()
-        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: store)
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: store, clipboard: FakeClipboard())
 
         sut.hashtagEntry = "  #sea \n"
         #expect(await sut.submitSearch() == .started)
@@ -386,7 +386,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
     @Test func submitSearch_ignoresABlankEntry_insteadOfSavingAnEmptyHashtag() async {
         let store = SpyHashtagRepository()
-        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store)
+        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard())
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
 
@@ -396,7 +396,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     }
 
     @Test func submitSearch_showsTheSearchAmongTheRecentSearches() async {
-        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository())
+        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
@@ -407,7 +407,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
     @Test func searchAgain_runsTheSearchForThatRecentHashtag() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "")
-        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository())
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.searchAgain("#sea")
 
@@ -416,7 +416,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
     @Test func newerSearchWins_whenAnEarlierSlowSearchCompletesLater() async {
         let gateway = DelayedRecordingGateway(slowHashtag: "slow")
-        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), searchTimeout: 5)
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), searchTimeout: 5)
 
         sut.hashtagEntry = "slow"
         async let slowSearch = sut.submitSearch()
@@ -434,7 +434,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     }
 
     @Test func emptyResult_showsNoResults_notTheConnectionFailure() async {
-        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository())
+        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -449,7 +449,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             SummaryPostFixture(caption: "#sea #sun #sky", likes: 1_600, mediaType: "VIDEO"),
             SummaryPostFixture(caption: "#sea", likes: 900, mediaType: "IMAGE")
         ])
-        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository())
+        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -461,7 +461,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func topPostFacts_leaveOutFactsWithoutData() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun", "#sea"])),
-            hashtagRepository: SpyHashtagRepository())
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -469,7 +469,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     }
 
     @Test func topPostFacts_areEmpty_whenTheSearchFindsNoPosts() async {
-        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository())
+        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
@@ -892,7 +892,9 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         session.token = token
         let settings = FakeSettings()
         settings.setupInfoShown = setupInfoShown
-        let sut = FacebookLoginViewModel(gateway: gateway, settings: settings, navigation: navigation, facebookSessionService: session)
+        let sut = FacebookLoginViewModel(
+            gateway: gateway, settings: settings, navigation: navigation,
+            facebookSessionService: session, tracking: FakeTracking(authorized: false))
         return (sut, gateway, session, settings)
     }
 
@@ -1012,7 +1014,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         session.token = FacebookToken(tokenString: "token-123")
         let sut = FacebookLoginViewModel(
             gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
-            facebookSessionService: session)
+            facebookSessionService: session, tracking: FakeTracking(authorized: false))
 
         await sut.didCompleteLogin(error: nil)
 
@@ -1065,7 +1067,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
     @Test func didCompleteLogin_failsOnError() async {
         let sut = FacebookLoginViewModel(
             gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
-            facebookSessionService: FakeSession())
+            facebookSessionService: FakeSession(), tracking: FakeTracking(authorized: false))
 
         await sut.didCompleteLogin(error: oauthError)
 

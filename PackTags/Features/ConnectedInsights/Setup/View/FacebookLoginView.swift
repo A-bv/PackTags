@@ -157,5 +157,7 @@ struct FacebookLoginView: View {
     FacebookLoginView(viewModel: FacebookLoginViewModel(
         gateway: UnavailableConnectedInsightsGateway(),
         settings: UserDefaultsAppSettings(),
-        navigation: FacebookLoginNavigation(close: {}, didConnect: {}, didFindExistingConnection: {}, showSetupInfo: {})))
+        navigation: FacebookLoginNavigation(close: {}, didConnect: {}, didFindExistingConnection: {}, showSetupInfo: {}),
+        facebookSessionService: FacebookSessionService(),
+        tracking: AppTrackingAuthorizer()))
 }

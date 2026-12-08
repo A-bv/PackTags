@@ -48,7 +48,7 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
             present(AnalyticsView(viewModel: AnalyticsViewModel(gateway: gateway)), from: presenter)
         case .smartG:
             present(
-                SmartGView(viewModel: SmartGViewModel(gateway: gateway, hashtagRepository: hashtagRepository)),
+                SmartGView(viewModel: SmartGViewModel(gateway: gateway, hashtagRepository: hashtagRepository, clipboard: UIPasteboard.general)),
                 from: presenter)
         default:
             return

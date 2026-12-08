@@ -36,8 +36,8 @@ final class FacebookLoginViewModel {
         gateway: any ConnectedInsightsGatewayProtocol,
         settings: any AppSettingsProtocol,
         navigation: FacebookLoginNavigation,
-        facebookSessionService: any FacebookSessionServiceProtocol = FacebookSessionService(),
-        tracking: any AppTrackingAuthorizerProtocol = AppTrackingAuthorizer()
+        facebookSessionService: any FacebookSessionServiceProtocol,
+        tracking: any AppTrackingAuthorizerProtocol
     ) {
         self.gateway = gateway
         self.settings = settings

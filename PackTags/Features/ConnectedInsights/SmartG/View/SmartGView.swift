@@ -116,5 +116,6 @@ struct SmartGView: View {
     SmartGView(viewModel: SmartGViewModel(
         gateway: UnavailableConnectedInsightsGateway(),
         hashtagRepository: CoreDataHashtagRepository(
-            context: PersistenceController(modelName: "SmartTags", inMemory: true).viewContext)))
+            context: PersistenceController(modelName: "SmartTags", inMemory: true).viewContext),
+            clipboard: UIPasteboard.general))
 }

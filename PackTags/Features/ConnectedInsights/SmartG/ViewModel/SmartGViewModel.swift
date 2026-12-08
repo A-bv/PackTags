@@ -60,7 +60,7 @@ final class SmartGViewModel {
     init(
         gateway: any ConnectedInsightsGatewayProtocol,
         hashtagRepository: any HashtagRepositoryProtocol,
-        clipboard: any ClipboardProtocol = UIPasteboard.general,
+        clipboard: any ClipboardProtocol,
         searchTimeout: Double = Constants.searchTimeout
     ) {
         self.gateway = gateway

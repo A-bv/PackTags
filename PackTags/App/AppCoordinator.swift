@@ -26,7 +26,7 @@ final class AppCoordinator: CoordinatorProtocol {
                 settings: appSettings,
                 gateway: insightsGateway,
                 hashtagRepository: CoreDataHashtagRepository(context: smartTagsPersistence.viewContext)),
-            reviewPrompt: ReviewPromptPolicy()
+            reviewPrompt: ReviewPromptPolicy(store: ReviewPromptStore())
         )
     }
 
