@@ -21,13 +21,19 @@ PackTags is built to grow your social-media engagement through better hashtag ma
 
 **Notebook (offline, no account):**
 
-- Save hashtags as reusable **themed packs** and copy a pack in one tap.
-- **Lift tags from a screenshot** with on-device text recognition.
+- Save hashtags as themed packs, each with its own cover picture.
+- Copy a pack in one tap, and open Instagram right after if you want.
+- Choose how many hashtags make a pack, from 5 to 30.
+- Drop duplicate and invalid hashtags automatically when you save.
+- Shuffle the hashtags when you save, and keep the packs in order or move a copied pack to the bottom.
+- Lift hashtags from a screenshot, and find any hashtag in the editor.
 
 **Connected insights (Instagram Business account):**
 
-- **Smart Hashtags**: live tags for any topic, ranked by frequency in recent posts.
-- **Analytics**: how your recent posts performed.
+- **Smart Hashtags:** search a hashtag to see the tags its top posts use most, pick the ones you want and copy them, with your recent searches and Instagram's weekly search quota at hand.
+- **Analytics:** see the engagement, reach and views of your recent posts, as numbers or rates, against your own average.
+
+Both parts work in English or French, in light or dark mode.
 
 ## Engineering
 
