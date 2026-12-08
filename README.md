@@ -41,7 +41,7 @@ The highlights are below; the full breakdown (every concurrency, testing, observ
 
 ## Architecture
 
-The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the code into these roles over a domain layer:
+The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the code into these roles over a domain layer (the product rules and the repository contracts, in `Domain/`):
 
 - **Models** are plain data, with one kind per source and a conversion between them. For example, the ConnectedInsights package decodes Graph API answers into value models like `InstagramPost`, and the repository turns Core Data entities into the domain's `Theme`.
 - **Views** are what the user sees and taps (the Screens and Design system cards in the diagram), built with UIKit for the notebook, onboarding and settings, and SwiftUI for the connected features. The coordinators host the SwiftUI screens in a `UIHostingController`, and a few UIKit views go the other way through `UIViewRepresentable`, e.g. the `FBSDKLoginKit` login button.
@@ -86,10 +86,6 @@ Each common alternative for an iOS app solves a problem this app does not have:
 
 </details>
 
-The conventions the codebase holds to (layering, DI, naming, who presents what) are documented in **[docs/CONVENTIONS.md](docs/CONVENTIONS.md)**.
-
-> **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
-
 ### Entry
 
 `AppCoordinator` is the composition root: it builds the shared parts the screens use, once (the theme and recent-search stores, the settings and the service, e.g. `ConnectedInsightsGateway`), and hands them to the other coordinators through their `init`. At launch, `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run.
@@ -103,6 +99,10 @@ Coordinators form a tree. The app starts one root coordinator, and features can 
 ### Persistence
 
 The repositories implement contracts defined in the Domain, so the rules never depend on Core Data. The Core Data stack itself lives in one file, `PersistenceController.swift`.
+
+The conventions the codebase holds to (layering, DI, naming, who presents what) are documented in **[docs/CONVENTIONS.md](docs/CONVENTIONS.md)**.
+
+> **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
 
 ## Build & run
 
