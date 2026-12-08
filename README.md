@@ -8,7 +8,7 @@
 ![UIKit + SwiftUI](https://img.shields.io/badge/UI-UIKit%20%2B%20SwiftUI-8E44AD)
 ![App Store](https://img.shields.io/badge/App%20Store-shipped%20(temporarily%20removed)-lightgrey)
 
-PackTags is built to grow your social-media engagement through better hashtag management. Keep your hashtags as reusable packs in a fast offline notebook, then connect an Instagram Business account through the official Meta Graph API to find live tags for any topic and see how your posts perform.
+Grow the engagement of your Instagram posts with better hashtags: keep your best ones in ready-to-copy packs, find the tags top posts use for any topic, and see which of your posts perform best.
 
 <p align="center">
   <a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" width="185" alt="Post analytics, the hashtag editor, a themed pack, and the theme list"></a>
