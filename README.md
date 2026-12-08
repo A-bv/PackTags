@@ -35,13 +35,16 @@ PackTags is built to grow your social-media engagement through better hashtag ma
 
 Both parts work in English or French, in light or dark mode.
 
-## Engineering
+## Interface
 
-The highlights are below; the full breakdown (every concurrency, testing, observability, and platform-API technique) is in **[docs/ENGINEERING.md](docs/ENGINEERING.md)**.
-
-- Swift 6 language mode with `SWIFT_STRICT_CONCURRENCY = complete`: the whole target compiles under full data-race checking, not the opt-in minimal mode.
-- Structured concurrency with real cancellation: a custom `withThrowingTimeout` that races work against `Task.sleep` in a task group and cancels the loser, plus generation-token guards that discard superseded searches.
-- Modular by extraction: networking, tag editing, and the reusable UI live in five first-party Swift packages ([`ConnectedInsights`](https://github.com/A-bv/ConnectedInsights), [`TapTagKit`](https://github.com/A-bv/TapTagKit), [`TableViewControllerCoverKit`](https://github.com/A-bv/TableViewControllerCoverKit), [`NeumorphicUIKit`](https://github.com/A-bv/NeumorphicUIKit), [`NeumorphicSwiftUI`](https://github.com/A-bv/NeumorphicSwiftUI)) maintained separately from the app.
+- **Neumorphic design:** NeumorphicUIKit styles the UIKit screens and NeumorphicSwiftUI the SwiftUI ones from the same palette, so both kinds of screen look alike.
+- **Find in the editor (iOS 16):** `UIFindInteraction` brings the system find bar to the hashtag editor.
+- **Text from a screenshot:** `PHPickerViewController` picks the picture outside the app, so no photo library permission is needed, and Vision's `VNRecognizeTextRequest` reads the hashtags on the device.
+- **Hashtag parsing (iOS 16):** a Swift Regex literal finds the hashtags in any text you paste or type.
+- **System sheets:** settings use the share sheet, the mail composer and `SFSafariViewController`, so sharing, contact and links stay in Apple's own screens.
+- **Review prompt:** StoreKit's `AppStore.requestReview` asks for a rating only after seven launches, and at most once per version.
+- **Accessibility:** UIKit text scales with `UIFontMetrics` and SwiftUI text uses text styles, so both follow the user's text size, and VoiceOver labels describe the controls.
+- **Localization:** English and French `Localizable.strings` hold every visible text.
 
 ## Architecture
 
