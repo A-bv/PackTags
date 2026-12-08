@@ -21,12 +21,10 @@
 "Terms & Conditions" = "Termes et conditions";
 "Disclaimer" = "Clause de non-responsabilité";
 
-
 //TTVC
 "Delete this theme?\n\nThis action is irreversible." = "Supprimer ce thème?\n\nCette action est irréversible.";
 "Yes" = "Oui";
 "Cancel" = "Annuler";
-
 
 //PackTVC
 "1 Hashtag" = "1 Hashtag";
@@ -86,8 +84,6 @@
 "Selection" = "Sélection";
 
 //AnalyticsNew
-"Previous posts" = "Posts précédents";
-"Previous post" = "Post précédent";
 "Latest post" = "Dernier post";
 "No media have been posted yet\nas a Business/Creator account" = "Aucun média n'a encore été publié\npar un compte Entreprise/Créateur";
 "Data unavailable\n\nOr\n\nLikely no new posts\nas a Business/Creator account" = "Données indisponibles\n\nOu\n\nProbablement pas de nouvelles publications\npar un compte Business/Creator";
@@ -130,7 +126,6 @@
 "Tells whether the post pleases those who see it, however far it spread." = "Dit si le post plaît à ceux qui le voient, peu importe sa diffusion.";
 "Shows whether views turn into reactions, mostly for videos." = "Montre si les vues deviennent des réactions, surtout en vidéo.";
 
-
 //SmargIGView
 "Loading..." = "Chargement...";
 "Smart Hashtags" = "Smart Hashtags";
@@ -158,9 +153,7 @@
 //Accessibility
 "Search" = "Rechercher";
 "Close analytics" = "Fermer les analyses";
-"Next metric" = "Indicateur suivant";
 "Select hashtags" = "Sélectionner les hashtags";
-"Switch between values and rates" = "Basculer entre valeurs et taux";
 "Theme options" = "Options du thème";
 "Shows the pack's hashtags" = "Affiche les hashtags du pack";
 "Close" = "Fermer";
@@ -199,34 +192,7 @@
 "Automatically removes duplicates or invalid hashtags" = "Supprime automatiquement les doublons ou les hashtags invalides";
 "Tracks your results for the best strategy" = "Suit vos résultats pour la meilleure stratégie";
 
-//RateAndReview
-"Your feedback" = "Votre avis";
-"Are you enjoying PackTags?" = "Aimez-vous PackTags?";
-"Dismiss" = "Annuler";
-"Yes! Rate us on the App Store." = "Oui! Évaluez-nous sur l'App Store.";
-"No! Tell us why." = "Non! Dites-nous pourquoi.";
-
-//TapTV
-"tapTextViewToolBarDescriptionMessage" = "
-        
-• Copier •
-• Couper •
-• Grouper en haut •
-• Effacer la selection •
-• Supprimer •
-        
-Pour annuler les modifications, quittez le mode d'édition de hashtags sans sauvegarder.
-        
-Vous voudrez peut-être faire une sauvegarde avant d'utiliser cette fonction.
-        
-";
-"Actions on selected hashtags" = "Actions sur les hashtags sélectionnés";
-
-//TextViewPlaceHolder
-"Paste or enter your hashtags..." = "Collez ou saisissez vos hashtags...";
-
 //ModalUI
-"Help?" = "Aide?";
 "Setup" = "Configuration";
 
 //Alerts
