@@ -17,7 +17,6 @@ final class SmartGViewModel {
     let recentSearches: RecentSearchesViewModel
 
     private enum Strings {
-        static let defaultHashtag = "travel"
         static let onePost = "1 post".localized()
         static let postCount = "%d posts".localized()
         static let poolTitleForOnePost = "Hashtags of the top post for #%@".localized()
@@ -43,18 +42,22 @@ final class SmartGViewModel {
     private(set) var resultsHashtag = ""
     private var topPostsSummary: TopPostsSummary?
 
-    var loading = true
+    var loading = false
     var couldNotReachInstagram = false
     var hashtagEntry = ""
 
     private(set) var hasSearched = false
+
+    var showsExplainer: Bool {
+        !hasSearched && !loading
+    }
 
     var hasNoResults: Bool {
         hasSearched && !couldNotReachInstagram && topHashtags.isEmpty && postCards.isEmpty
     }
 
     private var searchedHashtag = ""
-    private var lastSearchedHashtag = Strings.defaultHashtag
+    private var lastSearchedHashtag = ""
     private var searchGeneration = 0
 
     init(
@@ -70,9 +73,8 @@ final class SmartGViewModel {
         recentSearches = RecentSearchesViewModel(repository: hashtagRepository)
     }
 
-    func loadDefaultFeed() async {
+    func loadRecentSearches() {
         recentSearches.load()
-        await runSearch(hashtag: Strings.defaultHashtag)
     }
 
     @discardableResult

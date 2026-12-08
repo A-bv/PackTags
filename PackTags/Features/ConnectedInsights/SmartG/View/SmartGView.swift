@@ -9,6 +9,7 @@ struct SmartGView: View {
 
     private enum Constants {
         static let sectionSpacing: CGFloat = 20
+        static let pinnedButtonVerticalPadding: CGFloat = 12
     }
 
     @State var smartGViewModel: SmartGViewModel
@@ -33,8 +34,8 @@ struct SmartGView: View {
                 }
             }
         }
-        .task {
-            await smartGViewModel.loadDefaultFeed()
+        .onAppear {
+            smartGViewModel.loadRecentSearches()
         }
     }
 
@@ -50,8 +51,12 @@ struct SmartGView: View {
         } else if smartGViewModel.hasNoResults {
             SmartGErrorStateView()
                 .frame(maxHeight: .infinity)
+        } else if smartGViewModel.showsExplainer {
+            SmartGExplainerView()
         } else {
             resultsScrollingOnlyWhenTheyDoNotFit
+                .frame(maxHeight: .infinity, alignment: .top)
+                .safeAreaInset(edge: .bottom, spacing: 0) { pinnedCopyButton }
         }
     }
 
@@ -70,11 +75,7 @@ struct SmartGView: View {
             TopHashtagsView(
                 hashtags: smartGViewModel.cloudHashtags,
                 title: smartGViewModel.poolTitle,
-                copyButtonTitle: smartGViewModel.copyButtonTitle,
-                copyButtonTitlesInEveryState: smartGViewModel.copyButtonTitlesInEveryState,
-                canCopy: smartGViewModel.canCopyHashtags,
-                onToggle: toggle,
-                onCopy: copyHashtags)
+                onToggle: toggle)
             if let formatTip = smartGViewModel.formatTip {
                 FormatTipView(tip: formatTip)
             }
@@ -83,6 +84,17 @@ struct SmartGView: View {
             }
         }
         .padding(.bottom, SmartGLayout.bottomMargin)
+    }
+
+    private var pinnedCopyButton: some View {
+        CopyHashtagsButton(
+            title: smartGViewModel.copyButtonTitle,
+            titlesInEveryState: smartGViewModel.copyButtonTitlesInEveryState,
+            canCopy: smartGViewModel.canCopyHashtags,
+            onCopy: copyHashtags)
+        .padding(.horizontal, SmartGLayout.screenMargin)
+        .padding(.vertical, Constants.pinnedButtonVerticalPadding)
+        .background(Color.bgFillColor)
     }
 
     private func toggle(_ hashtag: CloudHashtag) {

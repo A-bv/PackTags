@@ -5,7 +5,9 @@ import Observation
 @Observable
 final class RecentSearchesViewModel {
     private enum Strings {
-        static let weeklyQuota = "%d of %d weekly searches used".localized()
+        static let searchesLeft = "%d searches left this week".localized()
+        static let oneSearchLeft = "1 search left this week".localized()
+        static let noSearchesLeft = "No searches left this week".localized()
         static let oneDayLeft = "1 day left".localized()
         static let daysLeft = "%d days left".localized()
         static let shortDaysLeft = "%dd".localized()
@@ -22,7 +24,15 @@ final class RecentSearchesViewModel {
     }
 
     var weeklyQuotaText: String {
-        String(format: Strings.weeklyQuota, rows.count, SavedHashtagWindow.searchLimit)
+        switch searchesLeft {
+        case 0: return Strings.noSearchesLeft
+        case 1: return Strings.oneSearchLeft
+        default: return String(format: Strings.searchesLeft, searchesLeft)
+        }
+    }
+
+    private var searchesLeft: Int {
+        max(SavedHashtagWindow.searchLimit - rows.count, 0)
     }
 
     func load() {

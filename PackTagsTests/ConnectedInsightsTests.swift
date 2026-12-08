@@ -71,6 +71,13 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     return try JSONDecoder().decode([InstagramPost].self, from: data)
 }
 
+private extension SmartGViewModel {
+    func search(_ hashtag: String) async {
+        hashtagEntry = hashtag
+        await submitSearch()
+    }
+}
+
 // MARK: - ProfileDataTransformer
 
 @Suite struct ProfileDataTransformerTests {
@@ -192,6 +199,28 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 @MainActor
 @Suite struct SmartGViewModelTests {
 
+    @Test func opening_showsTheExplainer_withoutSearchingAnything() {
+        let repository = SpyHashtagRepository()
+        let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: []), hashtagRepository: repository, clipboard: FakeClipboard())
+
+        sut.loadRecentSearches()
+
+        #expect(sut.showsExplainer)
+        #expect(!sut.loading)
+        #expect(repository.recorded.isEmpty)
+    }
+
+    @Test func search_replacesTheExplainerWithTheResults() async throws {
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun"])),
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
+
+        await sut.search("#travel")
+
+        #expect(!sut.showsExplainer)
+        #expect(sut.topHashtags.map(\.name) == ["#sea", "#sun"])
+    }
+
     @Test func search_ranksTopHashtagsAndBuildsPostCards() async throws {
         let posts = try makeCardPosts([
             (caption: "#sea #sun", imageURL: "https://example.com/1.jpg", likes: 3, comments: 1),
@@ -201,7 +230,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.topHashtags.first == RankedHashtag(name: "#sea", postCount: 3))
         #expect(sut.topHashtags.count == 3)
@@ -214,7 +243,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea", nil, "#sun"])),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.analyzedPostCount == 3)
         #expect(sut.poolTitle == "Hashtags of the 3 top posts for #travel")
@@ -225,7 +254,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea"])),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.poolTitle == "Hashtags of the top post for #travel")
     }
@@ -247,7 +276,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             gateway: StubHashtagGateway(posts: try makePosts(captions: captions)),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.cloudHashtags.map(\.name) == ["#a", "#b", "#c"])
         #expect(sut.cloudHashtags.first?.accessibilityLabel == "#a, 6 posts")
@@ -259,7 +288,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun #sky", "#sea #sun", "#sea"])),
             hashtagRepository: SpyHashtagRepository(),
             clipboard: clipboard)
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
         return sut
     }
 
@@ -348,12 +377,12 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         #expect(clipboard.string == "kept")
     }
 
-    @Test func loadDefaultFeed_showsTheConnectionFailure_whenOffline() async {
+    @Test func search_showsTheConnectionFailure_whenOffline() async {
         let sut = SmartGViewModel(
             gateway: ThrowingGateway(error: InstagramGraphServiceError.networkError(URLError(.notConnectedToInternet))),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.couldNotReachInstagram)
         #expect(!sut.hasNoResults)
@@ -365,7 +394,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             gateway: ThrowingGateway(error: InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: "")),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(!sut.couldNotReachInstagram)
         #expect(sut.hasNoResults)
@@ -427,7 +456,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         await sut.submitSearch()
 
         #expect(sut.recentSearches.rows.map(\.title) == ["#sea"])
-        #expect(sut.recentSearches.weeklyQuotaText == "1 of 30 weekly searches used")
+        #expect(sut.recentSearches.weeklyQuotaText == "29 searches left this week")
     }
 
     @Test func searchAgain_runsTheSearchForThatRecentHashtag() async {
@@ -461,7 +490,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func emptyResult_showsNoResults_notTheConnectionFailure() async {
         let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(!sut.loading)
         #expect(!sut.couldNotReachInstagram)
@@ -476,7 +505,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         ])
         let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.formatTip == FormatTip(text: "Videos lead the top posts", systemImageName: "play.rectangle"))
     }
@@ -486,7 +515,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun", "#sea"])),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.formatTip == nil)
     }
@@ -494,7 +523,7 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     @Test func formatTip_isMissing_whenTheSearchFindsNoPosts() async {
         let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
-        await sut.loadDefaultFeed()
+        await sut.search("#travel")
 
         #expect(sut.formatTip == nil)
     }
@@ -559,7 +588,23 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
 
         sut.load()
 
-        #expect(sut.weeklyQuotaText == "1 of 30 weekly searches used")
+        #expect(sut.weeklyQuotaText == "29 searches left this week")
+    }
+
+    @Test func weeklyQuotaText_usesTheSingular_whenOneSearchIsLeft() {
+        let sut = makeSUT(saved: (1...29).map { SavedHashtag(title: "#tag\($0)", searchDate: now) })
+
+        sut.load()
+
+        #expect(sut.weeklyQuotaText == "1 search left this week")
+    }
+
+    @Test func weeklyQuotaText_saysNoSearchIsLeft_whenTheWeeklyLimitIsReached() {
+        let sut = makeSUT(saved: (1...30).map { SavedHashtag(title: "#tag\($0)", searchDate: now) })
+
+        sut.load()
+
+        #expect(sut.weeklyQuotaText == "No searches left this week")
     }
 }
 

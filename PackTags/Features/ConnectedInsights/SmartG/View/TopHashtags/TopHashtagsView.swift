@@ -2,10 +2,6 @@ import SwiftUI
 import NeumorphicSwiftUI
 
 struct TopHashtagsView: View {
-    private enum Strings {
-        static let copied = "Copied".localized()
-    }
-
     private enum Constants {
         static let sectionSpacing: CGFloat = 12
         static let wellCornerRadius: CGFloat = 22
@@ -14,21 +10,13 @@ struct TopHashtagsView: View {
         static let wellShadowRadius: CGFloat = 9
         static let tagSpacing: CGFloat = 12
         static let rowSpacing: CGFloat = 8
-        static let copyButtonHorizontalPadding: CGFloat = 20
-        static let copyButtonVerticalPadding: CGFloat = 8
-        static let copiedConfirmationDuration: Duration = .seconds(1.5)
         static let shortestDragDistance: CGFloat = 8
     }
 
     let hashtags: [CloudHashtag]
     let title: String
-    let copyButtonTitle: String
-    let copyButtonTitlesInEveryState: [String]
-    let canCopy: Bool
     let onToggle: (CloudHashtag) -> Void
-    let onCopy: () -> Void
 
-    @State private var showsCopiedConfirmation = false
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
     @State private var cloudSize: CGSize = .zero
@@ -37,7 +25,6 @@ struct TopHashtagsView: View {
         VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
             header
             cloudWell
-            copyButton
         }
         .padding(.horizontal, SmartGLayout.screenMargin)
     }
@@ -101,55 +88,6 @@ private extension TopHashtagsView {
             sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudSize.width)
         return Dictionary(uniqueKeysWithValues: zip(names, frames))
     }
-
-    var copyButton: some View {
-        Button(action: copyAndConfirm) {
-            copyLabelKeepingOneSize
-        }
-        .buttonStyle(CopyButtonStyle())
-        .disabled(!canCopy && !showsCopiedConfirmation)
-        .frame(maxWidth: .infinity)
-    }
-
-    var copyLabelKeepingOneSize: some View {
-        ZStack {
-            ForEach(Array(copyButtonTitlesInEveryState.enumerated()), id: \.offset) { _, title in
-                copyLabel(title, systemImage: "doc.on.doc", color: .brandAccent).hidden()
-            }
-            copyLabel(Strings.copied, systemImage: "checkmark", color: .brandAccent).hidden()
-            visibleCopyLabel
-        }
-        .padding(.horizontal, Constants.copyButtonHorizontalPadding)
-        .padding(.vertical, Constants.copyButtonVerticalPadding)
-    }
-
-    var visibleCopyLabel: some View {
-        copyLabel(visibleCopyTitle, systemImage: visibleCopySymbol, color: canCopy ? .brandAccent : .secondary)
-    }
-
-    var visibleCopyTitle: String {
-        showsCopiedConfirmation ? Strings.copied : copyButtonTitle
-    }
-
-    var visibleCopySymbol: String {
-        if showsCopiedConfirmation { return "checkmark" }
-        return canCopy ? "doc.on.doc" : "hand.tap"
-    }
-
-    func copyLabel(_ title: String, systemImage: String, color: Color) -> some View {
-        Label(title, systemImage: systemImage)
-            .font(.headline)
-            .foregroundColor(color)
-    }
-
-    func copyAndConfirm() {
-        onCopy()
-        showsCopiedConfirmation = true
-        Task {
-            try? await Task.sleep(for: Constants.copiedConfirmationDuration)
-            showsCopiedConfirmation = false
-        }
-    }
 }
 
 #Preview {
@@ -157,11 +95,7 @@ private extension TopHashtagsView {
         hashtags: ["#travel", "#wanderlust", "#nature"]
             .map { CloudHashtag(name: $0, isSelected: false, prominence: 0.5, accessibilityLabel: $0) },
         title: "Hashtags of the 10 top posts for #travel",
-        copyButtonTitle: "Copy 3 hashtags",
-        copyButtonTitlesInEveryState: ["Choose hashtags", "Copy 1 hashtag", "Copy 3 hashtags"],
-        canCopy: true,
-        onToggle: { _ in },
-        onCopy: {})
+        onToggle: { _ in })
     .padding(.vertical)
     .background(Color.bgFillColor)
 }

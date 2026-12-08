@@ -60,6 +60,10 @@ final class PackTagsUITests: XCTestCase {
     func testSmartHashtagsCopiesTheEditedSelection() throws {
         let app = launchedApp()
         openSmartHashtags(in: app)
+        let hashtagField = app.textFields["Enter a hashtag"]
+        XCTAssertTrue(hashtagField.waitForExistence(timeout: 5), "Expected the hashtag search field")
+        hashtagField.tap()
+        hashtagField.typeText("travel\n")
         let poolTags = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#' AND label CONTAINS ','"))
         let selectedTags = poolTags.matching(NSPredicate(format: "selected == true"))
         XCTAssertTrue(poolTags.firstMatch.waitForExistence(timeout: 5), "Expected the pool of sample hashtags")
