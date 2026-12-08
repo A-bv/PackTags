@@ -57,7 +57,6 @@ private func makeCardPosts(_ posts: [(caption: String?, imageURL: String?, likes
 
 private struct SummaryPostFixture {
     var caption: String?
-    var likes: Int?
     var mediaType: String?
 }
 
@@ -65,7 +64,6 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
     let json = fixtures.map { fixture -> [String: Any] in
         var fields: [String: Any] = [:]
         if let caption = fixture.caption { fields["caption"] = caption }
-        if let likes = fixture.likes { fields["like_count"] = likes }
         if let mediaType = fixture.mediaType { fields["media_type"] = mediaType }
         return fields
     }
@@ -470,37 +468,35 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         #expect(sut.hasNoResults)
     }
 
-    @Test func topPostFacts_describeHashtagsPerPostTypicalLikesAndTopFormat() async throws {
+    @Test func formatTip_namesTheFormatLeadingTheTopPosts() async throws {
         let posts = try makeSummaryPosts([
-            SummaryPostFixture(caption: "#sea #sun", likes: 1_200, mediaType: "VIDEO"),
-            SummaryPostFixture(caption: "#sea #sun #sky", likes: 1_600, mediaType: "VIDEO"),
-            SummaryPostFixture(caption: "#sea", likes: 900, mediaType: "IMAGE")
+            SummaryPostFixture(caption: "#sea #sun", mediaType: "VIDEO"),
+            SummaryPostFixture(caption: "#sea #sun #sky", mediaType: "VIDEO"),
+            SummaryPostFixture(caption: "#sea", mediaType: "IMAGE")
         ])
         let sut = SmartGViewModel(gateway: StubHashtagGateway(posts: posts), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
-        #expect(sut.topPostFacts.map(\.label) == ["Hashtags per post", "Typical likes", "Top format"])
-        #expect(sut.topPostFacts.map(\.value) == ["2", "1.2K", "Videos"])
-        #expect(sut.topPostFacts.map(\.systemImageName) == ["number", "heart", "play.rectangle"])
+        #expect(sut.formatTip == FormatTip(text: "Videos lead the top posts", systemImageName: "play.rectangle"))
     }
 
-    @Test func topPostFacts_leaveOutFactsWithoutData() async throws {
+    @Test func formatTip_isMissing_whenThePostsHaveNoMediaType() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea #sun", "#sea"])),
             hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
-        #expect(sut.topPostFacts.map(\.label) == ["Hashtags per post"])
+        #expect(sut.formatTip == nil)
     }
 
-    @Test func topPostFacts_areEmpty_whenTheSearchFindsNoPosts() async {
+    @Test func formatTip_isMissing_whenTheSearchFindsNoPosts() async {
         let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard())
 
         await sut.loadDefaultFeed()
 
-        #expect(sut.topPostFacts.isEmpty)
+        #expect(sut.formatTip == nil)
     }
 
     private func waitUntilTheGatewayReceivesARequest(_ gateway: DelayedRecordingGateway) async {
@@ -678,23 +674,6 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         #expect(TopPostsSummary(posts: posts).hashtagsPerPost == 2)
     }
 
-    @Test func typicalLikes_isTheMiddleLikeCount_forAnOddNumberOfPosts() throws {
-        let posts = try makeSummaryPosts([
-            SummaryPostFixture(likes: 10), SummaryPostFixture(likes: 300), SummaryPostFixture(likes: 20)
-        ])
-
-        #expect(TopPostsSummary(posts: posts).typicalLikes == 20)
-    }
-
-    @Test func typicalLikes_averagesTheTwoMiddleLikeCounts_forAnEvenNumberOfPosts() throws {
-        let posts = try makeSummaryPosts([
-            SummaryPostFixture(likes: 10), SummaryPostFixture(likes: 40),
-            SummaryPostFixture(likes: 20), SummaryPostFixture(likes: 100), SummaryPostFixture()
-        ])
-
-        #expect(TopPostsSummary(posts: posts).typicalLikes == 30)
-    }
-
     @Test func mostCommonFormat_isTheMostFrequentMediaType() throws {
         let posts = try makeSummaryPosts([
             SummaryPostFixture(mediaType: "IMAGE"), SummaryPostFixture(mediaType: "IMAGE"),
@@ -721,7 +700,6 @@ private func makeSummaryPosts(_ fixtures: [SummaryPostFixture]) throws -> [Insta
         let summary = TopPostsSummary(posts: [])
 
         #expect(summary.hashtagsPerPost == nil)
-        #expect(summary.typicalLikes == nil)
         #expect(summary.mostCommonFormat == nil)
     }
 }

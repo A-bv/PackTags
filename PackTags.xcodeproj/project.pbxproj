@@ -38,7 +38,7 @@
 		0226F19C259EAB93006E086C /* PackCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19B259EAB93006E086C /* PackCell.swift */; };
 		0226F19E259EABB4006E086C /* PackListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19D259EABB4006E086C /* PackListViewController.swift */; };
 		0229864227BD9CBA0048F9E9 /* HashtagPostCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0229864127BD9CBA0048F9E9 /* HashtagPostCard.swift */; };
-		AB0000000000000000031602 /* TopPostFact.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031601 /* TopPostFact.swift */; };
+		AB0000000000000000031602 /* FormatTip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031601 /* FormatTip.swift */; };
 		AB0000000000000000031502 /* TopPostsSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031501 /* TopPostsSummary.swift */; };
 		AB0000000000000000031102 /* RecentSearchRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031101 /* RecentSearchRow.swift */; };
 		AB0000000000000000031002 /* CloudHashtag.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031001 /* CloudHashtag.swift */; };
@@ -80,7 +80,7 @@
 		02E4B9E125CF66F500949213 /* ThemeEntity+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02E4B9DF25CF66F500949213 /* ThemeEntity+CoreDataProperties.swift */; };
 		02F89B272974306F008F363D /* StoryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F89B262974306F008F363D /* StoryCardView.swift */; };
 		02F89B2B29743FE4008F363D /* SmartGHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F89B2A29743FE4008F363D /* SmartGHeaderView.swift */; };
-		AB0000000000000000031702 /* TopPostsSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031701 /* TopPostsSummaryView.swift */; };
+		AB0000000000000000031702 /* FormatTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031701 /* FormatTipView.swift */; };
 		02FA30732A00405D006A48CC /* StoryCardLabelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30722A00405C006A48CC /* StoryCardLabelView.swift */; };
 		02FA30752A004145006A48CC /* TopHashtagsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30742A004145006A48CC /* TopHashtagsView.swift */; };
 		AB0000000000000000030802 /* FloatingTagView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030801 /* FloatingTagView.swift */; };
@@ -231,7 +231,7 @@
 		0226F19B259EAB93006E086C /* PackCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackCell.swift; sourceTree = "<group>"; };
 		0226F19D259EABB4006E086C /* PackListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListViewController.swift; sourceTree = "<group>"; };
 		0229864127BD9CBA0048F9E9 /* HashtagPostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HashtagPostCard.swift; sourceTree = "<group>"; };
-		AB0000000000000000031601 /* TopPostFact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPostFact.swift; sourceTree = "<group>"; };
+		AB0000000000000000031601 /* FormatTip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTip.swift; sourceTree = "<group>"; };
 		AB0000000000000000031501 /* TopPostsSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPostsSummary.swift; sourceTree = "<group>"; };
 		AB0000000000000000031101 /* RecentSearchRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentSearchRow.swift; sourceTree = "<group>"; };
 		AB0000000000000000031001 /* CloudHashtag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudHashtag.swift; sourceTree = "<group>"; };
@@ -273,7 +273,7 @@
 		02E4B9DF25CF66F500949213 /* ThemeEntity+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ThemeEntity+CoreDataProperties.swift"; sourceTree = "<group>"; };
 		02F89B262974306F008F363D /* StoryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCardView.swift; sourceTree = "<group>"; };
 		02F89B2A29743FE4008F363D /* SmartGHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGHeaderView.swift; sourceTree = "<group>"; };
-		AB0000000000000000031701 /* TopPostsSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPostsSummaryView.swift; sourceTree = "<group>"; };
+		AB0000000000000000031701 /* FormatTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTipView.swift; sourceTree = "<group>"; };
 		02FA30722A00405C006A48CC /* StoryCardLabelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCardLabelView.swift; sourceTree = "<group>"; };
 		02FA30742A004145006A48CC /* TopHashtagsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopHashtagsView.swift; sourceTree = "<group>"; };
 		AB0000000000000000030801 /* FloatingTagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingTagView.swift; sourceTree = "<group>"; };
@@ -626,7 +626,7 @@
 			isa = PBXGroup;
 			children = (
 				0229864127BD9CBA0048F9E9 /* HashtagPostCard.swift */,
-				AB0000000000000000031601 /* TopPostFact.swift */,
+				AB0000000000000000031601 /* FormatTip.swift */,
 				AB0000000000000000031501 /* TopPostsSummary.swift */,
 				AB0000000000000000031101 /* RecentSearchRow.swift */,
 				AB0000000000000000031001 /* CloudHashtag.swift */,
@@ -738,7 +738,7 @@
 				021D76162759A00D00F54054 /* SmartGView.swift */,
 				AB0000000000000000032401 /* SmartGLayout.swift */,
 				02F89B2A29743FE4008F363D /* SmartGHeaderView.swift */,
-				AB0000000000000000031701 /* TopPostsSummaryView.swift */,
+				AB0000000000000000031701 /* FormatTipView.swift */,
 				029122832B8AAF56007EB7ED /* SmartGErrorStateView.swift */,
 				02D709D42A5915F80009F7C3 /* InteractionBar */,
 				02FA30782A00442C006A48CC /* TopHashtags */,
@@ -1248,7 +1248,7 @@
 				AB0000000000000000030502 /* CircleCloseButton.swift in Sources */,
 				AB00000000000000000C0002 /* CachedAsyncImage.swift in Sources */,
 				02F89B2B29743FE4008F363D /* SmartGHeaderView.swift in Sources */,
-				AB0000000000000000031702 /* TopPostsSummaryView.swift in Sources */,
+				AB0000000000000000031702 /* FormatTipView.swift in Sources */,
 				0207BB872FD3736C0007F3D3 /* AppCoordinator.swift in Sources */,
 				02FA30772A004254006A48CC /* StoryCardCarouselView.swift in Sources */,
 				02E4B9E125CF66F500949213 /* ThemeEntity+CoreDataProperties.swift in Sources */,
@@ -1268,7 +1268,7 @@
 				021D76172759A00D00F54054 /* SmartGView.swift in Sources */,
 				AB0000000000000000032402 /* SmartGLayout.swift in Sources */,
 				0229864227BD9CBA0048F9E9 /* HashtagPostCard.swift in Sources */,
-				AB0000000000000000031602 /* TopPostFact.swift in Sources */,
+				AB0000000000000000031602 /* FormatTip.swift in Sources */,
 				AB0000000000000000031502 /* TopPostsSummary.swift in Sources */,
 				AB0000000000000000031102 /* RecentSearchRow.swift in Sources */,
 				AB0000000000000000031002 /* CloudHashtag.swift in Sources */,

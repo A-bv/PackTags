@@ -25,12 +25,9 @@ final class SmartGViewModel {
         static let copyOneHashtag = "Copy 1 hashtag".localized()
         static let copyHashtags = "Copy %d hashtags".localized()
         static let chooseHashtags = "Choose hashtags".localized()
-        static let hashtagsPerPost = "Hashtags per post".localized()
-        static let typicalLikes = "Typical likes".localized()
-        static let topFormat = "Top format".localized()
-        static let videos = "Videos".localized()
-        static let carousels = "Carousels".localized()
-        static let photos = "Photos".localized()
+        static let videosLead = "Videos lead the top posts".localized()
+        static let carouselsLead = "Carousels lead the top posts".localized()
+        static let photosLead = "Photos lead the top posts".localized()
     }
 
     private enum Constants {
@@ -138,30 +135,19 @@ extension SmartGViewModel {
     }
 }
 
-// MARK: - Top posts summary
+// MARK: - Format tip
 
 extension SmartGViewModel {
-    var topPostFacts: [TopPostFact] {
-        guard let summary = topPostsSummary else { return [] }
-        let hashtagsFact = summary.hashtagsPerPost.map {
-            TopPostFact(id: "hashtags", label: Strings.hashtagsPerPost, value: "\($0)", systemImageName: "number")
-        }
-        let likesFact = summary.typicalLikes.map {
-            TopPostFact(
-                id: "likes", label: Strings.typicalLikes,
-                value: MetricFormatter.compact(Double($0), noDecimal: true), systemImageName: "heart")
-        }
-        let formatFact = summary.mostCommonFormat.map {
-            TopPostFact(id: "format", label: Strings.topFormat, value: name(of: $0), systemImageName: symbolName(of: $0))
-        }
-        return [hashtagsFact, likesFact, formatFact].compactMap { $0 }
+    var formatTip: FormatTip? {
+        guard let format = topPostsSummary?.mostCommonFormat else { return nil }
+        return FormatTip(text: tipText(for: format), systemImageName: symbolName(of: format))
     }
 
-    private func name(of format: TopPostsSummary.Format) -> String {
+    private func tipText(for format: TopPostsSummary.Format) -> String {
         switch format {
-        case .videos: return Strings.videos
-        case .carousels: return Strings.carousels
-        case .photos: return Strings.photos
+        case .videos: return Strings.videosLead
+        case .carousels: return Strings.carouselsLead
+        case .photos: return Strings.photosLead
         }
     }
 

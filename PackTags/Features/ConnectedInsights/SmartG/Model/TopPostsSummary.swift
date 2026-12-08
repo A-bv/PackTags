@@ -11,12 +11,10 @@ struct TopPostsSummary: Equatable {
     }
 
     let hashtagsPerPost: Int?
-    let typicalLikes: Int?
     let mostCommonFormat: Format?
 
     init(posts: [InstagramPost]) {
         hashtagsPerPost = Self.averageHashtagCount(in: posts)
-        typicalLikes = Self.medianLikes(in: posts)
         mostCommonFormat = Self.mostCommonFormat(in: posts)
     }
 
@@ -26,13 +24,6 @@ struct TopPostsSummary: Equatable {
             total + (post.caption.map(HashtagParser.parse)?.count ?? 0)
         }
         return Int((Double(hashtagCount) / Double(posts.count)).rounded())
-    }
-
-    private static func medianLikes(in posts: [InstagramPost]) -> Int? {
-        let likes = posts.compactMap(\.likeCount).sorted()
-        guard !likes.isEmpty else { return nil }
-        let middle = likes.count / 2
-        return likes.count.isMultiple(of: 2) ? (likes[middle - 1] + likes[middle]) / 2 : likes[middle]
     }
 
     private static func mostCommonFormat(in posts: [InstagramPost]) -> Format? {

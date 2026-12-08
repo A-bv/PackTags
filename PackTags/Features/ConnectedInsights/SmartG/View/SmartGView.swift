@@ -75,8 +75,8 @@ struct SmartGView: View {
                 canCopy: smartGViewModel.canCopyHashtags,
                 onToggle: toggle,
                 onCopy: copyHashtags)
-            if !smartGViewModel.topPostFacts.isEmpty {
-                TopPostsSummaryView(facts: smartGViewModel.topPostFacts)
+            if let formatTip = smartGViewModel.formatTip {
+                FormatTipView(tip: formatTip)
             }
             if !smartGViewModel.postCards.isEmpty {
                 StoryCardCarouselView(cards: smartGViewModel.postCards)
