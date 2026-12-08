@@ -94,9 +94,26 @@ In MVVM-C, coordinators handle the navigation of a flow. When a user does someth
 
 Coordinators form a tree. The app starts one root coordinator, and features can be split into child coordinators: to launch a child, its parent calls its `start()` method. A coordinator needed by several flows is created once and shared. The tree can be read directly in `Coordinators/`, in each coordinator's `show…` methods.
 
+### Logic
+
+- **Observation (iOS 17):** the SwiftUI screens' ViewModels are `@Observable`, so the view follows their changes with no extra code. The UIKit ones are plain classes that call their view controller back through closures, e.g. `ThemeListViewModel.onUpdate`.
+- **Strict concurrency (Swift 6):** the target compiles with `SWIFT_STRICT_CONCURRENCY = complete`, so a data race is a compile error.
+- **Timeouts:** `withThrowingTimeout` races a request against `Task.sleep` in a task group and cancels the loser, so a stalled request ends with an error instead of an endless spinner.
+- **Superseded searches:** each search carries a generation number and an answer from an older one is dropped, so a slow answer never replaces a newer one.
+
+### Networking
+
+- **Package:** every API call lives in the service package behind `ConnectedInsightsGatewayProtocol`, so the app holds no API code and UI tests swap in a gateway with sample data. Only pictures load directly, through `URLSession`.
+- **`async/await`:** every gateway call is `async throws`, so the app waits for the API without freezing the screen.
+- **Typed errors:** `ConnectedInsightsError` has a case for each setup failure, e.g. a missing Facebook token, so the screen can say what to do.
+- **Offline:** `NetworkMonitor` watches the connection with `NWPathMonitor`, so Analytics and Smart Hashtags show an offline screen instead of a failing request.
+- **Token:** the package gets the Facebook token through a protocol the app implements, so it never imports the Facebook SDK, and it keeps the resolved account in the Keychain.
+
 ### Persistence
 
-The repositories implement contracts defined in the Domain, so the rules never depend on Core Data. The Core Data stack itself lives in one file, `PersistenceController.swift`.
+- **Repositories:** they implement contracts defined in the Domain, so the rules never depend on Core Data.
+- **Core Data stack:** it lives in one file, `PersistenceController.swift`.
+- **Settings:** `UserDefaults` sits behind `AppSettingsProtocol`, so tests give a fake one.
 
 The conventions the codebase holds to (layering, DI, naming, who presents what) are documented in **[docs/CONVENTIONS.md](docs/CONVENTIONS.md)**.
 
