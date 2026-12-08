@@ -1,6 +1,6 @@
 # PackTags
 
-**The notebook for Instagram hashtags. Shipped on the App Store (temporarily removed, relisting in progress).**
+**Grow the engagement of your Instagram posts with better hashtags.**
 
 [![CI](https://github.com/A-bv/PackTags/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/PackTags/actions/workflows/ci.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
@@ -8,7 +8,7 @@
 ![UIKit + SwiftUI](https://img.shields.io/badge/UI-UIKit%20%2B%20SwiftUI-8E44AD)
 ![App Store](https://img.shields.io/badge/App%20Store-shipped%20(temporarily%20removed)-lightgrey)
 
-Grow the engagement of your Instagram posts with better hashtags: keep your best ones in ready-to-copy packs, find the tags top posts use for any topic, and see which of your posts perform best.
+A UIKit and SwiftUI app built on Meta's Instagram Graph API. It depends on the Facebook SDK for sign-in and on five Swift packages of my own: [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit), [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit). Shipped on the App Store, and temporarily removed while it is relisted.
 
 <p align="center">
   <a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" width="185" alt="Post analytics, the hashtag editor, a themed pack, and the theme list"></a>
