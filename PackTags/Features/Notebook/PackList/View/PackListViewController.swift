@@ -19,6 +19,7 @@ final class PackListViewController: CoverImageTableViewController {
         static let afterCopy: TimeInterval = 0.8
         static let afterReorder: TimeInterval = 0.5
         static let rowsPerScreen: CGFloat = 6
+        static let firstRowCornerRadius: CGFloat = 22
     }
 
     private let viewModel: PackListViewModel
@@ -75,6 +76,11 @@ final class PackListViewController: CoverImageTableViewController {
 
         viewModel.loadPacks()
         barBackgroundColor = .colorBkgd
+        showCoverImage()
+    }
+
+    private func showCoverImage() {
+        guard let coverImage else { return }
         setCoverImage(coverImage)
     }
 
@@ -89,7 +95,7 @@ extension PackListViewController {
         viewModel.loadPacks()
         tableView.reloadData()
         navigationItem.title = viewModel.title
-        setCoverImage(coverImage)
+        showCoverImage()
         suspendsCoverStatusBarStyle = false
     }
 
@@ -151,7 +157,7 @@ extension PackListViewController {
         }
 
         if indexPath.row == 0 {
-            cell.roundTopCorners(radius: coverCornerRadius)
+            cell.roundTopCorners(radius: Constants.firstRowCornerRadius)
         }
 
         return cell

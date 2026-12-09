@@ -1798,7 +1798,7 @@
 			repositoryURL = "https://github.com/A-bv/TableViewControllerCoverKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 5.3.1;
+				minimumVersion = 8.0.0;
 			};
 		};
 		AB0000000000000000002001 /* XCRemoteSwiftPackageReference "NeumorphicUIKit" */ = {
