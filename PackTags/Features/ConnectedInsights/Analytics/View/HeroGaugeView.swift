@@ -6,39 +6,41 @@ struct HeroGaugeView: View {
     let averageFraction: Double
     let valueText: String
     let title: String
+    let changeText: String
     let comparisonText: String
+    let averageMarkText: String
     let averageText: String
     let direction: GaugeComparisonDirection
 
     private enum Constants {
-        static let diameter: CGFloat = 176
-        static let ringLineWidth: CGFloat = 11
-        static let ringInsetFromWellEdge: CGFloat = 16
+        static let diameter: CGFloat = 144
+        static let ringLineWidth: CGFloat = 10
+        static let ringInsetFromWellEdge: CGFloat = 12
         static let ringStartRotationDegrees: Double = -90
         static let fullTurnDegrees: Double = 360
         static let ringRadius = diameter / 2 - ringInsetFromWellEdge
+        static let ringOuterRadius = ringRadius + ringLineWidth / 2
         static let averageCutWidth: CGFloat = 3
         static let averageCutLength: CGFloat = ringLineWidth + 2
-        static let ringToComparisonSpacing: CGFloat = 12
-        static let valueToLabelSpacing: CGFloat = 6
-        static let metricLabelTracking: CGFloat = 2
+        static let averageMarkGap: CGFloat = 8
+        static let averageMarkRoom: CGFloat = 18
+        static let valueToLabelSpacing: CGFloat = 2
         static let smallestTitleScale: CGFloat = 0.6
         static let titleInsetFromRing: CGFloat = 8
         static let widthInsideRing = diameter - 2 * (ringInsetFromWellEdge + ringLineWidth + titleInsetFromRing)
-        static let comparisonSpacing: CGFloat = 10
-        static let comparisonTextSpacing: CGFloat = 2
-        static let badgeDiameter: CGFloat = 32
+        static let changeSymbolSpacing: CGFloat = 2
         static let gradientStart = Color.brandAccentLight
         static let gradientEnd = Color.brandAccentDeep
         static let trackColor = Color.brandAccent.opacity(0.12)
     }
 
+    @State private var averageMarkSize = CGSize.zero
+
     var body: some View {
-        VStack(spacing: Constants.ringToComparisonSpacing) {
-            ring
-            comparisonRow
-        }
-        .accessibilityElement(children: .combine)
+        ring
+            .overlay { averageMark }
+            .padding(.vertical, Constants.averageMarkRoom)
+            .accessibilityElement(children: .combine)
     }
 }
 
@@ -86,47 +88,56 @@ private extension HeroGaugeView {
             .rotationEffect(.degrees(Constants.fullTurnDegrees * averageFraction))
     }
 
+    var averageMark: some View {
+        Text(averageMarkText)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .fixedSize()
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { averageMarkSize = $0 }
+            .offset(averageMarkOffset)
+            .accessibilityLabel(averageText)
+    }
+
+    var averageMarkOffset: CGSize {
+        let angle = 2 * Double.pi * averageFraction
+        let horizontal = sin(angle)
+        let vertical = -cos(angle)
+        let distance = Constants.ringOuterRadius + Constants.averageMarkGap
+            + abs(horizontal) * averageMarkSize.width / 2
+            + abs(vertical) * averageMarkSize.height / 2
+        return CGSize(width: horizontal * distance, height: vertical * distance)
+    }
+
     var centerContent: some View {
         VStack(spacing: Constants.valueToLabelSpacing) {
             Text(valueText)
-                .font(.largeTitle)
+                .font(.title)
                 .fontWeight(.bold)
                 .foregroundColor(Color(UIColor.label))
-            Text(title.uppercased())
-                .font(.caption)
-                .fontWeight(.semibold)
-                .tracking(Constants.metricLabelTracking)
+                .lineLimit(1)
+                .minimumScaleFactor(Constants.smallestTitleScale)
+            Text(title)
+                .font(.footnote)
                 .foregroundColor(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(Constants.smallestTitleScale)
-                .frame(maxWidth: Constants.widthInsideRing)
+            changeLabel
         }
+        .frame(maxWidth: Constants.widthInsideRing)
     }
 
-    var comparisonRow: some View {
-        HStack(spacing: Constants.comparisonSpacing) {
-            comparisonBadge
-            VStack(alignment: .leading, spacing: Constants.comparisonTextSpacing) {
-                Text(comparisonText)
-                    .font(.subheadline)
-                    .fontWeight(.bold)
-                    .foregroundColor(Color(UIColor.label))
-                Text(averageText)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-            }
+    var changeLabel: some View {
+        HStack(spacing: Constants.changeSymbolSpacing) {
+            Image(systemName: changeSymbolName)
+            Text(changeText)
         }
+        .font(.footnote.weight(.bold))
+        .foregroundColor(changeColor)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(comparisonText)
     }
 
-    var comparisonBadge: some View {
-        Image(systemName: comparisonSymbolName)
-            .font(.footnote.weight(.bold))
-            .foregroundColor(comparisonColor)
-            .frame(width: Constants.badgeDiameter, height: Constants.badgeDiameter)
-            .neumorphicInnerShadow(in: Circle())
-    }
-
-    var comparisonSymbolName: String {
+    var changeSymbolName: String {
         switch direction {
         case .above: return "arrow.up"
         case .below: return "arrow.down"
@@ -134,7 +145,7 @@ private extension HeroGaugeView {
         }
     }
 
-    var comparisonColor: Color {
+    var changeColor: Color {
         switch direction {
         case .above: return .green
         case .below: return .red
@@ -151,7 +162,9 @@ private extension HeroGaugeView {
             averageFraction: 0.71,
             valueText: "468",
             title: "Latest post",
+            changeText: "6%",
             comparisonText: "6% below your average",
+            averageMarkText: "avg 498",
             averageText: "your average  498",
             direction: .below)
     }

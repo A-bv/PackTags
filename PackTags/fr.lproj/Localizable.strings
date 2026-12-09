@@ -100,14 +100,12 @@
 "Accounts that saw the post" = "Comptes ayant vu le post";
 "Times the post was shown" = "Affichages du post";
 "Latest post" = "Dernier post";
-"Number per post" = "Nombre par post";
-"Percentage per post" = "Pourcentage par post";
 "This post" = "Ce post";
 "likes" = "likes";
 "comments" = "commentaires";
 "saves" = "enregistrements";
 "shares" = "partages";
-"average per post" = "moyenne par post";
+"avg per post" = "moy. par post";
 "avg" = "moy.";
 "older" = "plus anciens";
 "tap a bar" = "touchez une barre";
@@ -120,12 +118,12 @@
 "Engagement ÷ followers × 100" = "Engagement ÷ abonnés × 100";
 "Engagement ÷ reach × 100" = "Engagement ÷ portée × 100";
 "Engagement ÷ views × 100" = "Engagement ÷ vues × 100";
-"The more a post makes people react, the more Instagram shows it." = "Plus un post fait réagir, plus Instagram le montre.";
-"The higher it is, the more different accounts see you." = "Plus elle est haute, plus de comptes différents vous voient.";
-"More views than reach means accounts watched the post again." = "Plus de vues que de portée : des comptes ont revu le post.";
-"Compares your posts over time, even as your account grows." = "Compare vos posts entre eux, même si votre compte grandit.";
-"Tells whether the post pleases those who see it, however far it spread." = "Dit si le post plaît à ceux qui le voient, peu importe sa diffusion.";
-"Shows whether views turn into reactions, mostly for videos." = "Montre si les vues deviennent des réactions, surtout en vidéo.";
+"Reactions push the post up." = "Les réactions font monter le post.";
+"How many different accounts saw it." = "Combien de comptes différents l'ont vu.";
+"Views above reach: it was watched again." = "Plus de vues que de portée : il est revu.";
+"Compares your posts over time." = "Compare vos posts dans la durée.";
+"Does it please those who see it?" = "Plaît-il à ceux qui le voient ?";
+"Do views turn into reactions?" = "Les vues deviennent-elles des réactions ?";
 
 //SmargIGView
 "Loading..." = "Chargement...";

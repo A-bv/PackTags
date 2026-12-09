@@ -18,11 +18,13 @@ struct RoundActionIcon: View {
 
 struct RoundActionCaption: View {
     let text: String
+    var isHighlighted = false
 
     var body: some View {
         Text(text)
             .font(.footnote)
-            .foregroundColor(.secondary)
+            .fontWeight(isHighlighted ? .semibold : .regular)
+            .foregroundColor(isHighlighted ? .brandAccent : .secondary)
             .multilineTextAlignment(.center)
     }
 }

@@ -22,26 +22,25 @@ final class AnalyticsViewModel {
         static let viewsRateFormula = "Engagement ÷ views × 100".localized()
         static let reachFormula = "Accounts that saw the post".localized()
         static let viewsFormula = "Times the post was shown".localized()
-        static let numberPerPost = "Number per post".localized()
-        static let percentagePerPost = "Percentage per post".localized()
         static let latestPost = "Latest post".localized()
         static let thisPost = "This post".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
         static let savesWord = "saves".localized()
         static let sharesWord = "shares".localized()
-        static let averagePerPost = "average per post".localized()
+        static let averagePerPost = "avg per post".localized()
+        static let avg = "avg".localized()
         static let aboveAverage = "above your average".localized()
         static let belowAverage = "below your average".localized()
         static let inLineWithAverage = "in line with your average".localized()
         static let yourAverage = "your average".localized()
         // swiftlint:disable line_length
-        static let engagementDefinition = "The more a post makes people react, the more Instagram shows it.".localized()
-        static let reachDefinition = "The higher it is, the more different accounts see you.".localized()
-        static let viewsDefinition = "More views than reach means accounts watched the post again.".localized()
-        static let eRDefinition = "Compares your posts over time, even as your account grows.".localized()
-        static let eRRDefinition = "Tells whether the post pleases those who see it, however far it spread.".localized()
-        static let eRVDefinition = "Shows whether views turn into reactions, mostly for videos.".localized()
+        static let engagementDefinition = "Reactions push the post up.".localized()
+        static let reachDefinition = "How many different accounts saw it.".localized()
+        static let viewsDefinition = "Views above reach: it was watched again.".localized()
+        static let eRDefinition = "Compares your posts over time.".localized()
+        static let eRRDefinition = "Does it please those who see it?".localized()
+        static let eRVDefinition = "Do views turn into reactions?".localized()
         // swiftlint:enable line_length
     }
 
@@ -54,6 +53,8 @@ final class AnalyticsViewModel {
         static let comments = "text.bubble.fill"
         static let saves = "bookmark.fill"
         static let shares = "paperplane.fill"
+        static let reach = "person.2.fill"
+        static let views = "eye.fill"
     }
 
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
@@ -125,6 +126,18 @@ extension AnalyticsViewModel {
 
     var gaugeAverageText: String {
         "\(Strings.yourAverage)  \(MetricFormatter.text(for: averageRate, isRate: showsRates))"
+    }
+
+    var gaugeAverageMarkIsOnTheRight: Bool {
+        gaugeAverageFraction < 0.5
+    }
+
+    var gaugeAverageMarkText: String {
+        "\(Strings.avg) \(MetricFormatter.text(for: averageRate, isRate: showsRates))"
+    }
+
+    var gaugeChangeText: String {
+        gaugeComparison.direction == .inLine ? "" : "\(gaugeComparison.magnitudePercent)%"
     }
 
     var gaugeComparisonText: String {
@@ -206,8 +219,12 @@ extension AnalyticsViewModel {
         }
     }
 
-    var metricCaption: String {
-        rawInsights ? Strings.numberPerPost : Strings.percentagePerPost
+    func metricSymbolName(_ metric: AnalyticsMetric) -> String {
+        switch metric {
+        case .engagement: return Symbols.likes
+        case .reach: return Symbols.reach
+        case .views: return Symbols.views
+        }
     }
 
     var info: AnalyticsInfo { info(for: metric, showingValues: rawInsights) }

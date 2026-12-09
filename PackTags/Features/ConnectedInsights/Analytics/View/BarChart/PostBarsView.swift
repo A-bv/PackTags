@@ -11,8 +11,8 @@ struct PostBarsView: View {
 
     private enum Constants {
         static let wellCornerRadius: CGFloat = 18
-        static let wellPadding: CGFloat = 14
-        static let innerSpacing: CGFloat = 10
+        static let wellPadding: CGFloat = 8
+        static let innerSpacing: CGFloat = 6
     }
 
     var body: some View {

@@ -9,7 +9,7 @@ struct BarChartPostModel: Identifiable {
 }
 
 extension BarChartPostModel {
-    static let maxBarHeight: CGFloat = 50
+    static let maxBarHeight: CGFloat = 40
     static let baselineBarHeight: CGFloat = 5
 
     static func barHeight(rate: CGFloat, maxRate: CGFloat) -> CGFloat {

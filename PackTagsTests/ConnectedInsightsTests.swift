@@ -1340,7 +1340,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
         #expect(sut.overviewItems.count == 2)
         #expect(sut.overviewItems.map(\.label) == ["Likes", "Comments"])
-        #expect(sut.overviewItems.map(\.subtitle) == ["average per post", "average per post"])
+        #expect(sut.overviewItems.map(\.subtitle) == ["avg per post", "avg per post"])
         #expect(sut.overviewItems[0].value == sut.overviewSectionData[0].value)
     }
 
@@ -1371,14 +1371,10 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.profileSubtitle == "@packtags")
     }
 
-    @Test func metricCaption_saysWhetherTheGaugeShowsANumberOrAPercentage() async throws {
+    @Test func metricSymbolName_givesEachMetricItsOwnIcon() throws {
         let sut = makeSUT(profile: try twoPostProfile())
-        await sut.load()
 
-        #expect(sut.metricCaption == "Number per post")
-
-        sut.showValues(false)
-        #expect(sut.metricCaption == "Percentage per post")
+        #expect(AnalyticsMetric.allCases.map(sut.metricSymbolName) == ["suit.heart.fill", "person.2.fill", "eye.fill"])
     }
 
     @Test func infoInEveryState_listsTheSixExplanationsIncludingTheShownOne() async throws {
@@ -1405,7 +1401,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
             .icon(systemImageName: "text.bubble.fill"), .operation,
             .icon(systemImageName: "bookmark.fill"), .operation,
             .icon(systemImageName: "paperplane.fill")])
-        #expect(sut.info.message == "The more a post makes people react, the more Instagram shows it.")
+        #expect(sut.info.message == "Reactions push the post up.")
 
         sut.showValues(false)
         #expect(sut.info.title == "Engagement rate")
@@ -1413,7 +1409,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
         sut.selectMetric(.reach)
         #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "reach", "×", "100"])
-        #expect(sut.info.message == "Tells whether the post pleases those who see it, however far it spread.")
+        #expect(sut.info.message == "Does it please those who see it?")
 
         sut.selectMetric(.views)
         #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "views", "×", "100"])
@@ -1478,6 +1474,9 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.gaugeValueText == "12")
         #expect(sut.gaugeAverageText == "your average  18")
         #expect(sut.gaugeComparisonText == "33% below your average")
+        #expect(sut.gaugeAverageMarkText == "avg 18")
+        #expect(sut.gaugeChangeText == "33%")
+        #expect(!sut.gaugeAverageMarkIsOnTheRight)
 
         sut.selectPost(id: 1)
         #expect(sut.gaugeComparisonText == "33% above your average")

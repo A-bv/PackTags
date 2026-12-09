@@ -6,9 +6,6 @@ struct FormulaView: View {
     private enum Constants {
         static let partSpacing: CGFloat = 6
         static let rowSpacing: CGFloat = 5
-        static let termHorizontalPadding: CGFloat = 8
-        static let termVerticalPadding: CGFloat = 3
-        static let termFillOpacity: CGFloat = 0.12
     }
 
     var body: some View {
@@ -25,12 +22,9 @@ struct FormulaView: View {
 
     private func termCell(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.footnote.weight(.semibold))
             .foregroundColor(.brandAccent)
             .lineLimit(1)
-            .padding(.horizontal, Constants.termHorizontalPadding)
-            .padding(.vertical, Constants.termVerticalPadding)
-            .background(Capsule().fill(Color.brandAccent.opacity(Constants.termFillOpacity)))
     }
 
     private func icon(_ systemImageName: String, label: String) -> some View {
@@ -42,7 +36,7 @@ struct FormulaView: View {
 
     private func operationSymbol(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.footnote.weight(.semibold))
             .foregroundColor(.secondary)
     }
 }
