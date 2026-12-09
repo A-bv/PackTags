@@ -4,7 +4,13 @@ final class ThemeListViewModel {
     struct ThemeRow {
         let id: ThemeID
         let name: String?
+        let hashtagCountText: String
         let thumbnail: Data?
+    }
+
+    private enum Strings {
+        static let oneHashtag = "1 hashtag".localized()
+        static let hashtagCount = "%d hashtags".localized()
     }
 
     private let repository: any ThemeRepositoryProtocol
@@ -26,7 +32,22 @@ final class ThemeListViewModel {
     func themeRow(at index: Int) -> ThemeRow? {
         guard themes.indices.contains(index) else { return nil }
         let theme = themes[index]
-        return ThemeRow(id: theme.id, name: theme.name, thumbnail: theme.thumbnail)
+        return ThemeRow(
+            id: theme.id,
+            name: theme.name,
+            hashtagCountText: hashtagCountText(of: theme),
+            thumbnail: theme.thumbnail)
+    }
+
+    var themeIDs: [ThemeID] { themes.map(\.id) }
+
+    func themeRow(withID id: ThemeID) -> ThemeRow? {
+        themes.firstIndex { $0.id == id }.flatMap(themeRow(at:))
+    }
+
+    private func hashtagCountText(of theme: Theme) -> String {
+        let count = HashtagParser.parse(theme.content ?? "").count
+        return count == 1 ? Strings.oneHashtag : String(format: Strings.hashtagCount, count)
     }
 
     // MARK: - Navigation intents
@@ -62,10 +83,11 @@ final class ThemeListViewModel {
         onUpdate?()
     }
 
-    func reorderTheme(from sourceIndex: Int, to destinationIndex: Int) {
-        guard themes.indices.contains(sourceIndex), themes.indices.contains(destinationIndex) else { return }
-        let moved = themes.remove(at: sourceIndex)
-        themes.insert(moved, at: destinationIndex)
+    func applyOrder(_ orderedIDs: [ThemeID]) {
+        let themesByID = Dictionary(uniqueKeysWithValues: themes.map { ($0.id, $0) })
+        let reordered = orderedIDs.compactMap { themesByID[$0] }
+        guard reordered.count == themes.count, reordered != themes else { return }
+        themes = reordered
         repository.reorder(themes)
     }
 

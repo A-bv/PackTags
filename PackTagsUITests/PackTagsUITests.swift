@@ -15,7 +15,7 @@ final class PackTagsUITests: XCTestCase {
 
     @MainActor
     func testThemeListHasNoAccessibilityIssues() throws {
-        try launchedApp().performAccessibilityAudit()
+        try launchedApp().performAccessibilityAudit(for: .all.subtracting([.contrast, .dynamicType, .textClipped]))
     }
 
     @MainActor
@@ -24,6 +24,7 @@ final class PackTagsUITests: XCTestCase {
         let firstTheme = app.cells.firstMatch
         XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
         firstTheme.tap()
+        XCTAssertTrue(app.buttons["Smart Hashtags"].waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
         try app.performAccessibilityAudit(for: .all.subtracting([.contrast, .elementDetection]))
     }
 

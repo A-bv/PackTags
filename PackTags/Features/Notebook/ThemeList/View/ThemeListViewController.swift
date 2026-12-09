@@ -1,23 +1,29 @@
 import UIKit
+import SwiftUI
+import NeumorphicSwiftUI
 
-final class ThemeListViewController: UITableViewController {
+final class ThemeListViewController: UIViewController {
 
     private enum Constants {
-        static let tableViewBottomPadding: CGFloat = 14
-        static let rowMinimumHeight: CGFloat = 164
-        static let rowsPerScreen: CGFloat = 4
-        static let rowsPerScreenCompact: CGFloat = 3
-        static let reorderPressDuration: TimeInterval = 0.8
+        static let columns = 2
+        static let horizontalMargin: CGFloat = 20
+        static let columnSpacing: CGFloat = 16
+        static let rowSpacing: CGFloat = 20
+        static let gridTopMargin: CGFloat = 20
+        static let gridBottomMargin: CGFloat = 24
+        static let estimatedCardHeight: CGFloat = 220
     }
 
     private enum Strings {
         static let deleteConfirmationMessage = "Delete this theme?\n\nThis action is irreversible.".localized()
         static let yes = "Yes".localized()
         static let cancel = "Cancel".localized()
-        static let emptyState = "No themes yet.\nTap + to create your first pack.".localized()
-        static let settings = "Settings".localized()
-        static let analytics = "Analytics".localized()
-        static let smartHashtags = "Smart Hashtags".localized()
+        static let delete = "Delete".localized()
+    }
+
+    private enum Item: Hashable {
+        case theme(ThemeID)
+        case newTheme
     }
 
     // MARK: - Dependencies
@@ -30,9 +36,8 @@ final class ThemeListViewController: UITableViewController {
 
     // MARK: - UI
 
-    private let smartGButton = UIBarButtonItem()
-    private let settingsButton = UIBarButtonItem()
-    private let analyticsButton = UIBarButtonItem()
+    private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
+    private lazy var dataSource = makeDataSource()
 
     // MARK: - State
 
@@ -40,9 +45,9 @@ final class ThemeListViewController: UITableViewController {
 
     // MARK: - Init
 
-    init(style: UITableView.Style, viewModel: ThemeListViewModel) {
+    init(viewModel: ThemeListViewModel) {
         self.viewModel = viewModel
-        super.init(style: style)
+        super.init(nibName: nil, bundle: nil)
     }
 
     required init?(coder: NSCoder) {
@@ -53,27 +58,27 @@ final class ThemeListViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        configureNavBar()
-        configureTableView()
+        view.backgroundColor = .colorBkgd
+        let header = addHeader()
+        addCollectionView(below: header)
         viewModel.onUpdate = { [weak self] in
             self?.thumbnailCache.removeAllObjects()
-            self?.tableView.reloadData()
-            self?.updateEmptyState()
+            self?.applySnapshot()
         }
         viewModel.loadThemes()
-        addFloatingButton()
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (vc: ThemeListViewController, _) in
-            vc.updateLogo()
-            vc.navigationController?.navigationBar.putShadow()
-        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        applyThemedNavigationBarStyle()
+        navigationController?.setNavigationBarHidden(true, animated: animated)
         thumbnailCache.removeAllObjects()
-        tableView.reloadData()
-        updateEmptyState()
+        reloadAllCards()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        guard navigationController?.topViewController !== self else { return }
+        navigationController?.setNavigationBarHidden(false, animated: animated)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -81,96 +86,115 @@ final class ThemeListViewController: UITableViewController {
         onViewDidAppear?()
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        updateRowHeightIfNeeded()
-    }
-
     // MARK: - Setup
 
-    private func configureNavBar() {
-        settingsButton.image = UIImage(systemName: "gearshape.2.fill")
-        settingsButton.target = self
-        settingsButton.action = #selector(didTapSettings)
-        settingsButton.accessibilityLabel = Strings.settings
-        analyticsButton.image = UIImage(systemName: "chart.line.uptrend.xyaxis.circle.fill")
-        analyticsButton.target = self
-        analyticsButton.action = #selector(didTapAnalytics)
-        analyticsButton.accessibilityLabel = Strings.analytics
-        smartGButton.image = UIImage(systemName: "number.circle.fill")
-        smartGButton.target = self
-        smartGButton.action = #selector(didTapSmartG)
-        smartGButton.accessibilityLabel = Strings.smartHashtags
-
-        navigationController?.navigationBar.putShadow()
-        navigationItem.leftBarButtonItem = settingsButton
-        navigationItem.rightBarButtonItems = [analyticsButton, smartGButton]
-        updateLogo()
+    private func addHeader() -> UIView {
+        let headerView = ThemeListHeaderView(
+            onSettings: { [weak self] in self?.viewModel.openSettings() },
+            onSmartHashtags: { [weak self] in self?.viewModel.openSmartG() },
+            onAnalytics: { [weak self] in self?.viewModel.openAnalytics() })
+        let host = UIHostingController(rootView: headerView.neumorphicTheme(.app))
+        host.sizingOptions = .intrinsicContentSize
+        host.view.backgroundColor = .colorBkgd
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(host)
+        view.addSubview(host.view)
+        host.didMove(toParent: self)
+        NSLayoutConstraint.activate([
+            host.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
+        return host.view
     }
 
-    private func configureTableView() {
-        tableView.backgroundColor = .colorBkgd
-        tableView.register(ThemeCell.self)
-        addLongPressToTableView()
+    private func addCollectionView(below header: UIView) {
+        collectionView.backgroundColor = .clear
+        collectionView.translatesAutoresizingMaskIntoConstraints = false
+        collectionView.delegate = self
+        collectionView.dragDelegate = self
+        collectionView.dropDelegate = self
+        collectionView.dragInteractionEnabled = true
+        view.addSubview(collectionView)
+        NSLayoutConstraint.activate([
+            collectionView.topAnchor.constraint(equalTo: header.bottomAnchor),
+            collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
     }
 
-    private func updateLogo() {
-        let logoView = UIImageView(image: UIImage(named: "logo"))
-        logoView.isAccessibilityElement = true
-        logoView.accessibilityLabel = "PackTags"
-        logoView.accessibilityTraits = .header
-        navigationItem.titleView = logoView
+    private func makeLayout() -> UICollectionViewLayout {
+        let itemSize = NSCollectionLayoutSize(
+            widthDimension: .fractionalWidth(1 / CGFloat(Constants.columns)),
+            heightDimension: .estimated(Constants.estimatedCardHeight))
+        let item = NSCollectionLayoutItem(layoutSize: itemSize)
+        let groupSize = NSCollectionLayoutSize(
+            widthDimension: .fractionalWidth(1),
+            heightDimension: .estimated(Constants.estimatedCardHeight))
+        let group = NSCollectionLayoutGroup.horizontal(
+            layoutSize: groupSize,
+            repeatingSubitem: item,
+            count: Constants.columns)
+        group.interItemSpacing = .fixed(Constants.columnSpacing)
+        let section = NSCollectionLayoutSection(group: group)
+        section.interGroupSpacing = Constants.rowSpacing
+        section.contentInsets = NSDirectionalEdgeInsets(
+            top: Constants.gridTopMargin,
+            leading: Constants.horizontalMargin,
+            bottom: Constants.gridBottomMargin,
+            trailing: Constants.horizontalMargin)
+        return UICollectionViewCompositionalLayout(section: section)
     }
 
-    private func addFloatingButton() {
-        let button = FloatingButtonFactory.createFloatingButton(onView: view)
-        button.addTarget(self, action: #selector(didTapCreate), for: .touchUpInside)
-    }
+    // MARK: - Cards
 
-    // MARK: - Reorder gesture
-
-    private func addLongPressToTableView() {
-        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(onLongPressGesture(sender:)))
-        longPress.minimumPressDuration = Constants.reorderPressDuration
-        tableView.addGestureRecognizer(longPress)
-    }
-
-    @objc private func onLongPressGesture(sender: UILongPressGestureRecognizer) {
-        guard sender.state == .began else { return }
-        tableView.isEditing = true
-        setEditing(true, animated: false)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-    }
-
-    // MARK: - Row height
-
-    private func cellHeight(topInset: CGFloat) -> CGFloat {
-        let screenHeight = view.frame.height
-        let height = (screenHeight - Constants.tableViewBottomPadding - topInset) / Constants.rowsPerScreen
-        if height <= Constants.rowMinimumHeight {
-            return (screenHeight - topInset) / Constants.rowsPerScreenCompact
+    private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, Item> {
+        let themeCard = UICollectionView.CellRegistration<UICollectionViewCell, ThemeID> { [weak self] cell, _, id in
+            guard let self, let row = self.viewModel.themeRow(withID: id) else { return }
+            let card = ThemeCardView(
+                name: row.name ?? "",
+                detail: row.hashtagCountText,
+                thumbnail: self.decodedThumbnail(for: row))
+            cell.contentConfiguration = UIHostingConfiguration { card.neumorphicTheme(.app) }.margins(.all, 0)
         }
-        return height
-    }
-
-    private func updateRowHeightIfNeeded() {
-        let newHeight = cellHeight(topInset: view.safeAreaInsets.top)
-        if newHeight > 0, tableView.rowHeight != newHeight {
-            tableView.rowHeight = newHeight
-            tableView.reloadData()
+        let newThemeCard = UICollectionView.CellRegistration<UICollectionViewCell, Item> { cell, _, _ in
+            cell.contentConfiguration = UIHostingConfiguration { NewThemeCardView().neumorphicTheme(.app) }.margins(.all, 0)
         }
+        let dataSource = UICollectionViewDiffableDataSource<Int, Item>(collectionView: collectionView) { collectionView, indexPath, item in
+            switch item {
+            case .theme(let id):
+                return collectionView.dequeueConfiguredReusableCell(using: themeCard, for: indexPath, item: id)
+            case .newTheme:
+                return collectionView.dequeueConfiguredReusableCell(using: newThemeCard, for: indexPath, item: item)
+            }
+        }
+        dataSource.reorderingHandlers.canReorderItem = { item in
+            if case .theme = item { return true }
+            return false
+        }
+        dataSource.reorderingHandlers.didReorder = { [weak self] transaction in
+            let orderedIDs = transaction.finalSnapshot.itemIdentifiers.compactMap { item -> ThemeID? in
+                if case .theme(let id) = item { return id }
+                return nil
+            }
+            self?.viewModel.applyOrder(orderedIDs)
+        }
+        return dataSource
     }
 
-    // MARK: - Cells
+    private func applySnapshot() {
+        var snapshot = NSDiffableDataSourceSnapshot<Int, Item>()
+        snapshot.appendSections([0])
+        snapshot.appendItems(viewModel.themeIDs.map(Item.theme) + [.newTheme])
+        dataSource.apply(snapshot, animatingDifferences: false)
+    }
 
-    private func makeCell(at indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeue(ThemeCell.self, for: indexPath)
-        guard let row = viewModel.themeRow(at: indexPath.row) else { return cell }
-        cell.nameLabel.text = row.name
-        cell.themeImageView.image = decodedThumbnail(for: row)
-        cell.accessibilityLabel = row.name
-        cell.accessibilityTraits = .button
-        return cell
+    private func reloadAllCards() {
+        applySnapshot()
+        var snapshot = dataSource.snapshot()
+        snapshot.reconfigureItems(snapshot.itemIdentifiers)
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     private func decodedThumbnail(for row: ThemeListViewModel.ThemeRow) -> UIImage? {
@@ -181,28 +205,17 @@ final class ThemeListViewController: UITableViewController {
         return image
     }
 
-    private func updateEmptyState() {
-        guard viewModel.themeCount == 0 else {
-            tableView.backgroundView = nil
-            return
-        }
-        let label = UILabel()
-        label.text = Strings.emptyState
-        label.numberOfLines = 0
-        label.textAlignment = .center
-        label.textColor = .secondaryLabel
-        label.font = .preferredFont(forTextStyle: .body)
-        label.adjustsFontForContentSizeCategory = true
-        tableView.backgroundView = label
+    private func themeIndex(at indexPath: IndexPath) -> Int? {
+        guard case .theme(let id) = dataSource.itemIdentifier(for: indexPath) else { return nil }
+        return viewModel.themeIDs.firstIndex(of: id)
     }
 
-    // MARK: - Editing
+    // MARK: - Deleting
 
-    private func presentDeletionSafeAlert(indexPath: IndexPath) {
+    private func presentDeletionSafeAlert(forThemeAt index: Int) {
         let deleteAction = UIAlertAction(title: Strings.yes, style: .default) { [weak self] _ in
-            self?.viewModel.deleteTheme(at: indexPath.row)
-            self?.tableView.deleteRows(at: [indexPath], with: .none)
-            self?.updateEmptyState()
+            self?.viewModel.deleteTheme(at: index)
+            self?.applySnapshot()
         }
         let cancelAction = UIAlertAction(title: Strings.cancel, style: .cancel)
         AlertPresenter.show(
@@ -212,57 +225,58 @@ final class ThemeListViewController: UITableViewController {
             actions: [deleteAction, cancelAction],
             preferred: cancelAction)
     }
-
-    private func updateEditButton() {
-        navigationItem.leftBarButtonItems = isEditing ? [settingsButton, editButtonItem] : [settingsButton]
-    }
-
-    // MARK: - Navigation bar actions
-
-    @objc private func didTapCreate() { viewModel.createTheme() }
-    @objc private func didTapSettings() { viewModel.openSettings() }
-    @objc private func didTapAnalytics() { viewModel.openAnalytics() }
-    @objc private func didTapSmartG() { viewModel.openSmartG() }
 }
 
-// MARK: - Table view data source & delegate
+// MARK: - Selecting and the delete menu
 
-extension ThemeListViewController {
-    override func numberOfSections(in tableView: UITableView) -> Int { 1 }
-
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        viewModel.themeCount
-    }
-
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        makeCell(at: indexPath)
-    }
-
-    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+extension ThemeListViewController: UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard navigationController?.topViewController === self else { return }
-        viewModel.selectTheme(at: indexPath.row)
-    }
-
-    override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool { true }
-
-    override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
-        if editingStyle == .delete {
-            presentDeletionSafeAlert(indexPath: indexPath)
+        if let index = themeIndex(at: indexPath) {
+            viewModel.selectTheme(at: index)
+        } else {
+            viewModel.createTheme()
         }
     }
 
-    override func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool { false }
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first, let index = themeIndex(at: indexPath) else { return nil }
+        return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
+            let delete = UIAction(title: Strings.delete, image: UIImage(systemName: "trash"), attributes: .destructive) { _ in
+                self?.presentDeletionSafeAlert(forThemeAt: index)
+            }
+            return UIMenu(children: [delete])
+        })
+    }
+}
 
-    override func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
-        tableView.isEditing ? .none : .delete
+// MARK: - Reordering by dragging
+
+extension ThemeListViewController: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
+    func collectionView(
+        _ collectionView: UICollectionView,
+        itemsForBeginning session: UIDragSession,
+        at indexPath: IndexPath
+    ) -> [UIDragItem] {
+        guard themeIndex(at: indexPath) != nil else { return [] }
+        return [UIDragItem(itemProvider: NSItemProvider())]
     }
 
-    override func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
-        viewModel.reorderTheme(from: sourceIndexPath.row, to: destinationIndexPath.row)
+    func collectionView(
+        _ collectionView: UICollectionView,
+        dropSessionDidUpdate session: UIDropSession,
+        withDestinationIndexPath destinationIndexPath: IndexPath?
+    ) -> UICollectionViewDropProposal {
+        guard session.localDragSession != nil,
+              let destinationIndexPath,
+              destinationIndexPath.item < viewModel.themeCount
+        else { return UICollectionViewDropProposal(operation: .forbidden) }
+        return UICollectionViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
     }
 
-    override func setEditing(_ editing: Bool, animated: Bool) {
-        super.setEditing(editing, animated: animated)
-        updateEditButton()
-    }
+    func collectionView(_ collectionView: UICollectionView, performDropWith coordinator: UICollectionViewDropCoordinator) {}
 }

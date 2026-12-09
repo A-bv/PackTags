@@ -48,7 +48,7 @@ final class NotebookCoordinator: CoordinatorProtocol {
             settings: dependencies.appSettings,
             navigation: navigation)
 
-        let viewController = ThemeListViewController(style: .plain, viewModel: viewModel)
+        let viewController = ThemeListViewController(viewModel: viewModel)
         viewController.onViewDidAppear = { [weak self, weak viewModel] in
             guard let self, let viewModel, viewModel.shouldShowOnboarding else { return }
             self.startOnboarding { [weak self, weak viewModel] in

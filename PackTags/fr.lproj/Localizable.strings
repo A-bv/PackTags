@@ -186,7 +186,6 @@
 "Instagram redirect" = "Redirection Instagram";
 
 //Empty / feedback states
-"No themes yet.\nTap + to create your first pack." = "Aucun thème pour l'instant.\nAppuyez sur + pour créer votre premier pack.";
 "No text found in the photo." = "Aucun texte trouvé dans la photo.";
 "Image selected! Save to update." = "Image sélectionnée ! Enregistrez pour mettre à jour.";
 
@@ -237,3 +236,7 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "Get Started" = "Commencer";
 "trackingInfoMessage" = "Meta l'exige pour ces fonctionnalités. Modifiez ce choix à tout moment dans Réglages → Apps → PackTags.";
 "Creator /Business account:" = "Compte Créateur /Entreprise :";
+"1 hashtag" = "1 hashtag";
+"%d hashtags" = "%d hashtags";
+"New theme" = "Nouveau thème";
+"Delete" = "Supprimer";

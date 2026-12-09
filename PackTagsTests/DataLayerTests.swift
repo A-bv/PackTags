@@ -255,15 +255,36 @@ import CoreData
         #expect(sut.themeCount == 1)
     }
 
-    @Test func reorderTheme_persistsTheNewOrder() {
+    @Test func applyOrder_persistsTheNewOrder() {
         let (sut, repository) = makeSUT()
         seedThemes(["A", "B", "C"], in: repository)
         sut.loadThemes()
+        let ids = sut.themeIDs
 
-        sut.reorderTheme(from: 0, to: 2)
+        sut.applyOrder([ids[1], ids[2], ids[0]])
 
         #expect(names(sut) == ["B", "C", "A"])
         #expect(repository.fetchAll().compactMap(\.name) == ["B", "C", "A"])
+    }
+
+    @Test func applyOrder_ignoresAnOrderMissingThemes() {
+        let (sut, repository) = makeSUT()
+        seedThemes(["A", "B"], in: repository)
+        sut.loadThemes()
+
+        sut.applyOrder([sut.themeIDs[1]])
+
+        #expect(names(sut) == ["A", "B"])
+    }
+
+    @Test func themeRow_countsTheHashtagsOfTheTheme() {
+        let (sut, repository) = makeSUT()
+        repository.add(name: "One", content: "#travel", image: nil, thumbnail: nil)
+        repository.add(name: "Two", content: "#travel #sea", image: nil, thumbnail: nil)
+        sut.loadThemes()
+
+        #expect(sut.themeRow(at: 0)?.hashtagCountText == "1 hashtag")
+        #expect(sut.themeRow(at: 1)?.hashtagCountText == "2 hashtags")
     }
 
     @Test func deleteTheme_removesItFromRepository() {

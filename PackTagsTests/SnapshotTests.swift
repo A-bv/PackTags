@@ -51,44 +51,14 @@ final class ViewSnapshotTests: XCTestCase {
         assertLightAndDark(MonoCircleView(monoCircleValue: 12.1, isRate: false))
     }
 
-    func testThemeCell() {
-        assertCellLightAndDark(width: 390, height: 160) {
-            let cell = ThemeCell(style: .default, reuseIdentifier: nil)
-            cell.nameLabel.text = "Travel"
-            return cell
-        }
-    }
-
-    private func assertCellLightAndDark(
-        width: CGFloat,
-        height: CGFloat,
-        file: StaticString = #filePath,
-        testName: String = #function,
-        line: UInt = #line,
-        _ make: () -> UITableViewCell
-    ) {
-        for style: UIUserInterfaceStyle in [.light, .dark] {
-            assertSnapshot(
-                of: render(make(), size: CGSize(width: width, height: height), style: style),
-                as: .image(precision: 0.99, perceptualPrecision: 0.98),
-                named: style == .dark ? "dark" : "light",
-                file: file, testName: testName, line: line)
-        }
-    }
-
-    private func render(_ view: UIView, size: CGSize, style: UIUserInterfaceStyle) -> UIImage {
-        view.frame = CGRect(origin: .zero, size: size)
-        view.overrideUserInterfaceStyle = style
-        let window = UIWindow(frame: view.frame)
-        window.overrideUserInterfaceStyle = style
-        window.addSubview(view)
-        window.makeKeyAndVisible()
-        view.layoutIfNeeded()
-        RunLoop.current.run(until: Date().addingTimeInterval(0.05))
-
-        let renderer = UIGraphicsImageRenderer(bounds: view.bounds)
-        return renderer.image { _ in
-            view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
-        }
+    func testThemeCards() {
+        assertLightAndDark(
+            HStack(alignment: .top, spacing: 16) {
+                ThemeCardView(name: "Travel", detail: "24 hashtags", thumbnail: nil)
+                NewThemeCardView()
+            }
+            .frame(width: 350)
+            .padding()
+            .background(Color.bgFillColor))
     }
 }

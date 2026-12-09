@@ -34,7 +34,6 @@
 		021EB81828846FDE00463B42 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 021EB81A28846FDE00463B42 /* Localizable.strings */; };
 		02211DD02FD7074D002FDB14 /* ConnectedInsights in Frameworks */ = {isa = PBXBuildFile; productRef = 02211DCF2FD7074D002FDB14 /* ConnectedInsights */; };
 		02211DD62FD75F76002FDB14 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02211DD52FD75F76002FDB14 /* TextRecognizer.swift */; };
-		022688932624F9B1007DBD98 /* ThemeCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 022688922624F9B1007DBD98 /* ThemeCell.swift */; };
 		0226F19C259EAB93006E086C /* PackCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19B259EAB93006E086C /* PackCell.swift */; };
 		0226F19E259EABB4006E086C /* PackListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19D259EABB4006E086C /* PackListViewController.swift */; };
 		AB0000000000000000031602 /* FormatTip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031601 /* FormatTip.swift */; };
@@ -58,7 +57,6 @@
 		0281B98B287A007200344D3E /* UIViewController+NavBarAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0281B98A287A007200344D3E /* UIViewController+NavBarAppearance.swift */; };
 		AB0000000000000000030B02 /* SmartGExplainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030B01 /* SmartGExplainerView.swift */; };
 		029122842B8AAF56007EB7ED /* SmartGErrorStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029122832B8AAF56007EB7ED /* SmartGErrorStateView.swift */; };
-		029122862B8B3FA5007EB7ED /* FloatingButtonFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029122852B8B3FA5007EB7ED /* FloatingButtonFactory.swift */; };
 		0296306E2614A785000CF4E9 /* QuantityPickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0296306D2614A785000CF4E9 /* QuantityPickerViewController.swift */; };
 		029FDDC1264E75600063DF1D /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029FDDC0264E75600063DF1D /* OnboardingViewController.swift */; };
 		02AD94AF29A9820400D893E5 /* SubTransformedProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AD94AE29A9820400D893E5 /* SubTransformedProfileModel.swift */; };
@@ -97,6 +95,8 @@
 		02FB551624FFA2AC00174E34 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 02FB551524FFA2AC00174E34 /* Assets.xcassets */; };
 		02FB551924FFA2AC00174E34 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 02FB551724FFA2AC00174E34 /* LaunchScreen.storyboard */; };
 		02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FB552E24FFA78B00174E34 /* ThemeListViewController.swift */; };
+		AB0000000000000000030F02 /* ThemeListHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030F01 /* ThemeListHeaderView.swift */; };
+		AB0000000000000000EE1002 /* ThemeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1001 /* ThemeCardView.swift */; };
 		02FBAFE525A93C6100E32D73 /* AnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FBAFE425A93C6100E32D73 /* AnalyticsView.swift */; };
 		02FBAFE825A93E8400E32D73 /* PackTagsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FB552324FFA2AC00174E34 /* PackTagsTests.swift */; };
 		02FBAFF125A93EBD00E32D73 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 02FB551524FFA2AC00174E34 /* Assets.xcassets */; };
@@ -227,7 +227,6 @@
 		021EB81928846FDE00463B42 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		021EB81B28846FEE00463B42 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		02211DD52FD75F76002FDB14 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
-		022688922624F9B1007DBD98 /* ThemeCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeCell.swift; sourceTree = "<group>"; };
 		0226F19B259EAB93006E086C /* PackCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackCell.swift; sourceTree = "<group>"; };
 		0226F19D259EABB4006E086C /* PackListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListViewController.swift; sourceTree = "<group>"; };
 		AB0000000000000000031601 /* FormatTip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTip.swift; sourceTree = "<group>"; };
@@ -251,7 +250,6 @@
 		0281B98A287A007200344D3E /* UIViewController+NavBarAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+NavBarAppearance.swift"; sourceTree = "<group>"; };
 		AB0000000000000000030B01 /* SmartGExplainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGExplainerView.swift; sourceTree = "<group>"; };
 		029122832B8AAF56007EB7ED /* SmartGErrorStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGErrorStateView.swift; sourceTree = "<group>"; };
-		029122852B8B3FA5007EB7ED /* FloatingButtonFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingButtonFactory.swift; sourceTree = "<group>"; };
 		0296306D2614A785000CF4E9 /* QuantityPickerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityPickerViewController.swift; sourceTree = "<group>"; };
 		029FDDC0264E75600063DF1D /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
 		02AD94AE29A9820400D893E5 /* SubTransformedProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubTransformedProfileModel.swift; sourceTree = "<group>"; };
@@ -295,6 +293,8 @@
 		02FB552324FFA2AC00174E34 /* PackTagsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackTagsTests.swift; sourceTree = "<group>"; };
 		02FB552524FFA2AC00174E34 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		02FB552E24FFA78B00174E34 /* ThemeListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListViewController.swift; sourceTree = "<group>"; };
+		AB0000000000000000030F01 /* ThemeListHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListHeaderView.swift; sourceTree = "<group>"; };
+		AB0000000000000000EE1001 /* ThemeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeCardView.swift; sourceTree = "<group>"; };
 		02FBAFE425A93C6100E32D73 /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsView.swift; sourceTree = "<group>"; };
 		02FD6CB126D8008400AB16E4 /* ReviewPromptPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptPolicy.swift; sourceTree = "<group>"; };
 		02FDEDCC290304E200B9BCFD /* SmartTags.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = SmartTags.xcdatamodel; sourceTree = "<group>"; };
@@ -656,7 +656,8 @@
 			isa = PBXGroup;
 			children = (
 				02FB552E24FFA78B00174E34 /* ThemeListViewController.swift */,
-				022688922624F9B1007DBD98 /* ThemeCell.swift */,
+				AB0000000000000000030F01 /* ThemeListHeaderView.swift */,
+				AB0000000000000000EE1001 /* ThemeCardView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -929,7 +930,6 @@
 		AB0000000000000000000204 /* Components */ = {
 			isa = PBXGroup;
 			children = (
-				029122852B8B3FA5007EB7ED /* FloatingButtonFactory.swift */,
 				AB0000000000000000030901 /* RoundActionButtonStyle.swift */,
 				AB0000000000000000030D01 /* RoundActionLabel.swift */,
 				AB0000000000000000030E01 /* RoundToggle.swift */,
@@ -1255,7 +1255,6 @@
 				02FD6CB226D8008400AB16E4 /* ReviewPromptPolicy.swift in Sources */,
 				AB0000000000000000010052 /* ReviewPromptStore.swift in Sources */,
 				5A0000000000000000000052 /* ReviewPromptStoreProtocol.swift in Sources */,
-				022688932624F9B1007DBD98 /* ThemeCell.swift in Sources */,
 				02FB550A24FFA2AA00174E34 /* AppDelegate.swift in Sources */,
 				0226F19C259EAB93006E086C /* PackCell.swift in Sources */,
 				021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */,
@@ -1358,6 +1357,8 @@
 				02FA30812A004C7D006A48CC /* InteractionBarView.swift in Sources */,
 				026D16DC2A3E474500228DEA /* ProfileDataTransformer.swift in Sources */,
 				02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */,
+				AB0000000000000000030F02 /* ThemeListHeaderView.swift in Sources */,
+				AB0000000000000000EE1002 /* ThemeCardView.swift in Sources */,
 				AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */,
 				AB0000000000000000032902 /* QuantityPickerViewModel.swift in Sources */,
 				AB0000000000000000032802 /* FacebookLoginNavigation.swift in Sources */,
@@ -1366,7 +1367,6 @@
 				AB0000000000000000032602 /* ThemeEditorNavigation.swift in Sources */,
 				AB0000000000000000032502 /* PackListNavigation.swift in Sources */,
 				02385E082A64430E0050FFDE /* ExternalLinkOpener.swift in Sources */,
-				029122862B8B3FA5007EB7ED /* FloatingButtonFactory.swift in Sources */,
 				AB0000000000000000008002 /* UITableView+Reusable.swift in Sources */,
 				AB0000000000000000010042 /* ReusableCellProtocol.swift in Sources */,
 				029FDDC1264E75600063DF1D /* OnboardingViewController.swift in Sources */,
