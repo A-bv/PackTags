@@ -48,12 +48,16 @@ Both parts work in English or French, in light or dark mode.
 
 ## Architecture
 
-The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the code into these roles over a domain layer (the product rules and the repository contracts, in `Domain/`):
+The app follows MVVM-C (Model, View, ViewModel, Coordinator). The code has four roles, over a Domain layer that holds the product rules:
 
-- **Models** are plain data, with one kind per source and a conversion between them. For example, the ConnectedInsights package decodes Graph API answers into value models like `InstagramPost`, and the repository turns Core Data entities into the domain's `Theme`.
-- **Views** are what the user sees and taps (the Screens and Design system cards in the diagram), built with UIKit for the notebook, onboarding and settings, and SwiftUI for the connected features. The coordinators host the SwiftUI screens in a `UIHostingController`, and a few UIKit views go the other way through `UIViewRepresentable`, e.g. the `FBSDKLoginKit` login button.
-- **The ViewModel** holds a screen's state and logic, so it can be tested without the UI, e.g. `AnalyticsViewModel` maps Graph insights through `ProfileDataTransformer`.
-- **Coordinators** build each screen and decide every move from one screen to another; a screen presents only alerts and system sheets, e.g. share, mail or the photo picker. The coordinator that opens a screen also builds its ViewModel and injects it, e.g. `NotebookCoordinator` builds `ThemeListViewModel`.
+- **Models** are plain data, with one kind per source and a conversion between them.
+  - e.g. the Repository turns Core Data entities into the domain's `Theme`.
+- **Views** are what the user sees and taps (the Screens and the Design system in the diagram), built with UIKit for the notebook, onboarding and settings, and with SwiftUI for the connected features.
+  - e.g. a coordinator hosts a SwiftUI screen in a `UIHostingController`.
+- **The ViewModel** holds a screen's state and logic, so it can be tested without the UI.
+  - e.g. `AnalyticsViewModel`.
+- **Coordinators** build each screen with its ViewModel and decide every move from one screen to another. A screen presents only alerts and system sheets itself.
+  - e.g. `NotebookCoordinator` builds `ThemeListViewModel`.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -109,25 +113,28 @@ Each common alternative for an iOS app solves a problem this app does not have:
 
 ### Logic
 
-- **Observation (iOS 17):** the SwiftUI screens' ViewModels are `@Observable`, so the view follows their changes with no extra code. The UIKit ones are plain classes their view controller reads; when one needs the view to act, it calls back through a closure, e.g. `ThemeListViewModel.onUpdate`.
-- **Strict concurrency (Swift 6):** the target compiles with `SWIFT_STRICT_CONCURRENCY = complete`, so a data race is a compile error.
-- **Timeouts:** `withThrowingTimeout` races a request against `Task.sleep` in a task group and cancels the loser, so a stalled request ends with an error instead of an endless spinner.
-- **Child ViewModel:** a ViewModel may build a smaller one itself instead of getting it from a coordinator, e.g. `SmartGViewModel` builds `RecentSearchesViewModel`.
-- **Superseded searches:** each search carries a generation number and an answer from an older one is dropped, so a slow answer never replaces a newer one.
+- **Observation (iOS 17):** the ViewModels of SwiftUI screens are `@Observable`, so the view follows their changes with no extra code. Those of UIKit screens call back through a closure when the view must act.
+  - e.g. `ThemeListViewModel.onUpdate`.
+- **Strict concurrency (Swift 6):** the app compiles with complete concurrency checking, so a data race is a compile error.
+- **Timeouts:** a request races against a timer and the loser is cancelled, so a stalled request ends with an error instead of an endless spinner.
+- **Child ViewModel:** a ViewModel may build a smaller one itself instead of getting it from a coordinator.
+  - e.g. `SmartGViewModel` builds `RecentSearchesViewModel`.
+- **Superseded searches:** an answer from an older search is dropped, so a slow answer never replaces a newer one.
 
 ### Networking
 
-- **Package:** every API call lives in the service package behind `ConnectedInsightsGatewayProtocol`, so the app holds no API code and UI tests swap in a gateway with sample data.
+- **Package:** every API call lives in the Service package behind a protocol, so the app holds no API code and UI tests swap in sample data.
 - **`async/await`:** every call that reaches the network is `async throws`, so the app waits for the API without freezing the screen.
-- **Typed errors:** the package throws typed errors, e.g. `ConnectedInsightsError.missingFacebookToken`, so the login screen can tell a failure a new login fixes from one it does not.
-- **Offline:** `NetworkMonitor` watches the connection with `NWPathMonitor`, so Analytics and Smart Hashtags show an offline screen instead of a failing request.
-- **Token:** the package gets the Facebook token through a protocol the app implements, so it never imports the Facebook SDK, and it keeps the token and the resolved account in the Keychain.
+- **Typed errors:** the package throws typed errors, so the login screen can tell a failure a new login fixes from one it does not.
+  - e.g. `ConnectedInsightsError.missingFacebookToken`.
+- **Offline:** the app watches the connection, so Analytics and Smart Hashtags show an offline screen instead of a failing request.
+- **Token:** the package gets the Facebook token through a protocol the app implements, so it never imports the Facebook SDK, and it keeps the token in the Keychain.
 
 ### Persistence
 
 - **Repositories:** they implement contracts defined in the Domain, so the rules never depend on Core Data.
-- **Core Data stack:** it lives in one file, `PersistenceController.swift`, so tests build an in-memory one with `PersistenceController(inMemory: true)`.
-- **Settings:** `UserDefaults` sits behind `AppSettingsProtocol`, so tests give a fake one.
+- **Core Data stack:** it lives in one file, so tests build an in-memory one.
+- **Settings:** `UserDefaults` sits behind a protocol, so tests give a fake one.
 
 > **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
 
