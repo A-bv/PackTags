@@ -47,7 +47,7 @@
     .link.c0 { stroke: #39c5cf; } .h-c0 { fill: #39c5cf; } .t-c0 { fill: #39c5cf; } .link.c1 { stroke: #ff7b72; } .h-c1 { fill: #ff7b72; } .t-c1 { fill: #ff7b72; } .link.c2 { stroke: #b8c34a; } .h-c2 { fill: #b8c34a; } .t-c2 { fill: #b8c34a; } .link.c3 { stroke: #f778ba; } .h-c3 { fill: #f778ba; } .t-c3 { fill: #f778ba; } .link.c5 { stroke: #a3b1c6; } .h-c5 { fill: #a3b1c6; } .t-c5 { fill: #a3b1c6; } .link.c6 { stroke: #b1a9ff; } .h-c6 { fill: #b1a9ff; } .t-c6 { fill: #b1a9ff; }
   </style>
   <defs><marker id="a-c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c0" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c2" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c3" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c5" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c6" d="M0,0 L10,5 L0,10 z"/></marker><filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#1f2328" flood-opacity="0.07"/></filter></defs>
-  <rect class="bg" x="0" y="0" width="1090" height="1448" rx="14"/>
+  <rect class="bg" x="0" y="0" width="1090" height="1448"/>
   <text class="hl" x="16" y="38">PackTags · MVVM-C architecture</text>
   <text class="story" x="16" y="62">Coordinators build each screen and decide what comes next; the ViewModel applies the domain rules, saves through a repository and fetches data through a service.</text>
   <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the colour of A's card</text>
@@ -84,7 +84,7 @@
   <rect class="h-c2" x="158" y="221" width="4" height="70" rx="2"/>
   <text class="nm" x="174" y="240">App</text>
   <rect class="go" x="418" y="226" width="54" height="18" rx="9"/><text class="go-t" x="445" y="238.8" text-anchor="middle" textLength="36">START</text>
-  <text class="ds" x="174" y="260">Starts the app and builds its shared parts.</text>
+  <text class="ds" x="174" y="260">Opens the local store and creates the service.</text>
   <rect class="pill p-kb" x="174" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="181" y="281" textLength="36.5">FILES</text><text class="tn" x="232.5" y="281">App/Name.swift</text>
   <rect class="card" x="158" y="378" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c1" x="158" y="381" width="4" height="90" rx="2"/>
@@ -100,7 +100,7 @@
   <rect class="pill p-kp" x="174" y="629.5" width="78.9" height="16" rx="8"/><text class="k kp" x="181" y="641" textLength="64.9">FRAMEWORK</text><text class="tn" x="260.9" y="641">UIKit, SwiftUI</text>
   <rect class="card" x="158" y="702" width="324" height="96" rx="10" filter="url(#sh)"/>
   <text class="nm" x="174" y="724">Design system</text>
-  <text class="ds" x="174" y="744">Colours, styles and pieces that screens reuse.</text>
+  <text class="ds" x="174" y="744">Provides the styles and pieces that screens reuse.</text>
   <rect class="pill p-kb" x="174" y="753.5" width="50.5" height="16" rx="8"/><text class="k kb" x="181" y="765" textLength="36.5">FILES</text><text class="tn" x="232.5" y="765">DesignSystem/**/Name.swift</text>
   <rect class="pill p-kp" x="174" y="773.5" width="64.7" height="16" rx="8"/><text class="k kp" x="181" y="785" textLength="50.7">LIBRARY</text><text class="tn" x="246.7" y="785">design kits</text>
   <rect class="card" x="158" y="882" width="324" height="96" rx="10" filter="url(#sh)"/>

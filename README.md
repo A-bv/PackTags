@@ -76,6 +76,7 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator), which splits the c
 | Sign-in | `LIBRARY` | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk), with Apple's AppTrackingTransparency |
 | Service | `LIBRARY` | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
 | Web API | `EXTERNAL` | the Meta Graph API, at `graph.facebook.com` |
+| App | `LIBRARY` | Apple's MetricKit for performance reports, StoreKit for the review prompt |
 | Tests | `LIBRARY` | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
 
 </details>
@@ -95,26 +96,23 @@ Each common alternative for an iOS app solves a problem this app does not have:
 
 ### Workflow
 
-One Smart Hashtags search, from launch to the copied hashtags:
-
-1. **Launch.** `AppDelegate` starts the Facebook SDK and MetricKit, and seeds sample data on first run. In the *App*, `AppCoordinator` is the composition root: it builds the shared parts once (the two Core Data stores, the settings and the *Service*, `ConnectedInsightsGateway`) and hands them to the other *Coordinators* through their `init`.
-2. **Display.** `AppCoordinator` starts `NotebookCoordinator`, which builds the first *Screen* and its ViewModel (on first run, the onboarding shows over it). The screen takes its colours and styles from the *Design system*.
-3. **Navigation.** Tapping "#" tells the screen's *ViewModel* (`ThemeListViewModel.openSmartG`), which reports it to the coordinator in charge, and the coordinator decides which screen to show next: `NotebookCoordinator` asks `ConnectedInsightsCoordinator` to open Smart Hashtags. Coordinators form a tree: a parent launches a child through its `start()` or `open(…)` method, and a coordinator needed by several flows is created once and shared. The tree can be read directly in `Coordinators/`, in each coordinator's `show…` methods.
-4. **Access.** The coordinator asks the Service whether access is ready. If not, it starts `FacebookLoginCoordinator` first: the login button signs the user in through *Sign-in*, and Smart Hashtags opens after the login.
-5. **Search.** `SmartGViewModel` records the search through the *Repository*, which writes it in the *Local store*, then asks the Service, which calls the *Web API* with the token it gets from Sign-in.
-6. **Result.** A *Domain* rule, `HashtagRanking`, ranks the hashtags of the top posts. The screen shows them sized by use, with the most used preselected, and the ViewModel copies the selection to the clipboard.
-
-Left out of the diagram:
-
-- **Pictures.** They load directly through `URLSession` (`CachedAsyncImage`), not through the Service.
-- **Child ViewModel.** `SmartGViewModel` builds `RecentSearchesViewModel` itself, instead of getting it from a coordinator.
-- **App services.** MetricKit reports (`MetricsReporter`), the review prompt (`ReviewPromptPolicy`) and the connection watcher (`NetworkMonitor`).
+1. **Launch.** The *App* opens the *Local store*, creates the *Service* once and starts the first of the *Coordinators*.
+   - e.g. `AppCoordinator` hands the shared parts to the other coordinators through their `init`.
+2. **Display.** A coordinator builds a *Screen* and its *ViewModel*. The screen takes its styles and pieces from the *Design system*.
+   - e.g. `NotebookCoordinator` builds the first screen.
+3. **Navigation.** When you tap, the screen tells its ViewModel. To change screen, the ViewModel asks its coordinator, which decides what to show next. Coordinators form a tree: a parent launches a child through its `start()` or `open(…)` method, and a coordinator needed by several flows is created once and shared.
+   - e.g. tapping "#" makes `NotebookCoordinator` ask `ConnectedInsightsCoordinator` to open Smart Hashtags.
+4. **Access.** A connected screen needs a session. If there is none, the login screen opens first.
+   - e.g. `FacebookLoginCoordinator`.
+5. **Data.** On the device, the ViewModel reads and saves through the *Repository*, which uses the Local store. On the web, it fetches through the Service, which calls the *Web API* with the token from *Sign-in*. *Domain* rules shape the result.
+   - e.g. a Smart Hashtags search is recorded, fetched, then ranked by `HashtagRanking`.
 
 ### Logic
 
 - **Observation (iOS 17):** the SwiftUI screens' ViewModels are `@Observable`, so the view follows their changes with no extra code. The UIKit ones are plain classes their view controller reads; when one needs the view to act, it calls back through a closure, e.g. `ThemeListViewModel.onUpdate`.
 - **Strict concurrency (Swift 6):** the target compiles with `SWIFT_STRICT_CONCURRENCY = complete`, so a data race is a compile error.
 - **Timeouts:** `withThrowingTimeout` races a request against `Task.sleep` in a task group and cancels the loser, so a stalled request ends with an error instead of an endless spinner.
+- **Child ViewModel:** a ViewModel may build a smaller one itself instead of getting it from a coordinator, e.g. `SmartGViewModel` builds `RecentSearchesViewModel`.
 - **Superseded searches:** each search carries a generation number and an answer from an older one is dropped, so a slow answer never replaces a newer one.
 
 ### Networking
