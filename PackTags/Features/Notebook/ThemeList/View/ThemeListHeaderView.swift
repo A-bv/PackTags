@@ -3,20 +3,18 @@ import NeumorphicSwiftUI
 
 struct ThemeListHeaderView: View {
     private enum Strings {
+        static let appName = "PackTags"
         static let settings = "Settings".localized()
         static let smartHashtags = "Smart Hashtags".localized()
-        static let hashtags = "Hashtags".localized()
         static let analytics = "Analytics".localized()
     }
 
     private enum Constants {
-        static let logoHeight: CGFloat = 40
-        static let actionSpacing: CGFloat = 18
-        static let captionSpacing: CGFloat = 4
+        static let titleSpacing: CGFloat = 10
         static let horizontalMargin: CGFloat = 20
-        static let topMargin: CGFloat = 8
-        static let bottomMargin: CGFloat = 8
-        static let largestTextSizeFittingTheRoundButtons = DynamicTypeSize.xxxLarge
+        static let verticalMargin: CGFloat = 10
+        static let largestTextSizeFittingTheTray = DynamicTypeSize.xxxLarge
+        static let smallestTitleScale: CGFloat = 0.75
     }
 
     let onSettings: () -> Void
@@ -24,51 +22,26 @@ struct ThemeListHeaderView: View {
     let onAnalytics: () -> Void
 
     var body: some View {
-        HStack(alignment: .roundButtonCenter) {
-            Image("logo")
-                .resizable()
-                .scaledToFit()
-                .frame(height: Constants.logoHeight)
-                .alignmentGuide(.roundButtonCenter) { $0[VerticalAlignment.center] }
-                .accessibilityLabel("PackTags")
+        HStack(spacing: Constants.titleSpacing) {
+            RaisedEmblem(imageName: "logo")
+                .accessibilityHidden(true)
+            Text(Strings.appName)
+                .font(.title3.weight(.bold))
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(Constants.smallestTitleScale)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            HStack(alignment: .top, spacing: Constants.actionSpacing) {
-                roundAction(systemName: "number", caption: Strings.hashtags, label: Strings.smartHashtags, action: onSmartHashtags)
-                roundAction(systemName: "chart.line.uptrend.xyaxis", caption: Strings.analytics, label: Strings.analytics, action: onAnalytics)
-                roundAction(systemName: "gearshape.fill", caption: Strings.settings, label: Strings.settings, action: onSettings)
+            RoundActionTray {
+                RoundActionTrayButton(systemName: "number", label: Strings.smartHashtags, action: onSmartHashtags)
+                RoundActionTrayButton(systemName: "chart.line.uptrend.xyaxis", label: Strings.analytics, action: onAnalytics)
+                RoundActionTrayButton(systemName: "gearshape.fill", label: Strings.settings, action: onSettings)
             }
         }
         .padding(.horizontal, Constants.horizontalMargin)
-        .padding(.top, Constants.topMargin)
-        .padding(.bottom, Constants.bottomMargin)
-        .dynamicTypeSize(...Constants.largestTextSizeFittingTheRoundButtons)
+        .padding(.vertical, Constants.verticalMargin)
+        .dynamicTypeSize(...Constants.largestTextSizeFittingTheTray)
     }
-
-    private func roundAction(systemName: String, caption: String, label: String, action: @escaping () -> Void) -> some View {
-        VStack(spacing: Constants.captionSpacing) {
-            Button(action: action) {
-                RoundActionIcon(systemName: systemName, isEnabled: true)
-            }
-            .buttonStyle(RoundActionButtonStyle())
-            .neumorphicMetrics(.roundActionButton)
-            .accessibilityLabel(label)
-            .alignmentGuide(.roundButtonCenter) { $0[VerticalAlignment.center] }
-            RoundActionCaption(text: caption)
-                .lineLimit(1)
-                .fixedSize()
-        }
-    }
-}
-
-private extension VerticalAlignment {
-    private enum RoundButtonCenter: AlignmentID {
-        static func defaultValue(in context: ViewDimensions) -> CGFloat {
-            context[VerticalAlignment.center]
-        }
-    }
-
-    static let roundButtonCenter = VerticalAlignment(RoundButtonCenter.self)
 }
 
 #Preview {

@@ -8,4 +8,8 @@ extension NeumorphicMetrics {
     static var roundActionButton: NeumorphicMetrics {
         NeumorphicMetrics(cornerRadius: 28, shadowRadius: 6, strokeWidth: 2, depth: 5)
     }
+
+    static var trayBump: NeumorphicMetrics {
+        NeumorphicMetrics(cornerRadius: 22, shadowRadius: 3, strokeWidth: 0, depth: 2)
+    }
 }

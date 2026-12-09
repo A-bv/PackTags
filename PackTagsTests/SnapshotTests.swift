@@ -61,4 +61,11 @@ final class ViewSnapshotTests: XCTestCase {
             .padding()
             .background(Color.bgFillColor))
     }
+
+    func testThemeListHeader() {
+        assertLightAndDark(
+            ThemeListHeaderView(onSettings: {}, onSmartHashtags: {}, onAnalytics: {})
+                .frame(width: 375)
+                .background(Color.bgFillColor))
+    }
 }

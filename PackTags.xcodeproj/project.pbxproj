@@ -83,6 +83,8 @@
 		AB0000000000000000030A02 /* CopyHashtagsButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030A01 /* CopyHashtagsButton.swift */; };
 		AB0000000000000000030C02 /* SaveToThemeMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030C01 /* SaveToThemeMenu.swift */; };
 		AB0000000000000000030D02 /* RoundActionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030D01 /* RoundActionLabel.swift */; };
+		AB0000000000000000EE1102 /* RoundActionTray.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1101 /* RoundActionTray.swift */; };
+		AB0000000000000000EE1202 /* RaisedEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1201 /* RaisedEmblem.swift */; };
 		AB0000000000000000030E02 /* RoundToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030E01 /* RoundToggle.swift */; };
 		AB0000000000000000030902 /* RoundActionButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030901 /* RoundActionButtonStyle.swift */; };
 		AB0000000000000000030702 /* TagCloudLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030701 /* TagCloudLayout.swift */; };
@@ -276,6 +278,8 @@
 		AB0000000000000000030A01 /* CopyHashtagsButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyHashtagsButton.swift; sourceTree = "<group>"; };
 		AB0000000000000000030C01 /* SaveToThemeMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveToThemeMenu.swift; sourceTree = "<group>"; };
 		AB0000000000000000030D01 /* RoundActionLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundActionLabel.swift; sourceTree = "<group>"; };
+		AB0000000000000000EE1101 /* RoundActionTray.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundActionTray.swift; sourceTree = "<group>"; };
+		AB0000000000000000EE1201 /* RaisedEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedEmblem.swift; sourceTree = "<group>"; };
 		AB0000000000000000030E01 /* RoundToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundToggle.swift; sourceTree = "<group>"; };
 		AB0000000000000000030901 /* RoundActionButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundActionButtonStyle.swift; sourceTree = "<group>"; };
 		AB0000000000000000030701 /* TagCloudLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudLayout.swift; sourceTree = "<group>"; };
@@ -932,6 +936,8 @@
 			children = (
 				AB0000000000000000030901 /* RoundActionButtonStyle.swift */,
 				AB0000000000000000030D01 /* RoundActionLabel.swift */,
+				AB0000000000000000EE1101 /* RoundActionTray.swift */,
+				AB0000000000000000EE1201 /* RaisedEmblem.swift */,
 				AB0000000000000000030E01 /* RoundToggle.swift */,
 			);
 			path = Components;
@@ -1250,6 +1256,8 @@
 				AB0000000000000000030A02 /* CopyHashtagsButton.swift in Sources */,
 				AB0000000000000000030C02 /* SaveToThemeMenu.swift in Sources */,
 				AB0000000000000000030D02 /* RoundActionLabel.swift in Sources */,
+				AB0000000000000000EE1102 /* RoundActionTray.swift in Sources */,
+				AB0000000000000000EE1202 /* RaisedEmblem.swift in Sources */,
 				AB0000000000000000030E02 /* RoundToggle.swift in Sources */,
 				AB0000000000000000030702 /* TagCloudLayout.swift in Sources */,
 				02FD6CB226D8008400AB16E4 /* ReviewPromptPolicy.swift in Sources */,
