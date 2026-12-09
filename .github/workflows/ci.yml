@@ -33,6 +33,9 @@ jobs:
           FACEBOOK_CLIENT_TOKEN = ci_placeholder_token
           EOF
 
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.5.app
+
       - name: Show toolchain
         run: xcodebuild -version
 
@@ -42,11 +45,20 @@ jobs:
       - name: Run tests
         run: |
           set -o pipefail
-          # Pick whatever iPhone simulator the runner image actually has,
-          # rather than hardcoding a device that may not exist there.
-          DEVICE=$(xcrun simctl list devices available \
-            | grep -oE 'iPhone [0-9]+( Pro)?' | head -1)
-          echo "Using simulator: ${DEVICE:-iPhone 15}"
           xcodebuild test \
             -scheme PackTags \
-            -destination "platform=iOS Simulator,name=${DEVICE:-iPhone 15}"
+            -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.5" \
+            -resultBundlePath TestResults.xcresult
+
+      - name: Report failing tests
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results tests --path TestResults.xcresult > tests.json
+          python3 .github/scripts/annotate_failures.py tests.json
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults
+          path: TestResults.xcresult
