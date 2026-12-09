@@ -11,6 +11,7 @@ private enum Constants {
     static let rowSpacing: CGFloat = 8
     static let compactRowSpacing: CGFloat = 4
     static let shortestDragDistance: CGFloat = 8
+    static let wellSpace = "cloudWell"
 }
 
 struct TopHashtagsView<Placeholder: View>: View {
@@ -21,7 +22,8 @@ struct TopHashtagsView<Placeholder: View>: View {
 
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
-    @State private var cloudSize: CGSize = .zero
+    @State private var cloudFrame: CGRect = .zero
+    @State private var wellSize: CGSize = .zero
     @State private var showsCompactCloud = false
 
     var body: some View {
@@ -61,6 +63,12 @@ private extension TopHashtagsView {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .coordinateSpace(.named(Constants.wellSpace))
+        .onGeometryChange(for: CGSize.self) { proxy in
+            proxy.size
+        } action: { size in
+            wellSize = size
+        }
         .padding(Constants.wellPadding)
         .neumorphicInnerShadow(
             in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius),
@@ -84,10 +92,10 @@ private extension TopHashtagsView {
                     .layoutValue(key: TagSeedKey.self, value: TagSeed(hashtag: hashtag.name))
             }
         }
-        .onGeometryChange(for: CGSize.self) { proxy in
-            proxy.size
-        } action: { size in
-            cloudSize = size
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .named(Constants.wellSpace))
+        } action: { frame in
+            cloudFrame = frame
             showsCompactCloud = isCompact
         }
         .onChange(of: hashtags.map(\.name)) { drag = TagCloudDrag() }
@@ -97,7 +105,7 @@ private extension TopHashtagsView {
         DragGesture(minimumDistance: Constants.shortestDragDistance)
             .onChanged { value in
                 guard let restingFrame = restingFrames[hashtag.name] else { return }
-                drag.drag(hashtag.name, by: value.translation, restingFrame: restingFrame, bounds: cloudSize)
+                drag.drag(hashtag.name, by: value.translation, restingFrame: restingFrame, area: dragArea)
             }
             .onEnded { _ in drag.endDrag() }
     }
@@ -107,8 +115,16 @@ private extension TopHashtagsView {
         let sizes = names.compactMap { tagSizes[$0] }
         guard sizes.count == names.count else { return [:] }
         let frames = cloudLayout(isCompact: showsCompactCloud).restingFrames(
-            sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudSize.width)
+            sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudFrame.width)
         return Dictionary(uniqueKeysWithValues: zip(names, frames))
+    }
+
+    var dragArea: CGRect {
+        let cloudBounds = CGRect(origin: .zero, size: cloudFrame.size)
+        let wellInCloudSpace = CGRect(
+            origin: CGPoint(x: -cloudFrame.minX, y: -cloudFrame.minY),
+            size: wellSize)
+        return cloudBounds.union(wellInCloudSpace)
     }
 }
 

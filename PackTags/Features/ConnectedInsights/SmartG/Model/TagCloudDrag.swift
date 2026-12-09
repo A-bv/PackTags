@@ -18,12 +18,12 @@ struct TagCloudDrag: Equatable {
         namesFromBackToFront.firstIndex(of: name).map { Double($0 + 1) } ?? 0
     }
 
-    mutating func drag(_ name: String, by translation: CGSize, restingFrame: CGRect, bounds: CGSize) {
+    mutating func drag(_ name: String, by translation: CGSize, restingFrame: CGRect, area: CGRect) {
         let offsetAtStart = startDragIfNeeded(of: name)
         let wanted = CGSize(
             width: offsetAtStart.width + translation.width,
             height: offsetAtStart.height + translation.height)
-        offsets[name] = Self.offset(wanted, keeping: restingFrame, inside: bounds)
+        offsets[name] = Self.offset(wanted, keeping: restingFrame, inside: area)
     }
 
     mutating func endDrag() {
@@ -39,10 +39,10 @@ struct TagCloudDrag: Equatable {
         return offsetAtStart
     }
 
-    private static func offset(_ offset: CGSize, keeping restingFrame: CGRect, inside bounds: CGSize) -> CGSize {
+    private static func offset(_ offset: CGSize, keeping restingFrame: CGRect, inside area: CGRect) -> CGSize {
         CGSize(
-            width: clamped(offset.width, from: -restingFrame.minX, to: bounds.width - restingFrame.maxX),
-            height: clamped(offset.height, from: -restingFrame.minY, to: bounds.height - restingFrame.maxY))
+            width: clamped(offset.width, from: area.minX - restingFrame.minX, to: area.maxX - restingFrame.maxX),
+            height: clamped(offset.height, from: area.minY - restingFrame.minY, to: area.maxY - restingFrame.maxY))
     }
 
     private static func clamped(_ value: CGFloat, from lowest: CGFloat, to highest: CGFloat) -> CGFloat {

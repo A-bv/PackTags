@@ -744,7 +744,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 // MARK: - TagCloudDrag
 
 @Suite struct TagCloudDragTests {
-    private let bounds = CGSize(width: 100, height: 100)
+    private let area = CGRect(x: 0, y: 0, width: 100, height: 100)
     private let restingFrame = CGRect(x: 40, y: 40, width: 20, height: 20)
 
     @Test func tags_startWhereTheLayoutPutThem() {
@@ -757,7 +757,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
     @Test func drag_movesTheTagByTheTranslation() {
         var sut = TagCloudDrag()
 
-        sut.drag("#travel", by: CGSize(width: 10, height: -5), restingFrame: restingFrame, bounds: bounds)
+        sut.drag("#travel", by: CGSize(width: 10, height: -5), restingFrame: restingFrame, area: area)
 
         #expect(sut.offset(of: "#travel") == CGSize(width: 10, height: -5))
     }
@@ -765,26 +765,35 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
     @Test func drag_keepsTheTagInsideTheCloud() {
         var sut = TagCloudDrag()
 
-        sut.drag("#travel", by: CGSize(width: 500, height: -500), restingFrame: restingFrame, bounds: bounds)
+        sut.drag("#travel", by: CGSize(width: 500, height: -500), restingFrame: restingFrame, area: area)
 
         #expect(sut.offset(of: "#travel") == CGSize(width: 40, height: -40))
     }
 
+    @Test func drag_reachesTheWholeWellAroundAShorterCloud() {
+        var sut = TagCloudDrag()
+        let well = CGRect(x: -10, y: -30, width: 120, height: 160)
+
+        sut.drag("#travel", by: CGSize(width: 500, height: 500), restingFrame: restingFrame, area: well)
+
+        #expect(sut.offset(of: "#travel") == CGSize(width: 50, height: 70))
+    }
+
     @Test func aSecondDrag_startsFromWhereTheTagWasDropped() {
         var sut = TagCloudDrag()
-        sut.drag("#travel", by: CGSize(width: 10, height: 0), restingFrame: restingFrame, bounds: bounds)
+        sut.drag("#travel", by: CGSize(width: 10, height: 0), restingFrame: restingFrame, area: area)
         sut.endDrag()
 
-        sut.drag("#travel", by: CGSize(width: 5, height: 5), restingFrame: restingFrame, bounds: bounds)
+        sut.drag("#travel", by: CGSize(width: 5, height: 5), restingFrame: restingFrame, area: area)
 
         #expect(sut.offset(of: "#travel") == CGSize(width: 15, height: 5))
     }
 
     @Test func theLastDraggedTag_goesOverTheOthers() {
         var sut = TagCloudDrag()
-        sut.drag("#travel", by: .zero, restingFrame: restingFrame, bounds: bounds)
+        sut.drag("#travel", by: .zero, restingFrame: restingFrame, area: area)
         sut.endDrag()
-        sut.drag("#beach", by: .zero, restingFrame: restingFrame, bounds: bounds)
+        sut.drag("#beach", by: .zero, restingFrame: restingFrame, area: area)
         sut.endDrag()
 
         #expect(sut.stackingPosition(of: "#beach") > sut.stackingPosition(of: "#travel"))
