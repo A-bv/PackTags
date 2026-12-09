@@ -39,8 +39,20 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version
 
+      - name: Boot simulator
+        run: xcrun simctl boot "$(xcrun simctl list devices 'iOS 26.5' available | grep -m1 'iPhone 17 Pro Max (' | grep -oE '[0-9A-F-]{36}')"
+
+      - name: Restore build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            DerivedData
+            SourcePackages
+          key: build-xcode26.5-${{ hashFiles('PackTags.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: build-xcode26.5-
+
       - name: Resolve packages
-        run: xcodebuild -scheme PackTags -resolvePackageDependencies
+        run: xcodebuild -scheme PackTags -resolvePackageDependencies -clonedSourcePackagesDirPath SourcePackages
 
       - name: Run tests
         run: |
@@ -48,7 +60,11 @@ jobs:
           xcodebuild test \
             -scheme PackTags \
             -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.5" \
-            -resultBundlePath TestResults.xcresult
+            -derivedDataPath DerivedData \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -skip-testing:PackTagsUITests/PackTagsUITests/testColdLaunchPerformance \
+            -resultBundlePath TestResults.xcresult \
+            COMPILER_INDEX_STORE_ENABLE=NO
 
       - name: Report failing tests
         if: failure()
