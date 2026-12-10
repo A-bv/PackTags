@@ -42,14 +42,12 @@ jobs:
       - name: Boot simulator
         run: xcrun simctl boot "$(xcrun simctl list devices 'iOS 26.5' available | grep -m1 'iPhone 17 Pro Max (' | grep -oE '[0-9A-F-]{36}')"
 
-      - name: Restore build cache
+      - name: Restore package cache
         uses: actions/cache@v6
         with:
-          path: |
-            DerivedData
-            SourcePackages
-          key: build-xcode26.5-${{ hashFiles('PackTags.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: build-xcode26.5-
+          path: SourcePackages
+          key: packages-${{ hashFiles('PackTags.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: packages-
 
       - name: Resolve packages
         run: xcodebuild -scheme PackTags -resolvePackageDependencies -clonedSourcePackagesDirPath SourcePackages
