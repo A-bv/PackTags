@@ -15,7 +15,9 @@ final class PackTagsUITests: XCTestCase {
 
     @MainActor
     func testThemeListHasNoAccessibilityIssues() throws {
-        try launchedApp().performAccessibilityAudit(for: .all.subtracting([.contrast, .dynamicType, .textClipped]))
+        try launchedApp().performAccessibilityAudit(for: .all.subtracting([.dynamicType, .textClipped])) { issue in
+            Self.isAThemeCardCountMisreadEvenInSolidBlack(issue)
+        }
     }
 
     @MainActor
@@ -25,7 +27,18 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
         firstTheme.tap()
         XCTAssertTrue(app.buttons["Smart Hashtags"].waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
-        try app.performAccessibilityAudit(for: .all.subtracting([.contrast, .elementDetection]))
+        let themeTitle = "Food"
+        try app.performAccessibilityAudit(for: .all.subtracting([.elementDetection])) { issue in
+            Self.isTheTitleOverTheCoverPhoto(issue, title: themeTitle)
+        }
+    }
+
+    private static func isAThemeCardCountMisreadEvenInSolidBlack(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        issue.auditType == .contrast && issue.element?.label.hasSuffix(" hashtags") == true
+    }
+
+    private static func isTheTitleOverTheCoverPhoto(_ issue: XCUIAccessibilityAuditIssue, title: String) -> Bool {
+        issue.auditType == .contrast && issue.element?.label == title
     }
 
     @MainActor
