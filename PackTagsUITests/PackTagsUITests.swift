@@ -6,18 +6,37 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
-    private func launchedApp() -> XCUIApplication {
+    private func launchedApp(textSize: String = "UICTContentSizeCategoryL") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-uitests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize]
         app.launch()
         return app
     }
 
     @MainActor
     func testThemeListHasNoAccessibilityIssues() throws {
-        try launchedApp().performAccessibilityAudit(for: .all.subtracting([.dynamicType, .textClipped])) { issue in
+        let app = launchedApp()
+        try app.performAccessibilityAudit(for: .all.subtracting(Self.textSizeAudits)) { issue in
             Self.isAThemeCardCountMisreadEvenInSolidBlack(issue)
         }
+        try app.performAccessibilityAudit(for: Self.textSizeAudits) { issue in
+            Self.isOnAnElementTheAuditCannotName(issue)
+        }
+    }
+
+    @MainActor
+    func testThemeCardTextGrowsWithTheTextSize() throws {
+        let defaultHeight = themeCardTitleHeight(in: launchedApp())
+        let largestHeight = themeCardTitleHeight(in: launchedApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL"))
+        XCTAssertGreaterThan(largestHeight, defaultHeight * 2)
+    }
+
+    @MainActor
+    private func themeCardTitleHeight(in app: XCUIApplication) -> CGFloat {
+        let title = app.staticTexts["Food"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "Expected the seeded Food theme card")
+        return title.frame.height
     }
 
     @MainActor
@@ -35,6 +54,12 @@ final class PackTagsUITests: XCTestCase {
 
     private static func isAThemeCardCountMisreadEvenInSolidBlack(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.auditType == .contrast && issue.element?.label.hasSuffix(" hashtags") == true
+    }
+
+    private static let textSizeAudits: XCUIAccessibilityAuditType = [.dynamicType, .textClipped]
+
+    private static func isOnAnElementTheAuditCannotName(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        issue.element == nil
     }
 
     private static func isTheTitleOverTheCoverPhoto(_ issue: XCUIAccessibilityAuditIssue, title: String) -> Bool {

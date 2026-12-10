@@ -11,36 +11,50 @@ struct ThemeListHeaderView: View {
 
     private enum Constants {
         static let titleSpacing: CGFloat = 10
+        static let titleToTraySpacing: CGFloat = 12
         static let horizontalMargin: CGFloat = 20
         static let verticalMargin: CGFloat = 10
-        static let largestTextSizeFittingTheTray = DynamicTypeSize.xxxLarge
-        static let smallestTitleScale: CGFloat = 0.75
+        static let largestTextSizeKeepingTheTrayBesideTheTitle = DynamicTypeSize.xLarge
     }
 
     let onSettings: () -> Void
     let onSmartHashtags: () -> Void
     let onAnalytics: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var putsTheTrayBelowTheTitle: Bool {
+        dynamicTypeSize > Constants.largestTextSizeKeepingTheTrayBesideTheTitle
+    }
+
+    private var layout: AnyLayout {
+        putsTheTrayBelowTheTitle
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.titleToTraySpacing))
+            : AnyLayout(HStackLayout(spacing: Constants.titleSpacing))
+    }
+
     var body: some View {
-        HStack(spacing: Constants.titleSpacing) {
-            RaisedEmblem(imageName: "logo")
-                .accessibilityHidden(true)
-            Text(Strings.appName)
-                .font(.title3.weight(.bold))
-                .foregroundColor(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(Constants.smallestTitleScale)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
+        layout {
+            HStack(spacing: Constants.titleSpacing) {
+                RaisedEmblem(imageName: "logo")
+                    .accessibilityHidden(true)
+                Text(Strings.appName)
+                    .font(.title3.weight(.bold))
+                    .foregroundColor(.primary)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if !putsTheTrayBelowTheTitle {
+                Spacer(minLength: 0)
+            }
             RoundActionTray {
                 RoundActionTrayButton(systemName: "number", label: Strings.smartHashtags, action: onSmartHashtags)
                 RoundActionTrayButton(systemName: "chart.line.uptrend.xyaxis", label: Strings.analytics, action: onAnalytics)
                 RoundActionTrayButton(systemName: "gearshape.fill", label: Strings.settings, action: onSettings)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Constants.horizontalMargin)
         .padding(.vertical, Constants.verticalMargin)
-        .dynamicTypeSize(...Constants.largestTextSizeFittingTheTray)
     }
 }
 
