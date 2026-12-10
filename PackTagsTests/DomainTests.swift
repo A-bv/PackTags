@@ -127,6 +127,14 @@ import Foundation
         #expect(result == "#a #b")
     }
 
+    @Test func sanitize_keepsTheFirstSpellingOfTagsThatDifferOnlyInCase() {
+        let sut = TagDeduplicator(repository: makeRepository())
+
+        let result = sut.sanitize(rawText: "#Sun #sun #SUN #beach", currentThemeContent: nil, shuffle: false)
+
+        #expect(result == "#Sun #beach")
+    }
+
     @Test func sanitize_removesTagsAlreadyStoredInOtherThemes() {
         let repository = makeRepository()
         repository.add(name: nil, content: "#stored", image: nil, thumbnail: nil)

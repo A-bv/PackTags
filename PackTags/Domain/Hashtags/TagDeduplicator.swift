@@ -37,6 +37,6 @@ struct TagDeduplicator {
 
     private func deduplicated(_ tags: [String]) -> [String] {
         var seen = Set<String>()
-        return tags.filter { seen.insert($0).inserted }
+        return tags.filter { seen.insert($0.lowercased()).inserted }
     }
 }
