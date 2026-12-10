@@ -7,7 +7,6 @@ struct CopyHashtagsButton: View {
     }
 
     private enum Constants {
-        static let captionSpacing: CGFloat = 10
         static let copiedConfirmationDuration: Duration = .seconds(1.5)
     }
 
@@ -19,7 +18,7 @@ struct CopyHashtagsButton: View {
     @State private var showsCopiedConfirmation = false
 
     var body: some View {
-        VStack(spacing: Constants.captionSpacing) {
+        VStack(spacing: RoundActionCaption.spacingBelowTheButton) {
             Button(action: copyAndConfirm) {
                 RoundActionIcon(systemName: visibleSymbol, isEnabled: canCopy || showsCopiedConfirmation)
             }

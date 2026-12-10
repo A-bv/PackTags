@@ -17,6 +17,8 @@ struct RoundActionIcon: View {
 }
 
 struct RoundActionCaption: View {
+    static let spacingBelowTheButton: CGFloat = 4
+
     let text: String
     var isHighlighted = false
 

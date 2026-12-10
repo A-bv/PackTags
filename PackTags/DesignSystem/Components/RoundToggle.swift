@@ -2,17 +2,13 @@ import SwiftUI
 import NeumorphicSwiftUI
 
 struct RoundToggle: View {
-    private enum Constants {
-        static let captionSpacing: CGFloat = 4
-    }
-
     let systemName: String
     let caption: String
     let isOn: Bool
     let onSelect: () -> Void
 
     var body: some View {
-        VStack(spacing: Constants.captionSpacing) {
+        VStack(spacing: RoundActionCaption.spacingBelowTheButton) {
             Toggle(isOn: Binding(get: { isOn }, set: { _ in onSelect() })) {
                 RoundActionIcon(systemName: systemName, isEnabled: isOn)
             }

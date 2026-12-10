@@ -6,10 +6,6 @@ struct SaveToThemeMenu: View {
         static let addToTheme = "Add to a theme".localized()
     }
 
-    private enum Constants {
-        static let captionSpacing: CGFloat = 10
-    }
-
     let newThemeTitle: String
     let themes: [Theme]
     let title: (Theme) -> String
@@ -18,7 +14,7 @@ struct SaveToThemeMenu: View {
     let onSave: (Theme) -> Void
 
     var body: some View {
-        VStack(spacing: Constants.captionSpacing) {
+        VStack(spacing: RoundActionCaption.spacingBelowTheButton) {
             Menu {
                 Button(newThemeTitle, systemImage: "plus", action: onSaveInNewTheme)
                 Divider()

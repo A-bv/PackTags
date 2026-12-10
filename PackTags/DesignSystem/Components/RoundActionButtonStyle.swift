@@ -3,7 +3,8 @@ import NeumorphicSwiftUI
 
 struct RoundActionButtonStyle: ButtonStyle {
     private enum Constants {
-        static let recessedSlotInnerPadding: CGFloat = 10
+        static let iconRoomInsideTheSlot: CGFloat = 5
+        static let raisedButtonShadowRoom: CGFloat = 5
     }
 
     @Environment(\.isEnabled) private var isEnabled
@@ -13,8 +14,9 @@ struct RoundActionButtonStyle: ButtonStyle {
             NeumorphicButtonStyle().makeBody(configuration: configuration)
         } else {
             configuration.label
-                .padding(Constants.recessedSlotInnerPadding)
+                .padding(Constants.iconRoomInsideTheSlot)
                 .neumorphicInnerShadow(in: Circle())
+                .padding(Constants.raisedButtonShadowRoom)
         }
     }
 }
