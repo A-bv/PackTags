@@ -23,7 +23,7 @@ struct AnalyticsView: View {
         static let headerVerticalPadding: CGFloat = 4
         static let screenMargin: CGFloat = 20
         static let sectionSpacing: CGFloat = 10
-        static let largestSectionSpacing: CGFloat = 56
+        static let largestSectionSpacing: CGFloat = 80
         static let bottomMargin: CGFloat = 12
         static let barGradientColors: [Color] = [.brandAccentDeep, .brandAccentLight]
         static let headerAvatarSpacing: CGFloat = 12

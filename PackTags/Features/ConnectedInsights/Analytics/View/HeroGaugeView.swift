@@ -13,7 +13,7 @@ struct HeroGaugeView: View {
     let direction: GaugeComparisonDirection
 
     private enum Constants {
-        static let diameter: CGFloat = 144
+        static let diameter: CGFloat = 160
         static let ringLineWidth: CGFloat = 10
         static let ringInsetFromWellEdge: CGFloat = 12
         static let ringStartRotationDegrees: Double = -90
@@ -23,7 +23,6 @@ struct HeroGaugeView: View {
         static let averageCutWidth: CGFloat = 3
         static let averageCutLength: CGFloat = ringLineWidth + 2
         static let averageMarkGap: CGFloat = 8
-        static let averageMarkRoom: CGFloat = 18
         static let valueToLabelSpacing: CGFloat = 2
         static let smallestTitleScale: CGFloat = 0.6
         static let titleInsetFromRing: CGFloat = 8
@@ -39,7 +38,7 @@ struct HeroGaugeView: View {
     var body: some View {
         ring
             .overlay { averageMark }
-            .padding(.vertical, Constants.averageMarkRoom)
+            .padding(averageMarkOffset.height < 0 ? .top : .bottom, averageMarkOverflow)
             .accessibilityElement(children: .combine)
     }
 }
@@ -108,10 +107,14 @@ private extension HeroGaugeView {
         return CGSize(width: horizontal * distance, height: vertical * distance)
     }
 
+    var averageMarkOverflow: CGFloat {
+        max(0, abs(averageMarkOffset.height) + averageMarkSize.height / 2 - Constants.diameter / 2)
+    }
+
     var centerContent: some View {
         VStack(spacing: Constants.valueToLabelSpacing) {
             Text(valueText)
-                .font(.title)
+                .font(.largeTitle)
                 .fontWeight(.bold)
                 .foregroundColor(Color(UIColor.label))
                 .lineLimit(1)
