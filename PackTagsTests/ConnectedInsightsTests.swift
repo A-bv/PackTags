@@ -942,8 +942,14 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
     private final class FakeSession: FacebookSessionServiceProtocol {
         var token = FacebookToken(tokenString: nil)
+        var loginOutcome = FacebookLoginOutcome.loggedIn
+        var duringLogIn: () -> Void = {}
         var resetCount = 0
         func currentToken() -> FacebookToken { token }
+        func logIn(permissions: [String]) async -> FacebookLoginOutcome {
+            duringLogIn()
+            return loginOutcome
+        }
         func resetSession() { resetCount += 1 }
     }
 
@@ -1088,43 +1094,35 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
 
     // MARK: login spinner
 
-    @Test func loginWillStart_showsSpinnerImmediately() {
-        let (sut, _, _, _) = makeSUT()
+    @Test func logIn_showsSpinnerWhileTheLoginRuns() async {
+        let (sut, _, session, _) = makeSUT(token: FacebookToken(tokenString: "token-123"))
+        var wasBusyDuringLogIn = false
+        session.duringLogIn = { wasBusyDuringLogIn = sut.isBusy }
 
-        sut.loginWillStart()
+        await sut.logIn()
 
-        #expect(sut.isLoggingIn)
-        #expect(sut.isBusy)
-    }
-
-    @Test func loginDidCancel_hidesSpinner() {
-        let (sut, _, _, _) = makeSUT()
-        sut.loginWillStart()
-
-        sut.loginDidCancel()
-
-        #expect(!sut.isLoggingIn)
+        #expect(wasBusyDuringLogIn)
         #expect(!sut.isBusy)
     }
 
-    @Test func didCompleteLogin_clearsLoginSpinner() async {
-        let (sut, _, _, _) = makeSUT(token: FacebookToken(tokenString: "token-123"))
-        sut.loginWillStart()
+    @Test func logIn_cancelled_hidesSpinnerAndLeavesNoResult() async {
+        let (sut, _, session, _) = makeSUT()
+        session.loginOutcome = .cancelled
 
-        await sut.didCompleteLogin(error: nil)
+        await sut.logIn()
 
-        #expect(!sut.isLoggingIn)
         #expect(!sut.isBusy)
+        #expect(sut.result == nil)
     }
 
-    @Test func didCompleteLogin_connectsAndFlagsLogin_onSuccess() async {
+    @Test func logIn_connectsAndFlagsLogin_onSuccess() async {
         let session = FakeSession()
         session.token = FacebookToken(tokenString: "token-123")
         let sut = FacebookLoginViewModel(
             gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
             facebookSessionService: session, tracking: FakeTracking(authorized: false))
 
-        await sut.didCompleteLogin(error: nil)
+        await sut.logIn()
 
         #expect(sut.result == .connected)
         #expect(sut.connectedViaLogin)
@@ -1172,12 +1170,14 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(!sut.isTrackingAuthorized)
     }
 
-    @Test func didCompleteLogin_failsOnError() async {
+    @Test func logIn_failsOnError() async {
+        let session = FakeSession()
+        session.loginOutcome = .failed(oauthError)
         let sut = FacebookLoginViewModel(
             gateway: FakeGateway(), settings: FakeSettings(), navigation: .ignored,
-            facebookSessionService: FakeSession(), tracking: FakeTracking(authorized: false))
+            facebookSessionService: session, tracking: FakeTracking(authorized: false))
 
-        await sut.didCompleteLogin(error: oauthError)
+        await sut.logIn()
 
         if case .failed = sut.result {} else {
             Issue.record("expected .failed, got \(String(describing: sut.result))")

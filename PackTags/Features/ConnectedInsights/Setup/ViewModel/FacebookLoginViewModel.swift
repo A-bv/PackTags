@@ -72,22 +72,19 @@ final class FacebookLoginViewModel {
         await validateSetup(markLoginAttempt: false)
     }
 
-    func loginWillStart() {
+    func logIn() async {
         isLoggingIn = true
-    }
-
-    func loginDidCancel() {
+        let outcome = await facebookSessionService.logIn(permissions: loginPermissions)
         isLoggingIn = false
-    }
-
-    func didCompleteLogin(error: Error?) async {
-        isLoggingIn = false
-        if let error {
+        switch outcome {
+        case .loggedIn:
+            await validateSetup(markLoginAttempt: true)
+        case .cancelled:
+            break
+        case .failed(let error):
             AppLogger.login.error("Facebook login failed: \(error.localizedDescription, privacy: .private)")
             result = .failed(message: error.localizedDescription)
-            return
         }
-        await validateSetup(markLoginAttempt: true)
     }
 
     func handleTrackingTap() async {

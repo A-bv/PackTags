@@ -130,7 +130,7 @@
 		AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000909 /* ThemeImagePicker.swift */; };
 		AB0000000000000000000912 /* ConnectedInsightsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000911 /* ConnectedInsightsTests.swift */; };
 		AB0000000000000000000914 /* AppTrackingAuthorizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000913 /* AppTrackingAuthorizer.swift */; };
-		AB0000000000000000000916 /* FacebookLoginButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000915 /* FacebookLoginButton.swift */; };
+		AB0000000000000000000916 /* FacebookLoginOutcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000915 /* FacebookLoginOutcome.swift */; };
 		AB0000000000000000000918 /* FacebookLoginCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000917 /* FacebookLoginCoordinator.swift */; };
 		AB0000000000000000000922 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000921 /* InfoPlist.strings */; };
 		AB0000000000000000000932 /* SettingsAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000931 /* SettingsAccessibilityTests.swift */; };
@@ -324,7 +324,7 @@
 		AB0000000000000000000909 /* ThemeImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePicker.swift; sourceTree = "<group>"; };
 		AB0000000000000000000911 /* ConnectedInsightsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedInsightsTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000913 /* AppTrackingAuthorizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTrackingAuthorizer.swift; sourceTree = "<group>"; };
-		AB0000000000000000000915 /* FacebookLoginButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginButton.swift; sourceTree = "<group>"; };
+		AB0000000000000000000915 /* FacebookLoginOutcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginOutcome.swift; sourceTree = "<group>"; };
 		AB0000000000000000000917 /* FacebookLoginCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginCoordinator.swift; sourceTree = "<group>"; };
 		AB0000000000000000000919 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB0000000000000000000920 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -1021,7 +1021,6 @@
 			isa = PBXGroup;
 			children = (
 				02E451B0265D5B4600582025 /* FacebookLoginView.swift */,
-				AB0000000000000000000915 /* FacebookLoginButton.swift */,
 				02491C5826779A4900F98E17 /* SetupInfoView.swift */,
 			);
 			path = View;
@@ -1038,6 +1037,7 @@
 		AB0000000000000000000603 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				AB0000000000000000000915 /* FacebookLoginOutcome.swift */,
 				02AD94B029AC078E00D893E5 /* FacebookToken.swift */,
 			);
 			path = Model;
@@ -1339,7 +1339,7 @@
 				023D2B972A4D085E006E2D35 /* LoadingView.swift in Sources */,
 				0281B98B287A007200344D3E /* UIViewController+NavBarAppearance.swift in Sources */,
 				02E451B1265D5B4600582025 /* FacebookLoginView.swift in Sources */,
-				AB0000000000000000000916 /* FacebookLoginButton.swift in Sources */,
+				AB0000000000000000000916 /* FacebookLoginOutcome.swift in Sources */,
 				0264B817264A7CE900E1EEFA /* AnalyticsViewModel.swift in Sources */,
 				0207BB972FD4ABDB0007F3D3 /* AppDependencies.swift in Sources */,
 				AB00000000000000000000E2 /* UserDefaultsAppSettings.swift in Sources */,

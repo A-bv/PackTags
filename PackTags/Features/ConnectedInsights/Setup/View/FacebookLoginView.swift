@@ -1,4 +1,5 @@
 import SwiftUI
+import NeumorphicSwiftUI
 
 struct FacebookLoginView: View {
     private enum Strings {
@@ -17,6 +18,7 @@ struct FacebookLoginView: View {
         static let trackingInfoTitle = "Why tracking?".localized()
         static let trackingInfoMessage = "trackingInfoMessage".localized()
         static let close = "Close".localized()
+        static let facebookLogin = "Facebook Login".localized()
     }
 
     @State private var viewModel: FacebookLoginViewModel
@@ -37,16 +39,7 @@ struct FacebookLoginView: View {
                 VStack {
                     trackingRow
                     Spacer()
-                    FacebookLoginButton(
-                        permissions: viewModel.loginPermissions,
-                        onWillLogin: { viewModel.loginWillStart() },
-                        onComplete: { error in
-                            Task { await viewModel.didCompleteLogin(error: error) }
-                        },
-                        onCancel: { viewModel.loginDidCancel() },
-                        onLogOut: { viewModel.resetFacebookSession() })
-                    .fixedSize()
-                    .disabled(viewModel.isBusy)
+                    loginButton
                     Spacer()
                     resetButton
                 }
@@ -133,6 +126,19 @@ struct FacebookLoginView: View {
         }
         .padding(.horizontal)
         .padding(.top, 8)
+    }
+
+    private var loginButton: some View {
+        Button {
+            Task { await viewModel.logIn() }
+        } label: {
+            Text(Strings.facebookLogin)
+                .font(.headline)
+                .foregroundColor(.brandAccent)
+                .padding(.horizontal)
+        }
+        .buttonStyle(NeumorphicButtonStyle())
+        .disabled(viewModel.isBusy)
     }
 
     private var resetButton: some View {
