@@ -254,13 +254,36 @@ private extension AnalyticsView {
     }
 
     func gaugeBetweenTheModeToggles(@ViewBuilder gauge: () -> some View) -> some View {
-        ZStack(alignment: viewModel.gaugeAverageMarkIsOnTheRight ? .leading : .trailing) {
+        ZStack {
             gauge()
                 .frame(maxWidth: .infinity)
-            VStack(spacing: Constants.modeToggleSpacing) {
-                modeToggle(isValues: true)
-                modeToggle(isValues: false)
+            HStack {
+                sideColumn(holdsTheModeToggles: viewModel.gaugeAverageMarkIsOnTheRight)
+                emptyColumn
+                sideColumn(holdsTheModeToggles: !viewModel.gaugeAverageMarkIsOnTheRight)
             }
+        }
+    }
+
+    @ViewBuilder
+    func sideColumn(holdsTheModeToggles: Bool) -> some View {
+        if holdsTheModeToggles {
+            modeToggles
+                .frame(maxWidth: .infinity)
+        } else {
+            emptyColumn
+        }
+    }
+
+    var emptyColumn: some View {
+        Spacer(minLength: 0)
+            .frame(maxWidth: .infinity)
+    }
+
+    var modeToggles: some View {
+        VStack(spacing: Constants.modeToggleSpacing) {
+            modeToggle(isValues: true)
+            modeToggle(isValues: false)
         }
     }
 
