@@ -19,9 +19,4 @@ final class ReviewPromptStore: ReviewPromptStoreProtocol {
         get { defaults.string(forKey: SettingsKey.lastVersionPromptedForReview) }
         set { defaults.set(newValue, forKey: SettingsKey.lastVersionPromptedForReview) }
     }
-
-    var lastPromptedBuild: String? {
-        get { defaults.string(forKey: SettingsKey.lastBuildPromptedForReview) }
-        set { defaults.set(newValue, forKey: SettingsKey.lastBuildPromptedForReview) }
-    }
 }

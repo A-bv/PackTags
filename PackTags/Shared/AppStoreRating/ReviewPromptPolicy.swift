@@ -25,24 +25,17 @@ struct ReviewPromptPolicy {
     @MainActor
     func promptIfEarned() {
         guard
-            let build = Bundle.main.object(forInfoDictionaryKey: kCFBundleVersionKey as String) as? String,
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-            eligible(version: version, build: build)
+            eligible(version: version)
         else { return }
 
         if presentReview() {
-            markPrompted(version: version, build: build)
+            store.lastPromptedVersion = version
         }
     }
 
-    private func eligible(version: String, build: String) -> Bool {
-        guard store.launchCount > Constants.minimumLaunches else { return false }
-        return version != store.lastPromptedVersion || build != store.lastPromptedBuild
-    }
-
-    private func markPrompted(version: String, build: String) {
-        store.lastPromptedVersion = version
-        store.lastPromptedBuild = build
+    private func eligible(version: String) -> Bool {
+        store.launchCount > Constants.minimumLaunches && version != store.lastPromptedVersion
     }
 
     @MainActor

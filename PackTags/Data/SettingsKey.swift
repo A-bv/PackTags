@@ -12,5 +12,4 @@ enum SettingsKey {
     static let quantityOfTagsPerPack = "QuantityOfTagsPerPack"
     static let timesLaunched = "numberOfTimesLaunched"
     static let lastVersionPromptedForReview = "lastVersion"
-    static let lastBuildPromptedForReview = "lastBuild"
 }

@@ -481,7 +481,6 @@ import CoreData
         #expect(SettingsKey.quantityOfTagsPerPack == "QuantityOfTagsPerPack")
         #expect(SettingsKey.timesLaunched == "numberOfTimesLaunched")
         #expect(SettingsKey.lastVersionPromptedForReview == "lastVersion")
-        #expect(SettingsKey.lastBuildPromptedForReview == "lastBuild")
     }
 
     @Test func seedTrigger_onlyFiresWhenOnboardingWasNeverSeen() {

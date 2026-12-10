@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import PackTags
 
@@ -5,7 +6,6 @@ final class FakeReviewPromptStore: ReviewPromptStoreProtocol {
     var launchCount = 0
     func incrementLaunchCount() { launchCount += 1 }
     var lastPromptedVersion: String?
-    var lastPromptedBuild: String?
 }
 
 @MainActor
@@ -42,6 +42,18 @@ final class FakeReviewPromptStore: ReviewPromptStoreProtocol {
         policy.promptIfEarned()
         policy.promptIfEarned()
         #expect(presentCount == 1)
+    }
+
+    @Test func promptIfEarned_skipsANewBuildOfAnAlreadyPromptedVersion() {
+        let store = FakeReviewPromptStore()
+        store.launchCount = 8
+        store.lastPromptedVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        var presentCount = 0
+        let policy = ReviewPromptPolicy(store: store, presentReview: { presentCount += 1; return true })
+
+        policy.promptIfEarned()
+
+        #expect(presentCount == 0)
     }
 
     @Test func promptIfEarned_doesNotRecordWhenTheSheetIsNotShown() {
