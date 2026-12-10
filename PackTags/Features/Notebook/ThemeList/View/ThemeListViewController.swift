@@ -41,8 +41,7 @@ final class ThemeListViewController: UIViewController {
 
     // MARK: - State
 
-    private let thumbnailCache = NSCache<NSURL, UIImage>()
-    private var thumbnailsBeingDecoded = Set<NSURL>()
+    private let thumbnails = ThemeThumbnailCache()
 
     // MARK: - Init
 
@@ -63,7 +62,7 @@ final class ThemeListViewController: UIViewController {
         let header = addHeader()
         addCollectionView(below: header)
         viewModel.onUpdate = { [weak self] in
-            self?.thumbnailCache.removeAllObjects()
+            self?.thumbnails.removeAll()
             self?.applySnapshot()
         }
         viewModel.loadThemes()
@@ -72,7 +71,7 @@ final class ThemeListViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
-        thumbnailCache.removeAllObjects()
+        thumbnails.removeAll()
         reloadAllCards()
     }
 
@@ -200,20 +199,16 @@ final class ThemeListViewController: UIViewController {
 
     private func decodedThumbnail(for row: ThemeListViewModel.ThemeRow) -> UIImage? {
         let key = row.id.rawValue as NSURL
-        if let cached = thumbnailCache.object(forKey: key) { return cached }
+        if let cached = thumbnails.cachedThumbnail(for: key) { return cached }
         if let data = row.thumbnail { decodeThumbnailOffTheMainThread(data, key: key, id: row.id) }
         return nil
     }
 
     private func decodeThumbnailOffTheMainThread(_ data: Data, key: NSURL, id: ThemeID) {
-        guard thumbnailsBeingDecoded.insert(key).inserted else { return }
+        let thumbnails = thumbnails
         Task { [weak self] in
-            let image = await UIImage(data: data)?.byPreparingForDisplay()
-            guard let self else { return }
-            thumbnailsBeingDecoded.remove(key)
-            guard let image else { return }
-            thumbnailCache.setObject(image, forKey: key)
-            reconfigureCard(id)
+            guard await thumbnails.decodeAndStore(data, for: key) else { return }
+            self?.reconfigureCard(id)
         }
     }
 

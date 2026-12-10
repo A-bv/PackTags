@@ -99,6 +99,7 @@
 		02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FB552E24FFA78B00174E34 /* ThemeListViewController.swift */; };
 		AB0000000000000000030F02 /* ThemeListHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030F01 /* ThemeListHeaderView.swift */; };
 		AB0000000000000000EE1002 /* ThemeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1001 /* ThemeCardView.swift */; };
+		AB0000000000000000EE1004 /* ThemeThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1003 /* ThemeThumbnailCache.swift */; };
 		02FBAFE525A93C6100E32D73 /* AnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FBAFE425A93C6100E32D73 /* AnalyticsView.swift */; };
 		02FBAFE825A93E8400E32D73 /* PackTagsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FB552324FFA2AC00174E34 /* PackTagsTests.swift */; };
 		02FBAFF125A93EBD00E32D73 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 02FB551524FFA2AC00174E34 /* Assets.xcassets */; };
@@ -135,6 +136,7 @@
 		AB0000000000000000000922 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000921 /* InfoPlist.strings */; };
 		AB0000000000000000000932 /* SettingsAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000931 /* SettingsAccessibilityTests.swift */; };
 		AB0000000000000000000942 /* ThemeImagePickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000941 /* ThemeImagePickerTests.swift */; };
+		AB0000000000000000000944 /* ThemeThumbnailCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000943 /* ThemeThumbnailCacheTests.swift */; };
 		AB0000000000000000001003 /* TapTagKit in Frameworks */ = {isa = PBXBuildFile; productRef = AB0000000000000000001002 /* TapTagKit */; };
 		AB0000000000000000001010 /* TableViewControllerCoverKit in Frameworks */ = {isa = PBXBuildFile; productRef = AB0000000000000000001009 /* TableViewControllerCoverKit */; };
 		AB0000000000000000002003 /* NeumorphicUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = AB0000000000000000002002 /* NeumorphicUIKit */; };
@@ -299,6 +301,7 @@
 		02FB552E24FFA78B00174E34 /* ThemeListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListViewController.swift; sourceTree = "<group>"; };
 		AB0000000000000000030F01 /* ThemeListHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListHeaderView.swift; sourceTree = "<group>"; };
 		AB0000000000000000EE1001 /* ThemeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeCardView.swift; sourceTree = "<group>"; };
+		AB0000000000000000EE1003 /* ThemeThumbnailCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeThumbnailCache.swift; sourceTree = "<group>"; };
 		02FBAFE425A93C6100E32D73 /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsView.swift; sourceTree = "<group>"; };
 		02FD6CB126D8008400AB16E4 /* ReviewPromptPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptPolicy.swift; sourceTree = "<group>"; };
 		02FDEDCC290304E200B9BCFD /* SmartTags.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = SmartTags.xcdatamodel; sourceTree = "<group>"; };
@@ -330,6 +333,7 @@
 		AB0000000000000000000920 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB0000000000000000000931 /* SettingsAccessibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccessibilityTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000941 /* ThemeImagePickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePickerTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000943 /* ThemeThumbnailCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeThumbnailCacheTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000003001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AB0000000000000000004001 /* ThemeListNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListNavigation.swift; sourceTree = "<group>"; };
 		AB0000000000000000032901 /* QuantityPickerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityPickerViewModel.swift; sourceTree = "<group>"; };
@@ -662,6 +666,7 @@
 				02FB552E24FFA78B00174E34 /* ThemeListViewController.swift */,
 				AB0000000000000000030F01 /* ThemeListHeaderView.swift */,
 				AB0000000000000000EE1001 /* ThemeCardView.swift */,
+				AB0000000000000000EE1003 /* ThemeThumbnailCache.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -838,6 +843,7 @@
 				AB0000000000000000000911 /* ConnectedInsightsTests.swift */,
 				AB0000000000000000000931 /* SettingsAccessibilityTests.swift */,
 				AB0000000000000000000941 /* ThemeImagePickerTests.swift */,
+				AB0000000000000000000943 /* ThemeThumbnailCacheTests.swift */,
 				AB0000000000000000000101 /* DomainTests.swift */,
 				5A0000000000000000000011 /* SnapshotTests.swift */,
 			);
@@ -1367,6 +1373,7 @@
 				02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */,
 				AB0000000000000000030F02 /* ThemeListHeaderView.swift in Sources */,
 				AB0000000000000000EE1002 /* ThemeCardView.swift in Sources */,
+				AB0000000000000000EE1004 /* ThemeThumbnailCache.swift in Sources */,
 				AB0000000000000000004002 /* ThemeListNavigation.swift in Sources */,
 				AB0000000000000000032902 /* QuantityPickerViewModel.swift in Sources */,
 				AB0000000000000000032802 /* FacebookLoginNavigation.swift in Sources */,
@@ -1403,6 +1410,7 @@
 				AB0000000000000000000912 /* ConnectedInsightsTests.swift in Sources */,
 				AB0000000000000000000932 /* SettingsAccessibilityTests.swift in Sources */,
 				AB0000000000000000000942 /* ThemeImagePickerTests.swift in Sources */,
+				AB0000000000000000000944 /* ThemeThumbnailCacheTests.swift in Sources */,
 				5A0000000000000000000012 /* SnapshotTests.swift in Sources */,
 				AB0000000000000000000102 /* DomainTests.swift in Sources */,
 				02FBAFE825A93E8400E32D73 /* PackTagsTests.swift in Sources */,
