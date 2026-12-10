@@ -173,7 +173,7 @@ On every push to `main` and every pull request, CI runs SwiftLint, then builds t
 - **The notebook needs no account.** Themes, packs and recent searches are kept in Core Data on the device, and settings in `UserDefaults`. Tags lifted from a screenshot are read on the device with Vision, and the image comes through `PHPickerViewController`, so the app never asks for access to the photo library.
 - **The connected features talk only to Meta.** After a Facebook login, the app calls the Meta Graph API at `graph.facebook.com` with the user's token.
 - **App Tracking Transparency.** The tracking prompt only appears when the user opens the Facebook setup, because Meta ties the Graph token to it (see the worked example above). The Facebook SDK's automatic event logging and advertiser ID collection are turned off in `Info.plist`.
-- **Privacy manifest.** `PrivacyInfo.xcprivacy` declares no tracking, no collected data, and one required-reason API, `UserDefaults` (reason `CA92.1`).
+- **Privacy manifest.** `PrivacyInfo.xcprivacy` declares tracking, since the app shows the tracking prompt before the Facebook login. It lists no tracking domains, because iOS blocks those when tracking is denied and `graph.facebook.com` must stay reachable. It declares no collected data and one required-reason API, `UserDefaults` (reason `CA92.1`).
 - **Diagnostics stay local.** MetricKit crash and performance reports are only written to the device log.
 
 ## Author
