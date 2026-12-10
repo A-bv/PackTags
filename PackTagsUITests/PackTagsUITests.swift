@@ -28,7 +28,7 @@ final class PackTagsUITests: XCTestCase {
         firstTheme.tap()
         XCTAssertTrue(app.buttons["Smart Hashtags"].waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
         let themeTitle = "Food"
-        try app.performAccessibilityAudit(for: .all.subtracting([.elementDetection])) { issue in
+        try app.performAccessibilityAudit { issue in
             Self.isTheTitleOverTheCoverPhoto(issue, title: themeTitle)
         }
     }
