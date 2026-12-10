@@ -134,7 +134,7 @@ Why not another architecture:
 
 - **Repositories:** they implement contracts defined in the Domain, so the rules do not depend on Core Data.
 - **Core Data stack:** it lives in one file, so tests build an in-memory one.
-- **Settings:** `UserDefaults` sits behind a protocol, so tests give a fake one.
+- **Settings:** the app settings sit behind a protocol, so tests give a fake one.
 
 > **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
 
