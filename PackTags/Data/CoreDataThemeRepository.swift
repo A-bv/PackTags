@@ -19,6 +19,10 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
         }
     }
 
+    func theme(withID id: ThemeID) -> Theme? {
+        entity(for: id).map(theme(from:))
+    }
+
     @discardableResult
     func add(name: String?, content: String?, image: Data?, thumbnail: Data?) -> Theme {
         let orderIndex = currentCount()

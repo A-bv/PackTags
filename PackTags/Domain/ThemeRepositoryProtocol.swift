@@ -3,6 +3,8 @@ import Foundation
 protocol ThemeRepositoryProtocol {
     func fetchAll() -> [Theme]
 
+    func theme(withID id: ThemeID) -> Theme?
+
     @discardableResult
     func add(name: String?, content: String?, image: Data?, thumbnail: Data?) -> Theme
 

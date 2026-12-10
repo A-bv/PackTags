@@ -324,7 +324,7 @@ import CoreData
     private func makeSUT(
         content: String? = "#a #b #c",
         clipboard: FakeClipboard = FakeClipboard(),
-        navigation: PackListNavigation = PackListNavigation(editTheme: { _, _ in })
+        navigation: PackListNavigation = PackListNavigation(editTheme: { _, _, _ in })
     ) -> (PackListViewModel, FakeSettings) {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
         let theme = repository.add(name: nil, content: content, image: nil, thumbnail: nil)
@@ -351,7 +351,7 @@ import CoreData
     @Test func editTheme_asksTheCoordinatorAndReportsWhenTheEditorCloses() {
         var requestedPack: String?
         var closedAfterSave: Bool?
-        let (sut, _) = makeSUT(navigation: PackListNavigation(editTheme: { pack, onClose in
+        let (sut, _) = makeSUT(navigation: PackListNavigation(editTheme: { _, pack, onClose in
             requestedPack = pack
             onClose(true)
         }))
@@ -360,6 +360,27 @@ import CoreData
 
         #expect(requestedPack == "#a #b")
         #expect(closedAfterSave == true)
+    }
+
+    @Test func loadPacks_afterTheEditorSaved_showsTheStoredContentAndEditsIt() {
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let opened = repository.add(name: "Travel", content: "#a #b", image: nil, thumbnail: nil)
+        var themeSentToTheEditor: Theme?
+        let sut = PackListViewModel(
+            theme: opened,
+            repository: repository,
+            settings: FakeSettings(),
+            clipboard: FakeClipboard(),
+            navigation: PackListNavigation(editTheme: { theme, _, _ in themeSentToTheEditor = theme }))
+        var saved = opened
+        saved.content = "#a #b #sun"
+        repository.update(saved)
+
+        sut.loadPacks()
+        sut.editTheme(highlighting: nil) { _ in }
+
+        #expect(sut.packs == ["#a #b", "#sun"])
+        #expect(themeSentToTheEditor?.content == "#a #b #sun")
     }
 
     @Test func copyPack_ignoresAnIndexOutsideThePacks() {

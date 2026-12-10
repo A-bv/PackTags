@@ -33,6 +33,7 @@ final class PackListViewModel {
     }
 
     func loadPacks() {
+        theme = repository.theme(withID: theme.id) ?? theme
         guard let content = theme.content else {
             packs = []
             return
@@ -59,7 +60,7 @@ final class PackListViewModel {
     }
 
     func editTheme(highlighting pack: String?, onClose: @escaping (_ saved: Bool) -> Void) {
-        navigation.editTheme(pack, onClose)
+        navigation.editTheme(theme, pack, onClose)
     }
 
     func copyPack(at index: Int) {

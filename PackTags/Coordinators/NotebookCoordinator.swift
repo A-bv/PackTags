@@ -67,7 +67,7 @@ final class NotebookCoordinator: CoordinatorProtocol {
             repository: dependencies.themeRepository,
             settings: dependencies.appSettings,
             clipboard: UIPasteboard.general,
-            navigation: makePackListNavigation(for: theme))
+            navigation: makePackListNavigation())
         let viewController = PackListViewController(
             style: .plain,
             viewModel: viewModel)
@@ -109,8 +109,8 @@ final class NotebookCoordinator: CoordinatorProtocol {
 
     // MARK: - From PackListViewController
 
-    func makePackListNavigation(for theme: Theme) -> PackListNavigation {
-        PackListNavigation(editTheme: { [weak self] pack, onClose in
+    func makePackListNavigation() -> PackListNavigation {
+        PackListNavigation(editTheme: { [weak self] theme, pack, onClose in
             self?.showThemeEditor(
                 for: theme,
                 fromSwipe: pack != nil,

@@ -73,6 +73,7 @@ private final class FakeThemeRepository: ThemeRepositoryProtocol {
     var stored: [Theme] = []
 
     func fetchAll() -> [Theme] { stored }
+    func theme(withID id: ThemeID) -> Theme? { stored.first { $0.id == id } }
 
     @discardableResult
     func add(name: String?, content: String?, image: Data?, thumbnail: Data?) -> Theme {
@@ -233,7 +234,7 @@ private func makeTheme(named name: String? = nil) -> Theme {
         let theme = makeTheme(named: "Travel")
         let (sut, nav, editorFactory) = makeSUT(themes: [theme])
 
-        sut.makePackListNavigation(for: theme).editTheme(nil) { _ in }
+        sut.makePackListNavigation().editTheme(theme, nil) { _ in }
 
         #expect(editorFactory.capturedThemes.last! == theme)
         let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
@@ -244,7 +245,7 @@ private func makeTheme(named name: String? = nil) -> Theme {
         let theme = makeTheme(named: "Travel")
         let (sut, nav, _) = makeSUT(themes: [theme])
 
-        sut.makePackListNavigation(for: theme).editTheme("#travel") { _ in }
+        sut.makePackListNavigation().editTheme(theme, "#travel") { _ in }
 
         let editor = (nav.presentedVC as? UINavigationController)?.topViewController as? ThemeEditorViewController
         #expect(editor?.packToHighlight == "#travel")
@@ -257,7 +258,7 @@ private func makeTheme(named name: String? = nil) -> Theme {
         var reviewRequests = 0
         let policy = ReviewPromptPolicy(store: store, presentReview: { reviewRequests += 1; return true })
         let (sut, _, editorFactory) = makeSUT(themes: [theme], reviewPrompt: policy)
-        sut.makePackListNavigation(for: theme).editTheme(nil) { _ in }
+        sut.makePackListNavigation().editTheme(theme, nil) { _ in }
 
         editorFactory.capturedNavigations.last?.didSave()
 
@@ -268,7 +269,7 @@ private func makeTheme(named name: String? = nil) -> Theme {
         let theme = makeTheme(named: "Travel")
         let (sut, _, editorFactory) = makeSUT(themes: [theme])
         var closedAfterSave: Bool?
-        sut.makePackListNavigation(for: theme).editTheme(nil) { saved in closedAfterSave = saved }
+        sut.makePackListNavigation().editTheme(theme, nil) { saved in closedAfterSave = saved }
 
         editorFactory.capturedNavigations.last?.didSave()
 
