@@ -81,7 +81,6 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator). The code has four 
 | Service | `LIBRARY` | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
 | Web API | `EXTERNAL` | the Meta Graph API, at `graph.facebook.com` |
 | App | `LIBRARY` | Apple's MetricKit for performance reports, StoreKit for the review prompt |
-| Tests | `LIBRARY` | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) |
 
 </details>
 
