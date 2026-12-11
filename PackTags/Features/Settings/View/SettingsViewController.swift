@@ -82,13 +82,6 @@ private extension SettingsViewController {
             activityItems: [url],
             applicationActivities: nil)
 
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            let popover = activityViewController.popoverPresentationController
-            popover?.sourceRect = CGRect(x: view.center.x, y: view.center.y, width: 0, height: 0)
-            popover?.sourceView = view
-            popover?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
-        }
-
         present(activityViewController, animated: true)
     }
 
