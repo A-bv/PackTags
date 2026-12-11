@@ -5,7 +5,7 @@ import CoreData
 
 // MARK: - CoreDataThemeRepository
 
-@Suite struct ThemeRepositoryTests {
+@Suite @MainActor struct ThemeRepositoryTests {
 
     private func makeSUT() -> CoreDataThemeRepository {
         let persistence = PersistenceController(inMemory: true)
@@ -94,7 +94,7 @@ import CoreData
 
 // MARK: - ThemeListViewModel
 
-@Suite struct ThemeListViewModelTests {
+@Suite @MainActor struct ThemeListViewModelTests {
 
     private final class FakeSettings: AppSettingsProtocol {
         var hasSeenOnboarding = false
@@ -307,7 +307,7 @@ import CoreData
 
 // MARK: - PackListViewModel
 
-@Suite struct PackListViewModelTests {
+@Suite @MainActor struct PackListViewModelTests {
 
     private final class FakeSettings: AppSettingsProtocol {
         var hasSeenOnboarding = false
@@ -638,7 +638,7 @@ import CoreData
 
 // MARK: - ThemeEditorViewModel
 
-@Suite struct ThemeEditorViewModelTests {
+@Suite @MainActor struct ThemeEditorViewModelTests {
 
     private final class FakeSettings: AppSettingsProtocol {
         var hasSeenOnboarding = false

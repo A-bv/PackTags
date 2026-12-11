@@ -113,7 +113,7 @@ import Foundation
 
 // MARK: - TagDeduplicator
 
-@Suite struct TagDeduplicatorTests {
+@Suite @MainActor struct TagDeduplicatorTests {
 
     private func makeRepository() -> CoreDataThemeRepository {
         CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
