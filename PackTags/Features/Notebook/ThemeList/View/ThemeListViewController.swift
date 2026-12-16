@@ -11,7 +11,6 @@ final class ThemeListViewController: UIViewController {
         static let rowSpacing: CGFloat = 20
         static let gridTopMargin: CGFloat = 20
         static let gridBottomMargin: CGFloat = 24
-        static let estimatedCardHeight: CGFloat = 220
     }
 
     private enum Strings {
@@ -120,18 +119,36 @@ final class ThemeListViewController: UIViewController {
             collectionView.topAnchor.constraint(equalTo: header.bottomAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            collectionView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
     }
 
     private func makeLayout() -> UICollectionViewLayout {
+        UICollectionViewCompositionalLayout { _, environment in
+            Self.cardsSection(cardHeight: Self.cardHeight(in: environment))
+        }
+    }
+
+    private static func cardHeight(in environment: any NSCollectionLayoutEnvironment) -> CGFloat {
+        let container = environment.container.contentSize
+        let columns = CGFloat(Constants.columns)
+        let cardsWidth = container.width - 2 * Constants.horizontalMargin - (columns - 1) * Constants.columnSpacing
+        return ThemeListViewModel.cardHeight(in: ThemeListViewModel.CardGrid(
+            height: container.height,
+            topMargin: Constants.gridTopMargin,
+            rowSpacing: Constants.rowSpacing,
+            columnWidth: cardsWidth / columns,
+            captionHeight: ThemeCardView.captionHeight(compatibleWith: environment.traitCollection)))
+    }
+
+    private static func cardsSection(cardHeight: CGFloat) -> NSCollectionLayoutSection {
         let itemSize = NSCollectionLayoutSize(
             widthDimension: .fractionalWidth(1 / CGFloat(Constants.columns)),
-            heightDimension: .estimated(Constants.estimatedCardHeight))
+            heightDimension: .fractionalHeight(1))
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
         let groupSize = NSCollectionLayoutSize(
             widthDimension: .fractionalWidth(1),
-            heightDimension: .estimated(Constants.estimatedCardHeight))
+            heightDimension: .absolute(cardHeight))
         let group = NSCollectionLayoutGroup.horizontal(
             layoutSize: groupSize,
             repeatingSubitem: item,
@@ -144,7 +161,7 @@ final class ThemeListViewController: UIViewController {
             leading: Constants.horizontalMargin,
             bottom: Constants.gridBottomMargin,
             trailing: Constants.horizontalMargin)
-        return UICollectionViewCompositionalLayout(section: section)
+        return section
     }
 
     // MARK: - Cards

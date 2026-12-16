@@ -16,6 +16,12 @@ struct ThemeCardView: View {
     let detail: String
     let thumbnail: UIImage?
 
+    static func captionHeight(compatibleWith traits: UITraitCollection) -> CGFloat {
+        let nameLine = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits).lineHeight
+        let detailLine = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight
+        return ThemeCardConstants.imageToTextSpacing + nameLine + ThemeCardConstants.textSpacing + detailLine
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: ThemeCardConstants.imageToTextSpacing) {
             picture
@@ -23,12 +29,15 @@ struct ThemeCardView: View {
                 Text(name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(Color(UIColor.label))
+                    .lineLimit(1)
                 Text(detail)
                     .font(.footnote)
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -37,7 +46,7 @@ struct ThemeCardView: View {
         RoundedRectangle(cornerRadius: ThemeCardConstants.cornerRadius)
             .fill(Color.statsFillColor)
             .neumorphicShadow()
-            .aspectRatio(1, contentMode: .fit)
+            .frame(maxHeight: .infinity)
             .overlay {
                 thumbnailImage
                     .clipShape(RoundedRectangle(cornerRadius: ThemeCardConstants.imageCornerRadius))
@@ -70,17 +79,24 @@ struct NewThemeCardView: View {
                 .strokeBorder(
                     Color.brandAccent,
                     style: StrokeStyle(lineWidth: ThemeCardConstants.dashLineWidth, dash: ThemeCardConstants.dash))
-                .aspectRatio(1, contentMode: .fit)
+                .frame(maxHeight: .infinity)
                 .overlay {
                     Image(systemName: "plus")
                         .font(.title.weight(.semibold))
                         .foregroundColor(.brandAccent)
                 }
-            Text(Strings.newTheme)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(.brandAccent)
-                .lineLimit(1)
+            VStack(alignment: .leading, spacing: ThemeCardConstants.textSpacing) {
+                Text(Strings.newTheme)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.brandAccent)
+                    .lineLimit(1)
+                Text(" ")
+                    .font(.footnote)
+                    .accessibilityHidden(true)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -91,6 +107,7 @@ struct NewThemeCardView: View {
         ThemeCardView(name: "Travel", detail: "24 hashtags", thumbnail: nil)
         NewThemeCardView()
     }
+    .frame(height: 230)
     .padding()
     .background(Color.bgFillColor)
 }

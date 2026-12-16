@@ -123,6 +123,23 @@ import CoreData
             openSmartG: openSmartG)
     }
 
+    @Test func cardHeight_fitsThreeRowsInTheVisibleGrid() {
+        let grid = ThemeListViewModel.CardGrid(
+            height: 680, topMargin: 20, rowSpacing: 20, columnWidth: 160, captionHeight: 40)
+
+        let card = ThemeListViewModel.cardHeight(in: grid)
+
+        #expect(card == 200)
+        #expect(grid.topMargin + 3 * (card + grid.rowSpacing) == grid.height)
+    }
+
+    @Test func cardHeight_keepsAPictureHalfAsTallAsWide_whenTheGridIsTooShort() {
+        let grid = ThemeListViewModel.CardGrid(
+            height: 200, topMargin: 20, rowSpacing: 20, columnWidth: 160, captionHeight: 40)
+
+        #expect(ThemeListViewModel.cardHeight(in: grid) == 120)
+    }
+
     private func makeSUT(navigation: ThemeListNavigation? = nil) -> (viewModel: ThemeListViewModel, repository: CoreDataThemeRepository) {
         let persistence = PersistenceController(inMemory: true)
         let repository = CoreDataThemeRepository(context: persistence.viewContext)

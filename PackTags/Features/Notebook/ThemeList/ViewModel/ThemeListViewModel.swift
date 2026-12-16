@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 final class ThemeListViewModel {
@@ -6,6 +7,19 @@ final class ThemeListViewModel {
         let name: String?
         let hashtagCountText: String
         let thumbnail: Data?
+    }
+
+    struct CardGrid {
+        let height: CGFloat
+        let topMargin: CGFloat
+        let rowSpacing: CGFloat
+        let columnWidth: CGFloat
+        let captionHeight: CGFloat
+    }
+
+    private enum Constants {
+        static let rowsPerScreen: CGFloat = 3
+        static let smallestPictureHeightToWidth: CGFloat = 0.5
     }
 
     private enum Strings {
@@ -43,6 +57,13 @@ final class ThemeListViewModel {
 
     func themeRow(withID id: ThemeID) -> ThemeRow? {
         themes.firstIndex { $0.id == id }.flatMap(themeRow(at:))
+    }
+
+    static func cardHeight(in grid: CardGrid) -> CGFloat {
+        let rowsAndGaps = grid.height - grid.topMargin - grid.rowSpacing * Constants.rowsPerScreen
+        let fittingRows = rowsAndGaps / Constants.rowsPerScreen
+        let smallestCard = grid.columnWidth * Constants.smallestPictureHeightToWidth + grid.captionHeight
+        return max(fittingRows, smallestCard)
     }
 
     private func hashtagCountText(of theme: Theme) -> String {

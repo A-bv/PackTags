@@ -52,12 +52,14 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     func testThemeCards() {
+        let squarePicture: CGFloat = 167
+        let caption = ThemeCardView.captionHeight(compatibleWith: UITraitCollection(preferredContentSizeCategory: .large))
         assertLightAndDark(
             HStack(alignment: .top, spacing: 16) {
                 ThemeCardView(name: "Travel", detail: "24 hashtags", thumbnail: nil)
                 NewThemeCardView()
             }
-            .frame(width: 350)
+            .frame(width: 350, height: squarePicture + caption)
             .padding()
             .background(Color.bgFillColor))
     }
