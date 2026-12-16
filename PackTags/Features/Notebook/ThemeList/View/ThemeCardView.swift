@@ -71,6 +71,7 @@ struct ThemeCardView: View {
 struct NewThemeCardView: View {
     private enum Strings {
         static let newTheme = "New theme".localized()
+        static let holdToDelete = "Hold a theme to delete it".localized()
     }
 
     var body: some View {
@@ -90,9 +91,11 @@ struct NewThemeCardView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.brandAccent)
                     .lineLimit(1)
-                Text(" ")
+                Text(Strings.holdToDelete)
                     .font(.footnote)
-                    .accessibilityHidden(true)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
