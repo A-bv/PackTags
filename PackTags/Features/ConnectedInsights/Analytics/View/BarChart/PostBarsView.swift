@@ -7,6 +7,10 @@ struct PostBarsView: View {
     let averageBarHeight: CGFloat
     let colors: [Color]
     let caption: String
+    let spokenTapABar: String
+    let spokenSelectThePost: String
+    let spokenPosition: (Int) -> String
+    let spokenValue: (BarChartPostModel) -> String
     let onSelect: (Int) -> Void
 
     private enum Constants {
@@ -22,6 +26,10 @@ struct PostBarsView: View {
                 selectedPostId: selectedPostId,
                 colors: colors,
                 averageBarHeight: averageBarHeight,
+                spokenTapABar: spokenTapABar,
+                spokenSelectThePost: spokenSelectThePost,
+                spokenPosition: spokenPosition,
+                spokenValue: spokenValue,
                 onSelect: onSelect)
                 .padding(Constants.wellPadding)
                 .neumorphicInnerShadow(
@@ -31,6 +39,7 @@ struct PostBarsView: View {
                 .foregroundColor(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
+                .accessibilityHidden(true)
         }
     }
 }

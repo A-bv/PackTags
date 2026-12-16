@@ -9,6 +9,7 @@ struct BarChartView: View {
         static let averageLineDash: [CGFloat] = [4, 3]
         static let averageLineOpacity: CGFloat = 0.45
         static let unselectedBarOpacity: CGFloat = 0.35
+        static let averageLabelSpacing: CGFloat = 4
     }
 
     private enum Strings {
@@ -22,7 +23,13 @@ struct BarChartView: View {
     var selectedPostId: Int
     var colors: [Color]
     var averageBarHeight: CGFloat
+    var spokenTapABar: String
+    var spokenSelectThePost: String
+    var spokenPosition: (Int) -> String
+    var spokenValue: (BarChartPostModel) -> String
     var onSelect: (Int) -> Void
+
+    @State private var averageLabelWidth: CGFloat = 0
 
     private var postsOldestToLatest: [BarChartPostModel] {
         posts.reversed()
@@ -37,10 +44,12 @@ struct BarChartView: View {
             ZStack(alignment: .bottom) {
                 averageLine
                 barsRow
+                    .padding(.trailing, averageLabelWidth + Constants.averageLabelSpacing)
             }
             .frame(height: Constants.areaHeight)
             endLabels
         }
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -66,39 +75,47 @@ private extension BarChartView {
             .contentShape(Rectangle())
             .onTapGesture { select(post) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(post.post))
-            .accessibilityValue(Text(post.rateText))
-            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityLabel(spokenPosition(post.id))
+            .accessibilityValue(spokenValue(post))
+            .accessibilityHint(spokenSelectThePost)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityAction { select(post) }
     }
 
     var averageLine: some View {
-        VStack(alignment: .trailing, spacing: 1) {
-            Text(Strings.avg)
-                .font(.caption)
-                .foregroundColor(.secondary)
+        HStack(spacing: Constants.averageLabelSpacing) {
             HorizontalLine()
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: Constants.averageLineDash))
                 .foregroundColor(Color.brandAccent.opacity(Constants.averageLineOpacity))
                 .frame(height: 1)
+            Text(Strings.avg)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { averageLabelWidth = $0 }
+                .frame(height: 1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .padding(.bottom, averageBarHeight)
+        .accessibilityHidden(true)
     }
 
     var endLabels: some View {
         HStack {
             Text(Strings.older)
                 .foregroundColor(.secondary)
+                .accessibilityHidden(true)
             Spacer()
             Text(Strings.tapABar)
                 .foregroundColor(.secondary)
                 .lineLimit(1)
-                .accessibilityHidden(true)
+                .accessibilityLabel(spokenTapABar)
+                .accessibilitySortPriority(1)
             Spacer()
             Text(Strings.latestPost)
                 .fontWeight(latestPostIsSelected ? .semibold : .regular)
                 .foregroundColor(latestPostIsSelected ? .brandAccent : .secondary)
+                .accessibilityHidden(true)
         }
         .font(.caption)
     }
@@ -134,6 +151,10 @@ private struct HorizontalLine: Shape {
         selectedPostId: 0,
         colors: [.brandAccentDeep, .brandAccentLight],
         averageBarHeight: BarChartPostModel.barHeight(rate: 40, maxRate: 60),
+        spokenTapABar: "Tap a bar to see a post.",
+        spokenSelectThePost: "Double-tap to select this post.",
+        spokenPosition: { "Post \($0)" },
+        spokenValue: { $0.rateText },
         onSelect: { _ in })
     .padding()
 }

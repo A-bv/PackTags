@@ -39,3 +39,7 @@ Tap \"Setup\" for more information.";
 "Get Started" = "Get Started";
 "trackingInfoMessage" = "Meta requires it for these features. Change this anytime in Settings → Apps → PackTags.";
 "Creator /Business account:" = "Creator /Business account:";
+
+/* Analytics: VoiceOver */
+"Likes, spoken" = "Likes";
+"likes, spoken" = "likes";

@@ -7,10 +7,11 @@ struct HeroGaugeView: View {
     let valueText: String
     let title: String
     let changeText: String
-    let comparisonText: String
     let averageMarkText: String
-    let averageText: String
+    let spokenSummary: String
     let direction: GaugeComparisonDirection
+    var keepClear: CGRect = .null
+    var availableHalfWidth: CGFloat = 0
 
     private enum Constants {
         static let diameter: CGFloat = 160
@@ -38,8 +39,9 @@ struct HeroGaugeView: View {
     var body: some View {
         ring
             .overlay { averageMark }
-            .padding(averageMarkOffset.height < 0 ? .top : .bottom, averageMarkOverflow)
-            .accessibilityElement(children: .combine)
+            .padding(.vertical, spaceKeptForTheAverageMark)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spokenSummary)
     }
 }
 
@@ -91,24 +93,28 @@ private extension HeroGaugeView {
         Text(averageMarkText)
             .font(.footnote)
             .foregroundColor(.secondary)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .fixedSize()
             .onGeometryChange(for: CGSize.self) { $0.size } action: { averageMarkSize = $0 }
             .offset(averageMarkOffset)
-            .accessibilityLabel(averageText)
+    }
+
+    var averageMarkPlacement: AverageMarkPlacement {
+        AverageMarkPlacement(
+            fraction: averageFraction,
+            labelSize: averageMarkSize,
+            distanceFromCenter: Constants.ringOuterRadius + Constants.averageMarkGap,
+            gap: Constants.averageMarkGap,
+            keepClear: keepClear,
+            availableHalfWidth: availableHalfWidth)
     }
 
     var averageMarkOffset: CGSize {
-        let angle = 2 * Double.pi * averageFraction
-        let horizontal = sin(angle)
-        let vertical = -cos(angle)
-        let distance = Constants.ringOuterRadius + Constants.averageMarkGap
-            + abs(horizontal) * averageMarkSize.width / 2
-            + abs(vertical) * averageMarkSize.height / 2
-        return CGSize(width: horizontal * distance, height: vertical * distance)
+        averageMarkPlacement.offset
     }
 
-    var averageMarkOverflow: CGFloat {
-        max(0, abs(averageMarkOffset.height) + averageMarkSize.height / 2 - Constants.diameter / 2)
+    var spaceKeptForTheAverageMark: CGFloat {
+        max(0, averageMarkPlacement.farthestVerticalReach - Constants.diameter / 2)
     }
 
     var centerContent: some View {
@@ -136,8 +142,6 @@ private extension HeroGaugeView {
         }
         .font(.footnote.weight(.bold))
         .foregroundColor(changeColor)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(comparisonText)
     }
 
     var changeSymbolName: String {
@@ -157,6 +161,60 @@ private extension HeroGaugeView {
     }
 }
 
+struct AverageMarkPlacement {
+    let fraction: Double
+    let labelSize: CGSize
+    let distanceFromCenter: CGFloat
+    let gap: CGFloat
+    let keepClear: CGRect
+    var availableHalfWidth: CGFloat = 0
+
+    var offset: CGSize {
+        let radial = CGSize(width: widthKeptOnScreen(radialOffset.width), height: radialOffset.height)
+        guard labelFrame(at: radial).intersects(keepClear.insetBy(dx: -gap, dy: -gap)) else { return radial }
+        return CGSize(width: radial.width, height: heightBeside(keepClear, from: radial.height))
+    }
+
+    var farthestVerticalReach: CGFloat {
+        let reachAroundTheRing = distanceFromCenter + labelSize.height
+        guard !keepClear.isNull else { return reachAroundTheRing }
+        let reachBesideKeepClear = max(-keepClear.minY, keepClear.maxY) + gap + labelSize.height
+        return max(reachAroundTheRing, reachBesideKeepClear)
+    }
+}
+
+private extension AverageMarkPlacement {
+    var radialOffset: CGSize {
+        let angle = 2 * Double.pi * fraction
+        let horizontal = sin(angle)
+        let vertical = -cos(angle)
+        let distance = distanceFromCenter
+            + abs(horizontal) * labelSize.width / 2
+            + abs(vertical) * labelSize.height / 2
+        return CGSize(width: horizontal * distance, height: vertical * distance)
+    }
+
+    func widthKeptOnScreen(_ width: CGFloat) -> CGFloat {
+        guard availableHalfWidth > 0 else { return width }
+        let farthest = max(0, availableHalfWidth - labelSize.width / 2)
+        return min(max(width, -farthest), farthest)
+    }
+
+    func labelFrame(at offset: CGSize) -> CGRect {
+        CGRect(
+            x: offset.width - labelSize.width / 2,
+            y: offset.height - labelSize.height / 2,
+            width: labelSize.width,
+            height: labelSize.height)
+    }
+
+    func heightBeside(_ zone: CGRect, from height: CGFloat) -> CGFloat {
+        height <= zone.midY
+            ? zone.minY - gap - labelSize.height / 2
+            : zone.maxY + gap + labelSize.height / 2
+    }
+}
+
 #Preview {
     ZStack {
         Color.bgFillColor.ignoresSafeArea()
@@ -166,9 +224,8 @@ private extension HeroGaugeView {
             valueText: "468",
             title: "Latest post",
             changeText: "6%",
-            comparisonText: "6% below your average",
             averageMarkText: "avg 498",
-            averageText: "your average  498",
+            spokenSummary: "Metric: Engagement. Selected post: Latest post. Value for Engagement: 468, 6% below your average",
             direction: .below)
     }
 }

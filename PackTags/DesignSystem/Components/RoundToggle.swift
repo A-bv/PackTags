@@ -5,6 +5,7 @@ struct RoundToggle: View {
     let systemName: String
     let caption: String
     let isOn: Bool
+    var spokenHint = ""
     let onSelect: () -> Void
 
     var body: some View {
@@ -15,6 +16,7 @@ struct RoundToggle: View {
             .toggleStyle(NeumorphicToggleStyle())
             .neumorphicMetrics(.roundActionButton)
             .accessibilityLabel(caption)
+            .accessibilityHint(spokenHint)
             RoundActionCaption(text: caption, isHighlighted: isOn)
                 .lineLimit(1)
                 .fixedSize()

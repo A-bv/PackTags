@@ -72,7 +72,7 @@ final class PackTagsUITests: XCTestCase {
         let analytics = app.buttons["Analytics"]
         XCTAssertTrue(analytics.waitForExistence(timeout: 5), "Expected the Analytics button")
         analytics.tap()
-        let profileSubtitle = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "@packtags"))
+        let profileSubtitle = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "packtags,"))
         XCTAssertTrue(
             profileSubtitle.firstMatch.waitForExistence(timeout: 5),
             "Expected the sample profile to load")

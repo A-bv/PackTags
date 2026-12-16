@@ -158,6 +158,49 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
     }
 }
 
+// MARK: - AverageMarkPlacement
+@Suite struct AverageMarkPlacementTests {
+    let labelSize = CGSize(width: 60, height: 16)
+    let ratesToggleZone = CGRect(x: 90, y: -40, width: 56, height: 80)
+
+    func placement(at fraction: Double, keepClear: CGRect = .null) -> AverageMarkPlacement {
+        AverageMarkPlacement(fraction: fraction, labelSize: labelSize, distanceFromCenter: 81, gap: 8, keepClear: keepClear)
+    }
+
+    @Test func averageAtTheTop_sitsAboveTheRing() {
+        #expect(placement(at: 0).offset == CGSize(width: 0, height: -89))
+    }
+
+    @Test func averageOnTheLeft_sitsBesideTheRing() {
+        let offset = placement(at: 0.75, keepClear: ratesToggleZone).offset
+        #expect(abs(offset.width + 111) < 0.001)
+        #expect(abs(offset.height) < 0.001)
+    }
+
+    @Test func averageFacingTheRatesToggle_movesAboveIt() {
+        let offset = placement(at: 0.25, keepClear: ratesToggleZone).offset
+        #expect(abs(offset.width - 111) < 0.001)
+        #expect(offset.height == -56)
+    }
+
+    @Test func averageBelowTheMiddleFacingTheRatesToggle_movesBelowIt() {
+        #expect(placement(at: 0.3, keepClear: ratesToggleZone).offset.height == 56)
+    }
+
+    @Test func wideLabelOnTheLeft_staysOnScreen() {
+        let placement = AverageMarkPlacement(
+            fraction: 0.75, labelSize: CGSize(width: 120, height: 16), distanceFromCenter: 81, gap: 8,
+            keepClear: ratesToggleZone, availableHalfWidth: 167.5)
+        #expect(placement.offset.width == -107.5)
+    }
+
+    @Test func spaceKept_coversTheLabelBesideATallerToggle() {
+        let tallZone = CGRect(x: 90, y: -90, width: 56, height: 180)
+        #expect(placement(at: 0.25, keepClear: tallZone).farthestVerticalReach == 114)
+        #expect(placement(at: 0.25).farthestVerticalReach == 97)
+    }
+}
+
 // MARK: - GaugeComparison
 
 @Suite struct GaugeComparisonTests {
@@ -1386,17 +1429,14 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(AnalyticsMetric.allCases.map(sut.metricSymbolName) == ["suit.heart.fill", "person.2.fill", "eye.fill"])
     }
 
-    @Test func infoInEveryState_listsTheSixExplanationsIncludingTheShownOne() async throws {
+    @Test func spokenRatesToggleHint_namesWhereTheToggleLeads() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
+        sut.selectMetric(.reach)
 
-        #expect(sut.infoInEveryState.count == 6)
-        #expect(Set(sut.infoInEveryState.map(\.id)).count == 6)
-        #expect(sut.infoInEveryState.contains(sut.info))
-
+        #expect(sut.spokenRatesToggleHint == "Double-tap to switch to Engagement rate by reach.")
         sut.showValues(false)
-        sut.selectMetric(.views)
-        #expect(sut.infoInEveryState.contains(sut.info))
+        #expect(sut.spokenRatesToggleHint == "Double-tap to go back to Reach.")
     }
 
     @Test func info_givesTheFormulaInSeparatePartsAndWhyTheShownNumberMatters() async throws {
@@ -1481,14 +1521,75 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.gaugeFillFraction == 0.5)
         #expect(sut.gaugeAverageFraction == 0.75)
         #expect(sut.gaugeValueText == "12")
-        #expect(sut.gaugeAverageText == "your average  18")
         #expect(sut.gaugeComparisonText == "33% below your average")
         #expect(sut.gaugeAverageMarkText == "avg 18")
         #expect(sut.gaugeChangeText == "33%")
-        #expect(!sut.gaugeAverageMarkIsOnTheRight)
 
         sut.selectPost(id: 1)
         #expect(sut.gaugeComparisonText == "33% above your average")
+    }
+
+    @Test func spokenHeader_namesTheAccountWithoutItsSign() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.spokenProfile == "packtags, \(1000.formatted()) followers")
+        #expect(sut.spokenMetricSelection == "Metric selection")
+        #expect(sut.spokenInformationSection == "Information")
+        #expect(sut.spokenFiguresSection == "Figures")
+        #expect(sut.spokenPostSelectionSection == "Post selection")
+        #expect(sut.spokenAveragesSection == "Averages")
+        #expect(sut.spokenSelectThePost == "Selectable bar. Double-tap to see this post.")
+    }
+
+    @Test func spokenInfo_explainsTheCurrentMode() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.spokenInfo == "Engagement equals likes + comments + saves + shares. Purpose: Reactions push the post up.")
+
+        sut.showValues(false)
+        #expect(sut.spokenInfo == "Engagement rate equals Engagement ÷ followers × 100. Purpose: Compares your posts over time.")
+    }
+
+    @Test func spokenGauge_readsTheMetricTheAverageThePostAndItsValue() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.spokenGauge
+            == "Metric: Engagement. Your average over the last 2 posts: 18. Selected post: Latest post. Value for Engagement: 12, 33% below your average")
+
+        sut.selectPost(id: 1)
+        #expect(sut.spokenGauge.contains("Selected post: 1 post before the latest"))
+
+        sut.showValues(false)
+        #expect(sut.spokenGauge.hasPrefix("Metric: Engagement rate. "))
+        #expect(sut.spokenGauge.contains("Value for Engagement rate: "))
+    }
+
+    @Test func spokenPosition_countsThePostsBeforeTheLatest() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+
+        #expect(sut.spokenPosition(ofPost: 0) == "Latest post")
+        #expect(sut.spokenPosition(ofPost: 1) == "1 post before the latest")
+        #expect(sut.spokenPosition(ofPost: 11) == "11 posts before the latest")
+    }
+
+    @Test func spokenBarValue_addsTheReactions_onlyForTheSelectedPost() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.spokenBarValue(ofPost: sut.barChartData[0]) == "Value for Engagement: 12. Likes: 10. Comments: 2.")
+        #expect(sut.spokenBarValue(ofPost: sut.barChartData[1]) == "Value for Engagement: 24")
+    }
+
+    @Test func overviewItems_speakTheirAveragePerPost() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.overviewItems.map(\.spokenLabel) == [
+            "Likes, average per post: \(sut.overviewSectionData[0].value)",
+            "Comments, average per post: \(sut.overviewSectionData[1].value)"])
     }
 
     @Test func bars_carryTheirRateText_andTheAverageLineHeight() async throws {

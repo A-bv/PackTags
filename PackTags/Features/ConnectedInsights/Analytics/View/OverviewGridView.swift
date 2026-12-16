@@ -24,6 +24,8 @@ struct OverviewGridView: View {
         LazyVGrid(columns: columns) {
             ForEach(items) { item in
                 cell(item)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(item.spokenLabel)
             }
         }
     }

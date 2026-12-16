@@ -93,9 +93,7 @@
 "above your average" = "au-dessus de votre moyenne";
 "below your average" = "en dessous de votre moyenne";
 "in line with your average" = "au niveau de votre moyenne";
-"your average" = "votre moyenne";
 "followers" = "abonnés";
-"Values" = "Valeurs";
 "Rates" = "Taux";
 "Accounts that saw the post" = "Comptes ayant vu le post";
 "Times the post was shown" = "Affichages du post";
@@ -240,3 +238,28 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "%d hashtags" = "%d hashtags";
 "New theme" = "Nouveau thème";
 "Delete" = "Supprimer";
+
+/* Analytics: VoiceOver */
+"Likes, spoken" = "Mentions J'aime";
+"likes, spoken" = "mentions J'aime";
+"%@, %@ followers" = "%@, %@ abonnés";
+"Metric selection" = "Sélection de la métrique";
+"Double-tap to switch to %@." = "Touchez deux fois pour passer à %@.";
+"Double-tap to go back to %@." = "Touchez deux fois pour revenir à %@.";
+"Metric: %@" = "Métrique : %@";
+"Your average over the last %d posts: %@" = "Votre moyenne sur les %d derniers posts : %@";
+"Selected post: %@" = "Post sélectionné : %@";
+"1 post before the latest" = "1 post avant le dernier";
+"%d posts before the latest" = "%d posts avant le dernier";
+"Value for %@: %@" = "Valeur pour %@ : %@";
+"Likes: %@. Comments: %@." = "Mentions J'aime : %@. Commentaires : %@.";
+"Tap a bar to see a post." = "Touchez une barre pour voir un post.";
+"Selectable bar. Double-tap to see this post." = "Barre sélectionnable. Touchez deux fois pour voir ce post.";
+"%@, average per post: %@" = "%@, moyenne par post : %@";
+"%@: %@" = "%@ : %@";
+"Information" = "Informations";
+"Figures" = "Chiffres";
+"Post selection" = "Sélection du post";
+"Averages" = "Moyennes";
+"%@ equals %@" = "%@ égale %@";
+"Purpose: %@" = "Utilité : %@";

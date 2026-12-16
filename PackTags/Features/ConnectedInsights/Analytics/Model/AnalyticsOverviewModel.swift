@@ -11,4 +11,5 @@ struct AnalyticsOverviewItem: Identifiable {
     let value: String
     let subtitle: String
     let systemImageName: String
+    let spokenLabel: String
 }

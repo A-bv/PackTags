@@ -8,14 +8,16 @@ struct AnalyticsView: View {
         static let closeAnalytics = "Close analytics".localized()
         static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
         static let retry = "Retry".localized()
-        static let values = "Values".localized()
         static let rates = "Rates".localized()
     }
 
     private enum Symbols {
-        static let values = "textformat.123"
         static let rates = "percent"
         static let info = "info.circle"
+    }
+
+    private enum Coordinates {
+        static let gaugeRow = "gaugeRow"
     }
 
     private enum Constants {
@@ -29,13 +31,15 @@ struct AnalyticsView: View {
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 40
         static let infoLineSpacing: CGFloat = 4
-        static let modeToggleSpacing: CGFloat = 10
+        static let infoIconSpacing: CGFloat = 8
         static let smallestInfoScale: CGFloat = 0.85
     }
 
     @State var viewModel: AnalyticsViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var monitor: NetworkMonitor
+    @State private var ratesToggleFrame = CGRect.zero
+    @State private var gaugeRowSize = CGSize.zero
 
     init(viewModel: AnalyticsViewModel, monitor: NetworkMonitor = NetworkMonitor()) {
         _viewModel = State(initialValue: viewModel)
@@ -99,10 +103,9 @@ private extension AnalyticsView {
         }
     }
 
-    func pickMode(values: Bool) {
-        if viewModel.showValues(values) == .changed {
-            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-        }
+    func toggleRates() {
+        viewModel.showValues(viewModel.showsRates)
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
     }
 }
 
@@ -116,12 +119,14 @@ private extension AnalyticsView {
                     .font(.title2)
                     .foregroundColor(Color(UIColor.label))
                     .fontWeight(.bold)
+                    .accessibilityAddTraits(.isHeader)
 
                 Text(viewModel.profileSubtitle)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .accessibilityLabel(viewModel.spokenProfile)
             }
             Spacer()
             backButton
@@ -137,6 +142,7 @@ private extension AnalyticsView {
             .foregroundColor(.brandAccent)
             .frame(width: Constants.avatarDiameter, height: Constants.avatarDiameter)
             .background(Circle().fill(Color.statsFillColor).neumorphicShadow())
+            .accessibilityHidden(true)
     }
 
     var backButton: some View {
@@ -160,21 +166,29 @@ private extension AnalyticsView {
 
     func sections(spreadOverTheScreen: Bool) -> some View {
         VStack(spacing: spreadOverTheScreen ? 0 : Constants.sectionSpacing) {
-            metricSelector
+            spokenSection(viewModel.spokenMetricSelection) { metricSelector }
             sectionGap(spreadOverTheScreen)
-            infoLines
+            spokenSection(viewModel.spokenInformationSection) { infoLines }
             sectionGap(spreadOverTheScreen)
-            performanceGauge
+            spokenSection(viewModel.spokenFiguresSection) { performanceGauge }
             if viewModel.performanceChart == .gaugeWithPostBars {
                 sectionGap(spreadOverTheScreen)
-                postBars
+                spokenSection(viewModel.spokenPostSelectionSection) { postBars }
             }
             sectionGap(spreadOverTheScreen)
-            OverviewGridView(items: viewModel.overviewItems)
+            spokenSection(viewModel.spokenAveragesSection) { OverviewGridView(items: viewModel.overviewItems) }
         }
         .padding(.horizontal, Constants.screenMargin)
         .padding(.top, Constants.sectionSpacing)
         .padding(.bottom, Constants.bottomMargin)
+    }
+
+    func spokenSection(_ name: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            content()
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(name)
     }
 
     @ViewBuilder
@@ -203,40 +217,59 @@ private extension AnalyticsView {
     }
 
     var infoLines: some View {
-        VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
-            Text(viewModel.info.title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(.brandAccent)
-            FormulaView(parts: viewModel.info.formulaParts)
-            Label(viewModel.info.message, systemImage: Symbols.info)
+        HStack(alignment: .firstTextBaseline, spacing: Constants.infoIconSpacing) {
+            Image(systemName: Symbols.info)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
+                Text(viewModel.info.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.brandAccent)
+                    .lineLimit(1)
+                formulaKeepingTheIconHeight
+                Text(viewModel.info.message)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2, reservesSpace: true)
+            }
         }
-        .lineLimit(1)
         .minimumScaleFactor(Constants.smallestInfoScale)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(viewModel.spokenInfo)
+    }
+
+    var formulaKeepingTheIconHeight: some View {
+        HStack(spacing: 0) {
+            Image(systemName: Symbols.info)
+                .font(.subheadline)
+                .frame(width: 0)
+                .hidden()
+            FormulaView(parts: viewModel.info.formulaParts)
+                .lineLimit(1)
+        }
     }
 
     @ViewBuilder
     var performanceGauge: some View {
         switch viewModel.performanceChart {
         case .singlePostCircle:
-            gaugeBetweenTheModeToggles {
+            gaugeBesideTheRatesToggle { _ in
                 MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
             }
         case .gaugeWithPostBars:
-            gaugeBetweenTheModeToggles {
+            gaugeBesideTheRatesToggle { ratesToggleZone in
                 HeroGaugeView(
                     fillFraction: viewModel.gaugeFillFraction,
                     averageFraction: viewModel.gaugeAverageFraction,
                     valueText: viewModel.gaugeValueText,
                     title: viewModel.gaugeTitle,
                     changeText: viewModel.gaugeChangeText,
-                    comparisonText: viewModel.gaugeComparisonText,
                     averageMarkText: viewModel.gaugeAverageMarkText,
-                    averageText: viewModel.gaugeAverageText,
-                    direction: viewModel.gaugeComparison.direction)
+                    spokenSummary: viewModel.spokenGauge,
+                    direction: viewModel.gaugeComparison.direction,
+                    keepClear: ratesToggleZone,
+                    availableHalfWidth: gaugeRowSize.width / 2)
             }
         case nil:
             EmptyView()
@@ -250,29 +283,34 @@ private extension AnalyticsView {
             averageBarHeight: viewModel.averageBarHeight,
             colors: Constants.barGradientColors,
             caption: viewModel.selectedPostCaption,
+            spokenTapABar: viewModel.spokenTapABar,
+            spokenSelectThePost: viewModel.spokenSelectThePost,
+            spokenPosition: viewModel.spokenPosition(ofPost:),
+            spokenValue: viewModel.spokenBarValue(ofPost:),
             onSelect: { viewModel.selectPost(id: $0) })
     }
 
-    func gaugeBetweenTheModeToggles(@ViewBuilder gauge: () -> some View) -> some View {
+    func gaugeBesideTheRatesToggle(@ViewBuilder gauge: (CGRect) -> some View) -> some View {
         ZStack {
-            gauge()
+            gauge(ratesToggleZoneAroundTheGaugeCenter)
                 .frame(maxWidth: .infinity)
-            HStack {
-                sideColumn(holdsTheModeToggles: viewModel.gaugeAverageMarkIsOnTheRight)
+                .accessibilitySortPriority(1)
+            HStack(spacing: 0) {
                 emptyColumn
-                sideColumn(holdsTheModeToggles: !viewModel.gaugeAverageMarkIsOnTheRight)
+                emptyColumn
+                ratesToggle
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Coordinates.gaugeRow)) } action: { ratesToggleFrame = $0 }
+                    .frame(maxWidth: .infinity)
             }
         }
+        .coordinateSpace(.named(Coordinates.gaugeRow))
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { gaugeRowSize = $0 }
+        .accessibilityElement(children: .contain)
     }
 
-    @ViewBuilder
-    func sideColumn(holdsTheModeToggles: Bool) -> some View {
-        if holdsTheModeToggles {
-            modeToggles
-                .frame(maxWidth: .infinity)
-        } else {
-            emptyColumn
-        }
+    var ratesToggleZoneAroundTheGaugeCenter: CGRect {
+        guard ratesToggleFrame != .zero else { return .null }
+        return ratesToggleFrame.offsetBy(dx: -gaugeRowSize.width / 2, dy: -gaugeRowSize.height / 2)
     }
 
     var emptyColumn: some View {
@@ -280,19 +318,13 @@ private extension AnalyticsView {
             .frame(maxWidth: .infinity)
     }
 
-    var modeToggles: some View {
-        VStack(spacing: Constants.modeToggleSpacing) {
-            modeToggle(isValues: true)
-            modeToggle(isValues: false)
-        }
-    }
-
-    func modeToggle(isValues: Bool) -> some View {
+    var ratesToggle: some View {
         RoundToggle(
-            systemName: isValues ? Symbols.values : Symbols.rates,
-            caption: isValues ? Strings.values : Strings.rates,
-            isOn: viewModel.rawInsights == isValues,
-            onSelect: { pickMode(values: isValues) })
+            systemName: Symbols.rates,
+            caption: Strings.rates,
+            isOn: viewModel.showsRates,
+            spokenHint: viewModel.spokenRatesToggleHint,
+            onSelect: toggleRates)
     }
 }
 
