@@ -13,6 +13,8 @@ final class PackListViewController: CoverImageTableViewController {
         static let show = "Show".localized()
         static let editTheme = "Edit theme".localized()
         static let instagramRedirect = "Instagram redirect".localized()
+        static let ok = "Ok".localized()
+        static let edit = "Edit".localized()
     }
 
     private enum Constants {
@@ -219,7 +221,7 @@ extension PackListViewController {
         case .promptForUsername:
             promptForInstagramUsername()
         case .enabled(let username):
-            AlertPresenter.showMessage(from: self, title: username, message: Strings.redirectionAlertMessage)
+            showRedirectMessageWithEdit(title: username, message: Strings.redirectionAlertMessage)
         case .disabled(let username):
             AlertPresenter.showMessage(from: self, title: username, message: Strings.stopRedirectionAlertMessage)
         }
@@ -230,16 +232,23 @@ extension PackListViewController {
             from: self,
             title: Strings.instagram,
             message: Strings.username,
-            placeholder: Strings.enterUsername
+            placeholder: Strings.enterUsername,
+            text: viewModel.instagramUsername
         ) { [weak self] inputName in
             guard let self else { return }
             let name = self.viewModel.saveInstagramUsername(inputName)
-            AlertPresenter.showMessage(
-                from: self,
+            self.showRedirectMessageWithEdit(
                 title: name,
-                message: Strings.redirectionAlertMessage + "\n\n" + Strings.undoRedirection
-            )
+                message: Strings.redirectionAlertMessage + "\n\n" + Strings.undoRedirection)
         }
+    }
+
+    private func showRedirectMessageWithEdit(title: String, message: String) {
+        let ok = UIAlertAction(title: Strings.ok, style: .default)
+        let edit = UIAlertAction(title: Strings.edit, style: .default) { [weak self] _ in
+            self?.promptForInstagramUsername()
+        }
+        AlertPresenter.show(from: self, title: title, message: message, actions: [edit, ok], preferred: ok)
     }
 
 }

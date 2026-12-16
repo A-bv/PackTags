@@ -67,6 +67,31 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5), "Expected the message to close")
     }
 
+    @MainActor
+    func testRedirectMessageEditsTheAccountFromTheCurrentOne() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-uitests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-Instagram Username", "packtags.app"]
+        app.launch()
+        let firstTheme = app.cells.firstMatch
+        XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
+        firstTheme.tap()
+        let redirect = app.buttons["Instagram redirect"]
+        XCTAssertTrue(redirect.waitForExistence(timeout: 5), "Expected the Instagram redirect button")
+        redirect.tap()
+        let edit = app.alerts.buttons["Edit"]
+        if !edit.waitForExistence(timeout: 3) {
+            app.alerts.buttons["Ok"].tap()
+            redirect.tap()
+        }
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "Expected the redirect message to offer Edit")
+        edit.tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Expected the account field")
+        XCTAssertEqual(field.value as? String, "packtags.app")
+        XCTAssertTrue(app.alerts.buttons["Done"].isEnabled, "Expected the current account to be saved as is")
+    }
+
     private static func isAThemeCardCountMisreadEvenInSolidBlack(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.auditType == .contrast && issue.element?.label.hasSuffix(" hashtags") == true
     }

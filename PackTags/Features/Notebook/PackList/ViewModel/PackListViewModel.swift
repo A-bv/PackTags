@@ -95,6 +95,10 @@ final class PackListViewModel {
         )
     }
 
+    var instagramUsername: String {
+        settings.instagramUsername ?? ""
+    }
+
     func toggleInstagramRedirect() -> InstagramRedirectToggle {
         let username = settings.instagramUsername ?? ""
         guard !username.isEmpty else { return .promptForUsername }

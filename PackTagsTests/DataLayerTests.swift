@@ -484,6 +484,15 @@ import CoreData
         #expect(settings.instagramUsername == "packtags")
         #expect(settings.openInstagramAfterCopy)
     }
+
+    @Test func instagramUsername_isEmptyUntilSaved_thenGivesTheSavedAccount() {
+        let (sut, _) = makeSUT()
+        #expect(sut.instagramUsername == "")
+
+        _ = sut.saveInstagramUsername("packtags")
+
+        #expect(sut.instagramUsername == "packtags")
+    }
 }
 
 // MARK: - SettingsKey contract
