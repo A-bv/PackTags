@@ -153,7 +153,7 @@ extension PackListViewController {
         let detail = viewModel.packDetail(at: indexPath.row)
         cell.subButtonTapCallback = { [weak self] in
             guard let self else { return }
-            AlertPresenter.tapToDismiss(from: self, title: "", message: detail)
+            AlertPresenter.showMessage(from: self, title: "", message: detail)
         }
 
         if indexPath.row == 0 {
@@ -219,9 +219,9 @@ extension PackListViewController {
         case .promptForUsername:
             promptForInstagramUsername()
         case .enabled(let username):
-            AlertPresenter.tapToDismiss(from: self, title: username, message: Strings.redirectionAlertMessage)
+            AlertPresenter.showMessage(from: self, title: username, message: Strings.redirectionAlertMessage)
         case .disabled(let username):
-            AlertPresenter.tapToDismiss(from: self, title: username, message: Strings.stopRedirectionAlertMessage)
+            AlertPresenter.showMessage(from: self, title: username, message: Strings.stopRedirectionAlertMessage)
         }
     }
 
@@ -234,10 +234,10 @@ extension PackListViewController {
         ) { [weak self] inputName in
             guard let self else { return }
             let name = self.viewModel.saveInstagramUsername(inputName)
-            AlertPresenter.tapToDismiss(
+            AlertPresenter.showMessage(
                 from: self,
                 title: name,
-                message: Strings.redirectionAlertMessage + "  \n\n " + Strings.undoRedirection
+                message: Strings.redirectionAlertMessage + "\n\n" + Strings.undoRedirection
             )
         }
     }

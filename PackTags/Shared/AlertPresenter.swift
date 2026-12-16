@@ -94,11 +94,11 @@ enum AlertPresenter {
             actions: [UIAlertAction(title: Strings.ok, style: .default)])
     }
 
-    static func tapToDismiss(from presenter: UIViewController, title: String, message: String) {
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        presenter.present(alert, animated: true) {
-            let tap = ClosureTapGestureRecognizer { [weak alert] in alert?.dismiss(animated: true) }
-            alert.view.superview?.subviews.first?.addGestureRecognizer(tap)
-        }
+    static func showMessage(from presenter: UIViewController, title: String, message: String) {
+        show(
+            from: presenter,
+            title: title,
+            message: message,
+            actions: [UIAlertAction(title: Strings.ok, style: .default)])
     }
 }

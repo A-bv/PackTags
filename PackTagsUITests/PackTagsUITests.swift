@@ -52,6 +52,21 @@ final class PackTagsUITests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testPackMessageClosesWithItsOkButton() throws {
+        let app = launchedApp()
+        let firstTheme = app.cells.firstMatch
+        XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
+        firstTheme.tap()
+        let moreTags = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "+ ")).firstMatch
+        XCTAssertTrue(moreTags.waitForExistence(timeout: 5), "Expected a pack with more hashtags")
+        moreTags.tap()
+        let ok = app.alerts.buttons["Ok"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 5), "Expected the message to offer a way to close it")
+        ok.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5), "Expected the message to close")
+    }
+
     private static func isAThemeCardCountMisreadEvenInSolidBlack(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.auditType == .contrast && issue.element?.label.hasSuffix(" hashtags") == true
     }

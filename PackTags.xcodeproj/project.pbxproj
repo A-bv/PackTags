@@ -167,7 +167,6 @@
 		ABCDEF00000000000000DB02 /* NeumorphicPalette+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */; };
 		AB0000000000000000031802 /* NeumorphicMetrics+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031801 /* NeumorphicMetrics+App.swift */; };
 		AB0000000000000000010282 /* LinearGradient+Init.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010281 /* LinearGradient+Init.swift */; };
-		AB0000000000000000010292 /* ClosureTapGestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010291 /* ClosureTapGestureRecognizer.swift */; };
 		AB0000000000000000010302 /* AnalyticsMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010301 /* AnalyticsMetric.swift */; };
 		AB0000000000000000020302 /* GaugeComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020301 /* GaugeComparison.swift */; };
 		AB0000000000000000032212 /* AnalyticsInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032211 /* AnalyticsInfo.swift */; };
@@ -361,7 +360,6 @@
 		ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NeumorphicPalette+App.swift"; sourceTree = "<group>"; };
 		AB0000000000000000031801 /* NeumorphicMetrics+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NeumorphicMetrics+App.swift"; sourceTree = "<group>"; };
 		AB0000000000000000010281 /* LinearGradient+Init.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LinearGradient+Init.swift"; sourceTree = "<group>"; };
-		AB0000000000000000010291 /* ClosureTapGestureRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClosureTapGestureRecognizer.swift; sourceTree = "<group>"; };
 		AB0000000000000000010301 /* AnalyticsMetric.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsMetric.swift; sourceTree = "<group>"; };
 		AB0000000000000000020301 /* GaugeComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeComparison.swift; sourceTree = "<group>"; };
 		AB0000000000000000032211 /* AnalyticsInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsInfo.swift; sourceTree = "<group>"; };
@@ -572,7 +570,6 @@
 				026472AB2693AFB3008BCFE5 /* NetworkMonitor.swift */,
 				021044F526446AEF00408CEB /* MetricFormatter.swift */,
 				AB0000000000000000030201 /* Clipboard.swift */,
-				AB0000000000000000010291 /* ClosureTapGestureRecognizer.swift */,
 				02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */,
 				021EB81328846AD100463B42 /* String+Localized.swift */,
 			);
@@ -1364,7 +1361,6 @@
 				AB0000000000000000010332 /* SettingsOptionModel.swift in Sources */,
 				AB0000000000000000010322 /* SettingsOptionType.swift in Sources */,
 				AB0000000000000000010312 /* SettingsSectionModel.swift in Sources */,
-				AB0000000000000000010292 /* ClosureTapGestureRecognizer.swift in Sources */,
 				02CAC9B7259105B400BE5E57 /* ThemeEditorViewController.swift in Sources */,
 				02B104A727697B6C00C9EC6C /* SmartGViewModel.swift in Sources */,
 				AB0000000000000000031202 /* RecentSearchesViewModel.swift in Sources */,

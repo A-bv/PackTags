@@ -236,7 +236,7 @@ extension ThemeEditorViewController {
         imagePicker.present(from: self) { [weak self] image in
             guard let self else { return }
             self.themeImage = image.resized(to: Constants.coverImageSize)
-            AlertPresenter.tapToDismiss(from: self, title: "", message: Strings.imageSelected)
+            AlertPresenter.showMessage(from: self, title: "", message: Strings.imageSelected)
         }
     }
 
@@ -248,7 +248,7 @@ extension ThemeEditorViewController {
                 let text = await TextRecognizer.recognizeText(image: image)
                 self.spinner.stopAnimating()
                 guard !text.isEmpty else {
-                    AlertPresenter.tapToDismiss(from: self, title: "", message: Strings.noTextRecognized)
+                    AlertPresenter.showMessage(from: self, title: "", message: Strings.noTextRecognized)
                     return
                 }
                 self.themeTextView.text = self.viewModel.contentByPrepending(
