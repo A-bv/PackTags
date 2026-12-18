@@ -10,6 +10,7 @@
 		020584D1284D6F8100020FB8 /* UIView+RoundedCorners.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020584D0284D6F8100020FB8 /* UIView+RoundedCorners.swift */; };
 		020584D5284D715D00020FB8 /* UIView+BlurView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020584D4284D715D00020FB8 /* UIView+BlurView.swift */; };
 		020621572666DBCC0072C404 /* BarChartPostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020621562666DBCC0072C404 /* BarChartPostModel.swift */; };
+		AB00000000000000000300B2 /* PostFigure.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000300B1 /* PostFigure.swift */; };
 		0207BB852FD3736C0007F3D3 /* CoordinatorProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BB842FD3736C0007F3D3 /* CoordinatorProtocol.swift */; };
 		0207BB872FD3736C0007F3D3 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BB862FD3736C0007F3D3 /* AppCoordinator.swift */; };
 		0207BB892FD3736C0007F3D3 /* NotebookCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BB882FD3736C0007F3D3 /* NotebookCoordinator.swift */; };
@@ -172,7 +173,7 @@
 		AB0000000000000000032212 /* AnalyticsInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032211 /* AnalyticsInfo.swift */; };
 		AB0000000000000000031912 /* FormulaPart.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031911 /* FormulaPart.swift */; };
 		AB0000000000000000020402 /* HeroGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020401 /* HeroGaugeView.swift */; };
-		AB0000000000000000032112 /* WrappingRowsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032111 /* WrappingRowsLayout.swift */; };
+		AB00000000000000000300C2 /* AnalyticsWell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000300C1 /* AnalyticsWell.swift */; };
 		AB0000000000000000032012 /* FormulaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032011 /* FormulaView.swift */; };
 		AB0000000000000000010312 /* SettingsSectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010311 /* SettingsSectionModel.swift */; };
 		AB0000000000000000010322 /* SettingsOptionType.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010321 /* SettingsOptionType.swift */; };
@@ -206,6 +207,7 @@
 		020584D0284D6F8100020FB8 /* UIView+RoundedCorners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+RoundedCorners.swift"; sourceTree = "<group>"; };
 		020584D4284D715D00020FB8 /* UIView+BlurView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+BlurView.swift"; sourceTree = "<group>"; };
 		020621562666DBCC0072C404 /* BarChartPostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartPostModel.swift; sourceTree = "<group>"; };
+		AB00000000000000000300B1 /* PostFigure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostFigure.swift; sourceTree = "<group>"; };
 		0207BB842FD3736C0007F3D3 /* CoordinatorProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinatorProtocol.swift; sourceTree = "<group>"; };
 		0207BB862FD3736C0007F3D3 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		0207BB882FD3736C0007F3D3 /* NotebookCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookCoordinator.swift; sourceTree = "<group>"; };
@@ -365,7 +367,7 @@
 		AB0000000000000000032211 /* AnalyticsInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsInfo.swift; sourceTree = "<group>"; };
 		AB0000000000000000031911 /* FormulaPart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaPart.swift; sourceTree = "<group>"; };
 		AB0000000000000000020401 /* HeroGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroGaugeView.swift; sourceTree = "<group>"; };
-		AB0000000000000000032111 /* WrappingRowsLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrappingRowsLayout.swift; sourceTree = "<group>"; };
+		AB00000000000000000300C1 /* AnalyticsWell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsWell.swift; sourceTree = "<group>"; };
 		AB0000000000000000032011 /* FormulaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaView.swift; sourceTree = "<group>"; };
 		AB0000000000000000010311 /* SettingsSectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSectionModel.swift; sourceTree = "<group>"; };
 		AB0000000000000000010321 /* SettingsOptionType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsOptionType.swift; sourceTree = "<group>"; };
@@ -717,6 +719,7 @@
 			children = (
 				02D066BD296B4B5000536E3A /* AnalyticsOverviewModel.swift */,
 				020621562666DBCC0072C404 /* BarChartPostModel.swift */,
+				AB00000000000000000300B1 /* PostFigure.swift */,
 				AB0000000000000000010301 /* AnalyticsMetric.swift */,
 				AB0000000000000000020301 /* GaugeComparison.swift */,
 				AB0000000000000000032211 /* AnalyticsInfo.swift */,
@@ -784,7 +787,7 @@
 			children = (
 				02FBAFE425A93C6100E32D73 /* AnalyticsView.swift */,
 				AB0000000000000000020401 /* HeroGaugeView.swift */,
-				AB0000000000000000032111 /* WrappingRowsLayout.swift */,
+				AB00000000000000000300C1 /* AnalyticsWell.swift */,
 				AB0000000000000000032011 /* FormulaView.swift */,
 				AB0000000000000000020601 /* OverviewGridView.swift */,
 				023D2B952A48F101006E2D35 /* Circles */,
@@ -1330,12 +1333,13 @@
 				AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */,
 				02491C692680883800F98E17 /* UIColor+AppColors.swift in Sources */,
 				020621572666DBCC0072C404 /* BarChartPostModel.swift in Sources */,
+				AB00000000000000000300B2 /* PostFigure.swift in Sources */,
 				AB0000000000000000010302 /* AnalyticsMetric.swift in Sources */,
 				AB0000000000000000020302 /* GaugeComparison.swift in Sources */,
 				AB0000000000000000032212 /* AnalyticsInfo.swift in Sources */,
 				AB0000000000000000031912 /* FormulaPart.swift in Sources */,
 				AB0000000000000000020402 /* HeroGaugeView.swift in Sources */,
-				AB0000000000000000032112 /* WrappingRowsLayout.swift in Sources */,
+				AB00000000000000000300C2 /* AnalyticsWell.swift in Sources */,
 				AB0000000000000000032012 /* FormulaView.swift in Sources */,
 				02D066BE296B4B5000536E3A /* AnalyticsOverviewModel.swift in Sources */,
 				0281B9882879D60700344D3E /* UINavigationBar+Shadow.swift in Sources */,

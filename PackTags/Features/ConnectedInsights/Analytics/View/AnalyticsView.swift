@@ -9,37 +9,36 @@ struct AnalyticsView: View {
         static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
         static let retry = "Retry".localized()
         static let rates = "Rates".localized()
+        static let avg = "Avg".localized()
     }
 
     private enum Symbols {
         static let rates = "percent"
-        static let info = "info.circle"
-    }
-
-    private enum Coordinates {
-        static let gaugeRow = "gaugeRow"
     }
 
     private enum Constants {
         static let headerVerticalSpacing: CGFloat = 2
-        static let headerVerticalPadding: CGFloat = 4
+        static let headerVerticalPadding: CGFloat = 8
         static let screenMargin: CGFloat = 20
-        static let sectionSpacing: CGFloat = 10
-        static let largestSectionSpacing: CGFloat = 80
-        static let bottomMargin: CGFloat = 12
-        static let barGradientColors: [Color] = [.brandAccentDeep, .brandAccentLight]
+        static let sectionSpacing: CGFloat = 12
+        static let largestSectionSpacing: CGFloat = 56
+        static let bottomMargin: CGFloat = 16
+        static let barGradientColors: [Color] = [.brandAccentLight, .brandAccentDeep]
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 40
         static let infoLineSpacing: CGFloat = 4
-        static let infoIconSpacing: CGFloat = 8
-        static let smallestInfoScale: CGFloat = 0.85
+        static let smallestTextScale: CGFloat = 0.8
+        static let averageLegendSpacing: CGFloat = 2
+        static let averageSwatchSpacing: CGFloat = 4
+        static let averageSwatchWidth: CGFloat = 12
+        static let averageSwatchDash: [CGFloat] = [4, 3]
+        static let averageSwatchOpacity: CGFloat = 0.6
+        static let gaugeClearance: CGFloat = 8
     }
 
     @State var viewModel: AnalyticsViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var monitor: NetworkMonitor
-    @State private var ratesToggleFrame = CGRect.zero
-    @State private var gaugeRowSize = CGSize.zero
 
     init(viewModel: AnalyticsViewModel, monitor: NetworkMonitor = NetworkMonitor()) {
         _viewModel = State(initialValue: viewModel)
@@ -107,6 +106,13 @@ private extension AnalyticsView {
         viewModel.showValues(viewModel.showsRates)
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
     }
+
+    func pickPost(id: Int) {
+        if viewModel.selectPost(id: id) == .changed {
+            UISelectionFeedbackGenerator().selectionChanged()
+        }
+    }
+
 }
 
 // MARK: - Header
@@ -125,7 +131,7 @@ private extension AnalyticsView {
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(Constants.smallestTextScale)
                     .accessibilityLabel(viewModel.spokenProfile)
             }
             Spacer()
@@ -217,59 +223,37 @@ private extension AnalyticsView {
     }
 
     var infoLines: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Constants.infoIconSpacing) {
-            Image(systemName: Symbols.info)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
-                Text(viewModel.info.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.brandAccent)
-                    .lineLimit(1)
-                formulaKeepingTheIconHeight
-                Text(viewModel.info.message)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .lineLimit(2, reservesSpace: true)
-            }
-        }
-        .minimumScaleFactor(Constants.smallestInfoScale)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(viewModel.spokenInfo)
-    }
-
-    var formulaKeepingTheIconHeight: some View {
-        HStack(spacing: 0) {
-            Image(systemName: Symbols.info)
-                .font(.subheadline)
-                .frame(width: 0)
-                .hidden()
+        VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
             FormulaView(parts: viewModel.info.formulaParts)
                 .lineLimit(1)
+            Text(viewModel.info.message)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .lineLimit(2, reservesSpace: true)
         }
+        .minimumScaleFactor(Constants.smallestTextScale)
+        .analyticsWell()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(viewModel.spokenInfo)
     }
 
     @ViewBuilder
     var performanceGauge: some View {
         switch viewModel.performanceChart {
         case .singlePostCircle:
-            gaugeBesideTheRatesToggle { _ in
+            gaugeBesideTheRatesToggle(showsTheAverage: false) {
                 MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
             }
         case .gaugeWithPostBars:
-            gaugeBesideTheRatesToggle { ratesToggleZone in
+            gaugeBesideTheRatesToggle(showsTheAverage: true) {
                 HeroGaugeView(
                     fillFraction: viewModel.gaugeFillFraction,
                     averageFraction: viewModel.gaugeAverageFraction,
                     valueText: viewModel.gaugeValueText,
                     title: viewModel.gaugeTitle,
                     changeText: viewModel.gaugeChangeText,
-                    averageMarkText: viewModel.gaugeAverageMarkText,
                     spokenSummary: viewModel.spokenGauge,
-                    direction: viewModel.gaugeComparison.direction,
-                    keepClear: ratesToggleZone,
-                    availableHalfWidth: gaugeRowSize.width / 2)
+                    direction: viewModel.gaugeComparison.direction)
             }
         case nil:
             EmptyView()
@@ -282,40 +266,52 @@ private extension AnalyticsView {
             selectedPostId: viewModel.selectedPostId,
             averageBarHeight: viewModel.averageBarHeight,
             colors: Constants.barGradientColors,
-            caption: viewModel.selectedPostCaption,
+            figures: viewModel.selectedPostFigures,
             spokenTapABar: viewModel.spokenTapABar,
             spokenSelectThePost: viewModel.spokenSelectThePost,
             spokenPosition: viewModel.spokenPosition(ofPost:),
             spokenValue: viewModel.spokenBarValue(ofPost:),
-            onSelect: { viewModel.selectPost(id: $0) })
+            onSelect: pickPost(id:))
     }
 
-    func gaugeBesideTheRatesToggle(@ViewBuilder gauge: (CGRect) -> some View) -> some View {
+    func gaugeBesideTheRatesToggle(showsTheAverage: Bool, @ViewBuilder gauge: () -> some View) -> some View {
         ZStack {
-            gauge(ratesToggleZoneAroundTheGaugeCenter)
+            gauge()
                 .frame(maxWidth: .infinity)
                 .accessibilitySortPriority(1)
             HStack(spacing: 0) {
-                emptyColumn
-                emptyColumn
+                averageLegend
+                    .opacity(showsTheAverage ? 1 : 0)
+                    .padding(.trailing, Constants.gaugeClearance)
+                    .frame(maxWidth: .infinity)
+                Spacer(minLength: 0)
+                    .frame(width: HeroGaugeView.diameter)
                 ratesToggle
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Coordinates.gaugeRow)) } action: { ratesToggleFrame = $0 }
                     .frame(maxWidth: .infinity)
             }
         }
-        .coordinateSpace(.named(Coordinates.gaugeRow))
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { gaugeRowSize = $0 }
         .accessibilityElement(children: .contain)
     }
 
-    var ratesToggleZoneAroundTheGaugeCenter: CGRect {
-        guard ratesToggleFrame != .zero else { return .null }
-        return ratesToggleFrame.offsetBy(dx: -gaugeRowSize.width / 2, dy: -gaugeRowSize.height / 2)
-    }
-
-    var emptyColumn: some View {
-        Spacer(minLength: 0)
-            .frame(maxWidth: .infinity)
+    var averageLegend: some View {
+        VStack(spacing: Constants.averageLegendSpacing) {
+            Text(viewModel.gaugeAverageText)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundColor(Color(UIColor.label))
+            HStack(spacing: Constants.averageSwatchSpacing) {
+                HorizontalLine()
+                    .stroke(style: StrokeStyle(lineWidth: 1, dash: Constants.averageSwatchDash))
+                    .foregroundColor(Color.secondary.opacity(Constants.averageSwatchOpacity))
+                    .frame(width: Constants.averageSwatchWidth, height: 1)
+                Text(Strings.avg)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(Constants.smallestTextScale)
+        .accessibilityHidden(true)
     }
 
     var ratesToggle: some View {

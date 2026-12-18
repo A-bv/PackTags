@@ -158,49 +158,6 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
     }
 }
 
-// MARK: - AverageMarkPlacement
-@Suite struct AverageMarkPlacementTests {
-    let labelSize = CGSize(width: 60, height: 16)
-    let ratesToggleZone = CGRect(x: 90, y: -40, width: 56, height: 80)
-
-    func placement(at fraction: Double, keepClear: CGRect = .null) -> AverageMarkPlacement {
-        AverageMarkPlacement(fraction: fraction, labelSize: labelSize, distanceFromCenter: 81, gap: 8, keepClear: keepClear)
-    }
-
-    @Test func averageAtTheTop_sitsAboveTheRing() {
-        #expect(placement(at: 0).offset == CGSize(width: 0, height: -89))
-    }
-
-    @Test func averageOnTheLeft_sitsBesideTheRing() {
-        let offset = placement(at: 0.75, keepClear: ratesToggleZone).offset
-        #expect(abs(offset.width + 111) < 0.001)
-        #expect(abs(offset.height) < 0.001)
-    }
-
-    @Test func averageFacingTheRatesToggle_movesAboveIt() {
-        let offset = placement(at: 0.25, keepClear: ratesToggleZone).offset
-        #expect(abs(offset.width - 111) < 0.001)
-        #expect(offset.height == -56)
-    }
-
-    @Test func averageBelowTheMiddleFacingTheRatesToggle_movesBelowIt() {
-        #expect(placement(at: 0.3, keepClear: ratesToggleZone).offset.height == 56)
-    }
-
-    @Test func wideLabelOnTheLeft_staysOnScreen() {
-        let placement = AverageMarkPlacement(
-            fraction: 0.75, labelSize: CGSize(width: 120, height: 16), distanceFromCenter: 81, gap: 8,
-            keepClear: ratesToggleZone, availableHalfWidth: 167.5)
-        #expect(placement.offset.width == -107.5)
-    }
-
-    @Test func spaceKept_coversTheLabelBesideATallerToggle() {
-        let tallZone = CGRect(x: 90, y: -90, width: 56, height: 180)
-        #expect(placement(at: 0.25, keepClear: tallZone).farthestVerticalReach == 114)
-        #expect(placement(at: 0.25).farthestVerticalReach == 97)
-    }
-}
-
 // MARK: - GaugeComparison
 
 @Suite struct GaugeComparisonTests {
@@ -1371,19 +1328,25 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.gaugeComparison.magnitudePercent == 33)
     }
 
-    @Test func selectedPostCaption_reflectsTheSelectedPost() async throws {
+    @Test func selectedPostFigures_giveTheLikesAndCommentsOfTheSelectedPost() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        let latest = sut.selectedPostCaption
-        #expect(latest.contains(10.formatted()))
-        #expect(latest.contains(2.formatted()))
+        #expect(sut.selectedPostFigures == [
+            PostFigure(value: 10.formatted(), word: "likes"),
+            PostFigure(value: 2.formatted(), word: "comments"),
+        ])
 
         sut.selectPost(id: 1)
-        let selected = sut.selectedPostCaption
-        #expect(selected.contains(20.formatted()))
-        #expect(selected.contains(4.formatted()))
-        #expect(selected != latest)
+        #expect(sut.selectedPostFigures.map(\.value) == [20.formatted(), 4.formatted()])
+    }
+
+    @Test func selectingAPost_reportsWhetherTheSelectionChanged() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.selectPost(id: 1) == .changed)
+        #expect(sut.selectPost(id: 1) == .alreadySelected)
     }
 
     @Test func overviewItems_areLabelledPerPost_forMultiplePosts() async throws {
@@ -1522,7 +1485,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.gaugeAverageFraction == 0.75)
         #expect(sut.gaugeValueText == "12")
         #expect(sut.gaugeComparisonText == "33% below your average")
-        #expect(sut.gaugeAverageMarkText == "avg 18")
+        #expect(sut.gaugeAverageText == "18")
         #expect(sut.gaugeChangeText == "33%")
 
         sut.selectPost(id: 1)

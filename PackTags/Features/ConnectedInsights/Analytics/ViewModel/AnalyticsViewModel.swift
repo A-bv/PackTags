@@ -29,7 +29,6 @@ final class AnalyticsViewModel {
         static let savesWord = "saves".localized()
         static let sharesWord = "shares".localized()
         static let averagePerPost = "avg per post".localized()
-        static let avg = "avg".localized()
         static let aboveAverage = "above your average".localized()
         static let belowAverage = "below your average".localized()
         static let inLineWithAverage = "in line with your average".localized()
@@ -146,8 +145,8 @@ extension AnalyticsViewModel {
         MetricFormatter.text(for: selectedRate, isRate: showsRates)
     }
 
-    var gaugeAverageMarkText: String {
-        "\(Strings.avg) \(MetricFormatter.text(for: averageRate, isRate: showsRates))"
+    var gaugeAverageText: String {
+        MetricFormatter.text(for: averageRate, isRate: showsRates)
     }
 
     var gaugeChangeText: String {
@@ -192,8 +191,11 @@ extension AnalyticsViewModel {
 // MARK: - Selection & mode changes
 
 extension AnalyticsViewModel {
-    func selectPost(id: Int) {
+    @discardableResult
+    func selectPost(id: Int) -> SelectionOutcome {
+        guard id != selectedPostId else { return .alreadySelected }
         selectedPostId = id
+        return .changed
     }
 
     enum SelectionOutcome {
@@ -302,14 +304,15 @@ extension AnalyticsViewModel {
         return "\(handle) · \(followers.formatted()) \(Strings.followers)"
     }
 
-    var selectedPostCaption: String {
+    var selectedPostFigures: [PostFigure] {
         guard let profile = transformedProfile,
               profile.likesPerPost.indices.contains(selectedPostId),
               profile.commentsPerPost.indices.contains(selectedPostId)
-        else { return " " }
-        let likes = profile.likesPerPost[selectedPostId]
-        let comments = profile.commentsPerPost[selectedPostId]
-        return "\(gaugeTitle) · \(likes.formatted()) \(Strings.likesWord) · \(comments.formatted()) \(Strings.commentsWord)"
+        else { return [] }
+        return [
+            PostFigure(value: profile.likesPerPost[selectedPostId].formatted(), word: Strings.likesWord),
+            PostFigure(value: profile.commentsPerPost[selectedPostId].formatted(), word: Strings.commentsWord),
+        ]
     }
 
     var overviewItems: [AnalyticsOverviewItem] {

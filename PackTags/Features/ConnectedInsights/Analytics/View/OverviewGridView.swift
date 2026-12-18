@@ -1,17 +1,13 @@
 import SwiftUI
-import NeumorphicSwiftUI
 
 struct OverviewGridView: View {
     let items: [AnalyticsOverviewItem]
 
     private enum Constants {
         static let columnsCount: Int = 2
-        static let columnsSpacing: CGFloat = 16
+        static let columnsSpacing: CGFloat = 12
         static let rowSpacing: CGFloat = 2
         static let valueToSubtitleSpacing: CGFloat = 6
-        static let cellHorizontalPadding: CGFloat = 14
-        static let cellVerticalPadding: CGFloat = 10
-        static let cellCornerRadius: CGFloat = 15
     }
 
     private var columns: [GridItem] {
@@ -21,7 +17,7 @@ struct OverviewGridView: View {
     }
 
     var body: some View {
-        LazyVGrid(columns: columns) {
+        LazyVGrid(columns: columns, spacing: Constants.columnsSpacing) {
             ForEach(items) { item in
                 cell(item)
                     .accessibilityElement(children: .ignore)
@@ -39,12 +35,13 @@ struct OverviewGridView: View {
                 Spacer(minLength: 0)
                 Image(systemName: item.systemImageName)
                     .font(.footnote)
-                    .foregroundColor(.brandAccent)
+                    .foregroundColor(.secondary)
             }
             HStack(alignment: .firstTextBaseline, spacing: Constants.valueToSubtitleSpacing) {
                 Text(item.value)
                     .font(.title3)
                     .fontWeight(.bold)
+                    .monospacedDigit()
                     .foregroundColor(Color(UIColor.label))
                 Text(item.subtitle)
                     .font(.footnote)
@@ -53,11 +50,6 @@ struct OverviewGridView: View {
                     .minimumScaleFactor(0.8)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Constants.cellHorizontalPadding)
-        .padding(.vertical, Constants.cellVerticalPadding)
-        .background(
-            RoundedRectangle(cornerRadius: Constants.cellCornerRadius)
-                .fill(Color.statsFillColor).neumorphicShadow())
+        .analyticsWell()
     }
 }

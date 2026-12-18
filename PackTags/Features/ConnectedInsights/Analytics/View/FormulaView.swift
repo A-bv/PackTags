@@ -4,40 +4,27 @@ struct FormulaView: View {
     let parts: [FormulaPart]
 
     private enum Constants {
-        static let partSpacing: CGFloat = 6
-        static let rowSpacing: CGFloat = 5
+        static let partSeparator = "  "
     }
 
     var body: some View {
-        WrappingRowsLayout(spacing: Constants.partSpacing, rowSpacing: Constants.rowSpacing) {
-            ForEach(parts) { part in
-                switch part.kind {
-                case .term: termCell(part.text)
-                case .operation: operationSymbol(part.text)
-                case .icon(let systemImageName): icon(systemImageName, label: part.text)
-                }
-            }
+        parts.enumerated().reduce(Text("")) { formula, element in
+            let (index, part) = element
+            let separator = index == 0 ? Text("") : Text(Constants.partSeparator)
+            return formula + separator + text(for: part)
         }
+        .font(.subheadline.weight(.semibold))
     }
 
-    private func termCell(_ text: String) -> some View {
-        Text(text)
-            .font(.footnote.weight(.semibold))
-            .foregroundColor(.brandAccent)
-            .lineLimit(1)
-    }
-
-    private func icon(_ systemImageName: String, label: String) -> some View {
-        Image(systemName: systemImageName)
-            .font(.subheadline)
-            .foregroundColor(.brandAccent)
-            .accessibilityLabel(label)
-    }
-
-    private func operationSymbol(_ text: String) -> some View {
-        Text(text)
-            .font(.footnote.weight(.semibold))
-            .foregroundColor(.secondary)
+    private func text(for part: FormulaPart) -> Text {
+        switch part.kind {
+        case .term:
+            return Text(part.text).foregroundColor(Color(UIColor.label))
+        case .operation:
+            return Text(part.text).foregroundColor(.secondary)
+        case .icon(let systemImageName):
+            return Text(Image(systemName: systemImageName)).foregroundColor(Color(UIColor.label))
+        }
     }
 }
 
