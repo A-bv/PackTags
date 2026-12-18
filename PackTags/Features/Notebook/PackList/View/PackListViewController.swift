@@ -10,7 +10,7 @@ final class PackListViewController: CoverImageTableViewController {
         // swiftlint:disable:next line_length
         static let stopRedirectionAlertMessage = "PackTags will stop redirecting you to this account, each time the copy button is tapped.".localized()
         static let undoRedirection = "Tap the button again to undo.".localized()
-        static let show = "Show".localized()
+        static let delete = "Delete".localized()
         static let editTheme = "Edit theme".localized()
         static let instagramRedirect = "Instagram redirect".localized()
         static let ok = "Ok".localized()
@@ -133,6 +133,8 @@ extension PackListViewController {
     
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
+        guard packs.indices.contains(indexPath.row) else { return }
+        presentThemeVC(showingPack: packs[indexPath.row])
     }
 }
 
@@ -149,7 +151,7 @@ extension PackListViewController {
 
         cell.buttonTapCallback = { [weak self] in
             self?.viewModel.copyPack(at: indexPath.row)
-            self?.goInsta(packIdx: indexPath.row)
+            self?.goInsta()
         }
 
         let detail = viewModel.packDetail(at: indexPath.row)
@@ -164,14 +166,25 @@ extension PackListViewController {
     }
 
     private func addSCellSwipeAccessory(indexPath: IndexPath) -> UISwipeActionsConfiguration? {
-        let contextItem = UIContextualAction(style: .normal, title: Strings.show) { [weak self] (_, _, _) in
-            guard let self else { return }
-            self.presentThemeVC(showingPack: self.packs[indexPath.row])
+        guard packs.indices.contains(indexPath.row) else { return nil }
+        let swipedPack = packs[indexPath.row]
+        let delete = UIContextualAction(style: .destructive, title: Strings.delete) { [weak self] _, _, completion in
+            self?.deletePack(swipedPack)
+            completion(true)
         }
-        let swipeActions = UISwipeActionsConfiguration(actions: [contextItem])
-
-        contextItem.backgroundColor = .customBarTint
+        let swipeActions = UISwipeActionsConfiguration(actions: [delete])
+        swipeActions.performsFirstActionWithFullSwipe = false
         return swipeActions
+    }
+
+    private func deletePack(_ pack: String) {
+        guard let row = packs.firstIndex(of: pack) else { return }
+        viewModel.deletePack(at: row)
+        tableView.performBatchUpdates {
+            tableView.deleteRows(at: [IndexPath(row: row, section: 0)], with: .automatic)
+        } completion: { [weak self] _ in
+            self?.tableView.reloadData()
+        }
     }
 }
 
@@ -195,7 +208,7 @@ extension PackListViewController {
 
 // MARK: - Instagram redirect
 extension PackListViewController {
-    private func goInsta(packIdx: Int) {
+    private func goInsta() {
         instagramRedirectTask?.cancel()
         instagramRedirectTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Constants.afterCopy))
@@ -208,7 +221,7 @@ extension PackListViewController {
             if action.shouldMovePackToBottom {
                 try? await Task.sleep(for: .seconds(Constants.afterReorder))
                 guard !Task.isCancelled else { return }
-                self.viewModel.movePack(at: packIdx)
+                self.viewModel.moveCopiedPackToBottom()
                 self.tableView.reloadData()
             }
         }

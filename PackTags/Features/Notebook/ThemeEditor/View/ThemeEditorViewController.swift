@@ -277,7 +277,7 @@ extension ThemeEditorViewController {
     }
 }
 
-// MARK: - Pack highlight (PackList "Show" flow)
+// MARK: - Pack highlight (opened by tapping a pack)
 
 extension ThemeEditorViewController {
 

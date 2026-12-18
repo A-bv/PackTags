@@ -14,6 +14,7 @@ final class PackListViewModel {
     private let navigation: PackListNavigation
     private var theme: Theme
     private(set) var packs: [String] = []
+    private var copiedPack: String?
 
     var title: String { theme.name ?? "" }
     var coverImageData: Data? { theme.image }
@@ -66,6 +67,7 @@ final class PackListViewModel {
     func copyPack(at index: Int) {
         guard packs.indices.contains(index) else { return }
         clipboard.string = packs[index]
+        copiedPack = packs[index]
     }
 
     func packDetail(at index: Int) -> String {
@@ -114,7 +116,20 @@ final class PackListViewModel {
         return name
     }
 
-    func movePack(at index: Int) {
+    func moveCopiedPackToBottom() {
+        guard let copiedPack, let index = packs.firstIndex(of: copiedPack) else { return }
+        self.copiedPack = nil
+        movePack(at: index)
+    }
+
+    func deletePack(at index: Int) {
+        guard packs.indices.contains(index) else { return }
+        packs.remove(at: index)
+        theme.content = packs.joined(separator: " ")
+        repository.update(theme)
+    }
+
+    private func movePack(at index: Int) {
         guard packs.indices.contains(index) else { return }
         let element = packs.remove(at: index)
         packs.append(element)

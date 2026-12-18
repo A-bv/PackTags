@@ -502,6 +502,49 @@ import CoreData
         #expect(settings.openInstagramAfterCopy)
     }
 
+    @Test func deletePack_removesThatPackAndKeepsTheOthersStored() {
+        let (sut, _) = makeSUT(content: "#a #b #c #d #e")
+        sut.loadPacks()
+
+        sut.deletePack(at: 1)
+        sut.loadPacks()
+
+        #expect(sut.packs == ["#a #b", "#e"])
+    }
+
+    @Test func moveCopiedPackToBottom_movesTheCopiedPackEvenAfterAnEarlierPackWasDeleted() {
+        let (sut, _) = makeSUT(content: "#a #b #c #d #e #f")
+        sut.loadPacks()
+        sut.copyPack(at: 1)
+
+        sut.deletePack(at: 0)
+        sut.moveCopiedPackToBottom()
+        sut.loadPacks()
+
+        #expect(sut.packs == ["#e #f", "#c #d"])
+    }
+
+    @Test func moveCopiedPackToBottom_whenTheCopiedPackWasDeleted_movesNothing() {
+        let (sut, _) = makeSUT(content: "#a #b #c #d #e #f")
+        sut.loadPacks()
+        sut.copyPack(at: 1)
+
+        sut.deletePack(at: 1)
+        sut.moveCopiedPackToBottom()
+        sut.loadPacks()
+
+        #expect(sut.packs == ["#a #b", "#e #f"])
+    }
+
+    @Test func deletePack_ignoresAnIndexOutsideThePacks() {
+        let (sut, _) = makeSUT()
+        sut.loadPacks()
+
+        sut.deletePack(at: 9)
+
+        #expect(sut.packs == ["#a #b", "#c"])
+    }
+
     @Test func instagramUsername_isEmptyUntilSaved_thenGivesTheSavedAccount() {
         let (sut, _) = makeSUT()
         #expect(sut.instagramUsername == "")
