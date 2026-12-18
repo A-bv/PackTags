@@ -198,6 +198,17 @@ extension AnalyticsViewModel {
         return .changed
     }
 
+    @discardableResult
+    func selectPost(atHorizontalFraction fraction: CGFloat) -> SelectionOutcome {
+        let count = barChartData.count
+        guard count > 0 else { return .alreadySelected }
+        let indexFromTheOldest = min(max(Int(fraction * CGFloat(count)), 0), count - 1)
+        let id = barChartData[count - 1 - indexFromTheOldest].id
+        guard id != selectedPostId else { return .alreadySelected }
+        selectedPostId = id
+        return .changed
+    }
+
     enum SelectionOutcome {
         case changed
         case alreadySelected

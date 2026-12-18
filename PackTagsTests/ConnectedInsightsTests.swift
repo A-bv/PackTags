@@ -1341,12 +1341,33 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         #expect(sut.selectedPostFigures.map(\.value) == [20.formatted(), 4.formatted()])
     }
 
+    @Test func slidingAcrossTheBars_selectsThePostUnderTheFinger_oldestOnTheLeft() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.selectPost(atHorizontalFraction: 0.1) == .changed)
+        #expect(sut.selectedPostId == 1)
+        #expect(sut.selectPost(atHorizontalFraction: 0.4) == .alreadySelected)
+        #expect(sut.selectPost(atHorizontalFraction: 0.9) == .changed)
+        #expect(sut.selectedPostId == 0)
+    }
+
     @Test func selectingAPost_reportsWhetherTheSelectionChanged() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
         #expect(sut.selectPost(id: 1) == .changed)
         #expect(sut.selectPost(id: 1) == .alreadySelected)
+    }
+
+    @Test func slidingPastTheEdges_keepsTheFirstOrLastBar() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        sut.selectPost(atHorizontalFraction: -0.5)
+        #expect(sut.selectedPostId == 1)
+        sut.selectPost(atHorizontalFraction: 1.5)
+        #expect(sut.selectedPostId == 0)
     }
 
     @Test func overviewItems_areLabelledPerPost_forMultiplePosts() async throws {

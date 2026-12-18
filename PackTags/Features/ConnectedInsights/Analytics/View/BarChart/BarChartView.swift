@@ -10,6 +10,7 @@ struct BarChartView: View {
         static let averageLineOpacity: CGFloat = 0.6
         static let unselectedBarOpacity: CGFloat = 0.35
         static let averageLabelSpacing: CGFloat = 4
+        static let slideStartDistance: CGFloat = 8
     }
 
     private enum Strings {
@@ -26,8 +27,16 @@ struct BarChartView: View {
     var spokenPosition: (Int) -> String
     var spokenValue: (BarChartPostModel) -> String
     var onSelect: (Int) -> Void
+    var onSlide: (CGFloat) -> Void
 
     @State private var averageLabelWidth: CGFloat = 0
+    @State private var barsRowWidth: CGFloat = 0
+    @State private var slideDirection: SlideDirection?
+
+    private enum SlideDirection {
+        case acrossTheBars
+        case alongThePage
+    }
 
     private var postsOldestToLatest: [BarChartPostModel] {
         posts.reversed()
@@ -54,7 +63,29 @@ private extension BarChartView {
                 bar(for: post)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .contentShape(Rectangle())
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barsRowWidth = $0 }
+        .onTapGesture(coordinateSpace: .local) { location in slide(to: location) }
+        .simultaneousGesture(slideAcrossTheBars)
+    }
+
+    var slideAcrossTheBars: some Gesture {
+        DragGesture(minimumDistance: Constants.slideStartDistance)
+            .onChanged { value in
+                let direction = slideDirection ?? (abs(value.translation.width) >= abs(value.translation.height)
+                    ? .acrossTheBars
+                    : .alongThePage)
+                slideDirection = direction
+                guard direction == .acrossTheBars else { return }
+                slide(to: value.location)
+            }
+            .onEnded { _ in slideDirection = nil }
+    }
+
+    func slide(to location: CGPoint) {
+        guard barsRowWidth > 0 else { return }
+        onSlide(location.x / barsRowWidth)
     }
 
     func bar(for post: BarChartPostModel) -> some View {
@@ -66,8 +97,6 @@ private extension BarChartView {
             .fill(fill)
             .frame(width: Constants.barWidth, height: post.barHeight)
             .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture { onSelect(post.id) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spokenPosition(post.id))
             .accessibilityValue(spokenValue(post))
@@ -133,6 +162,7 @@ struct HorizontalLine: Shape {
         spokenSelectThePost: "Double-tap to select this post.",
         spokenPosition: { "Post \($0)" },
         spokenValue: { $0.rateText },
-        onSelect: { _ in })
+        onSelect: { _ in },
+        onSlide: { _ in })
     .padding()
 }

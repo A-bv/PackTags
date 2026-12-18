@@ -113,6 +113,11 @@ private extension AnalyticsView {
         }
     }
 
+    func slideAcrossTheBars(to fraction: CGFloat) {
+        if viewModel.selectPost(atHorizontalFraction: fraction) == .changed {
+            UISelectionFeedbackGenerator().selectionChanged()
+        }
+    }
 }
 
 // MARK: - Header
@@ -271,7 +276,8 @@ private extension AnalyticsView {
             spokenSelectThePost: viewModel.spokenSelectThePost,
             spokenPosition: viewModel.spokenPosition(ofPost:),
             spokenValue: viewModel.spokenBarValue(ofPost:),
-            onSelect: pickPost(id:))
+            onSelect: pickPost(id:),
+            onSlide: slideAcrossTheBars(to:))
     }
 
     func gaugeBesideTheRatesToggle(showsTheAverage: Bool, @ViewBuilder gauge: () -> some View) -> some View {

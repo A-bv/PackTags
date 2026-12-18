@@ -11,6 +11,7 @@ struct PostBarsView: View {
     let spokenPosition: (Int) -> String
     let spokenValue: (BarChartPostModel) -> String
     let onSelect: (Int) -> Void
+    let onSlide: (CGFloat) -> Void
 
     private enum Strings {
         static let tapABar = "Tap a bar".localized()
@@ -37,7 +38,8 @@ struct PostBarsView: View {
                 spokenSelectThePost: spokenSelectThePost,
                 spokenPosition: spokenPosition,
                 spokenValue: spokenValue,
-                onSelect: onSelect)
+                onSelect: onSelect,
+                onSlide: onSlide)
             figuresAndHint
         }
         .analyticsWell()
