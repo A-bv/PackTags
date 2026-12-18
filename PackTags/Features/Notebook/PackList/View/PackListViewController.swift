@@ -158,9 +158,7 @@ extension PackListViewController {
             AlertPresenter.showMessage(from: self, title: "", message: detail)
         }
 
-        if indexPath.row == 0 {
-            cell.roundTopCorners(radius: Constants.firstRowCornerRadius)
-        }
+        cell.roundTopCornersOfTheRow(radius: indexPath.row == 0 ? Constants.firstRowCornerRadius : 0)
 
         return cell
     }

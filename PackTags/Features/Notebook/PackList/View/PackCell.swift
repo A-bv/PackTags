@@ -115,6 +115,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
 
     private func setupUI() {
         self.contentView.backgroundColor = .colorBkgd
+        self.backgroundColor = .clear
 
         containerView.addSubview(cellLabel)
         containerView.addSubview(subButton)
@@ -169,9 +170,12 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         copyButton.resizeNeumorphicShadows(cornerRadius: copyButton.bounds.height / 2)
     }
 
+    func roundTopCornersOfTheRow(radius: CGFloat) {
+        contentView.roundTopCorners(radius: radius)
+    }
+
     override func prepareForReuse() {
         super.prepareForReuse()
-        self.roundTopCorners(radius: 0)
         self.copyButton.pressUp()
     }
 
