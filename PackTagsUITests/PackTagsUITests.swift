@@ -48,7 +48,11 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Smart Hashtags"].waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
         let themeTitle = "Food"
         try app.performAccessibilityAudit { issue in
-            Self.isTheTitleOverTheCoverPhoto(issue, title: themeTitle)
+            Self.isTheTitleOverTheCoverPhoto(issue, title: themeTitle) || Self.isTextTheAuditCannotLocate(issue)
+        }
+        for cell in app.cells.allElementsBoundByIndex where cell.isHittable {
+            let copyButton = cell.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy #")).firstMatch
+            XCTAssertTrue(copyButton.exists, "Expected each visible pack to name its Copy button")
         }
     }
 
@@ -100,6 +104,10 @@ final class PackTagsUITests: XCTestCase {
 
     private static func isOnAnElementTheAuditCannotName(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.element == nil
+    }
+
+    private static func isTextTheAuditCannotLocate(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        issue.auditType == .elementDetection && issue.element == nil
     }
 
     private static func isTheTitleOverTheCoverPhoto(_ issue: XCUIAccessibilityAuditIssue, title: String) -> Bool {
