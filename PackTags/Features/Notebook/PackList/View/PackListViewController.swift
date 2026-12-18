@@ -143,21 +143,11 @@ extension PackListViewController {
     private func configureCell(indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeue(PackCell.self, for: indexPath)
 
-        let row = viewModel.packRow(at: indexPath.row)
-
-        cell.cellLabel.text = row?.firstTag
-        cell.subButton.setTitle(row?.badge, for: .normal)
-        cell.configureAccessibility(firstTag: row?.firstTag)
+        cell.configure(with: viewModel.packRow(at: indexPath.row))
 
         cell.buttonTapCallback = { [weak self] in
             self?.viewModel.copyPack(at: indexPath.row)
             self?.goInsta()
-        }
-
-        let detail = viewModel.packDetail(at: indexPath.row)
-        cell.subButtonTapCallback = { [weak self] in
-            guard let self else { return }
-            AlertPresenter.showMessage(from: self, title: "", message: detail)
         }
 
         cell.roundTopCornersOfTheRow(radius: indexPath.row == 0 ? Constants.firstRowCornerRadius : 0)

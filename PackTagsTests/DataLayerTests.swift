@@ -421,9 +421,9 @@ import CoreData
         sut.loadPacks()
 
         #expect(sut.packRow(at: 0)?.firstTag == "#a")
-        #expect(sut.packRow(at: 0)?.badge == " + 1 \("more".localized()) ")
+        #expect(sut.packRow(at: 0)?.badge == "+ 1 \("more".localized())")
         #expect(sut.packRow(at: 1)?.firstTag == "#c")
-        #expect(sut.packRow(at: 1)?.badge == " \("1 Hashtag".localized()) ")
+        #expect(sut.packRow(at: 1)?.badge == "1 Hashtag".localized())
     }
 
     @Test func packRow_withStaleIndex_isNil() {
@@ -432,17 +432,11 @@ import CoreData
         #expect(sut.packRow(at: 9) == nil)
     }
 
-    @Test func packDetail_returnsThePackContents() {
-        let (sut, _) = makeSUT()
-        sut.loadPacks()
-        #expect(sut.packDetail(at: 0) == "#a #b")
-        #expect(sut.packDetail(at: 1) == "#c")
-    }
-
-    @Test func packDetail_whenThePackIsEmpty_returnsTheHint() {
+    @Test func packRow_whenThePackIsEmpty_saysItHasNoHashtags() {
         let (sut, _) = makeSUT(content: "")
         sut.loadPacks()
-        #expect(sut.packDetail(at: 0) == "Tap the Pencil button to add Hashtags.".localized())
+        #expect(sut.packRow(at: 0)?.firstTag == nil)
+        #expect(sut.packRow(at: 0)?.badge == "0 Hashtags".localized())
     }
 
     @Test func postCopyAction_respectsKeepPacksOrderAndRedirectSettings() {

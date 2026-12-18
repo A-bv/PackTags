@@ -4,13 +4,13 @@ import NeumorphicUIKit
 final class PackCell: UITableViewCell, ReusableCellProtocol {
     private enum Strings {
         static let copyLabel = "Copy".localized()
-        static let showHashtagsHint = "Shows the pack's hashtags".localized()
+        static let openPackHint = "Opens the pack in the editor".localized()
     }
     
     private enum Constants {
-        static let subButtonCornerRadius = CGFloat(5)
-        static let subButtonFontSize = CGFloat(12)
-        static let subButtonBottomInset = CGFloat(8)
+        static let badgeFontSize = CGFloat(12)
+        static let badgeTopSpacing = CGFloat(5)
+        static let badgeBottomInset = CGFloat(8)
         
         static let copyButtonShadowRadius = CGFloat(7)
         static let copyButtonFontSize = CGFloat(17)
@@ -30,10 +30,13 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
         view.clipsToBounds = true
+        view.isAccessibilityElement = true
+        view.accessibilityTraits = .button
+        view.accessibilityHint = Strings.openPackHint
         return view
     }()
     
-    let cellLabel: UILabel = {
+    private let cellLabel: UILabel = {
         let label = UILabel()
         label.font = UIFontMetrics(forTextStyle: .headline).scaledFont(
             for: UIFont.boldSystemFont(ofSize: Constants.cellLabelFontSize))
@@ -44,21 +47,16 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         return label
     }()
     
-    var subButtonTapCallback: () -> Void = { }
-    
-    let subButton: UIButton = {
-        let btn = UIButton()
-        btn.titleLabel?.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(
-            for: UIFont.boldSystemFont(ofSize: Constants.subButtonFontSize))
-        btn.titleLabel?.adjustsFontForContentSizeCategory = true
-        btn.setTitleColor(UIColor.white, for: .normal)
-        btn.backgroundColor = UIColor.tagBadgeBlue
-        btn.layer.cornerRadius = Constants.subButtonCornerRadius
-        btn.clipsToBounds = true
-        btn.translatesAutoresizingMaskIntoConstraints = false
-        return btn
+    private let badgeLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(
+            for: UIFont.boldSystemFont(ofSize: Constants.badgeFontSize))
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .secondaryLabel
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
     }()
-    
+
     var buttonTapCallback: () -> Void = { }
         
     private let copyButton: UIButton = {
@@ -99,11 +97,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         sender.pressUp()
     }
     
-    @objc private func showMore(sender: UIButton) {
-        UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
-        subButtonTapCallback()
-    }
-    
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         setupUI()
@@ -118,7 +111,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         self.backgroundColor = .clear
 
         containerView.addSubview(cellLabel)
-        containerView.addSubview(subButton)
+        containerView.addSubview(badgeLabel)
         self.contentView.addSubview(containerView)
         self.contentView.addSubview(copyButton)
 
@@ -126,8 +119,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         copyButton.addTarget(self, action: #selector(startTap), for: .touchDown)
         copyButton.addTarget(self, action: #selector(dragOutButton(sender:)), for: .touchDragExit)
 
-        subButton.addTarget(self, action: #selector(showMore), for: .touchUpInside)
-        
         containerView.centerYAnchor.constraint(equalTo: self.contentView.centerYAnchor).isActive = true
         containerView.leadingAnchor.constraint(
             equalTo: self.contentView.leadingAnchor,
@@ -143,17 +134,14 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         cellLabel.leadingAnchor.constraint(equalTo: self.containerView.leadingAnchor).isActive = true
         cellLabel.trailingAnchor.constraint(equalTo: self.containerView.trailingAnchor).isActive = true
         
-        subButton.topAnchor.constraint(
-            equalTo: self.cellLabel.bottomAnchor,
-            constant: Constants.subButtonCornerRadius).isActive = true
-        subButton.leadingAnchor.constraint(
-            equalTo: self.containerView.leadingAnchor).isActive = true
-        subButton.bottomAnchor.constraint(
-            equalTo: self.containerView.bottomAnchor,
-            constant: -Constants.subButtonBottomInset).isActive = true
-        subButton.trailingAnchor.constraint(
-            lessThanOrEqualTo: self.containerView.trailingAnchor).isActive = true
-        
+        NSLayoutConstraint.activate([
+            badgeLabel.topAnchor.constraint(equalTo: cellLabel.bottomAnchor, constant: Constants.badgeTopSpacing),
+            badgeLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            badgeLabel.bottomAnchor.constraint(
+                equalTo: containerView.bottomAnchor, constant: -Constants.badgeBottomInset),
+            badgeLabel.trailingAnchor.constraint(lessThanOrEqualTo: containerView.trailingAnchor)
+        ])
+
         copyButton.widthAnchor.constraint(
             greaterThanOrEqualToConstant: Constants.copyButtonWidth).isActive = true
         copyButton.heightAnchor.constraint(
@@ -179,10 +167,10 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         self.copyButton.pressUp()
     }
 
-    func configureAccessibility(firstTag: String?) {
-        let tag = firstTag ?? ""
-        copyButton.accessibilityLabel = "\(Strings.copyLabel) \(tag)"
-            .trimmingCharacters(in: .whitespaces)
-        subButton.accessibilityHint = Strings.showHashtagsHint
+    func configure(with row: PackListViewModel.PackRow?) {
+        cellLabel.text = row?.firstTag
+        badgeLabel.text = row?.badge
+        containerView.accessibilityLabel = [row?.firstTag, row?.badge].compactMap { $0 }.joined(separator: ", ")
+        copyButton.accessibilityLabel = [Strings.copyLabel, row?.firstTag].compactMap { $0 }.joined(separator: " ")
     }
 }

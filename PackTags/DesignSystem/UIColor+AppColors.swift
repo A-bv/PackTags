@@ -4,7 +4,6 @@ extension UIColor {
     static let shadowColor = asset("shadowColor", fallback: .black)
     static let lightShadowColor = asset("lightShadow", fallback: .white)
     static let bottomColor = asset("bottomFill", fallback: .systemBackground)
-    static let tagBadgeBlue = asset("tagBadge", fallback: .systemBlue)
     static let customTextColor = asset("customTextColor", fallback: .label)
     static let customBarTint = asset("barTint", fallback: .tintColor)
 

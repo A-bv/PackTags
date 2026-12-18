@@ -30,7 +30,6 @@
 "1 Hashtag" = "1 Hashtag";
 "more" = "autres";
 "0 Hashtags" = "0 Hashtags";
-"Tap the Pencil button to add Hashtags." = "Appuyez sur le bouton Crayon pour ajouter des hashtags.";
 
 
 "Username" = "Nom d'utilisateur";
@@ -152,7 +151,7 @@
 "Close analytics" = "Fermer les analyses";
 "Select hashtags" = "Sélectionner les hashtags";
 "Theme options" = "Options du thème";
-"Shows the pack's hashtags" = "Affiche les hashtags du pack";
+"Opens the pack in the editor" = "Ouvre le pack dans l'éditeur";
 "Close" = "Fermer";
 "Hashtags of the top post for #%@" = "Hashtags du meilleur post de #%@";
 "Hashtags of the %d top posts for #%@" = "Hashtags des %d meilleurs posts de #%@";

@@ -6,10 +6,10 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
-    private func launchedApp(textSize: String = "UICTContentSizeCategoryL") -> XCUIApplication {
+    private func launchedApp(textSize: String = "UICTContentSizeCategoryL", arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-uitests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize]
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] + arguments
         app.launch()
         return app
     }
@@ -57,14 +57,26 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
-    func testPackMessageClosesWithItsOkButton() throws {
+    func testTappingAPackOpensItInTheEditor() throws {
         let app = launchedApp()
-        let firstTheme = app.cells.firstMatch
-        XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
-        firstTheme.tap()
-        let moreTags = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "+ ")).firstMatch
-        XCTAssertTrue(moreTags.waitForExistence(timeout: 5), "Expected a pack with more hashtags")
-        moreTags.tap()
+        openFirstPackList(in: app)
+        firstPack(in: app).tap()
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5), "Expected the editor to open on the pack")
+    }
+
+    @MainActor
+    func testSwipingAPackOffersDelete() throws {
+        let app = launchedApp()
+        openFirstPackList(in: app)
+        firstPack(in: app).swipeLeft()
+        XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 5), "Expected the swipe to offer Delete")
+    }
+
+    @MainActor
+    func testRedirectMessageClosesWithItsOkButton() throws {
+        let app = launchedApp(arguments: ["-Instagram Username", "packtags.app"])
+        openFirstPackList(in: app)
+        app.buttons["Instagram redirect"].tap()
         let ok = app.alerts.buttons["Ok"]
         XCTAssertTrue(ok.waitForExistence(timeout: 5), "Expected the message to offer a way to close it")
         ok.tap()
@@ -72,14 +84,22 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
-    func testRedirectMessageEditsTheAccountFromTheCurrentOne() throws {
-        let app = XCUIApplication()
-        app.launchArguments += ["-uitests", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launchArguments += ["-Instagram Username", "packtags.app"]
-        app.launch()
+    private func openFirstPackList(in app: XCUIApplication) {
         let firstTheme = app.cells.firstMatch
         XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
         firstTheme.tap()
+        XCTAssertTrue(firstPack(in: app).waitForExistence(timeout: 5), "Expected the theme to show its packs")
+    }
+
+    @MainActor
+    private func firstPack(in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", " more")).firstMatch
+    }
+
+    @MainActor
+    func testRedirectMessageEditsTheAccountFromTheCurrentOne() throws {
+        let app = launchedApp(arguments: ["-Instagram Username", "packtags.app"])
+        openFirstPackList(in: app)
         let redirect = app.buttons["Instagram redirect"]
         XCTAssertTrue(redirect.waitForExistence(timeout: 5), "Expected the Instagram redirect button")
         redirect.tap()
