@@ -256,6 +256,45 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testConnectionScreensHaveNoAccessibilityIssues() throws {
+        for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
+            let app = launchedApp(textSize: textSize, arguments: ["-setupInfoShown", "YES"])
+            openSettings(in: app)
+            openSettingsRow("Instagram Setup", in: app)
+            XCTAssertTrue(app.buttons["Open Instagram"].waitForExistence(timeout: 5), "Expected the Instagram help to open")
+            try app.performAccessibilityAudit(for: Self.auditsReadingThroughTheBlur)
+            app.buttons["Close"].tap()
+            XCTAssertTrue(app.buttons["Open Instagram"].waitForNonExistence(timeout: 5), "Expected the Instagram help to close")
+
+            openSettingsRow("Facebook Login", in: app)
+            XCTAssertTrue(app.buttons["Reset Facebook Login"].waitForExistence(timeout: 5), "Expected the login to open")
+            refuseTrackingIfAsked()
+            try app.performAccessibilityAudit(for: Self.auditsReadingThroughTheBlur) { issue in
+                issue.auditType == .dynamicType && issue.element?.label == "Setup"
+            }
+        }
+    }
+
+    private static let auditsReadingThroughTheBlur: XCUIAccessibilityAuditType = .all.subtracting(.contrast)
+
+    @MainActor
+    private func openSettingsRow(_ title: String, in app: XCUIApplication) {
+        let row = app.cells[title].firstMatch
+        for _ in 0..<6 where !row.isHittable {
+            app.swipeUp(velocity: .slow)
+        }
+        row.tap()
+    }
+
+    @MainActor
+    private func refuseTrackingIfAsked() {
+        let request = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        guard request.waitForExistence(timeout: 3) else { return }
+        request.buttons["Ask App Not to Track"].tap()
+        XCTAssertTrue(request.waitForNonExistence(timeout: 5), "Expected the tracking request to close")
+    }
+
+    @MainActor
     func testColdLaunchPerformance() throws {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             let app = XCUIApplication()

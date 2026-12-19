@@ -19,7 +19,16 @@ struct FacebookLoginView: View {
         static let trackingInfoMessage = "trackingInfoMessage".localized()
         static let close = "Close".localized()
         static let facebookLogin = "Facebook Login".localized()
+        static let loading = "Loading...".localized()
     }
+
+    private enum Constants {
+        static let smallestTapTarget: CGFloat = 44
+        static let trackingSpacing: CGFloat = 8
+        static let sectionSpacing: CGFloat = 24
+    }
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var viewModel: FacebookLoginViewModel
 
@@ -36,17 +45,25 @@ struct FacebookLoginView: View {
             ZStack {
                 VisualEffectBlurView().ignoresSafeArea()
 
-                VStack {
-                    trackingRow
-                    Spacer()
-                    loginButton
-                    Spacer()
-                    resetButton
+                GeometryReader { screen in
+                    ScrollView {
+                        VStack(spacing: Constants.sectionSpacing) {
+                            trackingRow
+                            Spacer(minLength: 0)
+                            loginButton
+                            Spacer(minLength: 0)
+                            resetButton
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity, minHeight: screen.size.height)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .padding()
 
                 if viewModel.isBusy {
-                    ProgressView().scaleEffect(1.4)
+                    ProgressView()
+                        .scaleEffect(1.4)
+                        .accessibilityLabel(Text(Strings.loading))
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -102,30 +119,57 @@ struct FacebookLoginView: View {
     }
 
     private var trackingRow: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: viewModel.isTrackingAuthorized ? "checkmark.circle" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(viewModel.isTrackingAuthorized ? Color.secondary : Color.orange)
-                Text(viewModel.isTrackingAuthorized ? Strings.trackingOn : Strings.trackingOff)
-                    .font(.footnote)
-                Spacer()
-                Button(Strings.manage) { Task { await viewModel.handleTrackingTap() } }
-                    .font(.footnote)
-                Button { showTrackingInfo = true } label: {
-                    Image(systemName: "info.circle")
+        VStack(alignment: .leading, spacing: Constants.trackingSpacing) {
+            trackingLayout {
+                trackingState
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 0)
                 }
-                .accessibilityLabel(Text(Strings.trackingInfoTitle))
+                trackingButtons
             }
             if !viewModel.isTrackingAuthorized {
                 Text(Strings.trackingOffDetail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.trailing, 40)
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondaryText)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
-        .padding(.top, 8)
+    }
+
+    private var trackingLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.trackingSpacing))
+            : AnyLayout(HStackLayout(spacing: Constants.trackingSpacing))
+    }
+
+    private var trackingState: some View {
+        Label {
+            Text(viewModel.isTrackingAuthorized ? Strings.trackingOn : Strings.trackingOff)
+        } icon: {
+            Image(systemName: viewModel.isTrackingAuthorized ? "checkmark.circle" : "exclamationmark.triangle.fill")
+                .foregroundStyle(viewModel.isTrackingAuthorized ? Color.secondary : Color.orange)
+                .accessibilityHidden(true)
+        }
+        .font(.footnote)
+    }
+
+    private var trackingButtons: some View {
+        HStack(spacing: Constants.trackingSpacing) {
+            Button { Task { await viewModel.handleTrackingTap() } } label: {
+                Text(Strings.manage)
+                    .font(.footnote)
+                    .frame(minWidth: Constants.smallestTapTarget, minHeight: Constants.smallestTapTarget)
+                    .contentShape(Rectangle())
+            }
+            Button { showTrackingInfo = true } label: {
+                Image(systemName: "info.circle")
+                    .frame(minWidth: Constants.smallestTapTarget, minHeight: Constants.smallestTapTarget)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text(Strings.trackingInfoTitle))
+        }
+        .tint(.brandAccent)
     }
 
     private var loginButton: some View {
@@ -142,10 +186,14 @@ struct FacebookLoginView: View {
     }
 
     private var resetButton: some View {
-        Button(Strings.reset) { viewModel.resetFacebookSession() }
-            .font(.footnote)
-            .tint(.secondary)
-            .disabled(viewModel.isBusy)
+        Button { viewModel.resetFacebookSession() } label: {
+            Text(Strings.reset)
+                .font(.footnote)
+                .foregroundStyle(Color.secondaryText)
+                .frame(minHeight: Constants.smallestTapTarget)
+                .contentShape(Rectangle())
+        }
+        .disabled(viewModel.isBusy)
     }
 
     private var wrongSetupMessage: String {

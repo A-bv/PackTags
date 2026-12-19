@@ -22,6 +22,7 @@ struct SetupInfoView: View {
         static let bulletTextSpacing: CGFloat = 10
         static let bulletSize: CGFloat = 5
         static let stepsIndent = iconSize + iconTitleSpacing
+        static let smallestTapTarget: CGFloat = 44
     }
 
     private enum Links {
@@ -36,6 +37,8 @@ struct SetupInfoView: View {
 
     let onClose: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -45,7 +48,7 @@ struct SetupInfoView: View {
                     VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
                         Text(Strings.intro)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.secondaryText)
                         section(icon: .instagram, label: Strings.topLabel, text: Strings.topText)
                         section(icon: .facebook, label: Strings.bottomLabel, text: Strings.bottomText)
                     }
@@ -62,20 +65,33 @@ struct SetupInfoView: View {
             }
             .toolbarBackground(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom) {
-                Button(Strings.openInstagram) {
-                    ExternalLinkOpener.openAppURL(appURL: Links.app, webURL: Links.web)
-                }
-                .tint(Color(uiColor: .customPurple))
-                .padding()
+                openInstagramButton
             }
         }
+    }
+
+    private var openInstagramButton: some View {
+        Button { ExternalLinkOpener.openAppURL(appURL: Links.app, webURL: Links.web) } label: {
+            Text(Strings.openInstagram)
+                .frame(maxWidth: .infinity, minHeight: Constants.smallestTapTarget)
+                .contentShape(Rectangle())
+        }
+        .tint(Color(uiColor: .customPurple))
+        .padding(.horizontal)
+        .padding(.vertical, Constants.iconTitleSpacing)
+        .background(.bar)
     }
 
     private func section(icon: SectionIcon, label: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: Constants.titleStepsSpacing) {
             HStack(spacing: Constants.iconTitleSpacing) {
-                sectionIcon(icon)
-                Text(label).font(.headline)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    sectionIcon(icon)
+                        .accessibilityHidden(true)
+                }
+                Text(label)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
             }
             VStack(alignment: .leading, spacing: Constants.stepSpacing) {
                 ForEach(steps(from: text), id: \.self) { step in
@@ -83,11 +99,12 @@ struct SetupInfoView: View {
                         Image(systemName: "circle.fill")
                             .font(.system(size: Constants.bulletSize))
                             .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                         Text(step).font(.body)
                     }
                 }
             }
-            .padding(.leading, Constants.stepsIndent)
+            .padding(.leading, dynamicTypeSize.isAccessibilitySize ? 0 : Constants.stepsIndent)
         }
     }
 

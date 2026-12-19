@@ -12,4 +12,5 @@ extension Color {
     // MARK: - Fill background
     static let bgFillColor = Color(UIColor.colorBkgd)
     static let statsFillColor = bgFillColor
+    static let secondaryText = Color.primary.opacity(0.6)
 }
