@@ -25,32 +25,16 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         return row
     }()
 
-    private let getStartedBtn: UIButton = {
+    private let nextButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle("Get Started".localized(), for: .normal)
+        button.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
 
-    // MARK: - Content
-
-    private let titles = [
-        Strings.onBoardingPageTitle1,
-        Strings.onBoardingPageTitle2,
-        Strings.onBoardingPageTitle3
-    ]
-
-    private let captions = [
-        Strings.onBoardingPageSubtitle1,
-        Strings.onBoardingPageSubtitle2,
-        Strings.onBoardingPageSubtitle3
-    ]
-
-    private let illustrations = [
-        "intro1",
-        "intro4",
-        "intro5"
-    ]
+    private var illustrations: [UIImageView] = []
+    private var slideColumns: [UIStackView] = []
 
     // MARK: - Dependencies & callbacks
 
@@ -58,17 +42,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
     // MARK: - Constants
 
-    private enum Strings {
-        static let onBoardingPageTitle1 = "WELCOME TO PACKTAGS".localized()
-        static let onBoardingPageTitle2 = "UNIQUE PACKS".localized()
-        static let onBoardingPageTitle3 = "ANALYTICS".localized()
-        static let onBoardingPageSubtitle1 = "The smart notebook for your hashtags".localized()
-        static let onBoardingPageSubtitle2 = "Automatically removes duplicates or invalid hashtags".localized()
-        static let onBoardingPageSubtitle3 = "Tracks your results for the best strategy".localized()
-    }
-
     private enum Constants {
-        static let subtitleNumberOfLines = 3
         static let titleToSubtitleSpacing = CGFloat(10)
         static let illustrationToTitleSpacing = CGFloat(30)
         static let labelsHorizontalPadding = CGFloat(16)
@@ -77,8 +51,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         static let illustrationShareOfSlideHeight = CGFloat(0.5)
         static let titleFontSize: CGFloat = 20
         static let subtitleFontSize: CGFloat = 18
-        static let titleMaxFontSize: CGFloat = 28
-        static let subtitleMaxFontSize: CGFloat = 24
+        static let touchHeight: CGFloat = 44
     }
 
     // MARK: - Init
@@ -100,10 +73,14 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
         setupViewHierarchy()
         setupConstraints()
-        setupGetStartedButton()
+        setupNextButton()
         setupScrollView()
         setupSlides()
-        initializePageControl()
+        setupPageControl()
+        showIllustrationsUnlessTextIsVeryLarge()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (screen: OnboardingViewController, _) in
+            screen.showIllustrationsUnlessTextIsVeryLarge()
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -119,7 +96,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         view.addSubview(scrollView)
         scrollView.addSubview(slidesRow)
         view.addSubview(pageControl)
-        view.addSubview(getStartedBtn)
+        view.addSubview(nextButton)
     }
 
     private func setupConstraints() {
@@ -135,38 +112,40 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
             slidesRow.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
             slidesRow.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor),
 
-            pageControl.topAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: 20),
+            pageControl.topAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            pageControl.heightAnchor.constraint(equalToConstant: Constants.touchHeight),
             pageControl.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 32),
             pageControl.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -32),
 
-            getStartedBtn.topAnchor.constraint(equalTo: pageControl.bottomAnchor, constant: 20),
-            getStartedBtn.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 32),
-            getStartedBtn.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -32),
-            safeArea.bottomAnchor.constraint(equalTo: getStartedBtn.bottomAnchor, constant: 35)
+            nextButton.topAnchor.constraint(equalTo: pageControl.bottomAnchor),
+            nextButton.heightAnchor.constraint(greaterThanOrEqualToConstant: Constants.touchHeight),
+            nextButton.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 32),
+            nextButton.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -32),
+            safeArea.bottomAnchor.constraint(equalTo: nextButton.bottomAnchor, constant: 25)
         ])
     }
 
     private func setupSlides() {
-        for index in titles.indices {
-            let slide = makeSlide(index: index)
+        for page in viewModel.pages {
+            let slide = makeSlide(page)
             slidesRow.addArrangedSubview(slide)
             slide.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor).isActive = true
         }
     }
 
-    private func setupGetStartedButton() {
-        getStartedBtn.addTarget(self, action: #selector(didTap(_:)), for: .touchUpInside)
-        getStartedBtn.isHidden = true
+    private func setupNextButton() {
+        nextButton.setTitle(viewModel.buttonTitle, for: .normal)
+        nextButton.addTarget(self, action: #selector(didTapNext), for: .touchUpInside)
     }
 
-    private func setupPageControlTarget() {
-        pageControl.addTarget(self, action: #selector(pageChanged(_:)), for: .valueChanged)
+    private func setupPageControl() {
+        pageControl.numberOfPages = viewModel.pages.count
+        pageControl.addTarget(self, action: #selector(didPickPage), for: .valueChanged)
     }
 
-    private func initializePageControl() {
-        pageControl.numberOfPages = titles.count
-        pageControl.currentPage = 0
-        setupPageControlTarget()
+    private func showIllustrationsUnlessTextIsVeryLarge() {
+        let isTextVeryLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        illustrations.forEach { $0.isHidden = isTextVeryLarge }
     }
 
     private func setupScrollView() {
@@ -177,94 +156,105 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         scrollView.showsVerticalScrollIndicator = false
     }
 
-    private func makeIllustration(index: Int) -> UIImageView {
-        let imageView = UIImageView(image: UIImage(named: illustrations[index]))
-        imageView.contentMode = .scaleAspectFit
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        return imageView
-    }
-
-    private func sizeIllustration(_ imageView: UIImageView, in slide: UIView) {
+    private func sizeIllustration(_ imageView: UIImageView, in slide: UIScrollView) {
         let fitsTheWidth = imageView.widthAnchor.constraint(
-            equalTo: slide.widthAnchor, multiplier: Constants.illustrationShareOfSlideWidth)
+            equalTo: slide.frameLayoutGuide.widthAnchor, multiplier: Constants.illustrationShareOfSlideWidth)
         fitsTheWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([
             imageView.heightAnchor.constraint(equalTo: imageView.widthAnchor),
             imageView.widthAnchor.constraint(lessThanOrEqualToConstant: Constants.largestIllustrationSide),
             imageView.heightAnchor.constraint(
-                lessThanOrEqualTo: slide.heightAnchor, multiplier: Constants.illustrationShareOfSlideHeight),
+                lessThanOrEqualTo: slide.frameLayoutGuide.heightAnchor, multiplier: Constants.illustrationShareOfSlideHeight),
             fitsTheWidth
         ])
     }
 
-    private func makeLabel(text: String, font: UIFont, numberOfLines: Int) -> UILabel {
+    private func makeLabel(text: String, font: UIFont, textStyle: UIFont.TextStyle) -> UILabel {
         let label = UILabel()
         label.textAlignment = .center
-        label.numberOfLines = numberOfLines
-        label.font = font
+        label.numberOfLines = 0
+        label.font = UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
         label.adjustsFontForContentSizeCategory = true
         label.text = text
         return label
     }
 
-    private func makeSlide(index: Int) -> UIView {
-        let slide = UIView()
+    private func makeSlide(_ page: OnboardingViewModel.Page) -> UIScrollView {
+        let illustration = UIImageView(image: UIImage(named: page.illustration))
+        illustration.contentMode = .scaleAspectFit
+        illustrations.append(illustration)
         let title = makeLabel(
-            text: titles[index],
-            font: UIFontMetrics(forTextStyle: .title2).scaledFont(
-                for: UIFont.boldSystemFont(ofSize: Constants.titleFontSize),
-                maximumPointSize: Constants.titleMaxFontSize),
-            numberOfLines: 0)
+            text: page.title, font: .boldSystemFont(ofSize: Constants.titleFontSize), textStyle: .title2)
         let subtitle = makeLabel(
-            text: captions[index],
-            font: UIFontMetrics(forTextStyle: .body).scaledFont(
-                for: UIFont.systemFont(ofSize: Constants.subtitleFontSize),
-                maximumPointSize: Constants.subtitleMaxFontSize),
-            numberOfLines: Constants.subtitleNumberOfLines)
+            text: page.caption, font: .systemFont(ofSize: Constants.subtitleFontSize), textStyle: .body)
 
-        let illustration = makeIllustration(index: index)
         let column = UIStackView(arrangedSubviews: [illustration, title, subtitle])
         column.axis = .vertical
         column.alignment = .center
         column.setCustomSpacing(Constants.illustrationToTitleSpacing, after: illustration)
         column.setCustomSpacing(Constants.titleToSubtitleSpacing, after: title)
+        column.isAccessibilityElement = true
+        column.accessibilityLabel = "\(page.title). \(page.caption)"
+        slideColumns.append(column)
+
+        let slide = UIScrollView()
+        center(column, in: slide)
+        sizeIllustration(illustration, in: slide)
+        return slide
+    }
+
+    private func center(_ column: UIView, in slide: UIScrollView) {
+        let content = slide.contentLayoutGuide
+        let screen = slide.frameLayoutGuide
         column.translatesAutoresizingMaskIntoConstraints = false
         slide.addSubview(column)
         NSLayoutConstraint.activate([
-            column.centerYAnchor.constraint(equalTo: slide.centerYAnchor),
-            column.leadingAnchor.constraint(equalTo: slide.leadingAnchor, constant: Constants.labelsHorizontalPadding),
-            column.trailingAnchor.constraint(equalTo: slide.trailingAnchor, constant: -Constants.labelsHorizontalPadding),
-            column.topAnchor.constraint(greaterThanOrEqualTo: slide.topAnchor),
-            column.bottomAnchor.constraint(lessThanOrEqualTo: slide.bottomAnchor)
+            content.widthAnchor.constraint(equalTo: screen.widthAnchor),
+            content.heightAnchor.constraint(greaterThanOrEqualTo: screen.heightAnchor),
+            column.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            column.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor),
+            column.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: Constants.labelsHorizontalPadding),
+            column.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -Constants.labelsHorizontalPadding)
         ])
-        sizeIllustration(illustration, in: slide)
-
-        slide.isAccessibilityElement = true
-        slide.accessibilityLabel = "\(titles[index]). \(captions[index])"
-        return slide
     }
 }
 
 // MARK: - Scrolling & actions
 
 extension OnboardingViewController {
-    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
-        setIndicatorForCurrentPage()
-    }
-
-    private func setIndicatorForCurrentPage() {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard scrollView.bounds.width > 0 else { return }
         let page = Int((scrollView.contentOffset.x / scrollView.bounds.width).rounded())
+        guard page != viewModel.currentPage, viewModel.pages.indices.contains(page) else { return }
+        viewModel.currentPage = page
         pageControl.currentPage = page
-        getStartedBtn.isHidden = page != titles.count - 1
+        nextButton.setTitle(viewModel.buttonTitle, for: .normal)
     }
 
-    @objc private func pageChanged(_ sender: Any) {
-        let offset = CGPoint(x: scrollView.bounds.width * CGFloat(pageControl.currentPage), y: 0)
-        scrollView.setContentOffset(offset, animated: true)
+    private func offset(of page: Int) -> CGFloat {
+        scrollView.bounds.width * CGFloat(page)
     }
 
-    @objc private func didTap(_ sender: UIButton) {
-        viewModel.markAsSeen()
-        dismiss(animated: true)
+    private func scroll(to page: Int) {
+        scrollView.setContentOffset(CGPoint(x: offset(of: page), y: 0), animated: true)
+    }
+
+    private var isBetweenPages: Bool {
+        abs(scrollView.contentOffset.x - offset(of: viewModel.currentPage)) >= 1
+    }
+
+    @objc private func didPickPage() {
+        scroll(to: pageControl.currentPage)
+    }
+
+    @objc private func didTapNext() {
+        guard !isBetweenPages else { return }
+        guard let nextPage = viewModel.nextPage else {
+            viewModel.markAsSeen()
+            dismiss(animated: true)
+            return
+        }
+        scroll(to: nextPage)
+        UIAccessibility.post(notification: .layoutChanged, argument: slideColumns[nextPage])
     }
 }

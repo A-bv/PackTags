@@ -948,6 +948,17 @@ extension ThemeEditorNavigation {
         #expect(settings.hasSeenOnboarding)
     }
 
+    @Test func button_goesThroughEveryPageBeforeStarting() {
+        let sut = OnboardingViewModel(appSettings: FakeSettings(), navigation: OnboardingNavigation(didFinish: {}))
+        #expect(sut.nextPage == 1)
+        #expect(sut.buttonTitle == "Next".localized())
+
+        sut.currentPage = sut.pages.count - 1
+
+        #expect(sut.nextPage == nil)
+        #expect(sut.buttonTitle == "Get Started".localized())
+    }
+
     @Test func didDismiss_tellsTheCoordinatorOnboardingFinished() {
         var finished = false
         let sut = OnboardingViewModel(

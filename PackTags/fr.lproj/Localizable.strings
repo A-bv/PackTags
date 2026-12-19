@@ -230,6 +230,7 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "If you do not have a connected page:" = "Si vous n'avez pas de page liée :";
 "Meta features need app tracking. Turn on Allow Tracking in Settings." = "Les fonctionnalités Meta nécessitent le suivi de l'app. Activez « Autoriser le suivi » dans Réglages.";
 "Get Started" = "Commencer";
+"Next" = "Suivant";
 "trackingInfoMessage" = "Meta l'exige pour ces fonctionnalités. Modifiez ce choix à tout moment dans Réglages → Apps → PackTags.";
 "Creator /Business account:" = "Compte Créateur /Entreprise :";
 "1 hashtag" = "1 hashtag";

@@ -37,6 +37,7 @@ Tap \"Setup\" for more information.";
 "If you do not have a connected page:" = "If you do not have a connected page:";
 "Meta features need app tracking. Turn on Allow Tracking in Settings." = "Meta features need app tracking. Turn on Allow Tracking in Settings.";
 "Get Started" = "Get Started";
+"Next" = "Next";
 "trackingInfoMessage" = "Meta requires it for these features. Change this anytime in Settings → Apps → PackTags.";
 "Creator /Business account:" = "Creator /Business account:";
 
