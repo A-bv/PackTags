@@ -48,7 +48,7 @@ final class SettingsViewModel {
 
     var onViewEvent: ((ViewEvent) -> Void)?
 
-    lazy var sections: [SettingsSectionModel] = buildSections()
+    var sections: [SettingsSectionModel] { buildSections() }
 
     private let settings: any AppSettingsProtocol
     private let navigation: SettingsNavigation

@@ -635,6 +635,18 @@ import CoreData
         }
     }
 
+    @Test func switchRow_keepsItsNewStateWhenShownAgain() {
+        let sut = makeSUT()
+        guard case .switchCell(let option) = sut.sections[1].options[1] else {
+            Issue.record("expected a switch cell")
+            return
+        }
+        option.onToggle(true)
+
+        guard case .switchCell(let shownAgain) = sut.sections[1].options[1] else { return }
+        #expect(shownAgain.isOn)
+    }
+
     @Test func legalSection_opensAWebPagePerRow() {
         let sut = makeSUT()
         var openedCount = 0
