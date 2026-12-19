@@ -93,13 +93,16 @@ final class ThemeEditorViewController: UIViewController {
         findButton.attach(to: themeTextView, in: view)
 
         loadEntries()
-        updateSaveButtonState()
+        themeTitleDidChange()
 
         if viewModel.isNewTheme { showNameThemeAlert() }
-        if let pack = packToHighlight {
-            highlight(pack)
-            packToHighlight = nil
-        }
+        if let pack = packToHighlight { highlight(pack) }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if let pack = packToHighlight { announceHighlight(of: pack) }
+        packToHighlight = nil
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -147,7 +150,15 @@ final class ThemeEditorViewController: UIViewController {
         }
     }
 
-    private func updateSaveButtonState() { saveButton.isEnabled = viewModel.canSave }
+    private func themeTitleDidChange() {
+        saveButton.isEnabled = viewModel.canSave
+        themeTextView.accessibilityLabel = viewModel.spokenEditorName
+    }
+
+    private func replaceText(with text: String) {
+        themeTextView.text = text
+        UIAccessibility.post(notification: .layoutChanged, argument: themeTextView)
+    }
 
     // MARK: - Save
 
@@ -201,7 +212,7 @@ extension ThemeEditorViewController {
             image: UIImage(systemName: "shuffle.circle")
         ) { [weak self] _ in
             guard let self, let textToShuffle = self.themeTextView.text else { return }
-            self.themeTextView.text = self.viewModel.shuffleContent(rawText: textToShuffle)
+            self.replaceText(with: self.viewModel.shuffleContent(rawText: textToShuffle))
         }
 
         let edit = UIMenu(
@@ -251,9 +262,9 @@ extension ThemeEditorViewController {
                     AlertPresenter.showMessage(from: self, title: "", message: Strings.noTextRecognized)
                     return
                 }
-                self.themeTextView.text = self.viewModel.contentByPrepending(
+                self.replaceText(with: self.viewModel.contentByPrepending(
                     recognizedText: text,
-                    to: self.themeTextView.text ?? "")
+                    to: self.themeTextView.text ?? ""))
             }
         }
     }
@@ -272,7 +283,7 @@ extension ThemeEditorViewController {
             placeholder: alert.placeholder
         ) { [weak self] inputName in
             self?.viewModel.themeTitle = inputName
-            self?.updateSaveButtonState()
+            self?.themeTitleDidChange()
         }
     }
 }
@@ -280,6 +291,14 @@ extension ThemeEditorViewController {
 // MARK: - Pack highlight (opened by tapping a pack)
 
 extension ThemeEditorViewController {
+
+    private func announceHighlight(of pack: String) {
+        guard let announcement = viewModel.spokenHighlight(of: pack) else { return }
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: NSAttributedString(
+                string: announcement, attributes: [.accessibilitySpeechQueueAnnouncement: true]))
+    }
 
     private func highlight(_ pack: String) {
         DispatchQueue.main.async { [weak self] in

@@ -78,6 +78,18 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testEditorHasNoAccessibilityIssues() throws {
+        let app = launchedApp()
+        openFirstPackList(in: app)
+        firstPack(in: app).tap()
+        let hashtags = app.textViews["Food, Hashtags"]
+        XCTAssertTrue(hashtags.waitForExistence(timeout: 5), "Expected the editor to name its text after the theme")
+        let packListIsCovered = expectation(for: NSPredicate(format: "hittable == false"), evaluatedWith: firstPack(in: app))
+        wait(for: [packListIsCovered], timeout: 5)
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
     func testSwipingAPackOffersDelete() throws {
         let app = launchedApp()
         openFirstPackList(in: app)

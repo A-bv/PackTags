@@ -51,6 +51,18 @@ final class ThemeEditorViewModel {
             placeholder: "Enter New Name".localized())
     }
 
+    // MARK: - VoiceOver
+
+    var spokenEditorName: String {
+        let hashtags = "Hashtags".localized()
+        return themeTitle.isEmpty ? hashtags : "\(themeTitle), \(hashtags)"
+    }
+
+    func spokenHighlight(of pack: String) -> String? {
+        guard let firstTag = pack.split(separator: " ").first else { return nil }
+        return String(format: "The pack %@ is highlighted".localized(), String(firstTag))
+    }
+
     // MARK: - Text recognition
 
     func contentByPrepending(recognizedText: String, to currentText: String) -> String {

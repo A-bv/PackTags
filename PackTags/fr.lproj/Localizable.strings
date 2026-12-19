@@ -148,6 +148,7 @@
 "Search" = "Rechercher";
 "Close analytics" = "Fermer les analyses";
 "Select hashtags" = "Sélectionner les hashtags";
+"The pack %@ is highlighted" = "Le pack %@ est surligné";
 "Theme options" = "Options du thème";
 "Opens the pack in the editor" = "Ouvre le pack dans l'éditeur";
 "Close" = "Fermer";
