@@ -42,10 +42,7 @@ final class PackTagsUITests: XCTestCase {
     @MainActor
     func testPackListHasNoAccessibilityIssues() throws {
         let app = launchedApp()
-        let firstTheme = app.cells.firstMatch
-        XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
-        firstTheme.tap()
-        XCTAssertTrue(app.buttons["Smart Hashtags"].waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
+        openFirstPackList(in: app)
         let themeTitle = "Food"
         try app.performAccessibilityAudit { issue in
             Self.isTheTitleOverTheCoverPhoto(issue, title: themeTitle) || Self.isTextTheAuditCannotLocate(issue)
@@ -113,6 +110,7 @@ final class PackTagsUITests: XCTestCase {
         let firstTheme = app.cells.firstMatch
         XCTAssertTrue(firstTheme.waitForExistence(timeout: 5), "Expected a seeded theme to open")
         firstTheme.tap()
+        XCTAssertTrue(app.buttons["Smart Hashtags"].waitForNonExistence(timeout: 10), "Expected the theme list to leave the screen")
         XCTAssertTrue(firstPack(in: app).waitForExistence(timeout: 5), "Expected the theme to show its packs")
     }
 
