@@ -20,9 +20,10 @@ struct SmartGHeaderView: View {
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundColor(Color(UIColor.label))
+                    .accessibilityAddTraits(.isHeader)
                 Text(Strings.hashtagsPageSearch)
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.secondaryText)
             }
             Spacer()
             CircleCloseButton(accessibilityLabel: Strings.close) { dismiss() }

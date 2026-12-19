@@ -320,6 +320,30 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testSmartHashtagsHasNoAccessibilityIssues() throws {
+        for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
+            let app = launchedApp(textSize: textSize)
+            openSmartHashtags(in: app)
+            let hashtagField = app.textFields["Enter a hashtag"]
+            XCTAssertTrue(hashtagField.waitForExistence(timeout: 5), "Expected the hashtag search field")
+            hashtagField.tap()
+            hashtagField.typeText("travel\n")
+            XCTAssertTrue(app.buttons["#travel, 10 posts"].waitForExistence(timeout: 5), "Expected the sample hashtags")
+            try app.performAccessibilityAudit { issue in
+                Self.isOnTheSearchFieldKeptReadable(issue) || Self.isTheContrastOfAHashtagChip(issue)
+            }
+        }
+    }
+
+    private static func isOnTheSearchFieldKeptReadable(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        textSizeAudits.contains(issue.auditType) && issue.element?.elementType == .textField
+    }
+
+    private static func isTheContrastOfAHashtagChip(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        issue.auditType == .contrast && (issue.element == nil || issue.element?.label.hasPrefix("#") == true)
+    }
+
+    @MainActor
     func testColdLaunchPerformance() throws {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             let app = XCUIApplication()

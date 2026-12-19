@@ -20,6 +20,7 @@ struct TopHashtagsView<Placeholder: View>: View {
     let onToggle: (CloudHashtag) -> Void
     @ViewBuilder let placeholder: () -> Placeholder
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
     @State private var cloudFrame: CGRect = .zero
@@ -40,7 +41,6 @@ private extension TopHashtagsView {
         Text(title)
             .font(.subheadline.weight(.semibold))
             .foregroundColor(Color(UIColor.label))
-            .lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -53,7 +53,10 @@ private extension TopHashtagsView {
     var cloudWell: some View {
         Group {
             if hashtags.isEmpty {
-                placeholder()
+                ViewThatFits(in: .vertical) {
+                    placeholder()
+                    ScrollView { placeholder() }
+                }
             } else {
                 ViewThatFits(in: .vertical) {
                     cloud(isCompact: false)
@@ -88,7 +91,7 @@ private extension TopHashtagsView {
                     }
                     .offset(drag.offset(of: hashtag.name))
                     .zIndex(drag.stackingPosition(of: hashtag.name))
-                    .highPriorityGesture(dragGesture(for: hashtag))
+                    .highPriorityGesture(dragGesture(for: hashtag), including: canDragTags ? .all : .subviews)
                     .layoutValue(key: TagSeedKey.self, value: TagSeed(hashtag: hashtag.name))
             }
         }
@@ -99,6 +102,10 @@ private extension TopHashtagsView {
             showsCompactCloud = isCompact
         }
         .onChange(of: hashtags.map(\.name)) { drag = TagCloudDrag() }
+    }
+
+    var canDragTags: Bool {
+        !dynamicTypeSize.isAccessibilitySize
     }
 
     func dragGesture(for hashtag: CloudHashtag) -> some Gesture {

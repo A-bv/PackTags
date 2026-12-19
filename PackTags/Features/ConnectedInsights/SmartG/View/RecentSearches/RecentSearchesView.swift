@@ -39,7 +39,7 @@ struct RecentSearchesView: View {
                     .font(.footnote.weight(.semibold))
                 Text(row.shortTimeLeft)
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.secondaryText)
             }
             .foregroundColor(.brandAccent)
             .padding(.horizontal, Constants.chipHorizontalPadding)

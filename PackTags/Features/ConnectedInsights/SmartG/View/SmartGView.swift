@@ -13,6 +13,7 @@ struct SmartGView: View {
         static let saveConfirmationDuration: Duration = .seconds(2)
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State var smartGViewModel: SmartGViewModel
     @State private var monitor: NetworkMonitor
 
@@ -27,16 +28,38 @@ struct SmartGView: View {
             if !monitor.isConnected {
                 OfflineView()
             } else {
-                VStack(spacing: Constants.sectionSpacing) {
-                    SmartGHeaderView()
-                    InteractionBarView(smartGViewModel: smartGViewModel)
-                    searchOutcome
-                }
+                searchScreen
             }
         }
+        .onChange(of: smartGViewModel.saveConfirmation) { _, confirmation in announce(confirmation) }
+        .onChange(of: smartGViewModel.loading) { announce(smartGViewModel.spokenSearchState) }
         .onAppear {
             smartGViewModel.loadRecentSearches()
             smartGViewModel.loadThemes()
+        }
+    }
+
+    private func announce(_ text: String?) {
+        guard let text else { return }
+        var announcement = AttributedString(text)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    @ViewBuilder
+    private var searchScreen: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            ScrollView { searchSections }
+        } else {
+            searchSections
+        }
+    }
+
+    private var searchSections: some View {
+        VStack(spacing: Constants.sectionSpacing) {
+            SmartGHeaderView()
+            InteractionBarView(smartGViewModel: smartGViewModel)
+            searchOutcome
         }
     }
 
@@ -87,8 +110,14 @@ struct SmartGView: View {
         .animation(.easeInOut, value: smartGViewModel.saveConfirmation)
     }
 
+    private var actionLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Constants.sectionSpacing))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Constants.actionButtonSpacing))
+    }
+
     private var actionButtons: some View {
-        HStack(alignment: .top, spacing: Constants.actionButtonSpacing) {
+        actionLayout {
             CopyHashtagsButton(
                 title: smartGViewModel.copyButtonTitle,
                 titlesInEveryState: smartGViewModel.copyButtonTitlesInEveryState,

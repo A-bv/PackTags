@@ -25,7 +25,6 @@ struct InteractionBarView: View {
             quotaOrRecentSearches
         }
         .padding(.horizontal, SmartGLayout.screenMargin)
-        .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)
     }
 }
 
@@ -34,6 +33,7 @@ private extension InteractionBarView {
         HStack(spacing: Constants.textFieldIconSpacing) {
             Image(systemName: "number")
                 .foregroundColor(.brandAccent)
+                .accessibilityHidden(true)
             TextField(Strings.enterHashtagPlaceholder, text: $smartGViewModel.hashtagEntry)
                 .foregroundColor(Color(UIColor.label))
                 .textInputAutocapitalization(.never)
@@ -45,6 +45,7 @@ private extension InteractionBarView {
                 }
         }
         .font(.headline)
+        .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)
         .padding(.horizontal, Constants.textFieldHorizontalPadding)
         .padding(.vertical, Constants.textFieldVerticalPadding)
         .frame(maxWidth: .infinity)
@@ -59,7 +60,7 @@ private extension InteractionBarView {
         ZStack(alignment: .leading) {
             Text(smartGViewModel.recentSearches.weeklyQuotaText)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(.secondaryText)
                 .opacity(showsRecentSearches ? 0 : 1)
                 .accessibilityHidden(showsRecentSearches)
             RecentSearchesView(rows: smartGViewModel.recentSearches.rows, onSearchAgain: searchAgain)

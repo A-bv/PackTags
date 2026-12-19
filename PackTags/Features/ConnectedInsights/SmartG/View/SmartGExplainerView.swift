@@ -12,6 +12,8 @@ struct SmartGExplainerView: View {
         static let iconWidth: CGFloat = 28
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.stepSpacing) {
             step(Strings.searchStep, systemImage: "magnifyingglass")
@@ -22,15 +24,17 @@ struct SmartGExplainerView: View {
     }
 
     private func step(_ text: String, systemImage: String) -> some View {
-        Label {
+        HStack(alignment: .firstTextBaseline) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: systemImage)
+                    .frame(width: Constants.iconWidth)
+                    .accessibilityHidden(true)
+            }
             Text(text)
                 .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: systemImage)
-                .frame(width: Constants.iconWidth)
         }
         .font(.subheadline)
-        .foregroundColor(.secondary)
+        .foregroundColor(.secondaryText)
     }
 }
 

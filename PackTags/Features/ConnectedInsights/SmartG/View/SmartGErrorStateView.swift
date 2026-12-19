@@ -25,6 +25,7 @@ struct SmartGErrorStateView: View {
                     width: Constants.imageViewSize,
                     height: Constants.imageViewSize)
                 .shadow(radius: Constants.illustrationShadow)
+                .accessibilityHidden(true)
             Text(Strings.errorState)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)

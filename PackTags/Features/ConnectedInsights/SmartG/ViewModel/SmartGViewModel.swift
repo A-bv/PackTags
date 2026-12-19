@@ -32,6 +32,9 @@ final class SmartGViewModel {
         static let newTheme = "New theme %@".localized()
         static let untitledTheme = "Untitled theme".localized()
         static let savedIn = "Saved in %@".localized()
+        static let loading = "Loading...".localized()
+        static let loadError = "Couldn't load hashtags.\nCheck your connection and try again.".localized()
+        static let noResults = "Oops! Could not find hashtags.\nCheck your entry.".localized()
         static let alreadyInYourThemes = "Already in your themes".localized()
     }
 
@@ -245,6 +248,13 @@ extension SmartGViewModel {
         return analyzedPostCount == 1
             ? String(format: Strings.poolTitleForOnePost, resultsHashtag)
             : String(format: Strings.poolTitle, analyzedPostCount, resultsHashtag)
+    }
+
+    var spokenSearchState: String? {
+        if loading { return Strings.loading }
+        if couldNotReachInstagram { return Strings.loadError }
+        if hasNoResults { return Strings.noResults }
+        return topHashtags.isEmpty ? nil : poolTitle
     }
 
     private func postCountText(_ count: Int) -> String {

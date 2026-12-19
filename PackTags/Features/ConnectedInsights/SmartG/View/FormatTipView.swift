@@ -6,10 +6,11 @@ struct FormatTipView: View {
     var body: some View {
         Label {
             Text(tip.text)
-                .foregroundColor(.secondary)
+                .foregroundColor(.secondaryText)
         } icon: {
             Image(systemName: tip.systemImageName)
                 .foregroundColor(.brandAccent)
+                .accessibilityHidden(true)
         }
         .font(.subheadline)
         .frame(maxWidth: .infinity, alignment: .leading)

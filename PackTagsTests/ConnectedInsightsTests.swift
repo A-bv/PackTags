@@ -232,6 +232,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 
         #expect(sut.cloudHashtags.isEmpty)
         #expect(!sut.hasSearched)
+        #expect(sut.spokenSearchState == nil)
         #expect(sut.formatTip == nil)
         #expect(!sut.canCopyHashtags)
     }
@@ -270,6 +271,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 
         #expect(sut.analyzedPostCount == 3)
         #expect(sut.poolTitle == "Hashtags of the 3 top posts for #travel")
+        #expect(sut.spokenSearchState == sut.poolTitle)
     }
 
     @Test func poolTitle_usesTheSingularForOnePost() async throws {
@@ -470,6 +472,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         #expect(sut.couldNotReachInstagram)
         #expect(!sut.hasNoResults)
         #expect(!sut.loading)
+        #expect(sut.spokenSearchState == "Couldn't load hashtags.\nCheck your connection and try again.")
     }
 
     @Test func search_whenServerRejectsHashtag_showsNoResultsNotConnectionFailure() async {
@@ -482,6 +485,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         #expect(!sut.couldNotReachInstagram)
         #expect(sut.hasNoResults)
         #expect(!sut.loading)
+        #expect(sut.spokenSearchState == "Oops! Could not find hashtags.\nCheck your entry.")
     }
 
     @Test func submitSearch_startsOncePerDistinctHashtag() async {

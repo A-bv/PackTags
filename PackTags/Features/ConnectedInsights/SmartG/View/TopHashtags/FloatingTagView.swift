@@ -10,8 +10,7 @@ struct FloatingTagView: View {
         static let verticalPadding: CGFloat = 11
         static let compactVerticalPadding: CGFloat = 6
         static let compactFontScale: CGFloat = 0.85
-        static let leastUsedFontSize: CGFloat = 13
-        static let mostUsedFontSize: CGFloat = 24
+        static let smallestTextScale: CGFloat = 0.4
         static let cornerRadius: CGFloat = 10
         static let seeThroughFillOpacity: CGFloat = 0.55
         static let lightEdgeOpacity: CGFloat = 0.45
@@ -22,6 +21,9 @@ struct FloatingTagView: View {
         static let shadowDrop: CGFloat = 4
     }
 
+    @ScaledMetric(relativeTo: .headline) private var leastUsedFontSize: CGFloat = 13
+    @ScaledMetric(relativeTo: .headline) private var mostUsedFontSize: CGFloat = 24
+
     let hashtag: CloudHashtag
     var isCompact = false
     let onTap: () -> Void
@@ -30,6 +32,8 @@ struct FloatingTagView: View {
         Button(action: onTap) {
             Text(hashtag.name)
                 .font(fontSizedByUse)
+                .lineLimit(1)
+                .minimumScaleFactor(Constants.smallestTextScale)
                 .foregroundColor(.white)
                 .padding(.horizontal, Constants.horizontalPadding)
                 .padding(.vertical, isCompact ? Constants.compactVerticalPadding : Constants.verticalPadding)
@@ -54,10 +58,8 @@ private extension FloatingTagView {
     }
 
     var fontSizedByUse: Font {
-        let fullSize = Constants.leastUsedFontSize
-            + (Constants.mostUsedFontSize - Constants.leastUsedFontSize) * hashtag.prominence
-        let size = isCompact ? fullSize * Constants.compactFontScale : fullSize
-        return .system(size: UIFontMetrics(forTextStyle: .headline).scaledValue(for: size), weight: .semibold)
+        let fullSize = leastUsedFontSize + (mostUsedFontSize - leastUsedFontSize) * hashtag.prominence
+        return .system(size: isCompact ? fullSize * Constants.compactFontScale : fullSize, weight: .semibold)
     }
 
     var fillColor: Color {
@@ -74,6 +76,7 @@ private extension FloatingTagView {
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.brandAccent, Color.white)
                 .font(.subheadline.weight(.bold))
+                .dynamicTypeSize(...DynamicTypeSize.largestForASymbolInACircle)
                 .offset(x: Constants.selectedBadgeOverhang, y: -Constants.selectedBadgeOverhang)
         }
     }
