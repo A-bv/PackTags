@@ -30,21 +30,33 @@ import UIKit
 
     // MARK: - Dynamic Type
 
-    @Test func settingsCell_labelSupportsDynamicType() {
-        let cell = SettingsCell(style: .default, reuseIdentifier: nil)
-        cell.configure(with: SettingsOptionModel(
-            title: "Manage", iconBackgroundColor: .systemBlue, handler: {}))
-
-        let label = cell.contentView.subviews.compactMap { $0 as? UILabel }.first
-        #expect(label?.adjustsFontForContentSizeCategory == true)
+    @Test func settingsRow_hidesItsIconOnlyAtAccessibilitySizes() throws {
+        #expect(try icon(at: .extraExtraExtraLarge).isHidden == false)
+        #expect(try icon(at: .accessibilityMedium).isHidden)
     }
 
-    @Test func settingsSwitchCell_labelSupportsDynamicType() {
-        let cell = SettingsSwitchCell(style: .default, reuseIdentifier: nil)
-        cell.configure(with: SettingsSwitchOptionModel(
-            title: "Save & shuffle", iconBackgroundColor: .systemGreen, isOn: true, onToggle: { _ in }))
+    @Test func settingsRow_growsWithTheTextInsteadOfCuttingIt() {
+        #expect(rowHeight(at: .large) == 52)
+        #expect(rowHeight(at: .accessibilityExtraExtraExtraLarge) > 100)
+    }
 
-        let label = cell.contentView.subviews.compactMap { $0 as? UILabel }.first
-        #expect(label?.adjustsFontForContentSizeCategory == true)
+    private func rowView(at size: UIContentSizeCategory) -> (content: UIView, row: SettingsRowView) {
+        let content = UIView()
+        let row = SettingsRowView(in: content)
+        row.traitOverrides.preferredContentSizeCategory = size
+        row.configure(title: "A title on one line until it is very large", iconBackgroundColor: .systemBlue)
+        row.updateTraitsIfNeeded()
+        return (content, row)
+    }
+
+    private func icon(at size: UIContentSizeCategory) throws -> UIView {
+        try #require(rowView(at: size).row.arrangedSubviews.first { $0 is UIImageView })
+    }
+
+    private func rowHeight(at size: UIContentSizeCategory) -> CGFloat {
+        rowView(at: size).content.systemLayoutSizeFitting(
+            CGSize(width: 402, height: 0),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel).height
     }
 }

@@ -160,6 +160,24 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testSettingsHasNoAccessibilityIssues() throws {
+        for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
+            let app = launchedApp(textSize: textSize)
+            openSettings(in: app)
+            try app.performAccessibilityAudit()
+        }
+    }
+
+    @MainActor
+    private func openSettings(in app: XCUIApplication) {
+        let settings = app.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), "Expected the Settings button")
+        settings.tap()
+        XCTAssertTrue(settings.waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
+        XCTAssertTrue(app.cells["Quantity Per Pack"].waitForExistence(timeout: 5), "Expected the settings to open")
+    }
+
+    @MainActor
     func testAnalyticsShowsSampleData() throws {
         let app = launchedApp()
         let analytics = app.buttons["Analytics"]
