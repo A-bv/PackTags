@@ -20,7 +20,7 @@ final class PackListViewController: CoverImageTableViewController {
     private enum Constants {
         static let afterCopy: TimeInterval = 0.8
         static let afterReorder: TimeInterval = 0.5
-        static let rowsPerScreen: CGFloat = 6
+        static let defaultRowHeight: CGFloat = 96
         static let firstRowCornerRadius: CGFloat = 22
     }
 
@@ -30,6 +30,7 @@ final class PackListViewController: CoverImageTableViewController {
     private let composeButton = UIBarButtonItem()
     private let instaButton = UIBarButtonItem()
     private var instagramRedirectTask: Task<Void, Never>?
+    private var shownRowHeights: [Int: CGFloat] = [:]
 
     private var packs: [String] { viewModel.packs }
 
@@ -75,6 +76,7 @@ final class PackListViewController: CoverImageTableViewController {
 
         tableView.register(PackCell.self)
         tableView.backgroundColor = .colorBkgd
+        tableView.rowHeight = UITableView.automaticDimension
 
         viewModel.loadPacks()
         barBackgroundColor = .colorBkgd
@@ -127,10 +129,14 @@ extension PackListViewController {
         return packs.count
     }
     
-    override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        tableView.frame.size.height / Constants.rowsPerScreen
+    override func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        shownRowHeights[indexPath.row] ?? Constants.defaultRowHeight
     }
-    
+
+    override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        shownRowHeights[indexPath.row] = cell.frame.height
+    }
+
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         guard packs.indices.contains(indexPath.row) else { return }

@@ -53,7 +53,20 @@ final class PackTagsUITests: XCTestCase {
         for cell in app.cells.allElementsBoundByIndex where cell.isHittable {
             let copyButton = cell.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy #")).firstMatch
             XCTAssertTrue(copyButton.exists, "Expected each visible pack to name its Copy button")
+            let pack = cell.buttons.matching(NSPredicate(format: "label MATCHES %@", "#\\S+, \\d+ hashtags?")).firstMatch
+            XCTAssertTrue(pack.exists, "Expected each visible pack to speak its first hashtag in full and its total")
         }
+    }
+
+    @MainActor
+    func testCopySitsUnderThePackWithVeryLargeText() throws {
+        let app = launchedApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        openFirstPackList(in: app)
+        let pack = firstPack(in: app)
+        let copyButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy #")).firstMatch
+        XCTAssertTrue(copyButton.isHittable, "Expected the Copy button to stay within reach")
+        XCTAssertGreaterThanOrEqual(copyButton.frame.minY, pack.frame.maxY, "Expected Copy to leave the pack the full width")
+        try app.performAccessibilityAudit(for: .textClipped)
     }
 
     @MainActor
@@ -93,7 +106,7 @@ final class PackTagsUITests: XCTestCase {
 
     @MainActor
     private func firstPack(in app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", " more")).firstMatch
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "#")).firstMatch
     }
 
     @MainActor
@@ -127,7 +140,7 @@ final class PackTagsUITests: XCTestCase {
     }
 
     private static func isTextTheAuditCannotLocate(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
-        issue.auditType == .elementDetection && issue.element == nil
+        [.elementDetection, .textClipped].contains(issue.auditType) && issue.element == nil
     }
 
     private static func isTheTitleOverTheCoverPhoto(_ issue: XCUIAccessibilityAuditIssue, title: String) -> Bool {

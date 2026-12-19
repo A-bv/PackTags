@@ -2,9 +2,13 @@ import Foundation
 
 final class PackListViewModel {
     private enum Strings {
-        static let oneHashtag = "1 Hashtag".localized()
-        static let zeroHashtags = "0 Hashtags".localized()
-        static let more = "more".localized()
+        static let oneHashtag = "1 hashtag".localized()
+        static let zeroHashtags = "0 hashtags".localized()
+        static let hashtagCount = "%d hashtags".localized()
+    }
+
+    private enum Constants {
+        static let previewedTags = 5
     }
 
     private let repository: any ThemeRepositoryProtocol
@@ -43,20 +47,24 @@ final class PackListViewModel {
 
     struct PackRow {
         let firstTag: String?
-        let badge: String
+        let nextTags: String
+        let count: String
     }
 
     func packRow(at index: Int) -> PackRow? {
         guard packs.indices.contains(index) else { return nil }
         let tags = packs[index].components(separatedBy: " ").filter { !$0.isEmpty }
 
-        let badge: String
+        let count: String
         switch tags.count {
-        case 0: badge = Strings.zeroHashtags
-        case 1: badge = Strings.oneHashtag
-        case let count: badge = "+ \(count - 1) \(Strings.more)"
+        case 0: count = Strings.zeroHashtags
+        case 1: count = Strings.oneHashtag
+        default: count = String(format: Strings.hashtagCount, tags.count)
         }
-        return PackRow(firstTag: tags.first, badge: badge)
+        return PackRow(
+            firstTag: tags.first,
+            nextTags: tags.dropFirst().prefix(Constants.previewedTags).joined(separator: " "),
+            count: count)
     }
 
     func editTheme(highlighting pack: String?, onClose: @escaping (_ saved: Bool) -> Void) {

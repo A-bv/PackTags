@@ -416,14 +416,23 @@ import CoreData
         #expect(sut.packs == ["#a #b", "#c"])
     }
 
-    @Test func packRow_exposesFirstTagAndBadgePerPack() {
+    @Test func packRow_exposesFirstTagAndCountPerPack() {
         let (sut, _) = makeSUT()
         sut.loadPacks()
 
         #expect(sut.packRow(at: 0)?.firstTag == "#a")
-        #expect(sut.packRow(at: 0)?.badge == "+ 1 \("more".localized())")
+        #expect(sut.packRow(at: 0)?.count == String(format: "%d hashtags".localized(), 2))
         #expect(sut.packRow(at: 1)?.firstTag == "#c")
-        #expect(sut.packRow(at: 1)?.badge == "1 Hashtag".localized())
+        #expect(sut.packRow(at: 1)?.count == "1 hashtag".localized())
+    }
+
+    @Test func packRow_previewsTheHashtagsThatFollowTheFirst() {
+        let (sut, settings) = makeSUT(content: "#a #b #c #d #e #f #g #h")
+        settings.tagsPerPack = 7
+        sut.loadPacks()
+
+        #expect(sut.packRow(at: 0)?.nextTags == "#b #c #d #e #f")
+        #expect(sut.packRow(at: 1)?.nextTags == "")
     }
 
     @Test func packRow_withStaleIndex_isNil() {
@@ -436,7 +445,7 @@ import CoreData
         let (sut, _) = makeSUT(content: "")
         sut.loadPacks()
         #expect(sut.packRow(at: 0)?.firstTag == nil)
-        #expect(sut.packRow(at: 0)?.badge == "0 Hashtags".localized())
+        #expect(sut.packRow(at: 0)?.count == "0 hashtags".localized())
     }
 
     @Test func postCopyAction_respectsKeepPacksOrderAndRedirectSettings() {
