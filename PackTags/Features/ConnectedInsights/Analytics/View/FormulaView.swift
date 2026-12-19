@@ -21,7 +21,7 @@ struct FormulaView: View {
         case .term:
             return Text(part.text).foregroundColor(Color(UIColor.label))
         case .operation:
-            return Text(part.text).foregroundColor(.secondary)
+            return Text(part.text).foregroundColor(.secondaryText)
         case .icon(let systemImageName):
             return Text(Image(systemName: systemImageName)).foregroundColor(Color(UIColor.label))
         }

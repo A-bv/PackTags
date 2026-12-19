@@ -29,9 +29,10 @@ struct BarChartView: View {
     var onSelect: (Int) -> Void
     var onSlide: (CGFloat) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var averageLabelWidth: CGFloat = 0
     @State private var barsRowWidth: CGFloat = 0
-    @State private var slideDirection: SlideDirection?
+    @GestureState private var slideDirection: SlideDirection?
 
     private enum SlideDirection {
         case acrossTheBars
@@ -47,7 +48,7 @@ struct BarChartView: View {
             ZStack(alignment: .bottom) {
                 averageLine
                 barsRow
-                    .padding(.trailing, averageLabelWidth + Constants.averageLabelSpacing)
+                    .padding(.trailing, showsTheAverageLabel ? averageLabelWidth + Constants.averageLabelSpacing : 0)
             }
             .frame(height: Constants.areaHeight)
             endLabels
@@ -72,15 +73,18 @@ private extension BarChartView {
 
     var slideAcrossTheBars: some Gesture {
         DragGesture(minimumDistance: Constants.slideStartDistance)
+            .updating($slideDirection) { value, direction, _ in
+                direction = direction ?? Self.slideDirection(of: value.translation)
+            }
             .onChanged { value in
-                let direction = slideDirection ?? (abs(value.translation.width) >= abs(value.translation.height)
-                    ? .acrossTheBars
-                    : .alongThePage)
-                slideDirection = direction
+                let direction = slideDirection ?? Self.slideDirection(of: value.translation)
                 guard direction == .acrossTheBars else { return }
                 slide(to: value.location)
             }
-            .onEnded { _ in slideDirection = nil }
+    }
+
+    private static func slideDirection(of translation: CGSize) -> SlideDirection {
+        abs(translation.width) >= abs(translation.height) ? .acrossTheBars : .alongThePage
     }
 
     func slide(to location: CGPoint) {
@@ -96,7 +100,8 @@ private extension BarChartView {
         return RoundedRectangle(cornerRadius: Constants.barWidth / 2)
             .fill(fill)
             .frame(width: Constants.barWidth, height: post.barHeight)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .contentShape(.accessibility, Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spokenPosition(post.id))
             .accessibilityValue(spokenValue(post))
@@ -105,18 +110,24 @@ private extension BarChartView {
             .accessibilityAction { onSelect(post.id) }
     }
 
+    var showsTheAverageLabel: Bool {
+        !dynamicTypeSize.isAccessibilitySize
+    }
+
     var averageLine: some View {
         HStack(spacing: Constants.averageLabelSpacing) {
             HorizontalLine()
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: Constants.averageLineDash))
                 .foregroundColor(Color.secondary.opacity(Constants.averageLineOpacity))
                 .frame(height: 1)
-            Text(Strings.avg)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .fixedSize()
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { averageLabelWidth = $0 }
-                .frame(height: 1)
+            if showsTheAverageLabel {
+                Text(Strings.avg)
+                    .font(.footnote)
+                    .foregroundColor(.secondaryText)
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { averageLabelWidth = $0 }
+                    .frame(height: 1)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .padding(.bottom, averageBarHeight)
@@ -124,14 +135,25 @@ private extension BarChartView {
     }
 
     var endLabels: some View {
-        HStack {
-            Text(Strings.oldest)
-            Spacer()
-            Text(Strings.newest)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 0) {
+                    Text(Strings.oldest)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(Strings.newest)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            } else {
+                HStack {
+                    Text(Strings.oldest)
+                    Spacer()
+                    Text(Strings.newest)
+                }
+                .lineLimit(1)
+            }
         }
         .font(.footnote)
-        .foregroundColor(.secondary)
-        .lineLimit(1)
+        .foregroundColor(.secondaryText)
         .accessibilityHidden(true)
     }
 }

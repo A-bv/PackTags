@@ -16,6 +16,7 @@ struct OfflineView: View {
             VStack {
                 Image(systemName: "wifi.slash")
                     .font(.system(size: Constants.offlineViewFontSize))
+                    .accessibilityHidden(true)
                 Text(Strings.notConnected)
             }
         }

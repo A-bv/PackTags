@@ -1496,6 +1496,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
         await sut.load()
 
         #expect(sut.performanceChart == .singlePostCircle)
+        #expect(sut.spokenSinglePostValue == "Value for Engagement: 6")
     }
 
     @Test func gaugeTexts_describeTheSelectedPostAgainstTheAverage() async throws {

@@ -10,6 +10,8 @@ struct HeroGaugeView: View {
     let spokenSummary: String
     let direction: GaugeComparisonDirection
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     nonisolated static let diameter: CGFloat = 160
 
     private enum Constants {
@@ -23,6 +25,7 @@ struct HeroGaugeView: View {
         static let averageCutLength: CGFloat = ringLineWidth + 2
         static let valueToLabelSpacing: CGFloat = 2
         static let smallestTitleScale: CGFloat = 0.8
+        static let smallestValueScale: CGFloat = 0.4
         static let titleInsetFromRing: CGFloat = 8
         static let widthInsideRing = diameter - 2 * (ringInsetFromWellEdge + ringLineWidth + titleInsetFromRing)
         static let changeSymbolSpacing: CGFloat = 2
@@ -32,19 +35,41 @@ struct HeroGaugeView: View {
     }
 
     var body: some View {
-        ring
+        gauge
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spokenSummary)
     }
 }
 
 private extension HeroGaugeView {
-    var ring: some View {
+    @ViewBuilder
+    var gauge: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: Constants.titleInsetFromRing) {
+                ring { valueLabel }
+                titleLabel
+                changeLabel
+            }
+        } else {
+            ring {
+                VStack(spacing: Constants.valueToLabelSpacing) {
+                    valueLabel
+                    titleLabel
+                        .lineLimit(1)
+                        .minimumScaleFactor(Constants.smallestTitleScale)
+                    changeLabel
+                }
+            }
+        }
+    }
+
+    func ring(@ViewBuilder center: () -> some View) -> some View {
         ZStack {
             Color.clear
                 .neumorphicInnerShadow(in: Circle())
             ringCutAtTheAverage
-            centerContent
+            center()
+                .frame(maxWidth: Constants.widthInsideRing)
         }
         .frame(width: Constants.diameter, height: Constants.diameter)
     }
@@ -82,23 +107,21 @@ private extension HeroGaugeView {
             .rotationEffect(.degrees(Constants.fullTurnDegrees * averageFraction))
     }
 
-    var centerContent: some View {
-        VStack(spacing: Constants.valueToLabelSpacing) {
-            Text(valueText)
-                .font(.largeTitle)
-                .fontWeight(.bold)
-                .monospacedDigit()
-                .foregroundColor(Color(UIColor.label))
-                .lineLimit(1)
-                .minimumScaleFactor(Constants.smallestTitleScale)
-            Text(title)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(Constants.smallestTitleScale)
-            changeLabel
-        }
-        .frame(maxWidth: Constants.widthInsideRing)
+    var valueLabel: some View {
+        Text(valueText)
+            .font(.largeTitle)
+            .fontWeight(.bold)
+            .monospacedDigit()
+            .foregroundColor(Color(UIColor.label))
+            .lineLimit(1)
+            .minimumScaleFactor(Constants.smallestValueScale)
+    }
+
+    var titleLabel: some View {
+        Text(title)
+            .font(.footnote)
+            .foregroundColor(.secondaryText)
+            .multilineTextAlignment(.center)
     }
 
     var changeLabel: some View {

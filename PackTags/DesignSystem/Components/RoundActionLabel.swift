@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension DynamicTypeSize {
+    static let largestForASymbolInACircle = DynamicTypeSize.xxxLarge
+}
+
 struct RoundActionIcon: View {
     private enum Constants {
         static let diameter: CGFloat = 36
@@ -13,6 +17,7 @@ struct RoundActionIcon: View {
             .font(.title3.weight(.semibold))
             .foregroundColor(isEnabled ? .brandAccent : .secondary)
             .frame(width: Constants.diameter, height: Constants.diameter)
+            .dynamicTypeSize(...DynamicTypeSize.largestForASymbolInACircle)
     }
 }
 
@@ -26,7 +31,7 @@ struct RoundActionCaption: View {
         Text(text)
             .font(.footnote)
             .fontWeight(isHighlighted ? .semibold : .regular)
-            .foregroundColor(isHighlighted ? .brandAccent : .secondary)
+            .foregroundColor(isHighlighted ? .brandAccent : .secondaryText)
             .multilineTextAlignment(.center)
     }
 }

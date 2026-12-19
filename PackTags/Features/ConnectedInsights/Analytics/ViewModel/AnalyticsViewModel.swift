@@ -388,6 +388,10 @@ extension AnalyticsViewModel {
         ].joined(separator: ". ")
     }
 
+    var spokenSinglePostValue: String {
+        spokenValue(averageRate)
+    }
+
     var spokenRatesToggleHint: String {
         let otherTitle = infoTitle(for: metric, showingValues: showsRates)
         return String(format: showsRates ? Strings.spokenGoBackTo : Strings.spokenSwitchTo, otherTitle)

@@ -13,6 +13,8 @@ struct PostBarsView: View {
     let onSelect: (Int) -> Void
     let onSlide: (CGFloat) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private enum Strings {
         static let tapABar = "Tap a bar".localized()
         static let figureSeparator = " · "
@@ -49,23 +51,31 @@ struct PostBarsView: View {
 
 private extension PostBarsView {
     var figuresAndHint: some View {
-        HStack {
+        figuresLayout {
             figuresText
                 .accessibilityHidden(true)
-            Spacer(minLength: Constants.innerSpacing)
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: Constants.innerSpacing)
+            }
             hint
         }
         .font(.footnote)
-        .lineLimit(1)
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         .minimumScaleFactor(Constants.smallestTextScale)
+    }
+
+    var figuresLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.innerSpacing))
+            : AnyLayout(HStackLayout())
     }
 
     var figuresText: Text {
         figures.enumerated().reduce(Text("")) { text, element in
             let (index, figure) = element
-            let separator = index == 0 ? Text("") : Text(Strings.figureSeparator).foregroundColor(.secondary)
+            let separator = index == 0 ? Text("") : Text(Strings.figureSeparator).foregroundColor(.secondaryText)
             let value = Text(figure.value).fontWeight(.semibold).monospacedDigit().foregroundColor(Color(UIColor.label))
-            let word = Text(" \(figure.word)").foregroundColor(.secondary)
+            let word = Text(" \(figure.word)").foregroundColor(.secondaryText)
             return text + separator + value + word
         }
     }
@@ -75,10 +85,11 @@ private extension PostBarsView {
             Image(systemName: Symbols.tap)
             Text(Strings.tapABar)
         }
-        .foregroundColor(.secondary)
-        .fixedSize()
+        .foregroundColor(.secondaryText)
+        .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenTapABar)
+        .accessibilityAddTraits(.isStaticText)
         .accessibilitySortPriority(1)
     }
 }

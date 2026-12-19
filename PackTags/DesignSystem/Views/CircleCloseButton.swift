@@ -15,6 +15,7 @@ struct CircleCloseButton: View {
                 .font(.body.weight(.semibold))
                 .foregroundColor(.secondary)
                 .frame(width: Constants.labelDiameter, height: Constants.labelDiameter)
+                .dynamicTypeSize(...DynamicTypeSize.largestForASymbolInACircle)
         }
         .buttonStyle(NeumorphicButtonStyle())
         .neumorphicMetrics(.circleButton)

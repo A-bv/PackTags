@@ -295,6 +295,31 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testAnalyticsHasNoAccessibilityIssues() throws {
+        let app = launchedApp()
+        openAnalytics(in: app)
+        try app.performAccessibilityAudit(for: .all.subtracting(Self.textSizeAudits).subtracting(.contrast)) { issue in
+            Self.isOnAnElementTheAuditCannotName(issue)
+        }
+
+        let appWithVeryLargeText = launchedApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        openAnalytics(in: appWithVeryLargeText)
+        try appWithVeryLargeText.performAccessibilityAudit(for: .all.subtracting(.contrast)) { issue in
+            Self.isTheFormulaDrawnWithSymbols(issue)
+        }
+    }
+
+    private static func isTheFormulaDrawnWithSymbols(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        issue.auditType == .textClipped && issue.element?.label.contains(" + ") == true
+    }
+
+    @MainActor
+    private func openAnalytics(in app: XCUIApplication) {
+        app.buttons["Analytics"].tap()
+        XCTAssertTrue(app.switches["Engagement"].waitForExistence(timeout: 5), "Expected the analytics to open")
+    }
+
+    @MainActor
     func testColdLaunchPerformance() throws {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             let app = XCUIApplication()

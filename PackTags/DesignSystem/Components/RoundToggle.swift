@@ -8,8 +8,20 @@ struct RoundToggle: View {
     var spokenHint = ""
     let onSelect: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private enum Constants {
+        static let spacingBesideTheButton: CGFloat = 12
+    }
+
+    private var layout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(spacing: Constants.spacingBesideTheButton))
+            : AnyLayout(VStackLayout(spacing: RoundActionCaption.spacingBelowTheButton))
+    }
+
     var body: some View {
-        VStack(spacing: RoundActionCaption.spacingBelowTheButton) {
+        layout {
             Toggle(isOn: Binding(get: { isOn }, set: { _ in onSelect() })) {
                 RoundActionIcon(systemName: systemName, isEnabled: isOn)
             }
@@ -18,8 +30,7 @@ struct RoundToggle: View {
             .accessibilityLabel(caption)
             .accessibilityHint(spokenHint)
             RoundActionCaption(text: caption, isHighlighted: isOn)
-                .lineLimit(1)
-                .fixedSize()
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                 .accessibilityHidden(true)
         }
     }

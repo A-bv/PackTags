@@ -5,15 +5,24 @@ struct OverviewGridView: View {
 
     private enum Constants {
         static let columnsCount: Int = 2
+        static let columnsCountWithVeryLargeText: Int = 1
         static let columnsSpacing: CGFloat = 12
         static let rowSpacing: CGFloat = 2
         static let valueToSubtitleSpacing: CGFloat = 6
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var valueLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.rowSpacing))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Constants.valueToSubtitleSpacing))
+    }
+
     private var columns: [GridItem] {
         Array(
             repeating: GridItem(.flexible(), spacing: Constants.columnsSpacing),
-            count: Constants.columnsCount)
+            count: dynamicTypeSize.isAccessibilitySize ? Constants.columnsCountWithVeryLargeText : Constants.columnsCount)
     }
 
     var body: some View {
@@ -31,13 +40,15 @@ struct OverviewGridView: View {
             HStack {
                 Text(item.label)
                     .font(.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.secondaryText)
                 Spacer(minLength: 0)
-                Image(systemName: item.systemImageName)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: item.systemImageName)
+                        .font(.footnote)
+                        .foregroundColor(.secondaryText)
+                }
             }
-            HStack(alignment: .firstTextBaseline, spacing: Constants.valueToSubtitleSpacing) {
+            valueLayout {
                 Text(item.value)
                     .font(.title3)
                     .fontWeight(.bold)
@@ -45,8 +56,8 @@ struct OverviewGridView: View {
                     .foregroundColor(Color(UIColor.label))
                 Text(item.subtitle)
                     .font(.footnote)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
+                    .foregroundColor(.secondaryText)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(0.8)
             }
         }

@@ -27,6 +27,7 @@ struct AnalyticsView: View {
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 40
         static let infoLineSpacing: CGFloat = 4
+        static let fewestInfoMessageLines = 2
         static let smallestTextScale: CGFloat = 0.8
         static let averageLegendSpacing: CGFloat = 2
         static let averageSwatchSpacing: CGFloat = 4
@@ -38,6 +39,7 @@ struct AnalyticsView: View {
 
     @State var viewModel: AnalyticsViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var monitor: NetworkMonitor
 
     init(viewModel: AnalyticsViewModel, monitor: NetworkMonitor = NetworkMonitor()) {
@@ -66,14 +68,16 @@ struct AnalyticsView: View {
         if !monitor.isConnected {
             OfflineView()
         } else if viewModel.loadFailed {
-            errorRetryView
+            scrollingWhenTooTall { errorRetryView }
         } else if viewModel.profile == nil {
             LoadingView(loading: .constant(true))
         } else if let message = viewModel.emptyStateMessage {
-            Text(message)
-                .multilineTextAlignment(.center)
+            scrollingWhenTooTall {
+                Text(message)
+                    .multilineTextAlignment(.center)
+            }
         } else {
-            sectionsFittingTheScreen
+            scrollingWhenTooTall { sections }
         }
     }
 
@@ -91,6 +95,12 @@ struct AnalyticsView: View {
             .buttonStyle(NeumorphicButtonStyle())
         }
         .padding()
+    }
+}
+
+private extension AnalyticsView {
+    var hasVeryLargeText: Bool {
+        dynamicTypeSize.isAccessibilitySize
     }
 }
 
@@ -124,7 +134,9 @@ private extension AnalyticsView {
 private extension AnalyticsView {
     var header: some View {
         HStack(spacing: Constants.headerAvatarSpacing) {
-            profileAvatar
+            if !hasVeryLargeText {
+                profileAvatar
+            }
             VStack(alignment: .leading, spacing: Constants.headerVerticalSpacing) {
                 Text(Strings.analyticsTitle)
                     .font(.title2)
@@ -134,8 +146,8 @@ private extension AnalyticsView {
 
                 Text(viewModel.profileSubtitle)
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
+                    .foregroundColor(.secondaryText)
+                    .lineLimit(hasVeryLargeText ? nil : 1)
                     .minimumScaleFactor(Constants.smallestTextScale)
                     .accessibilityLabel(viewModel.spokenProfile)
             }
@@ -166,27 +178,29 @@ private extension AnalyticsView {
 
 // MARK: - Sections
 private extension AnalyticsView {
-    var sectionsFittingTheScreen: some View {
-        ViewThatFits(in: .vertical) {
-            sections(spreadOverTheScreen: true)
+    func scrollingWhenTooTall(@ViewBuilder content: () -> some View) -> some View {
+        let content = content()
+        return GeometryReader { screen in
             ScrollView(.vertical, showsIndicators: false) {
-                sections(spreadOverTheScreen: false)
+                content
+                    .frame(maxWidth: .infinity, minHeight: screen.size.height)
             }
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 
-    func sections(spreadOverTheScreen: Bool) -> some View {
-        VStack(spacing: spreadOverTheScreen ? 0 : Constants.sectionSpacing) {
+    var sections: some View {
+        VStack(spacing: 0) {
             spokenSection(viewModel.spokenMetricSelection) { metricSelector }
-            sectionGap(spreadOverTheScreen)
+            sectionGap
             spokenSection(viewModel.spokenInformationSection) { infoLines }
-            sectionGap(spreadOverTheScreen)
+            sectionGap
             spokenSection(viewModel.spokenFiguresSection) { performanceGauge }
             if viewModel.performanceChart == .gaugeWithPostBars {
-                sectionGap(spreadOverTheScreen)
+                sectionGap
                 spokenSection(viewModel.spokenPostSelectionSection) { postBars }
             }
-            sectionGap(spreadOverTheScreen)
+            sectionGap
             spokenSection(viewModel.spokenAveragesSection) { OverviewGridView(items: viewModel.overviewItems) }
         }
         .padding(.horizontal, Constants.screenMargin)
@@ -202,16 +216,13 @@ private extension AnalyticsView {
         .accessibilityLabel(name)
     }
 
-    @ViewBuilder
-    func sectionGap(_ spreadOverTheScreen: Bool) -> some View {
-        if spreadOverTheScreen {
-            Spacer(minLength: Constants.sectionSpacing)
-                .frame(maxHeight: Constants.largestSectionSpacing)
-        }
+    var sectionGap: some View {
+        Spacer(minLength: Constants.sectionSpacing)
+            .frame(maxHeight: Constants.largestSectionSpacing)
     }
 
     var metricSelector: some View {
-        HStack(alignment: .top) {
+        metricLayout {
             metricToggle(.engagement)
             metricToggle(.reach)
             metricToggle(.views)
@@ -224,17 +235,23 @@ private extension AnalyticsView {
             caption: viewModel.metricLabel(metric),
             isOn: viewModel.metric == metric,
             onSelect: { pickMetric(metric) })
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: hasVeryLargeText ? .leading : .center)
+    }
+
+    var metricLayout: AnyLayout {
+        hasVeryLargeText
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.sectionSpacing))
+            : AnyLayout(HStackLayout(alignment: .top))
     }
 
     var infoLines: some View {
         VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
             FormulaView(parts: viewModel.info.formulaParts)
-                .lineLimit(1)
+                .lineLimit(hasVeryLargeText ? nil : 1)
             Text(viewModel.info.message)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
-                .lineLimit(2, reservesSpace: true)
+                .foregroundColor(.secondaryText)
+                .lineLimit(Constants.fewestInfoMessageLines...)
         }
         .minimumScaleFactor(Constants.smallestTextScale)
         .analyticsWell()
@@ -248,6 +265,8 @@ private extension AnalyticsView {
         case .singlePostCircle:
             gaugeBesideTheRatesToggle(showsTheAverage: false) {
                 MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(viewModel.spokenSinglePostValue)
             }
         case .gaugeWithPostBars:
             gaugeBesideTheRatesToggle(showsTheAverage: true) {
@@ -281,6 +300,28 @@ private extension AnalyticsView {
     }
 
     func gaugeBesideTheRatesToggle(showsTheAverage: Bool, @ViewBuilder gauge: () -> some View) -> some View {
+        Group {
+            if hasVeryLargeText {
+                VStack(spacing: Constants.sectionSpacing) {
+                    gauge()
+                        .accessibilitySortPriority(1)
+                    if showsTheAverage {
+                        averageLegend
+                    }
+                    ratesToggle
+                }
+                .frame(maxWidth: .infinity)
+            } else {
+                gaugeBetweenTheAverageAndTheRatesToggle(showsTheAverage: showsTheAverage, gauge: gauge)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    func gaugeBetweenTheAverageAndTheRatesToggle(
+        showsTheAverage: Bool,
+        @ViewBuilder gauge: () -> some View
+    ) -> some View {
         ZStack {
             gauge()
                 .frame(maxWidth: .infinity)
@@ -296,7 +337,6 @@ private extension AnalyticsView {
                     .frame(maxWidth: .infinity)
             }
         }
-        .accessibilityElement(children: .contain)
     }
 
     var averageLegend: some View {
@@ -312,7 +352,7 @@ private extension AnalyticsView {
                     .frame(width: Constants.averageSwatchWidth, height: 1)
                 Text(Strings.avg)
                     .font(.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.secondaryText)
             }
         }
         .lineLimit(1)
