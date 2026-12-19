@@ -31,6 +31,7 @@ final class SettingsViewController: UIViewController {
         title = Strings.settingsTitle
         tableView.register(SettingsCell.self)
         tableView.register(SettingsSwitchCell.self)
+        tableView.register(SettingsStepperCell.self)
         tableView.dataSource = self
         tableView.delegate = self
         viewModel.onViewEvent = { [weak self] event in self?.handle(event) }
@@ -135,6 +136,11 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
             return cell
         case .switchCell(let option):
             let cell = tableView.dequeue(SettingsSwitchCell.self, for: indexPath)
+            cell.configure(with: option)
+            cell.backgroundColor = .systemBackground
+            return cell
+        case .stepperCell(let option):
+            let cell = tableView.dequeue(SettingsStepperCell.self, for: indexPath)
             cell.configure(with: option)
             cell.backgroundColor = .systemBackground
             return cell

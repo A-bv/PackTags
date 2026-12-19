@@ -19,20 +19,42 @@ final class SettingsRowView: UIStackView {
         return imageView
     }()
 
+    private let textStack: UIStackView = {
+        let stack = UIStackView()
+        stack.spacing = Constants.spacing
+        return stack
+    }()
+
     private let label: UILabel = {
-        let label = UILabel()
+        let label = SettingsRowView.bodyLabel()
         label.numberOfLines = 0
+        return label
+    }()
+
+    private let valueLabel: UILabel = {
+        let label = SettingsRowView.bodyLabel()
+        label.textColor = .secondaryLabel
+        label.isHidden = true
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return label
+    }()
+
+    private static func bodyLabel() -> UILabel {
+        let label = UILabel()
         label.font = .preferredFont(forTextStyle: .body)
         label.adjustsFontForContentSizeCategory = true
         return label
-    }()
+    }
 
     init(in contentView: UIView) {
         super.init(frame: .zero)
         spacing = Constants.spacing
         alignment = .center
         addArrangedSubview(iconView)
-        addArrangedSubview(label)
+        addArrangedSubview(textStack)
+        textStack.addArrangedSubview(label)
+        textStack.addArrangedSubview(valueLabel)
         fill(contentView)
         leaveTheFullWidthToVeryLargeText()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (row: SettingsRowView, _) in
@@ -49,8 +71,15 @@ final class SettingsRowView: UIStackView {
         iconView.backgroundColor = iconBackgroundColor
     }
 
+    func showValue(_ value: String) {
+        valueLabel.text = value
+        valueLabel.isHidden = false
+    }
+
     private func leaveTheFullWidthToVeryLargeText() {
-        iconView.isHidden = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let isTextVeryLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        iconView.isHidden = isTextVeryLarge
+        textStack.axis = isTextVeryLarge ? .vertical : .horizontal
     }
 
     private func fill(_ contentView: UIView) {

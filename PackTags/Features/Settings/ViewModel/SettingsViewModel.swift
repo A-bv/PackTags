@@ -20,6 +20,10 @@ final class SettingsViewModel {
         static let disclaimer = "https://sites.google.com/view/packtagsdisclaimer/accueil"
     }
 
+    private enum Constants {
+        static let quantitiesPerPack = 5...30
+    }
+
     private enum Strings {
         static let username = "Username".localized()
         static let enterUsername = "Enter Username".localized()
@@ -72,7 +76,7 @@ final class SettingsViewModel {
         let actions = makeActions()
         return [
             accountSection(actions),
-            hashtagsSection(actions),
+            hashtagsSection(),
             helpSection(actions),
             aboutSection(actions),
             legalSection(actions)
@@ -92,13 +96,15 @@ final class SettingsViewModel {
         ])
     }
 
-    private func hashtagsSection(_ actions: SettingsActions) -> SettingsSectionModel {
+    private func hashtagsSection() -> SettingsSectionModel {
         let settings = self.settings
         return SettingsSectionModel(title: Strings.hashtags, options: [
-            .staticCell(model: SettingsOptionModel(
+            .stepperCell(model: SettingsStepperOptionModel(
                 title: Strings.quantityPerPack,
                 iconBackgroundColor: .systemPink,
-                handler: actions.showQuantityPicker)),
+                value: settings.tagsPerPack,
+                range: Constants.quantitiesPerPack,
+                onChange: { settings.tagsPerPack = $0 })),
             .switchCell(model: SettingsSwitchOptionModel(
                 title: Strings.saveAndShuffle,
                 iconBackgroundColor: .systemYellow,
@@ -171,7 +177,6 @@ final class SettingsViewModel {
         SettingsActions(
             editInstagramUsername: { [weak self] in self?.requestEditInstagram() },
             openFacebookSetup: navigation.openFacebookSetup,
-            showQuantityPicker: navigation.openQuantityPicker,
             replayOnboarding: navigation.replayOnboarding,
             openSetupInfo: navigation.openSetupInfo,
             openWebPage: { [weak self] urlString in

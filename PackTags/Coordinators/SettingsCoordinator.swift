@@ -19,18 +19,10 @@ final class SettingsCoordinator: CoordinatorProtocol {
 
     func makeSettingsNavigation() -> SettingsNavigation {
         SettingsNavigation(
-            openQuantityPicker: { [weak self] in self?.showQuantityPicker() },
             replayOnboarding: { [weak self] in self?.replayOnboarding() },
             openFacebookSetup: { [weak self] in self?.presentConnectedInsights(.setup) },
             openSetupInfo: { [weak self] in self?.presentConnectedInsights(.setupInfo) }
         )
-    }
-
-    private func showQuantityPicker() {
-        let viewController = QuantityPickerViewController(viewModel: QuantityPickerViewModel(appSettings: dependencies.appSettings))
-        viewController.modalPresentationStyle = .overFullScreen
-        viewController.modalTransitionStyle = .crossDissolve
-        navigationController.present(viewController, animated: true)
     }
 
     private func replayOnboarding() {

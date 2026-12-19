@@ -322,12 +322,6 @@ private func makeTheme(named name: String? = nil) -> Theme {
         #expect(nav.pushedVC is SettingsViewController)
     }
 
-    @Test func quantityPicker_isPresented() {
-        let (sut, nav) = makeSUT()
-        sut.makeSettingsNavigation().openQuantityPicker()
-        #expect(nav.presentedVC is QuantityPickerViewController)
-    }
-
     @Test func facebookSetup_routesToConnectedInsights() {
         let connectedInsights = SpyConnectedInsightsCoordinator()
         let (sut, nav) = makeSUT(connectedInsights: connectedInsights)

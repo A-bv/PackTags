@@ -28,6 +28,39 @@ import UIKit
         #expect(element?.isOn == true)
     }
 
+    @Test func settingsStepperCell_speaksItsValueAndChangesItWithinItsRange() {
+        var saved: [Int] = []
+        let cell = SettingsStepperCell(style: .default, reuseIdentifier: nil)
+        cell.configure(with: SettingsStepperOptionModel(
+            title: "Quantity", iconBackgroundColor: .systemPink, value: 29, range: 5...30, onChange: { saved.append($0) }))
+
+        #expect(cell.accessibilityLabel == "Quantity")
+        #expect(cell.accessibilityValue == "29")
+        #expect(cell.accessibilityTraits.contains(.adjustable))
+
+        cell.accessibilityIncrement()
+        cell.accessibilityIncrement()
+        #expect(cell.accessibilityValue == "30")
+
+        cell.accessibilityDecrement()
+        #expect(cell.accessibilityValue == "29")
+        #expect(saved.last == 29)
+    }
+
+    @Test func settingsStepperCell_savesTheQuantityTappedOnItsButtons() throws {
+        var saved: Int?
+        let cell = SettingsStepperCell(style: .default, reuseIdentifier: nil)
+        cell.configure(with: SettingsStepperOptionModel(
+            title: "Quantity", iconBackgroundColor: .systemPink, value: 10, range: 5...30, onChange: { saved = $0 }))
+        let stepper = try #require(cell.accessoryView as? UIStepper)
+
+        stepper.value = 11
+        stepper.sendActions(for: .valueChanged)
+
+        #expect(saved == 11)
+        #expect(cell.accessibilityValue == "11")
+    }
+
     // MARK: - Dynamic Type
 
     @Test func settingsRow_hidesItsIconOnlyAtAccessibilitySizes() throws {
