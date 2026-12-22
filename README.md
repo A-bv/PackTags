@@ -43,7 +43,7 @@ Both parts work in English or French, in light or dark mode.
 - **Hashtag parsing (iOS 16):** a Swift Regex literal finds the hashtags in any text you paste or type.
 - **System sheets:** settings use the share sheet, the mail composer and `SFSafariViewController`, so sharing, contact and links stay in Apple's own screens.
 - **Review prompt:** StoreKit's `AppStore.requestReview` asks for a rating only after seven launches, and at most once per version.
-- **Accessibility:** UIKit text scales with `UIFontMetrics` and SwiftUI text uses text styles, so both follow the user's text size, and VoiceOver labels describe the controls.
+- **Accessibility:** UIKit text scales with `UIFontMetrics` and SwiftUI text uses text styles, so both follow the user's text size, and VoiceOver labels describe the controls. At the largest text sizes, some screens, e.g. Analytics and Smart Hashtags, stack their content and scroll.
 - **Localization:** English and French `Localizable.strings` hold every visible text.
 
 ## Architecture
@@ -163,7 +163,7 @@ Replace `iPhone 17 Pro` with any iOS 17+ simulator listed by `xcrun simctl list 
 
 - **Unit tests** (`PackTagsTests`, Swift Testing) cover the view models, coordinators, repositories and domain rules. Every dependency arrives through `init`, so they run against fakes and in-memory Core Data stores, with no network.
 - **Snapshot tests** (`PackTagsTests/SnapshotTests.swift`, swift-snapshot-testing) record a few views in light and dark mode.
-- **UI tests** (`PackTagsUITests`, XCUITest) launch the app with the `-uitests` argument, which swaps the Instagram service for sample data. They open Analytics and Smart Hashtags, run `performAccessibilityAudit()` on the theme and pack lists, and measure cold launch time with `XCTApplicationLaunchMetric`.
+- **UI tests** (`PackTagsUITests`, XCUITest) launch the app with the `-uitests` argument, which swaps the Instagram service for sample data. They open Analytics and Smart Hashtags, run `performAccessibilityAudit()` on the theme and pack lists, the editor, Settings, the Instagram connection screens, Analytics and Smart Hashtags, some of them at the largest text size, and measure cold launch time with `XCTApplicationLaunchMetric`.
 
 On every push to `main` and every pull request, CI runs SwiftLint, then builds the app with placeholder Facebook credentials and runs all three suites with Xcode 26.5 on an iPhone 17 Pro Max simulator, the device the snapshots are recorded on. It keeps the downloaded packages between runs, and skips the launch time test, whose timings vary too much on shared CI machines to mean anything.
 
