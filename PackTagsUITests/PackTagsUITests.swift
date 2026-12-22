@@ -139,6 +139,7 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(app.alerts.buttons["Done"].isEnabled, "Expected the current account to be saved as is")
     }
 
+    @MainActor
     private static func isAThemeCardCountMisreadEvenInSolidBlack(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.auditType == .contrast && issue.element?.label.hasSuffix(" hashtags") == true
     }
@@ -153,6 +154,7 @@ final class PackTagsUITests: XCTestCase {
         [.elementDetection, .textClipped].contains(issue.auditType) && issue.element == nil
     }
 
+    @MainActor
     private static func isTheTitleOverTheCoverPhoto(_ issue: XCUIAccessibilityAuditIssue, title: String) -> Bool {
         issue.auditType == .contrast && issue.element?.label == title
     }
@@ -309,6 +311,7 @@ final class PackTagsUITests: XCTestCase {
         }
     }
 
+    @MainActor
     private static func isTheFormulaDrawnWithSymbols(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.auditType == .textClipped && issue.element?.label.contains(" + ") == true
     }
@@ -337,14 +340,17 @@ final class PackTagsUITests: XCTestCase {
         }
     }
 
+    @MainActor
     private static func isOnTheSearchFieldKeptReadable(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         textSizeAudits.contains(issue.auditType) && issue.element?.elementType == .textField
     }
 
+    @MainActor
     private static func isTheContrastOfAHashtagChip(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.auditType == .contrast && (issue.element == nil || issue.element?.label.hasPrefix("#") == true)
     }
 
+    @MainActor
     private static func isTheContrastOfTheReadableSaveCaption(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         issue.auditType == .contrast
             && issue.element?.elementType == .staticText

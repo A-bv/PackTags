@@ -11,7 +11,7 @@ struct InteractionBarView: View {
         static let textFieldIconSpacing: CGFloat = 8
         static let textFieldHorizontalPadding: CGFloat = 14
         static let textFieldVerticalPadding: CGFloat = 12
-        static let largestTextSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
+        static let largestSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
         static let quotaSpacing: CGFloat = 12
     }
 
@@ -45,7 +45,7 @@ private extension InteractionBarView {
                 }
         }
         .font(.headline)
-        .dynamicTypeSize(...Constants.largestTextSizeKeepingPlaceholderReadable)
+        .dynamicTypeSize(...Constants.largestSizeKeepingPlaceholderReadable)
         .padding(.horizontal, Constants.textFieldHorizontalPadding)
         .padding(.vertical, Constants.textFieldVerticalPadding)
         .frame(maxWidth: .infinity)

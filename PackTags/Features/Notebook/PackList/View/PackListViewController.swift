@@ -26,7 +26,6 @@ final class PackListViewController: CoverImageTableViewController {
 
     private let viewModel: PackListViewModel
 
-
     private let composeButton = UIBarButtonItem()
     private let instaButton = UIBarButtonItem()
     private var instagramRedirectTask: Task<Void, Never>?

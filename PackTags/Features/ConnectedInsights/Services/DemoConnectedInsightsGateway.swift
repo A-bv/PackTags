@@ -2,8 +2,6 @@ import Foundation
 import ConnectedInsights
 
 struct DemoConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
-    nonisolated init() {}
-
     func accessState() -> ConnectedInsightsAccessState { .ready }
     func setup(facebookToken: String) async throws {}
     func reset() {}

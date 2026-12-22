@@ -14,7 +14,7 @@ struct ThemeListHeaderView: View {
         static let titleToTraySpacing: CGFloat = 12
         static let horizontalMargin: CGFloat = 20
         static let verticalMargin: CGFloat = 10
-        static let largestTextSizeKeepingTheTrayBesideTheTitle = DynamicTypeSize.xLarge
+        static let largestSizeWithTheTrayBesideTheTitle = DynamicTypeSize.xLarge
     }
 
     let onSettings: () -> Void
@@ -24,7 +24,7 @@ struct ThemeListHeaderView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var putsTheTrayBelowTheTitle: Bool {
-        dynamicTypeSize > Constants.largestTextSizeKeepingTheTrayBesideTheTitle
+        dynamicTypeSize > Constants.largestSizeWithTheTrayBesideTheTitle
     }
 
     private var layout: AnyLayout {

@@ -70,7 +70,11 @@ final class ThemeEditorViewModel {
     }
 
     func didClose(afterSaving saved: Bool) {
-        saved ? navigation.didSave() : navigation.didCancel()
+        if saved {
+            navigation.didSave()
+        } else {
+            navigation.didCancel()
+        }
     }
 
     func save(rawText: String, imageData: Data?, thumbnailData: Data?) {

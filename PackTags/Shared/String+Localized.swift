@@ -5,7 +5,7 @@ extension String {
         return NSLocalizedString(
             self,
             tableName: "Localizable",
-            bundle:.main,
+            bundle: .main,
             value: self,
             comment: self
         )

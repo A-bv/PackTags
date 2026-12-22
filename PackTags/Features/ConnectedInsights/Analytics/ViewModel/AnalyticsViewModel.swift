@@ -55,14 +55,12 @@ final class AnalyticsViewModel {
         static let spokenEquals = "%@ equals %@".localized()
         static let spokenPurpose = "Purpose: %@".localized()
         static let spokenTitledValue = "%@: %@".localized()
-        // swiftlint:disable line_length
         static let engagementDefinition = "Reactions push the post up.".localized()
         static let reachDefinition = "How many different accounts saw it.".localized()
         static let viewsDefinition = "Views above reach: it was watched again.".localized()
         static let eRDefinition = "Compares your posts over time.".localized()
         static let eRRDefinition = "Does it please those who see it?".localized()
         static let eRVDefinition = "Do views turn into reactions?".localized()
-        // swiftlint:enable line_length
     }
 
     private enum Constants {
@@ -322,7 +320,7 @@ extension AnalyticsViewModel {
         else { return [] }
         return [
             PostFigure(value: profile.likesPerPost[selectedPostId].formatted(), word: Strings.likesWord),
-            PostFigure(value: profile.commentsPerPost[selectedPostId].formatted(), word: Strings.commentsWord),
+            PostFigure(value: profile.commentsPerPost[selectedPostId].formatted(), word: Strings.commentsWord)
         ]
     }
 
