@@ -165,7 +165,7 @@ Replace `iPhone 17 Pro` with any iOS 17+ simulator listed by `xcrun simctl list 
 - **Snapshot tests** (`PackTagsTests/SnapshotTests.swift`, swift-snapshot-testing) record a few views in light and dark mode.
 - **UI tests** (`PackTagsUITests`, XCUITest) launch the app with the `-uitests` argument, which swaps the Instagram service for sample data. They open Analytics and Smart Hashtags, run `performAccessibilityAudit()` on the theme and pack lists, the editor, Settings, the Instagram connection screens, Analytics and Smart Hashtags, some of them at the largest text size, and measure cold launch time with `XCTApplicationLaunchMetric`.
 
-On every push to `main` and every pull request, CI runs SwiftLint, then builds the app with placeholder Facebook credentials and runs all three suites with Xcode 26.5 on an iPhone 17 Pro Max simulator, the device the snapshots are recorded on. It keeps the downloaded packages between runs, and skips the launch time test, whose timings vary too much on shared CI machines to mean anything.
+On every push to `main` and every pull request that changes more than the Markdown files and `docs/`, CI runs SwiftLint, then builds the app with placeholder Facebook credentials and runs all three suites with Xcode 26.5 on an iPhone 17 Pro Max simulator, the device the snapshots are recorded on. It keeps the downloaded packages between runs, and skips the launch time test, whose timings vary too much on shared CI machines to mean anything.
 
 ## Privacy
 
