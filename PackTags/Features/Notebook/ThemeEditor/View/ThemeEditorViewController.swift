@@ -310,7 +310,7 @@ extension ThemeEditorViewController {
             let highlighted = NSMutableAttributedString(attributedString: self.themeTextView.attributedText)
             highlighted.addAttribute(
                 .backgroundColor,
-                value: self.themeTextView.tintColor.withAlphaComponent(Constants.highlightAlpha),
+                value: UIColor.customPurple.withAlphaComponent(Constants.highlightAlpha),
                 range: highlight)
             self.themeTextView.attributedText = highlighted
             self.themeTextView.scrollRangeToVisible(highlight)
