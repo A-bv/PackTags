@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/A-bv/TapTagKit",
       "state" : {
-        "revision" : "5c4fdf8cb3790625e1b8de5cd2cea011d688bb1d",
-        "version" : "5.1.0"
+        "revision" : "74c3f7c626f7be663e9346900608d7dc2c449b09",
+        "version" : "5.2.0"
       }
     },
     {
