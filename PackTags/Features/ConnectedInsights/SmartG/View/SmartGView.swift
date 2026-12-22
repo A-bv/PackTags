@@ -141,7 +141,7 @@ struct SmartGView: View {
         if let confirmation = smartGViewModel.saveConfirmation {
             Label(confirmation, systemImage: "checkmark.circle")
                 .font(.subheadline)
-                .foregroundColor(.brandAccent)
+                .foregroundColor(.brandAccentForeground)
                 .transition(.opacity)
         }
     }
@@ -182,7 +182,7 @@ struct SmartGView: View {
                 Task { await smartGViewModel.retry() }
             } label: {
                 Text(Strings.retry)
-                    .foregroundColor(.brandAccent)
+                    .foregroundColor(.brandAccentForeground)
             }
             .buttonStyle(NeumorphicButtonStyle())
         }

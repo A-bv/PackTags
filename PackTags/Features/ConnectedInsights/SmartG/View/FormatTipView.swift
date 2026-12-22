@@ -9,7 +9,7 @@ struct FormatTipView: View {
                 .foregroundColor(.secondaryText)
         } icon: {
             Image(systemName: tip.systemImageName)
-                .foregroundColor(.brandAccent)
+                .foregroundColor(.brandAccentForeground)
                 .accessibilityHidden(true)
         }
         .font(.subheadline)

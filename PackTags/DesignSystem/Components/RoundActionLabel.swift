@@ -15,7 +15,7 @@ struct RoundActionIcon: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.title3.weight(.semibold))
-            .foregroundColor(isEnabled ? .brandAccent : .secondary)
+            .foregroundColor(isEnabled ? .brandAccentForeground : .secondary)
             .frame(width: Constants.diameter, height: Constants.diameter)
             .dynamicTypeSize(...DynamicTypeSize.largestForASymbolInACircle)
     }
@@ -31,7 +31,7 @@ struct RoundActionCaption: View {
         Text(text)
             .font(.footnote)
             .fontWeight(isHighlighted ? .semibold : .regular)
-            .foregroundColor(isHighlighted ? .brandAccent : .secondaryText)
+            .foregroundColor(isHighlighted ? .brandAccentForeground : .secondaryText)
             .multilineTextAlignment(.center)
     }
 }

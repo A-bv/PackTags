@@ -3,7 +3,7 @@ import NeumorphicSwiftUI
 
 struct MonoCircleView: View {
     private enum Constants {
-        static let textColor: Color = .brandAccent
+        static let textColor: Color = .brandAccentForeground
         static let circlePaddingRadius: CGFloat = 100
         static let smallestTextScale: CGFloat = 0.4
     }

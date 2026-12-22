@@ -41,7 +41,7 @@ struct RecentSearchesView: View {
                     .font(.caption2)
                     .foregroundColor(.secondaryText)
             }
-            .foregroundColor(.brandAccent)
+            .foregroundColor(.brandAccentForeground)
             .padding(.horizontal, Constants.chipHorizontalPadding)
             .padding(.vertical, Constants.chipVerticalPadding)
             .background(Capsule().fill(Color.brandAccent.opacity(Constants.chipFillOpacity)))

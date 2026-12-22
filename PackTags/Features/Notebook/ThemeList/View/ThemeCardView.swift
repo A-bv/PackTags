@@ -84,12 +84,12 @@ struct NewThemeCardView: View {
                 .overlay {
                     Image(systemName: "plus")
                         .font(.title.weight(.semibold))
-                        .foregroundColor(.brandAccent)
+                        .foregroundColor(.brandAccentForeground)
                 }
             VStack(alignment: .leading, spacing: ThemeCardConstants.textSpacing) {
                 Text(Strings.newTheme)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.brandAccent)
+                    .foregroundColor(.brandAccentForeground)
                     .lineLimit(1)
                 Text(Strings.holdToDelete)
                     .font(.footnote)

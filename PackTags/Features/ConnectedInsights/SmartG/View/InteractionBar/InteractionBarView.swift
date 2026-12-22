@@ -32,7 +32,7 @@ private extension InteractionBarView {
     var textField: some View {
         HStack(spacing: Constants.textFieldIconSpacing) {
             Image(systemName: "number")
-                .foregroundColor(.brandAccent)
+                .foregroundColor(.brandAccentForeground)
                 .accessibilityHidden(true)
             TextField(Strings.enterHashtagPlaceholder, text: $smartGViewModel.hashtagEntry)
                 .foregroundColor(Color(UIColor.label))

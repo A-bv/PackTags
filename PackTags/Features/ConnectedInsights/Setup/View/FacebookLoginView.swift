@@ -169,7 +169,7 @@ struct FacebookLoginView: View {
             }
             .accessibilityLabel(Text(Strings.trackingInfoTitle))
         }
-        .tint(.brandAccent)
+        .tint(.brandAccentForeground)
     }
 
     private var loginButton: some View {
@@ -178,7 +178,7 @@ struct FacebookLoginView: View {
         } label: {
             Text(Strings.facebookLogin)
                 .font(.headline)
-                .foregroundColor(.brandAccent)
+                .foregroundColor(.brandAccentForeground)
                 .padding(.horizontal)
         }
         .buttonStyle(NeumorphicButtonStyle())

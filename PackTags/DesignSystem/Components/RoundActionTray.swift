@@ -33,7 +33,7 @@ struct RoundActionTrayButton: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.headline.weight(.semibold))
-                .foregroundColor(.brandAccent)
+                .foregroundColor(.brandAccentForeground)
                 .frame(width: iconDiameter, height: iconDiameter)
         }
         .buttonStyle(NeumorphicButtonStyle())

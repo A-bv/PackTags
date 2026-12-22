@@ -90,7 +90,7 @@ struct AnalyticsView: View {
                 Task { await viewModel.load() }
             } label: {
                 Text(Strings.retry)
-                    .foregroundColor(.brandAccent)
+                    .foregroundColor(.brandAccentForeground)
             }
             .buttonStyle(NeumorphicButtonStyle())
         }
@@ -162,7 +162,7 @@ private extension AnalyticsView {
         Text(viewModel.profileInitial)
             .font(.title3)
             .fontWeight(.bold)
-            .foregroundColor(.brandAccent)
+            .foregroundColor(.brandAccentForeground)
             .frame(width: Constants.avatarDiameter, height: Constants.avatarDiameter)
             .background(Circle().fill(Color.statsFillColor).neumorphicShadow())
             .accessibilityHidden(true)
