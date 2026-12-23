@@ -33,7 +33,7 @@ identifier_name:
     - eR # Instagram's "Engagement Rate" metric
 
 file_length:
-  warning: 700 # app files stay far below; ConnectedInsightsTests and DataLayerTests go past it
+  warning: 700 # room for one test file per screen; app files stay far below
 
 type_body_length:
   warning: 250

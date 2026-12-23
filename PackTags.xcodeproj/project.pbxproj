@@ -130,7 +130,13 @@
 		AB0000000000000000000302 /* FacebookAccessTokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */; };
 		AB0000000000000000000908 /* KeyboardFindButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000907 /* KeyboardFindButton.swift */; };
 		AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000909 /* ThemeImagePicker.swift */; };
-		AB0000000000000000000912 /* ConnectedInsightsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000911 /* ConnectedInsightsTests.swift */; };
+		AB0000000000000000000912 /* SmartGTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000911 /* SmartGTests.swift */; };
+		AB0000000000000000000D52 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D51 /* SettingsTests.swift */; };
+		AB0000000000000000000D42 /* NotebookViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D41 /* NotebookViewModelTests.swift */; };
+		AB0000000000000000000D32 /* FacebookLoginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D31 /* FacebookLoginTests.swift */; };
+		AB0000000000000000000D22 /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D21 /* AnalyticsTests.swift */; };
+		AB0000000000000000000D12 /* TagCloudTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D11 /* TagCloudTests.swift */; };
+		AB0000000000000000000D02 /* InstagramPostFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D01 /* InstagramPostFixtures.swift */; };
 		AB0000000000000000000914 /* AppTrackingAuthorizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000913 /* AppTrackingAuthorizer.swift */; };
 		AB0000000000000000000916 /* FacebookLoginOutcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000915 /* FacebookLoginOutcome.swift */; };
 		AB0000000000000000000918 /* FacebookLoginCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000917 /* FacebookLoginCoordinator.swift */; };
@@ -325,7 +331,13 @@
 		AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookAccessTokenProvider.swift; sourceTree = "<group>"; };
 		AB0000000000000000000907 /* KeyboardFindButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardFindButton.swift; sourceTree = "<group>"; };
 		AB0000000000000000000909 /* ThemeImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePicker.swift; sourceTree = "<group>"; };
-		AB0000000000000000000911 /* ConnectedInsightsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedInsightsTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000911 /* SmartGTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000D51 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000D41 /* NotebookViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookViewModelTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000D31 /* FacebookLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000D21 /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000D11 /* TagCloudTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000D01 /* InstagramPostFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstagramPostFixtures.swift; sourceTree = "<group>"; };
 		AB0000000000000000000913 /* AppTrackingAuthorizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTrackingAuthorizer.swift; sourceTree = "<group>"; };
 		AB0000000000000000000915 /* FacebookLoginOutcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginOutcome.swift; sourceTree = "<group>"; };
 		AB0000000000000000000917 /* FacebookLoginCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginCoordinator.swift; sourceTree = "<group>"; };
@@ -839,7 +851,13 @@
 				02FB552524FFA2AC00174E34 /* Info.plist */,
 				0207BB8A2FD45A0C0007F3D3 /* CoordinatorTests.swift */,
 				AB00000000000000000000D1 /* DataLayerTests.swift */,
-				AB0000000000000000000911 /* ConnectedInsightsTests.swift */,
+				AB0000000000000000000911 /* SmartGTests.swift */,
+				AB0000000000000000000D51 /* SettingsTests.swift */,
+				AB0000000000000000000D41 /* NotebookViewModelTests.swift */,
+				AB0000000000000000000D31 /* FacebookLoginTests.swift */,
+				AB0000000000000000000D21 /* AnalyticsTests.swift */,
+				AB0000000000000000000D11 /* TagCloudTests.swift */,
+				AB0000000000000000000D01 /* InstagramPostFixtures.swift */,
 				AB0000000000000000000931 /* SettingsAccessibilityTests.swift */,
 				AB0000000000000000000941 /* ThemeImagePickerTests.swift */,
 				AB0000000000000000000943 /* ThemeThumbnailCacheTests.swift */,
@@ -1379,7 +1397,13 @@
 			files = (
 				0207BB8B2FD45A0C0007F3D3 /* CoordinatorTests.swift in Sources */,
 				AB00000000000000000000D2 /* DataLayerTests.swift in Sources */,
-				AB0000000000000000000912 /* ConnectedInsightsTests.swift in Sources */,
+				AB0000000000000000000912 /* SmartGTests.swift in Sources */,
+				AB0000000000000000000D52 /* SettingsTests.swift in Sources */,
+				AB0000000000000000000D42 /* NotebookViewModelTests.swift in Sources */,
+				AB0000000000000000000D32 /* FacebookLoginTests.swift in Sources */,
+				AB0000000000000000000D22 /* AnalyticsTests.swift in Sources */,
+				AB0000000000000000000D12 /* TagCloudTests.swift in Sources */,
+				AB0000000000000000000D02 /* InstagramPostFixtures.swift in Sources */,
 				AB0000000000000000000932 /* SettingsAccessibilityTests.swift in Sources */,
 				AB0000000000000000000942 /* ThemeImagePickerTests.swift in Sources */,
 				AB0000000000000000000944 /* ThemeThumbnailCacheTests.swift in Sources */,
