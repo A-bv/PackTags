@@ -98,6 +98,11 @@ final class ThemeEditorViewController: UIViewController {
         themeTitleDidChange()
 
         if viewModel.isNewTheme { showNameThemeAlert() }
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        view.layoutIfNeeded()
         if let pack = packToHighlight { highlight(pack) }
     }
 
@@ -303,19 +308,21 @@ extension ThemeEditorViewController {
     }
 
     private func highlight(_ pack: String) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.themeTextView.text = (self.themeTextView.text ?? "") + "\n"
-            guard let match = self.themeTextView.text.range(of: pack + "\n") else { return }
+        themeTextView.text = (themeTextView.text ?? "") + "\n"
+        guard let match = themeTextView.text.range(of: pack + "\n") else { return }
 
-            let highlight = NSRange(match, in: self.themeTextView.text)
-            let highlighted = NSMutableAttributedString(attributedString: self.themeTextView.attributedText)
-            highlighted.addAttribute(
-                .backgroundColor,
-                value: UIColor.customPurple.withAlphaComponent(Constants.highlightAlpha),
-                range: highlight)
-            self.themeTextView.attributedText = highlighted
-            self.themeTextView.scrollRangeToVisible(highlight)
-        }
+        let highlight = NSRange(match, in: themeTextView.text)
+        let highlighted = NSMutableAttributedString(attributedString: themeTextView.attributedText)
+        highlighted.addAttribute(
+            .backgroundColor,
+            value: UIColor.customPurple.withAlphaComponent(Constants.highlightAlpha),
+            range: highlight)
+        themeTextView.attributedText = highlighted
+        scrollToStart(of: highlight)
+    }
+
+    private func scrollToStart(of highlight: NSRange) {
+        themeTextView.scrollRangeToVisible(highlight)
+        themeTextView.scrollRangeToVisible(NSRange(location: highlight.location, length: 1))
     }
 }

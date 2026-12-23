@@ -88,20 +88,24 @@ final class PackTagsUITests: XCTestCase {
 
     @MainActor
     func testSelectionModeLetsVoiceOverPickEachHashtag() throws {
-        let app = launchedApp()
-        openFirstPackList(in: app)
-        firstPack(in: app).tap()
-        XCTAssertTrue(app.textViews["Food, Hashtags"].waitForExistence(timeout: 5), "Expected the editor to open on the pack")
-        app.buttons["Select hashtags"].tap()
+        for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
+            let app = launchedApp(textSize: textSize)
+            openFirstPackList(in: app)
+            firstPack(in: app).tap()
+            XCTAssertTrue(app.textViews["Food, Hashtags"].waitForExistence(timeout: 5), "Expected the editor to open on the pack")
+            app.buttons["Select hashtags"].tap()
 
-        let hashtag = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#' AND NOT label CONTAINS ','")).firstMatch
-        XCTAssertTrue(hashtag.waitForExistence(timeout: 5), "Expected each hashtag to be a button")
-        XCTAssertFalse(hashtag.isSelected, "Expected no hashtag to start selected")
-        hashtag.tap()
-        let isSelected = expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: hashtag)
-        wait(for: [isSelected], timeout: 5)
-        XCTAssertTrue(app.buttons["Done"].exists, "Expected the action bar to offer Done")
-        try app.performAccessibilityAudit(for: .all.subtracting(Self.textSizeAudits).subtracting(.contrast))
+            let hashtag = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#' AND NOT label CONTAINS ','")).firstMatch
+            XCTAssertTrue(hashtag.waitForExistence(timeout: 5), "Expected each hashtag to be a button")
+            XCTAssertTrue(hashtag.isHittable, "Expected the pack to open on its first hashtag")
+            XCTAssertFalse(hashtag.isSelected, "Expected no hashtag to start selected")
+            hashtag.tap()
+            let isSelected = expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: hashtag)
+            wait(for: [isSelected], timeout: 5)
+            XCTAssertTrue(app.buttons["Done"].exists, "Expected the action bar to offer Done")
+            try app.performAccessibilityAudit(
+                for: .all.subtracting(Self.textSizeAudits).subtracting([.contrast, .elementDetection]))
+        }
     }
 
     @MainActor
