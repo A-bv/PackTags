@@ -31,7 +31,9 @@ final class ThemeEditorViewController: UIViewController {
 
     private let themeTextView: TapTextView = {
         let textView = TapTextView()
-        var configuration = TapTextView.Configuration()
+        var configuration = TapTextView.Configuration(
+            tagHighlightColor: .selectionAccent,
+            selectedTagTextColor: .systemBackground)
         configuration.accessibility.selectButtonLabel = "Select hashtags".localized()
         textView.configuration = configuration
         textView.font = .preferredFont(forTextStyle: .body)
