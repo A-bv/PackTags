@@ -13,7 +13,7 @@ final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
         let searchDate = now()
         let stored = fetchAll()
 
-        if let earlierSearch = stored.first(where: { $0.title == hashtag }) {
+        for earlierSearch in stored where SavedHashtag.isSameSearch(earlierSearch.title ?? "", as: hashtag) {
             context.delete(earlierSearch)
         }
         deleteHashtagsOutsideTheWindow(in: stored, now: searchDate)

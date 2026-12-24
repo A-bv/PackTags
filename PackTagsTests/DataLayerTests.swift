@@ -196,6 +196,17 @@ final class RefusingContext: NSManagedObjectContext, @unchecked Sendable {
         #expect(try savedTitles(in: context) == ["#sea"])
     }
 
+    @Test func recordSearch_countsTheSameHashtagOnce_howeverItIsTyped() throws {
+        let context = makeContext()
+        let repository = CoreDataHashtagRepository(context: context)
+
+        repository.recordSearch("#sea")
+        repository.recordSearch("sea")
+        repository.recordSearch("#Sea")
+
+        #expect(try savedTitles(in: context) == ["#Sea"])
+    }
+
     @Test func savedHashtags_returnsEachStoredSearchWithItsDate() {
         let searchDate = Date(timeIntervalSince1970: 1_000_000)
         let repository = CoreDataHashtagRepository(context: makeContext(), now: { searchDate })
