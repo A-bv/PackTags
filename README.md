@@ -56,7 +56,7 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator). The code has four 
   - e.g. a coordinator hosts a SwiftUI screen in a `UIHostingController`.
 - **The ViewModel** holds a screen's state and logic, so tests run it without the UI.
   - e.g. `AnalyticsViewModel`.
-- **Coordinators** build each screen with its ViewModel and decide which screen comes next. A screen presents only alerts and system sheets.
+- **Coordinators** build each screen with its ViewModel and decide which screen comes next. A screen presents only alerts and system sheets; the theme editor and the onboarding also close themselves.
   - e.g. `NotebookCoordinator` builds `ThemeListViewModel`.
 
 <p align="center">
