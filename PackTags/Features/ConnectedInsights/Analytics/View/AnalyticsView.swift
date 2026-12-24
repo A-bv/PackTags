@@ -47,6 +47,14 @@ struct AnalyticsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var monitor: NetworkMonitor
+    @State private var isChoosingPost = false
+    @State private var ratesToggleCount = 0
+    @AccessibilityFocusState private var spokenElement: SpokenElement?
+
+    private enum SpokenElement {
+        case title
+        case result
+    }
 
     init(viewModel: AnalyticsViewModel, monitor: NetworkMonitor = NetworkMonitor()) {
         _viewModel = State(initialValue: viewModel)
@@ -66,6 +74,11 @@ struct AnalyticsView: View {
         }
         .task {
             await viewModel.load()
+            spokenElement = .title
+        }
+        .task(id: ratesToggleCount) {
+            guard ratesToggleCount > 0 else { return }
+            await VoiceOver.announceAfterTheNewState(viewModel.spokenInfo)
         }
     }
 
@@ -121,6 +134,7 @@ private extension AnalyticsView {
     func toggleRates() {
         viewModel.showValues(viewModel.showsRates)
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        ratesToggleCount += 1
     }
 
     func pickPost(id: Int) {
@@ -149,6 +163,7 @@ private extension AnalyticsView {
                     .foregroundColor(Color(UIColor.label))
                     .fontWeight(.bold)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($spokenElement, equals: .title)
 
                 Text(viewModel.profileSubtitle)
                     .font(.subheadline)
@@ -157,8 +172,12 @@ private extension AnalyticsView {
                     .minimumScaleFactor(Constants.smallestTextScale)
                     .accessibilityLabel(viewModel.spokenProfile)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityHidden(isChoosingPost)
             Spacer()
             backButton
+                .accessibilityElement(children: .contain)
+                .accessibilityHidden(isChoosingPost)
         }
         .padding(.horizontal, Constants.screenMargin)
         .padding(.vertical, Constants.headerVerticalPadding)
@@ -192,41 +211,60 @@ private extension AnalyticsView {
                     .frame(maxWidth: .infinity, minHeight: screen.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollDisabled(isChoosingPost)
         }
     }
 
     var sections: some View {
         VStack(spacing: 0) {
             sectionGap
-            titledSection(viewModel.metricSelectionTitle) {
+            titledSection(viewModel.metricSelectionTitle, spokenTitle: viewModel.spokenMetricSelectionTitle) {
                 metricsAndRates
                 infoLines
                     .analyticsWell()
             }
+            .accessibilityHidden(isChoosingPost)
             if viewModel.performanceChart == .gaugeWithPostBars {
                 sectionGap
-                titledSection(viewModel.postSelectionTitle) { postBars }
+                postSelection
             }
             sectionGap
             titledSection(viewModel.resultTitle) { performanceGauge }
+                .accessibilityHidden(isChoosingPost)
             sectionGap
             titledSection(viewModel.averagesTitle) { OverviewGridView(items: viewModel.overviewItems) }
+                .accessibilityHidden(isChoosingPost)
         }
         .padding(.horizontal, Constants.screenMargin)
         .padding(.bottom, Constants.bottomMargin)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    func titledSection(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    func titledSection(_ title: String, spokenTitle: String? = nil, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: Constants.spacingInsideASection) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(Color(UIColor.label))
-                .accessibilityAddTraits(.isHeader)
+            sectionTitle(title)
+                .accessibilityLabel(spokenTitle ?? title)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
+    }
+
+    var postSelection: some View {
+        VStack(alignment: .leading, spacing: Constants.spacingInsideASection) {
+            sectionTitle(viewModel.postSelectionTitle)
+                .accessibilityElement(children: .contain)
+                .accessibilityHidden(isChoosingPost)
+            postBars
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(Color(UIColor.label))
+            .accessibilityAddTraits(.isHeader)
     }
 
     var sectionGap: some View {
@@ -296,7 +334,7 @@ private extension AnalyticsView {
             MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(viewModel.spokenSinglePostValue)
+                .accessibilityLabel(viewModel.spokenSinglePostResult)
         case .gaugeWithPostBars:
             gaugeBesideTheAverage
         case nil:
@@ -311,12 +349,14 @@ private extension AnalyticsView {
             averageBarHeight: viewModel.averageBarHeight,
             colors: Constants.barGradientColors,
             figures: viewModel.selectedPostFigures,
-            spokenTapABar: viewModel.spokenTapABar,
-            spokenSelectThePost: viewModel.spokenSelectThePost,
-            spokenPosition: viewModel.spokenPosition(ofPost:),
-            spokenValue: viewModel.spokenBarValue(ofPost:),
+            spokenSelector: viewModel.spokenPostSelector,
+            spokenSelectedPost: viewModel.spokenSelectedPost,
+            spokenPosition: viewModel.spokenSelection(ofPost:),
+            isChoosingPost: $isChoosingPost,
+            onSlide: slideAcrossTheBars(to:),
+            isBesideTheSelectedPost: viewModel.isBesideTheSelectedPost,
             onSelect: pickPost(id:),
-            onSlide: slideAcrossTheBars(to:))
+            onConfirm: { spokenElement = .result })
     }
 
     @ViewBuilder
@@ -345,8 +385,9 @@ private extension AnalyticsView {
             valueText: viewModel.gaugeValueText,
             title: viewModel.gaugeTitle,
             changeText: viewModel.gaugeChangeText,
-            spokenSummary: viewModel.spokenGauge,
+            spokenSummary: viewModel.spokenResult,
             direction: viewModel.gaugeComparison.direction)
+        .accessibilityFocused($spokenElement, equals: .result)
     }
 
     var averageLegend: some View {
@@ -374,8 +415,8 @@ private extension AnalyticsView {
         RoundToggle(
             systemName: Symbols.rates,
             caption: Strings.rates,
+            spokenName: viewModel.spokenRatesToggle,
             isOn: viewModel.showsRates,
-            spokenHint: viewModel.spokenRatesToggleHint,
             onSelect: toggleRates)
     }
 }

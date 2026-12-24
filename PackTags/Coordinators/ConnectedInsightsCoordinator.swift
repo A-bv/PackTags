@@ -73,6 +73,7 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
         let host = UIHostingController(rootView: view.neumorphicTheme(.app))
         host.modalPresentationStyle = .overFullScreen
         host.modalTransitionStyle = .coverVertical
+        host.view.accessibilityViewIsModal = true
         presenter.present(host, animated: true)
     }
 }

@@ -1,5 +1,6 @@
 import Testing
-import Foundation
+import SwiftUI
+import NeumorphicSwiftUI
 @testable import PackTags
 import ConnectedInsights
 
@@ -204,7 +205,7 @@ private func makeProfile(
 @MainActor
 @Suite struct AnalyticsViewModelTests {
 
-    private final class StubGateway: ConnectedInsightsGatewayProtocol {
+    fileprivate final class StubGateway: ConnectedInsightsGatewayProtocol {
         let profile: Profile
         init(profile: Profile) { self.profile = profile }
         func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
@@ -427,14 +428,14 @@ private func makeProfile(
         #expect(AnalyticsMetric.allCases.map(sut.metricSymbolName) == ["suit.heart.fill", "person.2.fill", "eye.fill"])
     }
 
-    @Test func spokenRatesToggleHint_namesWhereTheToggleLeads() async throws {
+    @Test func spokenRatesToggle_namesTheRateOfTheMetric_onOrOff() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
-        sut.selectMetric(.reach)
+        #expect(sut.spokenRatesToggle == "Engagement rate")
 
-        #expect(sut.spokenRatesToggleHint == "Double-tap to switch to Engagement rate by reach.")
+        sut.selectMetric(.reach)
         sut.showValues(false)
-        #expect(sut.spokenRatesToggleHint == "Double-tap to go back to Reach.")
+        #expect(sut.spokenRatesToggle == "Engagement rate by reach")
     }
 
     @Test func info_givesTheFormulaInSeparatePartsAndWhyTheShownNumberMatters() async throws {
@@ -510,7 +511,7 @@ private func makeProfile(
         await sut.load()
 
         #expect(sut.performanceChart == .singlePostCircle)
-        #expect(sut.spokenSinglePostValue == "Value for Engagement: 6")
+        #expect(sut.spokenSinglePostResult == "Engagement of your latest post: 6.")
     }
 
     @Test func gaugeTexts_describeTheSelectedPostAgainstTheAverage() async throws {
@@ -533,7 +534,6 @@ private func makeProfile(
         await sut.load()
 
         #expect(sut.spokenProfile == "packtags, \(1000.formatted()) followers")
-        #expect(sut.spokenSelectThePost == "Selectable bar. Double-tap to see this post.")
     }
 
     @Test func sectionTitles_nameEachStepOfTheScreen() async throws {
@@ -549,41 +549,74 @@ private func makeProfile(
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.spokenInfo == "Engagement equals likes + comments + saves + shares. Purpose: Spot the posts that get the most reactions.")
+        #expect(sut.spokenInfo == "Information: Engagement equals likes + comments + saves + shares. Purpose: Spot the posts that get the most reactions.")
 
         sut.showValues(false)
-        #expect(sut.spokenInfo == "Engagement rate equals Engagement ÷ followers × 100. Purpose: The engagement rate tells if your followers react.")
+        #expect(sut.spokenInfo == "Information: Engagement rate equals Engagement ÷ followers × 100. Purpose: The engagement rate tells if your followers react.")
     }
 
-    @Test func spokenGauge_readsTheMetricTheAverageThePostAndItsValue() async throws {
+    @Test func spokenMetricSelectionTitle_namesTheCurrentMetric() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+        #expect(sut.spokenMetricSelectionTitle == "Metric selection. Currently selected metric: Engagement")
+
+        sut.selectMetric(.reach)
+        sut.showValues(false)
+        #expect(sut.spokenMetricSelectionTitle == "Metric selection. Currently selected metric: Engagement rate by reach")
+    }
+
+    @Test func spokenResult_isAParagraphOnTheSelectedPostAndTheAverage() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.spokenGauge
-            == "Metric: Engagement. Your average over the last 2 posts: 18. Selected post: Latest post. Value for Engagement: 12, 33% below your average")
+        #expect(sut.spokenResult
+            == "Engagement of your latest post: 12. That is 33% below your average, which is 18 over your last 2 posts.")
 
         sut.selectPost(id: 1)
-        #expect(sut.spokenGauge.contains("Selected post: 1 post before the latest"))
+        #expect(sut.spokenResult
+            == "Engagement of post 1 of 2: 24. That is 33% above your average, which is 18 over your last 2 posts.")
 
         sut.showValues(false)
-        #expect(sut.spokenGauge.hasPrefix("Metric: Engagement rate. "))
-        #expect(sut.spokenGauge.contains("Value for Engagement rate: "))
+        #expect(sut.spokenResult.hasPrefix("Engagement rate of post 1 of 2: 2.4 %."))
     }
 
-    @Test func spokenPosition_countsThePostsBeforeTheLatest() async throws {
-        let sut = makeSUT(profile: try twoPostProfile())
+    @Test func spokenResult_givesLargeNumbersInFull() async throws {
+        let sut = makeSUT(profile: try makeProfile(followers: 100, medias: [
+            (likes: 5, comments: 1, reach: 7300, impressions: 8000, engagement: 6)
+        ]))
+        await sut.load()
+        sut.selectMetric(.reach)
 
-        #expect(sut.spokenPosition(ofPost: 0) == "Latest post")
-        #expect(sut.spokenPosition(ofPost: 1) == "1 post before the latest")
-        #expect(sut.spokenPosition(ofPost: 11) == "11 posts before the latest")
+        #expect(sut.gaugeValueText == "7.3K")
+        #expect(sut.spokenSinglePostResult == "Reach of your latest post: 7,300.")
     }
 
-    @Test func spokenBarValue_addsTheReactions_onlyForTheSelectedPost() async throws {
+    @Test func spokenSelectedPost_givesItsPositionThenItsReactions() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.spokenBarValue(ofPost: sut.barChartData[0]) == "Value for Engagement: 12. Likes: 10. Comments: 2.")
-        #expect(sut.spokenBarValue(ofPost: sut.barChartData[1]) == "Value for Engagement: 24")
+        #expect(sut.spokenSelectedPost == "Selected post: 2 of 2, the latest. Likes: 10. Comments: 2.")
+    }
+
+    @Test func isBesideTheSelectedPost_refusesTheSelectedPostAndTheJumps() async throws {
+        let post = (likes: 1, comments: 1, reach: 1, impressions: 1, engagement: 1)
+        let sut = makeSUT(profile: try makeProfile(medias: [post, post, post, post]))
+        await sut.load()
+        sut.selectPost(id: 1)
+
+        #expect([0, 1, 2, 3].map(sut.isBesideTheSelectedPost) == [true, false, true, false])
+    }
+
+    @Test func spokenSelection_givesThePlaceOfEachPost_fromTheOldestToTheLatest() async throws {
+        let post = (likes: 1, comments: 1, reach: 1, impressions: 1, engagement: 1)
+        let sut = makeSUT(profile: try makeProfile(medias: [post, post, post]))
+        await sut.load()
+
+        #expect([2, 1, 0].map(sut.spokenSelection(ofPost:)) == [
+            "Selected post: 1 of 3, the oldest",
+            "Selected post: 2 of 3",
+            "Selected post: 3 of 3, the latest"
+        ])
     }
 
     @Test func overviewItems_speakTheirAveragePerPost() async throws {
@@ -609,5 +642,74 @@ private func makeProfile(
         await sut.load()
 
         #expect(sut.emptyStateMessage == nil)
+    }
+}
+
+// MARK: - Spoken post selector
+
+@MainActor
+@Suite struct SpokenPostSelectorTests {
+    @Test func enteringTheSelector_leavesOnlyThePosts_untilOneIsConfirmed() async throws {
+        try turnOnAccessibility()
+        let post = (likes: 1, comments: 1, reach: 1, impressions: 1, engagement: 1)
+        let profile = try makeProfile(medias: [post, post, post])
+        let viewModel = AnalyticsViewModel(gateway: AnalyticsViewModelTests.StubGateway(profile: profile))
+        let window = try show(AnalyticsView(viewModel: viewModel))
+        #expect(await reads(in: window, isTheWholePage))
+
+        #expect(try element("Post selector", in: window).accessibilityActivate())
+        #expect(await reads(in: window) { $0 == [
+            "Selected post: 1 of 3, the oldest",
+            "Selected post: 2 of 3",
+            "Selected post: 3 of 3, the latest"
+        ] })
+
+        #expect(try element("Selected post: 2 of 3", in: window).accessibilityActivate())
+        #expect(await reads(in: window, isTheWholePage))
+        #expect(viewModel.selectedPostId == 1)
+    }
+
+    private func isTheWholePage(_ labels: [String]) -> Bool {
+        labels.starts(with: [
+            "Analytics", "packtags", "Close analytics",
+            "Metric selection. Currently selected metric: Engagement", "Engagement"
+        ]) && labels.contains("Post selector")
+    }
+
+    private func turnOnAccessibility() throws {
+        let library = try #require(dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW))
+        let symbol = try #require(dlsym(library, "_AXSApplicationAccessibilitySetEnabled"))
+        typealias SetEnabled = @convention(c) (Int32) -> Void
+        unsafeBitCast(symbol, to: SetEnabled.self)(1)
+    }
+
+    private func show(_ view: some View) throws -> UIWindow {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: view.neumorphicTheme(.app))
+        window.isHidden = false
+        window.layoutIfNeeded()
+        return window
+    }
+
+    private func element(_ label: String, in window: UIWindow) throws -> NSObject {
+        try #require(elements(under: window).first { $0.accessibilityLabel == label })
+    }
+
+    private func reads(in window: UIWindow, _ isExpected: ([String]) -> Bool) async -> Bool {
+        for _ in 0..<40 {
+            if isExpected(elements(under: window).compactMap(\.accessibilityLabel)) { return true }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return false
+    }
+
+    private func elements(under object: NSObject) -> [NSObject] {
+        if object.isAccessibilityElement { return [object] }
+        let count = object.accessibilityElementCount()
+        let children = count > 0 && count != NSNotFound
+            ? (0..<count).compactMap { object.accessibilityElement(at: $0) as? NSObject }
+            : (object as? UIView)?.subviews ?? []
+        return children.flatMap(elements(under:))
     }
 }

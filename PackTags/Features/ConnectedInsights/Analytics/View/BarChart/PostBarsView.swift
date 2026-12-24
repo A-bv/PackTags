@@ -6,12 +6,14 @@ struct PostBarsView: View {
     let averageBarHeight: CGFloat
     let colors: [Color]
     let figures: [PostFigure]
-    let spokenTapABar: String
-    let spokenSelectThePost: String
+    let spokenSelector: String
+    let spokenSelectedPost: String
     let spokenPosition: (Int) -> String
-    let spokenValue: (BarChartPostModel) -> String
-    let onSelect: (Int) -> Void
+    @Binding var isChoosingPost: Bool
     let onSlide: (CGFloat) -> Void
+    let isBesideTheSelectedPost: (Int) -> Bool
+    let onSelect: (Int) -> Void
+    let onConfirm: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -37,15 +39,23 @@ struct PostBarsView: View {
                 selectedPostId: selectedPostId,
                 colors: colors,
                 averageBarHeight: averageBarHeight,
-                spokenSelectThePost: spokenSelectThePost,
-                spokenPosition: spokenPosition,
-                spokenValue: spokenValue,
-                onSelect: onSelect,
                 onSlide: onSlide)
             figuresAndHint
         }
         .analyticsWell()
-        .accessibilityElement(children: .contain)
+        .accessibilityHidden(true)
+        .overlay {
+            SpokenPostSelector(
+                name: spokenSelector,
+                selectedPost: spokenSelectedPost,
+                postIdsOldestToLatest: posts.map(\.id).reversed(),
+                selectedPostId: selectedPostId,
+                spokenPosition: spokenPosition,
+                isChoosing: $isChoosingPost,
+                isBesideTheSelectedPost: isBesideTheSelectedPost,
+                onSelect: onSelect,
+                onConfirm: onConfirm)
+        }
     }
 }
 
@@ -53,7 +63,6 @@ private extension PostBarsView {
     var figuresAndHint: some View {
         figuresLayout {
             figuresText
-                .accessibilityHidden(true)
             if !dynamicTypeSize.isAccessibilitySize {
                 Spacer(minLength: Constants.innerSpacing)
             }
@@ -87,9 +96,5 @@ private extension PostBarsView {
         }
         .foregroundColor(.secondaryText)
         .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenTapABar)
-        .accessibilityAddTraits(.isStaticText)
-        .accessibilitySortPriority(1)
     }
 }

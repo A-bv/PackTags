@@ -23,10 +23,6 @@ struct BarChartView: View {
     var selectedPostId: Int
     var colors: [Color]
     var averageBarHeight: CGFloat
-    var spokenSelectThePost: String
-    var spokenPosition: (Int) -> String
-    var spokenValue: (BarChartPostModel) -> String
-    var onSelect: (Int) -> Void
     var onSlide: (CGFloat) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -53,7 +49,6 @@ struct BarChartView: View {
             .frame(height: Constants.areaHeight)
             endLabels
         }
-        .accessibilityElement(children: .contain)
     }
 }
 
@@ -101,13 +96,6 @@ private extension BarChartView {
             .fill(fill)
             .frame(width: Constants.barWidth, height: post.barHeight)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .contentShape(.accessibility, Rectangle())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spokenPosition(post.id))
-            .accessibilityValue(spokenValue(post))
-            .accessibilityHint(spokenSelectThePost)
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .accessibilityAction { onSelect(post.id) }
     }
 
     var showsTheAverageLabel: Bool {
@@ -131,7 +119,6 @@ private extension BarChartView {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .padding(.bottom, averageBarHeight)
-        .accessibilityHidden(true)
     }
 
     var endLabels: some View {
@@ -154,7 +141,6 @@ private extension BarChartView {
         }
         .font(.footnote)
         .foregroundColor(.secondaryText)
-        .accessibilityHidden(true)
     }
 }
 
@@ -181,10 +167,6 @@ struct HorizontalLine: Shape {
         selectedPostId: 0,
         colors: [.brandAccentLight, .brandAccentDeep],
         averageBarHeight: BarChartPostModel.barHeight(rate: 40, maxRate: 60),
-        spokenSelectThePost: "Double-tap to select this post.",
-        spokenPosition: { "Post \($0)" },
-        spokenValue: { $0.rateText },
-        onSelect: { _ in },
         onSlide: { _ in })
     .padding()
 }

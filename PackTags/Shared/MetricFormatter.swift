@@ -21,6 +21,10 @@ enum MetricFormatter {
         return value <= 100 ? compact(value, noDecimal: true) : compact(value)
     }
 
+    static func spoken(for value: Double, isRate: Bool) -> String {
+        isRate ? text(for: value, isRate: true) : value.formatted(.number.precision(.fractionLength(0)))
+    }
+
     private static func number(_ value: Double, fractionDigits: Int) -> String {
         let formatter = NumberFormatter()
         formatter.locale = .current

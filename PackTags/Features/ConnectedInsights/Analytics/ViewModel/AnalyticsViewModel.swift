@@ -39,18 +39,18 @@ final class AnalyticsViewModel {
         static let postResult = "Post result".localized()
         static let averagePerPost = "Average per post".localized()
         static let reactions = "Reactions".localized()
-        static let spokenMetric = "Metric: %@".localized()
-        static let spokenAverageOverPosts = "Your average over the last %d posts: %@".localized()
+        static let spokenSelectedMetric = "Currently selected metric: %@".localized()
+        static let spokenPostSelector = "Post selector".localized()
         static let spokenSelectedPost = "Selected post: %@".localized()
-        static let spokenOnePostBeforeTheLatest = "1 post before the latest".localized()
-        static let spokenPostsBeforeTheLatest = "%d posts before the latest".localized()
-        static let spokenValueFor = "Value for %@: %@".localized()
+        static let spokenPosition = "%d of %d".localized()
+        static let spokenLatestPosition = "%d of %d, the latest".localized()
+        static let spokenOldestPosition = "%d of %d, the oldest".localized()
         static let spokenPostReactions = "Likes: %@. Comments: %@.".localized()
-        static let spokenTapABar = "Tap a bar to see a post.".localized()
-        static let spokenSelectThePost = "Selectable bar. Double-tap to see this post.".localized()
-        static let spokenSwitchTo = "Double-tap to switch to %@.".localized()
-        static let spokenGoBackTo = "Double-tap to go back to %@.".localized()
+        static let spokenLatestPostResult = "%@ of your latest post: %@.".localized()
+        static let spokenPostResult = "%@ of post %d of %d: %@.".localized()
+        static let spokenComparison = "That is %@, which is %@ over your last %d posts.".localized()
         static let spokenAveragePerPost = "%@, average per post: %@".localized()
+        static let spokenInformation = "Information: %@".localized()
         static let spokenEquals = "%@ equals %@".localized()
         static let spokenPurpose = "Purpose: %@".localized()
         static let spokenTitledValue = "%@: %@".localized()
@@ -181,8 +181,15 @@ extension AnalyticsViewModel {
 
     var gaugeTitle: String {
         guard selectedPostId != 0 else { return Strings.latestPost }
-        let postsCount = barChartData.count
-        return String(format: Strings.postPosition, postsCount - selectedPostId, postsCount)
+        return String(format: Strings.postPosition, selectedPosition, barChartData.count)
+    }
+
+    private var selectedPosition: Int {
+        position(ofPost: selectedPostId)
+    }
+
+    private func position(ofPost id: Int) -> Int {
+        barChartData.count - id
     }
 
     private var hasASinglePost: Bool {
@@ -194,6 +201,10 @@ extension AnalyticsViewModel {
 
 extension AnalyticsViewModel {
     var metricSelectionTitle: String { Strings.metricSelection }
+
+    var spokenMetricSelectionTitle: String {
+        "\(metricSelectionTitle). \(String(format: Strings.spokenSelectedMetric, info.title))"
+    }
 
     var postSelectionTitle: String { Strings.postSelection }
 
@@ -223,6 +234,10 @@ extension AnalyticsViewModel {
         guard id != selectedPostId else { return .alreadySelected }
         selectedPostId = id
         return .changed
+    }
+
+    func isBesideTheSelectedPost(_ id: Int) -> Bool {
+        abs(id - selectedPostId) == 1
     }
 
     enum SelectionOutcome {
@@ -365,49 +380,60 @@ extension AnalyticsViewModel {
     }
 
     var spokenInfo: String {
-        "\(String(format: Strings.spokenEquals, info.title, spokenFormula)). \(String(format: Strings.spokenPurpose, info.message))"
+        let formula = String(format: Strings.spokenEquals, info.title, spokenFormula)
+        let purpose = String(format: Strings.spokenPurpose, info.message)
+        return String(format: Strings.spokenInformation, "\(formula). \(purpose)")
     }
 
-    var spokenGauge: String {
-        let average = MetricFormatter.text(for: averageRate, isRate: showsRates)
-        let postsCount = transformedProfile?.posts.count ?? 0
-        return [
-            String(format: Strings.spokenMetric, info.title),
-            String(format: Strings.spokenAverageOverPosts, postsCount, average),
-            String(format: Strings.spokenSelectedPost, spokenPosition(ofPost: selectedPostId)),
-            "\(spokenValue(selectedRate)), \(gaugeComparisonText)"
-        ].joined(separator: ". ")
+    var spokenResult: String {
+        "\(spokenValueOfTheSelectedPost) \(spokenComparison)"
     }
 
-    var spokenSinglePostValue: String {
-        spokenValue(averageRate)
+    var spokenSinglePostResult: String {
+        spokenValueOfTheSelectedPost
     }
 
-    var spokenRatesToggleHint: String {
-        let otherTitle = infoTitle(for: metric, showingValues: showsRates)
-        return String(format: showsRates ? Strings.spokenGoBackTo : Strings.spokenSwitchTo, otherTitle)
-    }
-
-    var spokenTapABar: String {
-        Strings.spokenTapABar
-    }
-
-    var spokenSelectThePost: String {
-        Strings.spokenSelectThePost
-    }
-
-    func spokenPosition(ofPost id: Int) -> String {
-        switch id {
-        case 0: return Strings.latestPost
-        case 1: return Strings.spokenOnePostBeforeTheLatest
-        default: return String(format: Strings.spokenPostsBeforeTheLatest, id)
+    private var spokenValueOfTheSelectedPost: String {
+        let value = MetricFormatter.spoken(for: selectedRate, isRate: showsRates)
+        guard selectedPostId != 0 else {
+            return String(format: Strings.spokenLatestPostResult, info.title, value)
         }
+        return String(format: Strings.spokenPostResult, info.title, selectedPosition, barChartData.count, value)
     }
 
-    func spokenBarValue(ofPost post: BarChartPostModel) -> String {
-        let value = spokenValue(Double(post.rate))
-        guard post.id == selectedPostId, let reactions = spokenReactions(ofPost: post.id) else { return value }
-        return "\(value). \(reactions)"
+    private var spokenComparison: String {
+        String(
+            format: Strings.spokenComparison,
+            gaugeComparisonText,
+            MetricFormatter.spoken(for: averageRate, isRate: showsRates),
+            barChartData.count)
+    }
+
+    var spokenRatesToggle: String {
+        infoTitle(for: metric, showingValues: false)
+    }
+
+    var spokenPostSelector: String {
+        Strings.spokenPostSelector
+    }
+
+    var spokenSelectedPost: String {
+        [spokenSelection(ofPost: selectedPostId), spokenReactions].compactMap { $0 }.joined(separator: ". ")
+    }
+
+    func spokenSelection(ofPost id: Int) -> String {
+        let position = String(format: spokenPositionFormat(ofPost: id), position(ofPost: id), barChartData.count)
+        return String(format: Strings.spokenSelectedPost, position)
+    }
+
+    private func spokenPositionFormat(ofPost id: Int) -> String {
+        if id == 0 { return Strings.spokenLatestPosition }
+        return position(ofPost: id) == 1 ? Strings.spokenOldestPosition : Strings.spokenPosition
+    }
+
+    private var spokenReactions: String? {
+        guard let post = measuredPost(withID: selectedPostId) else { return nil }
+        return String(format: Strings.spokenPostReactions, post.likes.formatted(), post.comments.formatted())
     }
 
     private var spokenFormula: String {
@@ -416,15 +442,6 @@ extension AnalyticsViewModel {
         }
         return [Strings.spokenLikesWord, Strings.commentsWord, Strings.savesWord, Strings.sharesWord]
             .joined(separator: " + ")
-    }
-
-    private func spokenValue(_ value: Double) -> String {
-        String(format: Strings.spokenValueFor, info.title, MetricFormatter.text(for: value, isRate: showsRates))
-    }
-
-    private func spokenReactions(ofPost id: Int) -> String? {
-        guard let post = measuredPost(withID: id) else { return nil }
-        return String(format: Strings.spokenPostReactions, post.likes.formatted(), post.comments.formatted())
     }
 }
 

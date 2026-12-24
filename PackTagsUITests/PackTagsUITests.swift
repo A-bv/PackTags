@@ -231,7 +231,7 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(
             profileSubtitle.firstMatch.waitForExistence(timeout: 5),
             "Expected the sample profile to load")
-        XCTAssertTrue(app.switches["Engagement"].exists, "Expected the engagement metric selector")
+        XCTAssertTrue(app.buttons["Engagement"].exists, "Expected the engagement metric selector")
     }
 
     @MainActor
@@ -341,7 +341,7 @@ final class PackTagsUITests: XCTestCase {
     @MainActor
     private func openAnalytics(in app: XCUIApplication) {
         app.buttons["Analytics"].tap()
-        XCTAssertTrue(app.switches["Engagement"].waitForExistence(timeout: 5), "Expected the analytics to open")
+        XCTAssertTrue(app.buttons["Engagement"].waitForExistence(timeout: 5), "Expected the analytics to open")
     }
 
     @MainActor

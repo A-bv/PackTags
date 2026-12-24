@@ -4,8 +4,8 @@ import NeumorphicSwiftUI
 struct RoundToggle: View {
     let systemName: String
     let caption: String
+    var spokenName: String?
     let isOn: Bool
-    var spokenHint = ""
     let onSelect: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -27,8 +27,11 @@ struct RoundToggle: View {
             }
             .toggleStyle(NeumorphicToggleStyle())
             .neumorphicMetrics(.roundActionButton)
-            .accessibilityLabel(caption)
-            .accessibilityHint(spokenHint)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spokenName ?? caption)
+            .accessibilityValue(VoiceOver.state(isOn: isOn))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onSelect() }
             RoundActionCaption(text: caption, isHighlighted: isOn)
                 .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                 .accessibilityHidden(true)

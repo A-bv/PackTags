@@ -64,6 +64,7 @@
 		02B0D72B2A44B2E700EF1500 /* MonoCircleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B0D72A2A44B2E700EF1500 /* MonoCircleView.swift */; };
 		02B0D74D2A48B73700EF1500 /* BarChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B0D74C2A48B73700EF1500 /* BarChartView.swift */; };
 		AB0000000000000000020502 /* PostBarsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020501 /* PostBarsView.swift */; };
+		41A5178101E74673B2BA38C0 /* SpokenPostSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61A0FFCEC5B04A9B9BB0586E /* SpokenPostSelector.swift */; };
 		AB0000000000000000020602 /* OverviewGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020601 /* OverviewGridView.swift */; };
 		02B104A727697B6C00C9EC6C /* SmartGViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */; };
 		AB0000000000000000031202 /* RecentSearchesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031201 /* RecentSearchesViewModel.swift */; };
@@ -266,6 +267,7 @@
 		02B0D72A2A44B2E700EF1500 /* MonoCircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonoCircleView.swift; sourceTree = "<group>"; };
 		02B0D74C2A48B73700EF1500 /* BarChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartView.swift; sourceTree = "<group>"; };
 		AB0000000000000000020501 /* PostBarsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostBarsView.swift; sourceTree = "<group>"; };
+		61A0FFCEC5B04A9B9BB0586E /* SpokenPostSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenPostSelector.swift; sourceTree = "<group>"; };
 		AB0000000000000000020601 /* OverviewGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewGridView.swift; sourceTree = "<group>"; };
 		02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGViewModel.swift; sourceTree = "<group>"; };
 		AB0000000000000000031201 /* RecentSearchesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentSearchesViewModel.swift; sourceTree = "<group>"; };
@@ -688,6 +690,7 @@
 			children = (
 				02B0D74C2A48B73700EF1500 /* BarChartView.swift */,
 				AB0000000000000000020501 /* PostBarsView.swift */,
+				61A0FFCEC5B04A9B9BB0586E /* SpokenPostSelector.swift */,
 			);
 			path = BarChart;
 			sourceTree = "<group>";
@@ -1274,6 +1277,7 @@
 				AB0000000000000000030B02 /* SmartGExplainerView.swift in Sources */,
 				02B0D74D2A48B73700EF1500 /* BarChartView.swift in Sources */,
 				AB0000000000000000020502 /* PostBarsView.swift in Sources */,
+				41A5178101E74673B2BA38C0 /* SpokenPostSelector.swift in Sources */,
 				AB0000000000000000020602 /* OverviewGridView.swift in Sources */,
 				02CEFB6D25CB945000FB70E4 /* UIImage+Treatment.swift in Sources */,
 				02AD94B129AC078E00D893E5 /* FacebookToken.swift in Sources */,
