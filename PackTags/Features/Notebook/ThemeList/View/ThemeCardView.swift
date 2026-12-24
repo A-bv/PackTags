@@ -94,8 +94,7 @@ struct NewThemeCardView: View {
                 Text(Strings.holdToDelete)
                     .font(.footnote)
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(2)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
