@@ -25,7 +25,7 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
 
     @discardableResult
     func add(name: String?, content: String?, image: Data?, thumbnail: Data?) throws -> Theme {
-        let orderIndex = currentCount()
+        let orderIndex = indexAfterTheLastTheme()
         let entity = ThemeEntity(context: context)
         entity.name = name
         entity.content = content
@@ -101,12 +101,15 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
         return try? context.existingObject(with: objectID) as? ThemeEntity
     }
 
-    private func currentCount() -> Int32 {
+    private func indexAfterTheLastTheme() -> Int32 {
         let request = NSFetchRequest<ThemeEntity>(entityName: "ThemeCD")
+        request.sortDescriptors = [NSSortDescriptor(key: "orderIndex", ascending: false)]
+        request.fetchLimit = 1
         do {
-            return Int32(try context.count(for: request))
+            guard let lastTheme = try context.fetch(request).first else { return 0 }
+            return lastTheme.orderIndex + 1
         } catch {
-            AppLogger.persistence.error("Failed to count themes: \(error.localizedDescription, privacy: .private)")
+            AppLogger.persistence.error("Failed to find the last theme: \(error.localizedDescription, privacy: .private)")
             return 0
         }
     }

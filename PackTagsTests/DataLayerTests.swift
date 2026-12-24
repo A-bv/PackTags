@@ -77,6 +77,18 @@ import CoreData
         #expect(sut.fetchAll().compactMap(\.name) == ["One", "Two"])
     }
 
+    @Test func add_afterADeletion_givesTheNewThemeItsOwnPlaceAtTheEnd() throws {
+        let sut = makeSUT()
+        let first = try sut.add(name: "A", content: nil, image: nil, thumbnail: nil)
+        let second = try sut.add(name: "B", content: nil, image: nil, thumbnail: nil)
+        try sut.delete(first)
+
+        let third = try sut.add(name: "C", content: nil, image: nil, thumbnail: nil)
+
+        #expect(third.orderIndex > second.orderIndex)
+        #expect(sut.fetchAll().map(\.name) == ["B", "C"])
+    }
+
     @Test func tagsAlreadyStored_returnsOnlyTagsPresentInThemeContent() throws {
         let sut = makeSUT()
         try sut.add(name: nil, content: "#sunset #beach", image: nil, thumbnail: nil)
