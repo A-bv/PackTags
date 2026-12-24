@@ -54,12 +54,12 @@ final class AnalyticsViewModel {
         static let spokenEquals = "%@ equals %@".localized()
         static let spokenPurpose = "Purpose: %@".localized()
         static let spokenTitledValue = "%@: %@".localized()
-        static let engagementDefinition = "Reactions push the post up.".localized()
-        static let reachDefinition = "How many different accounts saw it.".localized()
-        static let viewsDefinition = "Views above reach: it was watched again.".localized()
-        static let eRDefinition = "Compares your posts over time.".localized()
-        static let eRRDefinition = "Does it please those who see it?".localized()
-        static let eRVDefinition = "Do views turn into reactions?".localized()
+        static let engagementDefinition = "Spot the posts that get the most reactions.".localized()
+        static let reachDefinition = "See how far your post goes, followers or not.".localized()
+        static let viewsDefinition = "More views than reach: people come back to it.".localized()
+        static let eRDefinition = "The engagement rate tells if your followers react.".localized()
+        static let eRRDefinition = "The engagement rate by reach tells if the post is liked.".localized()
+        static let eRVDefinition = "The engagement rate by views tells if views get reactions.".localized()
     }
 
     private enum Constants {

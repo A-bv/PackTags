@@ -113,12 +113,12 @@
 "Engagement ÷ followers × 100" = "Engagement ÷ abonnés × 100";
 "Engagement ÷ reach × 100" = "Engagement ÷ portée × 100";
 "Engagement ÷ views × 100" = "Engagement ÷ vues × 100";
-"Reactions push the post up." = "Les réactions font monter le post.";
-"How many different accounts saw it." = "Combien de comptes différents l'ont vu.";
-"Views above reach: it was watched again." = "Plus de vues que de portée : il est revu.";
-"Compares your posts over time." = "Compare vos posts dans la durée.";
-"Does it please those who see it?" = "Plaît-il à ceux qui le voient ?";
-"Do views turn into reactions?" = "Les vues deviennent-elles des réactions ?";
+"Spot the posts that get the most reactions." = "Repérez les posts qui font le plus réagir.";
+"See how far your post goes, followers or not." = "Voyez jusqu'où va votre post, abonnés ou non.";
+"More views than reach: people come back to it." = "Plus de vues que de portée : on revient le voir.";
+"The engagement rate tells if your followers react." = "Le taux d'engagement dit si vos abonnés réagissent.";
+"The engagement rate by reach tells if the post is liked." = "Le taux d'engagement par portée dit si le post plaît.";
+"The engagement rate by views tells if views get reactions." = "Le taux d'engagement par vues dit si les vues font réagir.";
 
 //SmargIGView
 "Loading..." = "Chargement...";

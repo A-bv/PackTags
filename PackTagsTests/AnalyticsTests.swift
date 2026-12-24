@@ -448,7 +448,7 @@ private func makeProfile(
             .icon(systemImageName: "text.bubble.fill"), .operation,
             .icon(systemImageName: "bookmark.fill"), .operation,
             .icon(systemImageName: "paperplane.fill")])
-        #expect(sut.info.message == "Reactions push the post up.")
+        #expect(sut.info.message == "Spot the posts that get the most reactions.")
 
         sut.showValues(false)
         #expect(sut.info.title == "Engagement rate")
@@ -456,7 +456,7 @@ private func makeProfile(
 
         sut.selectMetric(.reach)
         #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "reach", "×", "100"])
-        #expect(sut.info.message == "Does it please those who see it?")
+        #expect(sut.info.message == "The engagement rate by reach tells if the post is liked.")
 
         sut.selectMetric(.views)
         #expect(sut.info.formulaParts.map(\.text) == ["Engagement", "÷", "views", "×", "100"])
@@ -549,10 +549,10 @@ private func makeProfile(
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.spokenInfo == "Engagement equals likes + comments + saves + shares. Purpose: Reactions push the post up.")
+        #expect(sut.spokenInfo == "Engagement equals likes + comments + saves + shares. Purpose: Spot the posts that get the most reactions.")
 
         sut.showValues(false)
-        #expect(sut.spokenInfo == "Engagement rate equals Engagement ÷ followers × 100. Purpose: Compares your posts over time.")
+        #expect(sut.spokenInfo == "Engagement rate equals Engagement ÷ followers × 100. Purpose: The engagement rate tells if your followers react.")
     }
 
     @Test func spokenGauge_readsTheMetricTheAverageThePostAndItsValue() async throws {
