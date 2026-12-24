@@ -65,7 +65,7 @@ final class ThemeEditorViewController: UIViewController {
 
     // MARK: - State
 
-    private var themeImage = UIImage(named: "logoLong")
+    private var newCoverImage: UIImage?
 
     var packToHighlight: String?
 
@@ -152,8 +152,8 @@ final class ThemeEditorViewController: UIViewController {
         if let text = viewModel.contentForDisplay() {
             themeTextView.text = text
         }
-        if let imageData = viewModel.theme?.image {
-            themeImage = UIImage(data: imageData)
+        if viewModel.needsDefaultCover {
+            newCoverImage = UIImage(named: "logoLong")
         }
     }
 
@@ -170,17 +170,20 @@ final class ThemeEditorViewController: UIViewController {
     // MARK: - Save
 
     @objc private func save() {
-        let imageData = themeImage?.jpegData(compressionQuality: Constants.jpegQuality)
-        let thumbnailData = themeImage?.resized(to: Constants.thumbnailSize)
-            .jpegData(compressionQuality: Constants.jpegQuality)
         do {
-            try viewModel.save(rawText: themeTextView.text, imageData: imageData, thumbnailData: thumbnailData)
+            try viewModel.save(rawText: themeTextView.text, newCover: newCoverImage.map(cover(from:)))
         } catch {
             return AlertPresenter.showSaveError(from: self)
         }
         dismiss(animated: true) { [weak self] in
             self?.viewModel.didClose(afterSaving: true)
         }
+    }
+
+    private func cover(from image: UIImage) -> ThemeEditorViewModel.Cover {
+        ThemeEditorViewModel.Cover(
+            image: image.jpegData(compressionQuality: Constants.jpegQuality),
+            thumbnail: image.resized(to: Constants.thumbnailSize).jpegData(compressionQuality: Constants.jpegQuality))
     }
 
     // MARK: - Cancel
@@ -257,7 +260,7 @@ extension ThemeEditorViewController {
     private func pickCoverImage() {
         imagePicker.present(from: self) { [weak self] image in
             guard let self else { return }
-            self.themeImage = image.resized(to: Constants.coverImageSize)
+            self.newCoverImage = image.resized(to: Constants.coverImageSize)
             AlertPresenter.showMessage(from: self, title: "", message: Strings.imageSelected)
         }
     }

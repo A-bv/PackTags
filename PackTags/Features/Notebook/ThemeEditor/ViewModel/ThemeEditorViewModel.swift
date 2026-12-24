@@ -10,6 +10,7 @@ final class ThemeEditorViewModel {
     var tagsPerPack: Int { settings.tagsPerPack }
     var isNewTheme: Bool { theme == nil }
     var canSave: Bool { !themeTitle.isEmpty }
+    var needsDefaultCover: Bool { theme?.image == nil }
 
     init(
         theme: Theme?,
@@ -77,7 +78,12 @@ final class ThemeEditorViewModel {
         }
     }
 
-    func save(rawText: String, imageData: Data?, thumbnailData: Data?) throws {
+    struct Cover {
+        let image: Data?
+        let thumbnail: Data?
+    }
+
+    func save(rawText: String, newCover: Cover?) throws {
         let text = deduplicator.sanitize(
             rawText: rawText,
             currentThemeContent: theme?.content,
@@ -86,12 +92,14 @@ final class ThemeEditorViewModel {
         if var edited = theme {
             edited.name = themeTitle
             edited.content = text
-            edited.image = imageData
-            edited.thumbnail = thumbnailData
+            if let newCover {
+                edited.image = newCover.image
+                edited.thumbnail = newCover.thumbnail
+            }
             try repository.update(edited)
             theme = edited
         } else {
-            theme = try repository.add(name: themeTitle, content: text, image: imageData, thumbnail: thumbnailData)
+            theme = try repository.add(name: themeTitle, content: text, image: newCover?.image, thumbnail: newCover?.thumbnail)
         }
     }
 

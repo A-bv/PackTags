@@ -601,7 +601,7 @@ import CoreData
         let sut = ThemeEditorViewModel(theme: nil, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Travel"
 
-        try sut.save(rawText: "#sea #sea and some #sun", imageData: nil, thumbnailData: nil)
+        try sut.save(rawText: "#sea #sea and some #sun", newCover: nil)
 
         #expect(repository.fetchAll().count == 1)
         #expect(sut.theme?.name == "Travel")
@@ -657,7 +657,7 @@ import CoreData
 
         let sut = ThemeEditorViewModel(theme: existing, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Updated"
-        try sut.save(rawText: "#new #new", imageData: nil, thumbnailData: nil)
+        try sut.save(rawText: "#new #new", newCover: nil)
 
         #expect(repository.fetchAll().count == 1)
         #expect(sut.theme?.name == "Updated")
@@ -671,8 +671,22 @@ import CoreData
         let image = Data([0x01, 0x02])
         let thumbnail = Data([0x03])
 
-        try sut.save(rawText: "#sea", imageData: image, thumbnailData: thumbnail)
+        try sut.save(rawText: "#sea", newCover: ThemeEditorViewModel.Cover(image: image, thumbnail: thumbnail))
 
+        #expect(sut.theme?.image == image)
+        #expect(sut.theme?.thumbnail == thumbnail)
+    }
+
+    @Test func save_withoutANewCover_keepsTheStoredPictureUntouched() throws {
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let image = Data([0x01, 0x02])
+        let thumbnail = Data([0x03])
+        let existing = try repository.add(name: "Travel", content: "#sea", image: image, thumbnail: thumbnail)
+        let sut = ThemeEditorViewModel(theme: existing, repository: repository, settings: FakeSettings(), navigation: .ignored)
+
+        try sut.save(rawText: "#sea #sun", newCover: nil)
+
+        #expect(!sut.needsDefaultCover)
         #expect(sut.theme?.image == image)
         #expect(sut.theme?.thumbnail == thumbnail)
     }
@@ -685,10 +699,19 @@ import CoreData
         context.refusesToSave = true
 
         #expect(throws: RefusingContext.SaveRefused.self) {
-            try sut.save(rawText: "#sun", imageData: nil, thumbnailData: nil)
+            try sut.save(rawText: "#sun", newCover: nil)
         }
 
         #expect(sut.theme == existing)
+    }
+
+    @Test func needsDefaultCover_forANewTheme_andForOneStoredWithoutAPicture() throws {
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let withoutPicture = try repository.add(name: "Travel", content: "#sea", image: nil, thumbnail: nil)
+
+        #expect(makeSUT().needsDefaultCover)
+        #expect(ThemeEditorViewModel(
+            theme: withoutPicture, repository: repository, settings: FakeSettings(), navigation: .ignored).needsDefaultCover)
     }
 
     @Test func shuffleContent_dedupesAndPreservesTheTagSet() {
