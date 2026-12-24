@@ -136,6 +136,9 @@
 
 //Analytics load failure
 "Couldn't load analytics.\nCheck your connection and try again." = "Impossible de charger les analyses.\nVérifiez votre connexion et réessayez.";
+"Your Facebook session has expired.\nLog in again to continue." = "Votre session Facebook a expiré.\nReconnectez-vous pour continuer.";
+"Instagram couldn't answer.\nTry again later." = "Instagram n'a pas pu répondre.\nRéessayez plus tard.";
+"Log in again" = "Se reconnecter";
 "Couldn't load hashtags.\nCheck your connection and try again." = "Impossible de charger les hashtags.\nVérifiez votre connexion et réessayez.";
 "Retry" = "Réessayer";
 

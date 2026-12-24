@@ -343,23 +343,65 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 
         await sut.search("#travel")
 
-        #expect(sut.couldNotReachInstagram)
+        #expect(sut.failure == .connection)
         #expect(!sut.hasNoResults)
         #expect(!sut.loading)
         #expect(sut.spokenSearchState == "Couldn't load hashtags.\nCheck your connection and try again.")
     }
 
-    @Test func search_whenServerRejectsHashtag_showsNoResultsNotConnectionFailure() async {
-        let sut = SmartGViewModel(
-            gateway: ThrowingGateway(error: InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: "")),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+    private func makeSUT(failingWithGraphError body: String, askToLogIn: @escaping AskToLogIn = { _ in }) -> SmartGViewModel {
+        SmartGViewModel(
+            gateway: ThrowingGateway(error: InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: body)),
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository(),
+            askToLogIn: askToLogIn)
+    }
+
+    private let expiredToken = #"{"error":{"type":"OAuthException","code":190}}"#
+
+    @Test func search_whenTheServerFails_offersToRetry_insteadOfNoResults() async {
+        let sut = makeSUT(failingWithGraphError: "")
 
         await sut.search("#travel")
 
-        #expect(!sut.couldNotReachInstagram)
-        #expect(sut.hasNoResults)
+        #expect(sut.failure == .other)
+        #expect(sut.failure?.recoveryTitle == "Retry")
+        #expect(!sut.hasNoResults)
         #expect(!sut.loading)
+        #expect(sut.spokenSearchState == "Instagram couldn't answer.\nTry again later.")
+    }
+
+    @Test func search_whenTheHashtagIsUnknown_showsNoResults() async {
+        let sut = makeSUT(failingWithGraphError: #"{"error":{"type":"OAuthException","code":24}}"#)
+
+        await sut.search("#travelll")
+
+        #expect(sut.failure == nil)
+        #expect(sut.hasNoResults)
         #expect(sut.spokenSearchState == "Oops! Could not find hashtags.\nCheck your entry.")
+    }
+
+    @Test func search_whenTheSessionExpired_asksToLogInAgain() async {
+        var logInRequests = 0
+        let sut = makeSUT(failingWithGraphError: expiredToken) { _ in logInRequests += 1 }
+
+        await sut.search("#travel")
+        #expect(sut.failure == .sessionExpired)
+        #expect(sut.failure?.recoveryTitle == "Log in again")
+        #expect(sut.failureMessage == "Your Facebook session has expired.\nLog in again to continue.")
+
+        await sut.recoverFromFailure()
+        #expect(logInRequests == 1)
+    }
+
+    @Test func recoverFromFailure_whenTheServerFailed_retriesWithoutAskingToLogIn() async {
+        var logInRequests = 0
+        let sut = makeSUT(failingWithGraphError: "") { _ in logInRequests += 1 }
+        await sut.search("#travel")
+
+        await sut.recoverFromFailure()
+
+        #expect(logInRequests == 0)
+        #expect(sut.failure == .other)
     }
 
     @Test func submitSearch_startsOncePerDistinctHashtag() async {
@@ -459,7 +501,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         _ = await search.value
 
         #expect(!sut.loading)
-        #expect(!sut.couldNotReachInstagram)
+        #expect(sut.failure == nil)
         #expect(await sut.submitSearch() == .started)
     }
 
@@ -469,7 +511,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         await sut.search("#travel")
 
         #expect(!sut.loading)
-        #expect(!sut.couldNotReachInstagram)
+        #expect(sut.failure == nil)
         #expect(sut.hasNoResults)
     }
 

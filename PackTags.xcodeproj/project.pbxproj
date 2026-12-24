@@ -46,6 +46,7 @@
 		02385E082A64430E0050FFDE /* ExternalLinkOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */; };
 		023D2B972A4D085E006E2D35 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023D2B962A4D085E006E2D35 /* LoadingView.swift */; };
 		023D2B992A4D0A5E006E2D35 /* OfflineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023D2B982A4D0A5E006E2D35 /* OfflineView.swift */; };
+		E8FBE1F988A54064B06AEFD4 /* FailureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */; };
 		AB0000000000000000030502 /* CircleCloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030501 /* CircleCloseButton.swift */; };
 		02491C5926779A4900F98E17 /* SetupInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02491C5826779A4900F98E17 /* SetupInfoView.swift */; };
 		02491C692680883800F98E17 /* UIColor+AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02491C682680883700F98E17 /* UIColor+AppColors.swift */; };
@@ -164,6 +165,7 @@
 		AB0000000000000000010012 /* ConnectedInsightsProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010011 /* ConnectedInsightsProtocol.swift */; };
 		AB0000000000000000010022 /* ConnectedInsightsDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010021 /* ConnectedInsightsDestination.swift */; };
 		AB0000000000000000010032 /* UnavailableConnectedInsightsGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010031 /* UnavailableConnectedInsightsGateway.swift */; };
+		1B5366DD597244E0A3F19357 /* InsightsFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE8AAF60F5C4E7BBD1069E3 /* InsightsFailure.swift */; };
 		AB0000000000000000019902 /* DemoConnectedInsightsGateway.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000019901 /* DemoConnectedInsightsGateway.swift */; };
 		AB0000000000000000010042 /* ReusableCellProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010041 /* ReusableCellProtocol.swift */; };
 		AB0000000000000000010052 /* ReviewPromptStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010051 /* ReviewPromptStore.swift */; };
@@ -249,6 +251,7 @@
 		02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLinkOpener.swift; sourceTree = "<group>"; };
 		023D2B962A4D085E006E2D35 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		023D2B982A4D0A5E006E2D35 /* OfflineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineView.swift; sourceTree = "<group>"; };
+		E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailureView.swift; sourceTree = "<group>"; };
 		AB0000000000000000030501 /* CircleCloseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleCloseButton.swift; sourceTree = "<group>"; };
 		02491C5826779A4900F98E17 /* SetupInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupInfoView.swift; sourceTree = "<group>"; };
 		02491C682680883700F98E17 /* UIColor+AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIColor+AppColors.swift"; sourceTree = "<group>"; };
@@ -364,6 +367,7 @@
 		AB0000000000000000010011 /* ConnectedInsightsProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedInsightsProtocol.swift; sourceTree = "<group>"; };
 		AB0000000000000000010021 /* ConnectedInsightsDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedInsightsDestination.swift; sourceTree = "<group>"; };
 		AB0000000000000000010031 /* UnavailableConnectedInsightsGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnavailableConnectedInsightsGateway.swift; sourceTree = "<group>"; };
+		CCE8AAF60F5C4E7BBD1069E3 /* InsightsFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsFailure.swift; sourceTree = "<group>"; };
 		AB0000000000000000019901 /* DemoConnectedInsightsGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoConnectedInsightsGateway.swift; sourceTree = "<group>"; };
 		AB0000000000000000010041 /* ReusableCellProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReusableCellProtocol.swift; sourceTree = "<group>"; };
 		AB0000000000000000010051 /* ReviewPromptStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptStore.swift; sourceTree = "<group>"; };
@@ -983,6 +987,7 @@
 				0207BBC32FD5B0000007F3D3 /* FacebookSessionService.swift */,
 				5A0000000000000000000041 /* FacebookSessionServiceProtocol.swift */,
 				AB0000000000000000010031 /* UnavailableConnectedInsightsGateway.swift */,
+				CCE8AAF60F5C4E7BBD1069E3 /* InsightsFailure.swift */,
 				AB0000000000000000019901 /* DemoConnectedInsightsGateway.swift */,
 				AB0000000000000000000913 /* AppTrackingAuthorizer.swift */,
 				5A0000000000000000000031 /* AppTrackingAuthorizerProtocol.swift */,
@@ -996,6 +1001,7 @@
 			children = (
 				023D2B962A4D085E006E2D35 /* LoadingView.swift */,
 				023D2B982A4D0A5E006E2D35 /* OfflineView.swift */,
+				E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */,
 				AB0000000000000000030501 /* CircleCloseButton.swift */,
 				AB0000000000000000010241 /* RotatingDotsIndicatorView.swift */,
 				AB0000000000000000010251 /* RotatingDotsIndicatorItemView.swift */,
@@ -1243,6 +1249,7 @@
 			files = (
 				0207BBAE2FD564080007F3D3 /* ThemeListViewModel.swift in Sources */,
 				023D2B992A4D0A5E006E2D35 /* OfflineView.swift in Sources */,
+				E8FBE1F988A54064B06AEFD4 /* FailureView.swift in Sources */,
 				AB0000000000000000030502 /* CircleCloseButton.swift in Sources */,
 				02F89B2B29743FE4008F363D /* SmartGHeaderView.swift in Sources */,
 				AB0000000000000000031702 /* FormatTipView.swift in Sources */,
@@ -1284,6 +1291,7 @@
 				0207BBC42FD5B0000007F3D3 /* FacebookSessionService.swift in Sources */,
 				5A0000000000000000000042 /* FacebookSessionServiceProtocol.swift in Sources */,
 				AB0000000000000000010032 /* UnavailableConnectedInsightsGateway.swift in Sources */,
+				1B5366DD597244E0A3F19357 /* InsightsFailure.swift in Sources */,
 				AB0000000000000000019902 /* DemoConnectedInsightsGateway.swift in Sources */,
 				AB0000000000000000000914 /* AppTrackingAuthorizer.swift in Sources */,
 				5A0000000000000000000032 /* AppTrackingAuthorizerProtocol.swift in Sources */,

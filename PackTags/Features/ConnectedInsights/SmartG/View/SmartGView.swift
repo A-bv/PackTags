@@ -2,11 +2,6 @@ import SwiftUI
 import NeumorphicSwiftUI
 
 struct SmartGView: View {
-    private enum Strings {
-        static let loadError = "Couldn't load hashtags.\nCheck your connection and try again.".localized()
-        static let retry = "Retry".localized()
-    }
-
     private enum Constants {
         static let sectionSpacing: CGFloat = 24
         static let actionButtonSpacing: CGFloat = 48
@@ -63,8 +58,11 @@ struct SmartGView: View {
 
     @ViewBuilder
     private var searchOutcome: some View {
-        if smartGViewModel.couldNotReachInstagram {
-            connectionFailureRetryView
+        if let failure = smartGViewModel.failure, let message = smartGViewModel.failureMessage {
+            FailureView(
+                message: message,
+                recoveryTitle: failure.recoveryTitle,
+                onRecover: smartGViewModel.recoverFromFailure)
                 .frame(maxHeight: .infinity)
         } else if smartGViewModel.hasNoResults {
             SmartGErrorStateView()
@@ -173,22 +171,6 @@ struct SmartGView: View {
     private func copyHashtags() {
         smartGViewModel.copyHashtags()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-    }
-
-    private var connectionFailureRetryView: some View {
-        VStack(spacing: 16) {
-            Text(Strings.loadError)
-                .multilineTextAlignment(.center)
-                .foregroundColor(Color(UIColor.label))
-            Button {
-                Task { await smartGViewModel.retry() }
-            } label: {
-                Text(Strings.retry)
-                    .foregroundColor(.brandAccentForeground)
-            }
-            .buttonStyle(NeumorphicButtonStyle())
-        }
-        .padding()
     }
 }
 

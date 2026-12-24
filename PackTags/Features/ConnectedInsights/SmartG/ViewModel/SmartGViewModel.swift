@@ -14,6 +14,7 @@ final class SmartGViewModel {
     @ObservationIgnored private let clipboard: any ClipboardProtocol
     @ObservationIgnored private let themeRepository: any ThemeRepositoryProtocol
     @ObservationIgnored private let searchTimeout: Double
+    @ObservationIgnored private let askToLogIn: AskToLogIn
 
     let recentSearches: RecentSearchesViewModel
 
@@ -55,7 +56,7 @@ final class SmartGViewModel {
     private(set) var saveFailed = false
 
     var loading = false
-    var couldNotReachInstagram = false
+    private(set) var failure: InsightsFailure?
     var hashtagEntry = "" {
         didSet { emptyThePoolWhenTheEntryIsCleared() }
     }
@@ -63,7 +64,7 @@ final class SmartGViewModel {
     private(set) var hasSearched = false
 
     var hasNoResults: Bool {
-        hasSearched && !couldNotReachInstagram && topHashtags.isEmpty
+        hasSearched && failure == nil && topHashtags.isEmpty
     }
 
     private var searchedHashtag = ""
@@ -75,13 +76,15 @@ final class SmartGViewModel {
         hashtagRepository: any HashtagRepositoryProtocol,
         clipboard: any ClipboardProtocol,
         themeRepository: any ThemeRepositoryProtocol,
-        searchTimeout: Double = Constants.searchTimeout
+        searchTimeout: Double = Constants.searchTimeout,
+        askToLogIn: @escaping AskToLogIn = { _ in }
     ) {
         self.gateway = gateway
         self.hashtagRepository = hashtagRepository
         self.clipboard = clipboard
         self.themeRepository = themeRepository
         self.searchTimeout = searchTimeout
+        self.askToLogIn = askToLogIn
         recentSearches = RecentSearchesViewModel(repository: hashtagRepository)
     }
 
@@ -108,6 +111,11 @@ final class SmartGViewModel {
 
     func retry() async {
         await runSearch(hashtag: lastSearchedHashtag)
+    }
+
+    func recoverFromFailure() async {
+        guard failure == .sessionExpired else { return await retry() }
+        askToLogIn { Task { await self.retry() } }
     }
 
     func searchAgain(_ hashtag: String) async {
@@ -268,9 +276,13 @@ extension SmartGViewModel {
             : String(format: Strings.poolTitle, analyzedPostCount, resultsHashtag)
     }
 
+    var failureMessage: String? {
+        failure?.message(whenOffline: Strings.loadError)
+    }
+
     var spokenSearchState: String? {
         if loading { return Strings.loading }
-        if couldNotReachInstagram { return Strings.loadError }
+        if let failureMessage { return failureMessage }
         if hasNoResults { return Strings.noResults }
         return topHashtags.isEmpty ? nil : poolTitle
     }
@@ -288,7 +300,7 @@ extension SmartGViewModel {
         let generation = searchGeneration
         lastSearchedHashtag = hashtag
         loading = true
-        couldNotReachInstagram = false
+        failure = nil
 
         do {
             try await withThrowingTimeout(seconds: searchTimeout) { [self] in
@@ -335,15 +347,11 @@ extension SmartGViewModel {
 
     private func showFailure(_ error: Error) {
         hasSearched = true
-        if Self.isConnectivityFailure(error) {
-            showConnectionFailure()
-        } else {
+        if InsightsFailure.isUnknownHashtag(error) {
             showNoResults()
+        } else {
+            failure = InsightsFailure(error)
         }
-    }
-
-    private func showConnectionFailure() {
-        couldNotReachInstagram = true
     }
 
     private func showNoResults() {
@@ -357,16 +365,10 @@ extension SmartGViewModel {
         guard hashtagEntry.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, hasSearched || loading else { return }
         searchGeneration += 1
         loading = false
-        couldNotReachInstagram = false
+        failure = nil
         hasSearched = false
         searchedHashtag = ""
         saveConfirmation = nil
         showNoResults()
-    }
-
-    private static func isConnectivityFailure(_ error: Error) -> Bool {
-        if error is TimedOutError { return true }
-        if case InstagramGraphServiceError.networkError = error { return true }
-        return false
     }
 }

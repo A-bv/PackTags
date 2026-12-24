@@ -62,10 +62,18 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
                 gateway: gateway,
                 hashtagRepository: hashtagRepository,
                 clipboard: UIPasteboard.general,
-                themeRepository: themeRepository)
+                themeRepository: themeRepository,
+                askToLogIn: askToLogIn(overTheScreenOf: presenter))
             present(SmartGView(viewModel: viewModel).onDisappear(perform: onClose), from: presenter)
         default:
             return
+        }
+    }
+
+    private func askToLogIn(overTheScreenOf presenter: UIViewController) -> AskToLogIn {
+        { [weak self, weak presenter] onLoggedIn in
+            guard let screen = presenter?.presentedViewController else { return }
+            self?.fbLogin.start(from: screen, onConnected: onLoggedIn)
         }
     }
 
