@@ -671,8 +671,7 @@ private func makeProfile(
 
     private func isTheWholePage(_ labels: [String]) -> Bool {
         labels.starts(with: [
-            "Analytics", "packtags", "Close analytics",
-            "Metric selection. Currently selected metric: Engagement", "Engagement"
+            "Analytics", "packtags", "Close analytics", "Post result"
         ]) && labels.contains("Post selector")
     }
 

@@ -218,6 +218,9 @@ private extension AnalyticsView {
     var sections: some View {
         VStack(spacing: 0) {
             sectionGap
+            titledSection(viewModel.resultTitle) { performanceGauge }
+                .accessibilityHidden(isChoosingPost)
+            sectionGap
             titledSection(viewModel.metricSelectionTitle, spokenTitle: viewModel.spokenMetricSelectionTitle) {
                 metricsAndRates
                 infoLines
@@ -228,9 +231,6 @@ private extension AnalyticsView {
                 sectionGap
                 postSelection
             }
-            sectionGap
-            titledSection(viewModel.resultTitle) { performanceGauge }
-                .accessibilityHidden(isChoosingPost)
             sectionGap
             titledSection(viewModel.averagesTitle) { OverviewGridView(items: viewModel.overviewItems) }
                 .accessibilityHidden(isChoosingPost)
