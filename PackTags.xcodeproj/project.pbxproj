@@ -58,7 +58,6 @@
 		AB0000000000000000030B02 /* SmartGExplainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030B01 /* SmartGExplainerView.swift */; };
 		029122842B8AAF56007EB7ED /* SmartGErrorStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029122832B8AAF56007EB7ED /* SmartGErrorStateView.swift */; };
 		029FDDC1264E75600063DF1D /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029FDDC0264E75600063DF1D /* OnboardingViewController.swift */; };
-		02AD94AF29A9820400D893E5 /* SubTransformedProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AD94AE29A9820400D893E5 /* SubTransformedProfileModel.swift */; };
 		02AD94B129AC078E00D893E5 /* FacebookToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AD94B029AC078E00D893E5 /* FacebookToken.swift */; };
 		02AD94B329AC080100D893E5 /* FacebookLoginViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AD94B229AC080100D893E5 /* FacebookLoginViewModel.swift */; };
 		02B0D72B2A44B2E700EF1500 /* MonoCircleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B0D72A2A44B2E700EF1500 /* MonoCircleView.swift */; };
@@ -260,7 +259,6 @@
 		AB0000000000000000030B01 /* SmartGExplainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGExplainerView.swift; sourceTree = "<group>"; };
 		029122832B8AAF56007EB7ED /* SmartGErrorStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGErrorStateView.swift; sourceTree = "<group>"; };
 		029FDDC0264E75600063DF1D /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
-		02AD94AE29A9820400D893E5 /* SubTransformedProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubTransformedProfileModel.swift; sourceTree = "<group>"; };
 		02AD94B029AC078E00D893E5 /* FacebookToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookToken.swift; sourceTree = "<group>"; };
 		02AD94B229AC080100D893E5 /* FacebookLoginViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginViewModel.swift; sourceTree = "<group>"; };
 		02B0D72A2A44B2E700EF1500 /* MonoCircleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonoCircleView.swift; sourceTree = "<group>"; };
@@ -737,7 +735,6 @@
 				AB0000000000000000032211 /* AnalyticsInfo.swift */,
 				AB0000000000000000031911 /* FormulaPart.swift */,
 				021D761F275A99D500F54054 /* TransformedProfileModel.swift */,
-				02AD94AE29A9820400D893E5 /* SubTransformedProfileModel.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -1297,7 +1294,6 @@
 				0207BB852FD3736C0007F3D3 /* CoordinatorProtocol.swift in Sources */,
 				02FAE29F260A9BA900324724 /* SettingsCell.swift in Sources */,
 				02FB550C24FFA2AA00174E34 /* SceneDelegate.swift in Sources */,
-				02AD94AF29A9820400D893E5 /* SubTransformedProfileModel.swift in Sources */,
 				021044F626446AEF00408CEB /* MetricFormatter.swift in Sources */,
 				AB0000000000000000030202 /* Clipboard.swift in Sources */,
 				AB00000000000000000000A2 /* AppLogger.swift in Sources */,

@@ -121,8 +121,7 @@ extension AnalyticsViewModel {
     }
 
     var selectedRate: Double {
-        guard let rates = transformedProfile?.rates, rates.indices.contains(selectedPostId) else { return 0 }
-        return Double(rates[selectedPostId] ?? 0)
+        Double(measuredPost(withID: selectedPostId)?.rate ?? 0)
     }
 
     var gaugeComparison: GaugeComparison {
@@ -173,8 +172,8 @@ extension AnalyticsViewModel {
     }
 
     var performanceChart: PerformanceChart? {
-        guard let postsCount = transformedProfile?.postsCount else { return nil }
-        return postsCount == 1 ? .singlePostCircle : .gaugeWithPostBars
+        guard let transformedProfile else { return nil }
+        return transformedProfile.posts.count == 1 ? .singlePostCircle : .gaugeWithPostBars
     }
 
     var showsRates: Bool {
@@ -298,8 +297,8 @@ extension AnalyticsViewModel {
     }
 
     var emptyStateMessage: String? {
-        guard transformedProfile?.rates == Optional([]) else { return nil }
-        return transformedProfile?.username != nil ? Strings.noMedia : Strings.dataUnavailable
+        guard let transformedProfile, transformedProfile.posts.isEmpty else { return nil }
+        return transformedProfile.username != nil ? Strings.noMedia : Strings.dataUnavailable
     }
 
     var profileInitial: String {
@@ -314,18 +313,15 @@ extension AnalyticsViewModel {
     }
 
     var selectedPostFigures: [PostFigure] {
-        guard let profile = transformedProfile,
-              profile.likesPerPost.indices.contains(selectedPostId),
-              profile.commentsPerPost.indices.contains(selectedPostId)
-        else { return [] }
+        guard let post = measuredPost(withID: selectedPostId) else { return [] }
         return [
-            PostFigure(value: profile.likesPerPost[selectedPostId].formatted(), word: Strings.likesWord),
-            PostFigure(value: profile.commentsPerPost[selectedPostId].formatted(), word: Strings.commentsWord)
+            PostFigure(value: post.likes.formatted(), word: Strings.likesWord),
+            PostFigure(value: post.comments.formatted(), word: Strings.commentsWord)
         ]
     }
 
     var overviewItems: [AnalyticsOverviewItem] {
-        let isSinglePost = transformedProfile?.postsCount == 1
+        let isSinglePost = transformedProfile?.posts.count == 1
         let spokenTitles = [Strings.spokenLikes, Strings.comments]
         return zip(overviewSectionData, spokenTitles).map { cell, spokenTitle in
             AnalyticsOverviewItem(
@@ -377,7 +373,7 @@ extension AnalyticsViewModel {
 
     var spokenGauge: String {
         let average = MetricFormatter.text(for: averageRate, isRate: showsRates)
-        let postsCount = transformedProfile?.postsCount ?? 0
+        let postsCount = transformedProfile?.posts.count ?? 0
         return [
             String(format: Strings.spokenMetric, info.title),
             String(format: Strings.spokenAverageOverPosts, postsCount, average),
@@ -430,11 +426,8 @@ extension AnalyticsViewModel {
     }
 
     private func spokenReactions(ofPost id: Int) -> String? {
-        guard let profile = transformedProfile,
-              profile.likesPerPost.indices.contains(id),
-              profile.commentsPerPost.indices.contains(id)
-        else { return nil }
-        return String(format: Strings.spokenPostReactions, profile.likesPerPost[id].formatted(), profile.commentsPerPost[id].formatted())
+        guard let post = measuredPost(withID: id) else { return nil }
+        return String(format: Strings.spokenPostReactions, post.likes.formatted(), post.comments.formatted())
     }
 }
 
@@ -482,30 +475,32 @@ extension AnalyticsViewModel {
     }
 
     private func fillGraphData() {
-        guard let rates = transformedProfile?.rates, !rates.isEmpty else {
+        guard let posts = transformedProfile?.posts, !posts.isEmpty else {
             AppLogger.insights.info("No engagement rates available.")
             return
         }
 
         let maxRate = safeMaxRate
-        barChartData = rates.enumerated().map { index, rate in
-            let rate = rate ?? 0
-            return BarChartPostModel(
+        barChartData = posts.enumerated().map { index, post in
+            BarChartPostModel(
                 id: index,
                 post: "\(index + 1)",
-                rate: rate,
-                rateText: MetricFormatter.compact(Double(rate)),
-                barHeight: BarChartPostModel.barHeight(rate: rate, maxRate: maxRate))
+                rate: post.rate,
+                rateText: MetricFormatter.compact(Double(post.rate)),
+                barHeight: BarChartPostModel.barHeight(rate: post.rate, maxRate: maxRate))
         }
     }
 
     private func fillOverviewSectionData() {
-        guard let rates = transformedProfile?.rates, !rates.isEmpty else {
-            return
-        }
+        guard let transformedProfile, !transformedProfile.posts.isEmpty else { return }
 
-        overviewSectionData[0].value = MetricFormatter.compact(transformedProfile?.averageLikes ?? 0)
-        overviewSectionData[1].value = MetricFormatter.compact(transformedProfile?.averageComments ?? 0)
+        overviewSectionData[0].value = MetricFormatter.compact(transformedProfile.averageLikes)
+        overviewSectionData[1].value = MetricFormatter.compact(transformedProfile.averageComments)
+    }
+
+    private func measuredPost(withID id: Int) -> TransformedProfileModel.MeasuredPost? {
+        guard let posts = transformedProfile?.posts, posts.indices.contains(id) else { return nil }
+        return posts[id]
     }
 
     private var safeMaxRate: CGFloat {

@@ -6,17 +6,18 @@ import ConnectedInsights
 private func makeProfile(
     followers: Int? = nil,
     // swiftlint:disable:next large_tuple
-    medias: [(likes: Int, comments: Int, reach: Int, impressions: Int, engagement: Int)]? = nil
+    medias: [(likes: Int, comments: Int, reach: Int, impressions: Int, engagement: Int)]? = nil,
+    indexWithoutInsights: Int? = nil
 ) throws -> Profile {
     var profile: [String: Any] = ["id": "1", "username": "packtags"]
     if let followers { profile["followers_count"] = followers }
     if let medias {
-        profile["media"] = ["data": medias.map { media in
+        profile["media"] = ["data": medias.enumerated().map { index, media in
             [
                 "like_count": media.likes,
                 "comments_count": media.comments,
                 "caption": "#sun",
-                "insights": ["data": [
+                "insights": ["data": index == indexWithoutInsights ? [] : [
                     ["name": "reach", "values": [["value": media.reach]]],
                     ["name": "views", "values": [["value": media.impressions]]],
                     ["name": "total_interactions", "values": [["value": media.engagement]]]
@@ -47,8 +48,6 @@ private func makeProfile(
         let model = try #require(ProfileDataTransformer.transform(response: profile))
 
         #expect(model.username == "packtags")
-        #expect(model.totalLikes == 30)
-        #expect(model.totalComments == 6)
         #expect(model.averageLikes == 15)
         #expect(model.averageComments == 3)
     }
@@ -62,8 +61,24 @@ private func makeProfile(
         let model = try #require(ProfileDataTransformer.transform(response: profile))
 
         #expect(model.followersCount == 200)
-        #expect(model.likesPerPost == [10, 20])
-        #expect(model.commentsPerPost == [2, 4])
+        #expect(model.posts.map(\.likes) == [10, 20])
+        #expect(model.posts.map(\.comments) == [2, 4])
+    }
+
+    @Test func transform_whenAPostHasNoInsights_keepsEachFigureOnItsOwnPost() throws {
+        let profile = try makeProfile(medias: [
+            (likes: 10, comments: 1, reach: 100, impressions: 200, engagement: 11),
+            (likes: 20, comments: 2, reach: 100, impressions: 200, engagement: 22),
+            (likes: 30, comments: 3, reach: 100, impressions: 200, engagement: 33)
+        ], indexWithoutInsights: 1)
+
+        let model = try #require(ProfileDataTransformer.transform(response: profile))
+
+        #expect(model.posts.map(\.likes) == [10, 30])
+        #expect(model.posts.map(\.comments) == [1, 3])
+        #expect(model.posts.map(\.rate) == [11, 33])
+        #expect(model.averageLikes == 20)
+        #expect(model.averageComments == 2)
     }
 
     @Test func transform_rawInsights_exposesEngagementValuesUntouched() throws {
@@ -75,7 +90,7 @@ private func makeProfile(
         let model = try #require(ProfileDataTransformer.transform(
             response: profile, metric: .engagement, rawInsights: true))
 
-        #expect(model.rates == [12, 24])
+        #expect(model.posts.map(\.rate) == [12, 24])
         #expect(model.averageRate == 18)
         #expect(model.maxRate == 24)
     }
@@ -89,7 +104,7 @@ private func makeProfile(
         let model = try #require(ProfileDataTransformer.transform(
             response: profile, metric: .engagement, rawInsights: false))
 
-        #expect(model.rates == [5, 15])
+        #expect(model.posts.map(\.rate) == [5, 15])
     }
 
     @Test func transform_zeroDenominators_produceZeroRatesInsteadOfNaN() throws {
@@ -100,7 +115,7 @@ private func makeProfile(
         let model = try #require(ProfileDataTransformer.transform(
             response: profile, metric: .reach, rawInsights: false))
 
-        #expect(model.rates == [0])
+        #expect(model.posts.map(\.rate) == [0])
     }
 }
 

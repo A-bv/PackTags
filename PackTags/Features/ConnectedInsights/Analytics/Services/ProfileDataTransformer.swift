@@ -8,123 +8,83 @@ enum ProfileDataTransformer {
         static let totalInteractions = "total_interactions"
     }
 
+    private struct Insights {
+        let reach: CGFloat
+        let views: CGFloat
+        let interactions: CGFloat
+    }
+
     static func transform(
         response: Profile,
         metric: AnalyticsMetric = .engagement,
         rawInsights: Bool = true
     ) -> TransformedProfileModel? {
-        guard let metrics = computeMetrics(profileResponse: response, rawInsights: rawInsights) else { return nil }
-
-        let averageLikes = averageInt(metrics.likeArray)
-        let averageComments = averageInt(metrics.commentArray)
-
-        let engagementRates = [
-            metrics.engagementRateFollowers,
-            metrics.engagementRateReach,
-            metrics.engagementRateViews]
-
-        var averageRate = [CGFloat?]()
-        var maxRate = [CGFloat?]()
-
-        for rates in engagementRates {
-            averageRate.append(averageCGFloat(rates))
-            maxRate.append(rates.max() ?? 0)
-        }
-
-        let rateArrayIndexForMetric = metric.rawValue
-
-        return TransformedProfileModel(
-            username: response.username,
-            followersCount: response.followersCount,
-            totalLikes: metrics.likeArray.reduce(0, +),
-            totalComments: metrics.commentArray.reduce(0, +),
-            averageLikes: averageLikes,
-            averageComments: averageComments,
-            likesPerPost: metrics.likeArray,
-            commentsPerPost: metrics.commentArray,
-            rates: engagementRates[rateArrayIndexForMetric],
-            postTimes: metrics.times,
-            averageRate: averageRate[rateArrayIndexForMetric],
-            maxRate: maxRate[rateArrayIndexForMetric],
-            captions: metrics.captions)
-    }
-
-    private static func averageInt(_ array: [Int]) -> Double {
-        guard !array.isEmpty else { return 0 }
-        return Double(array.reduce(0, +)) / Double(array.count)
-    }
-
-    private static func averageCGFloat(_ array: [CGFloat]) -> CGFloat {
-        guard !array.isEmpty else { return 0 }
-        return array.reduce(0, +) / CGFloat(array.count)
-    }
-}
-
-extension ProfileDataTransformer {
-    private static func computeMetrics(profileResponse: Profile, rawInsights: Bool) -> SubTransformedProfileModel? {
-        var likeArray = [Int]()
-        var commentArray = [Int]()
-        var sumLikesCommentsArray = [CGFloat]()
-        var viewsArray = [CGFloat]()
-        var reachArray = [CGFloat]()
-        var times = [Double?]()
-        var captions = [String?]()
-
-        guard let numberOfMedias = profileResponse.media?.data.count else {
+        guard let media = response.media?.data else {
             AppLogger.insights.info("Profile has no media to transform.")
             return nil
         }
 
-        for i in 0..<numberOfMedias {
-            let mediaData = profileResponse.media?.data[i]
+        return TransformedProfileModel(
+            username: response.username,
+            followersCount: response.followersCount,
+            posts: media.compactMap { post in
+                guard let insights = insights(of: post) else { return nil }
+                return TransformedProfileModel.MeasuredPost(
+                    likes: likes(of: post),
+                    comments: comments(of: post),
+                    rate: rawInsights
+                        ? value(of: metric, in: insights)
+                        : rate(of: metric, in: insights, followersCount: response.followersCount))
+            })
+    }
+}
 
-            likeArray.append(mediaData?.likeCount ?? 0)
-            commentArray.append(mediaData?.commentsCount ?? 0)
-            captions.append(mediaData?.caption ?? "")
+// MARK: - One post
 
-            let insights = mediaData?.insights?.data ?? []
-            func insightValue(named name: String) -> CGFloat? {
-                insights.first { $0.name == name }.map { CGFloat($0.values.first?.value ?? 0) }
-            }
-
-            if let reach = insightValue(named: InsightName.reach),
-               let views = insightValue(named: InsightName.views),
-               let interactions = insightValue(named: InsightName.totalInteractions) {
-                reachArray.append(reach)
-                viewsArray.append(views)
-                sumLikesCommentsArray.append(interactions)
-            } else {
-                AppLogger.insights.debug("Media item missing reach/views/total_interactions insights.")
-            }
-
-            times.append(mediaData?.timestamp?.timeIntervalSince1970)
-        }
-
-        let engagementRateFollowers = getEngagementByFollowerRates(
-            engagementArray: sumLikesCommentsArray, followersCount: profileResponse.followersCount)
-        let engagementRateViews = percentagesOrZero(of: sumLikesCommentsArray, per: viewsArray)
-        let engagementRateReach = percentagesOrZero(of: sumLikesCommentsArray, per: reachArray)
-
-        return SubTransformedProfileModel(
-            likeArray: likeArray,
-            commentArray: commentArray,
-            engagementRateFollowers: rawInsights ? sumLikesCommentsArray : engagementRateFollowers,
-            times: times,
-            captions: captions,
-            engagementRateViews: rawInsights ? viewsArray : engagementRateViews,
-            engagementRateReach: rawInsights ? reachArray : engagementRateReach)
+extension ProfileDataTransformer {
+    private static func likes(of post: InstagramPost) -> Int {
+        post.likeCount ?? 0
     }
 
-    private static func getEngagementByFollowerRates(engagementArray: [CGFloat], followersCount: Int?) -> [CGFloat] {
-        guard let followersCount, followersCount != 0 else {
-            return engagementArray.map { _ in 0 }
-        }
-        return engagementArray.map { $0 * 100.0 / CGFloat(followersCount) }
+    private static func comments(of post: InstagramPost) -> Int {
+        post.commentsCount ?? 0
     }
 
-    private static func percentagesOrZero(of engagement: [CGFloat], per denominators: [CGFloat]) -> [CGFloat] {
-        denominators.indices.map {
-            denominators[$0] == 0 ? 0 : engagement[$0] * 100 / denominators[$0]
+    private static func insights(of post: InstagramPost) -> Insights? {
+        guard let reach = insight(named: InsightName.reach, of: post),
+              let views = insight(named: InsightName.views, of: post),
+              let interactions = insight(named: InsightName.totalInteractions, of: post) else {
+            AppLogger.insights.debug("Media item missing reach/views/total_interactions insights.")
+            return nil
         }
+        return Insights(reach: reach, views: views, interactions: interactions)
+    }
+
+    private static func insight(named name: String, of post: InstagramPost) -> CGFloat? {
+        post.insights?.data.first { $0.name == name }.map { CGFloat($0.values.first?.value ?? 0) }
+    }
+}
+
+// MARK: - Figures
+
+extension ProfileDataTransformer {
+    private static func value(of metric: AnalyticsMetric, in insights: Insights) -> CGFloat {
+        switch metric {
+        case .engagement: return insights.interactions
+        case .reach: return insights.reach
+        case .views: return insights.views
+        }
+    }
+
+    private static func rate(of metric: AnalyticsMetric, in insights: Insights, followersCount: Int?) -> CGFloat {
+        switch metric {
+        case .engagement: return percentageOrZero(insights.interactions, of: CGFloat(followersCount ?? 0))
+        case .reach: return percentageOrZero(insights.interactions, of: insights.reach)
+        case .views: return percentageOrZero(insights.interactions, of: insights.views)
+        }
+    }
+
+    private static func percentageOrZero(_ part: CGFloat, of whole: CGFloat) -> CGFloat {
+        whole == 0 ? 0 : part * 100 / whole
     }
 }

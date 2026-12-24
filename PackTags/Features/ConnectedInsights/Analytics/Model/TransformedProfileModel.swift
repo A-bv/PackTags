@@ -1,50 +1,33 @@
 import Foundation
 
 struct TransformedProfileModel {
+    struct MeasuredPost {
+        let likes: Int
+        let comments: Int
+        let rate: CGFloat
+    }
+
     let username: String?
     let followersCount: Int?
-    let postsCount: Int?
+    let posts: [MeasuredPost]
 
-    let totalLikes: Int?
-    let totalComments: Int?
-    let averageLikes: Double?
-    let averageComments: Double?
-    let likesPerPost: [Int]
-    let commentsPerPost: [Int]
-    let rates: [CGFloat?]
-    let postTimes: [Double?]
-    let averageRate: CGFloat?
-    let maxRate: CGFloat?
-    let captions: [String?]
+    var averageLikes: Double {
+        average(of: posts.map { Double($0.likes) })
+    }
 
-    init(
-        username: String? = nil,
-        followersCount: Int? = nil,
-        totalLikes: Int? = nil,
-        totalComments: Int? = nil,
-        averageLikes: Double? = nil,
-        averageComments: Double? = nil,
-        likesPerPost: [Int] = [],
-        commentsPerPost: [Int] = [],
-        rates: [CGFloat?] = [nil],
-        postTimes: [CDouble?] = [nil],
-        averageRate: CGFloat? = nil,
-        maxRate: CGFloat? = nil,
-        captions: [String?] = [nil]
-    ) {
-        self.username = username
-        self.followersCount = followersCount
-        self.totalLikes = totalLikes
-        self.totalComments = totalComments
-        self.averageLikes = averageLikes
-        self.averageComments = averageComments
-        self.likesPerPost = likesPerPost
-        self.commentsPerPost = commentsPerPost
-        self.rates = rates
-        self.postTimes = postTimes
-        self.averageRate = averageRate
-        self.maxRate = maxRate
-        self.captions = captions
-        self.postsCount = rates.count
+    var averageComments: Double {
+        average(of: posts.map { Double($0.comments) })
+    }
+
+    var averageRate: CGFloat {
+        average(of: posts.map(\.rate))
+    }
+
+    var maxRate: CGFloat {
+        posts.map(\.rate).max() ?? 0
+    }
+
+    private func average<Value: BinaryFloatingPoint>(of values: [Value]) -> Value {
+        values.isEmpty ? 0 : values.reduce(0, +) / Value(values.count)
     }
 }
