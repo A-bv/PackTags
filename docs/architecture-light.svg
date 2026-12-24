@@ -88,12 +88,12 @@
   <rect class="card" x="158" y="882" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c6" x="158" y="885" width="4" height="90" rx="2"/>
   <text class="nm" x="174" y="904">ViewModel</text>
-  <text class="ds" x="174" y="924">Holds one screen's state and logic.</text>
+  <text class="ds" x="174" y="924">Holds one screen's logic and state.</text>
   <rect class="pill p-kb" x="174" y="933.5" width="50.5" height="16" rx="8"/><text class="k kb" x="181" y="945" textLength="36.5">FILES</text><text class="tn" x="232.5" y="945">Features/**/NameViewModel.swift</text>
   <rect class="pill p-kp" x="174" y="953.5" width="64.7" height="16" rx="8"/><text class="k kp" x="181" y="965" textLength="50.7">LIBRARY</text><text class="tn" x="246.7" y="965">Observation (@Observable)</text>
   <rect class="card" x="158" y="1026" width="324" height="76" rx="10" filter="url(#sh)"/>
   <text class="nm" x="174" y="1048">Domain</text>
-  <text class="ds" x="174" y="1068">Product rules and data contracts, with no UI.</text>
+  <text class="ds" x="174" y="1068">Holds the product rules and data contracts.</text>
   <rect class="pill p-kb" x="174" y="1077.5" width="50.5" height="16" rx="8"/><text class="k kb" x="181" y="1089" textLength="36.5">FILES</text><text class="tn" x="232.5" y="1089">Domain/**/Name.swift</text>
   <rect class="card" x="738" y="218" width="324" height="76" rx="10" filter="url(#sh)"/>
   <rect class="h-c5" x="738" y="221" width="4" height="70" rx="2"/>
