@@ -44,7 +44,7 @@ Both parts work in English or French, in light or dark mode.
 - **System sheets:** settings use the share sheet, the mail composer and `SFSafariViewController`, so sharing, contact and links stay in Apple's own screens.
 - **Review prompt:** StoreKit's `AppStore.requestReview` asks for a rating only after seven launches, and at most once per version.
 - **Accessibility:** UIKit text scales with `UIFontMetrics` and SwiftUI text uses text styles, so both follow the user's text size, and VoiceOver labels describe the controls. At the largest text sizes, some screens, e.g. Analytics and Smart Hashtags, stack their content and scroll.
-- **Localization:** English and French `Localizable.strings` hold every visible text.
+- **Localization:** the app is in English and French. The code uses the English text as the key, except for a few texts, and `Localizable.strings` gives the French translation.
 
 ## Architecture
 
@@ -139,7 +139,7 @@ Why not another architecture:
 
 ## Build & run
 
-Requires Xcode 16 or later (for the Swift 6 language mode) and the iOS 17 SDK.
+Requires Xcode 16.3 or later (for the Swift 6.1 tools a test package needs) and the iOS 17 SDK.
 
 ```sh
 git clone https://github.com/A-bv/PackTags.git
@@ -161,7 +161,7 @@ Replace `iPhone 17 Pro` with any iOS 17+ simulator listed by `xcrun simctl list 
 
 ## Tests
 
-- **Unit tests** (`PackTagsTests`, Swift Testing) cover the view models, coordinators, repositories and domain rules. Every dependency arrives through `init`, so they run against fakes and in-memory Core Data stores, with no network.
+- **Unit tests** (`PackTagsTests`, Swift Testing) cover the view models, coordinators, repositories and domain rules. View models, repositories and rules receive their dependencies through `init`, and the coordinators assemble them, so the tests run against fakes and in-memory Core Data stores, with no network.
 - **Snapshot tests** (`PackTagsTests/SnapshotTests.swift`, swift-snapshot-testing) record a few views in light and dark mode.
 - **UI tests** (`PackTagsUITests`, XCUITest) launch the app with the `-uitests` argument, which swaps the Instagram service for sample data. They open Analytics and Smart Hashtags, run `performAccessibilityAudit()` on the theme and pack lists, the editor, Settings, the Instagram connection screens, Analytics and Smart Hashtags, some of them at the largest text size, and measure cold launch time with `XCTApplicationLaunchMetric`.
 
