@@ -20,14 +20,19 @@ struct AnalyticsView: View {
         static let headerVerticalSpacing: CGFloat = 2
         static let headerVerticalPadding: CGFloat = 8
         static let screenMargin: CGFloat = 20
-        static let sectionSpacing: CGFloat = 12
-        static let titleSpacing: CGFloat = 8
-        static let largestSectionSpacing: CGFloat = 56
+        static let spacingInsideASection: CGFloat = 12
+        static let smallestSectionGap: CGFloat = 20
+        static let largestSectionGap: CGFloat = 56
         static let bottomMargin: CGFloat = 16
         static let barGradientColors: [Color] = [.brandAccentLight, .brandAccentDeep]
         static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 40
         static let infoLineSpacing: CGFloat = 4
+        static let infoSymbolSpacing: CGFloat = 6
+        static let separatorHeight: CGFloat = 32
+        static let separatorTopPadding: CGFloat = 12
+        static let separatorOpacity: CGFloat = 0.4
+        static let infoSymbol = "info.circle"
         static let fewestInfoMessageLines = 2
         static let smallestTextScale: CGFloat = 0.8
         static let averageLegendSpacing: CGFloat = 2
@@ -192,9 +197,11 @@ private extension AnalyticsView {
 
     var sections: some View {
         VStack(spacing: 0) {
+            sectionGap
             titledSection(viewModel.metricSelectionTitle) {
-                metricSelector
-                infoBesideTheRatesToggle
+                metricsAndRates
+                infoLines
+                    .analyticsWell()
             }
             if viewModel.performanceChart == .gaugeWithPostBars {
                 sectionGap
@@ -206,12 +213,12 @@ private extension AnalyticsView {
             titledSection(viewModel.averagesTitle) { OverviewGridView(items: viewModel.overviewItems) }
         }
         .padding(.horizontal, Constants.screenMargin)
-        .padding(.top, Constants.sectionSpacing)
         .padding(.bottom, Constants.bottomMargin)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     func titledSection(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: Constants.titleSpacing) {
+        VStack(alignment: .leading, spacing: Constants.spacingInsideASection) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(Color(UIColor.label))
@@ -223,16 +230,27 @@ private extension AnalyticsView {
     }
 
     var sectionGap: some View {
-        Spacer(minLength: Constants.sectionSpacing)
-            .frame(maxHeight: Constants.largestSectionSpacing)
+        Spacer(minLength: Constants.smallestSectionGap)
+            .frame(maxHeight: Constants.largestSectionGap)
     }
 
-    var metricSelector: some View {
-        metricLayout {
+    var metricsAndRates: some View {
+        togglesLayout {
             metricToggle(.engagement)
             metricToggle(.reach)
             metricToggle(.views)
+            ratesToggle
+                .frame(maxWidth: .infinity, alignment: hasVeryLargeText ? .leading : .center)
+                .overlay(alignment: .topLeading) {
+                    if !hasVeryLargeText { metricsAndRatesSeparator }
+                }
         }
+    }
+
+    var metricsAndRatesSeparator: some View {
+        Color.secondary.opacity(Constants.separatorOpacity)
+            .frame(width: 1, height: Constants.separatorHeight)
+            .padding(.top, Constants.separatorTopPadding)
     }
 
     func metricToggle(_ metric: AnalyticsMetric) -> some View {
@@ -244,36 +262,26 @@ private extension AnalyticsView {
         .frame(maxWidth: .infinity, alignment: hasVeryLargeText ? .leading : .center)
     }
 
-    var metricLayout: AnyLayout {
+    var togglesLayout: AnyLayout {
         hasVeryLargeText
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.sectionSpacing))
-            : AnyLayout(HStackLayout(alignment: .top))
-    }
-
-    var infoBesideTheRatesToggle: some View {
-        infoLayout {
-            infoLines
-            ratesToggle
-        }
-        .analyticsWell()
-        .accessibilityElement(children: .contain)
-    }
-
-    var infoLayout: AnyLayout {
-        hasVeryLargeText
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.sectionSpacing))
-            : AnyLayout(HStackLayout(spacing: Constants.sectionSpacing))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.spacingInsideASection))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
     }
 
     var infoLines: some View {
-        VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
-            FormulaView(parts: viewModel.info.formulaParts)
-                .lineLimit(hasVeryLargeText ? nil : 1)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(viewModel.info.message)
+        HStack(alignment: .firstTextBaseline, spacing: Constants.infoSymbolSpacing) {
+            Image(systemName: Constants.infoSymbol)
                 .font(.subheadline)
                 .foregroundColor(.secondaryText)
-                .lineLimit(Constants.fewestInfoMessageLines...)
+            VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
+                FormulaView(parts: viewModel.info.formulaParts)
+                    .lineLimit(hasVeryLargeText ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(viewModel.info.message)
+                    .font(.subheadline)
+                    .foregroundColor(.secondaryText)
+                    .lineLimit(Constants.fewestInfoMessageLines...)
+            }
         }
         .minimumScaleFactor(Constants.smallestTextScale)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -314,7 +322,7 @@ private extension AnalyticsView {
     @ViewBuilder
     var gaugeBesideTheAverage: some View {
         if hasVeryLargeText {
-            VStack(spacing: Constants.sectionSpacing) {
+            VStack(spacing: Constants.spacingInsideASection) {
                 selectedPostGauge
                 averageLegend
             }
