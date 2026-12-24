@@ -438,6 +438,28 @@ import CoreData
         #expect(sut.packs == ["#e #f", "#c #d"])
     }
 
+    @Test func moveCopiedPackToBottom_keepsEveryPackWhole_whenTheLastOneIsIncomplete() {
+        let (sut, _) = makeSUT(content: "#a #b #c #d #e")
+        sut.loadPacks()
+        sut.copyPack(at: 0)
+
+        sut.moveCopiedPackToBottom()
+        sut.loadPacks()
+
+        #expect(sut.packs == ["#c #d", "#a #b", "#e"])
+    }
+
+    @Test func moveCopiedPackToBottom_leavesAnIncompletePackLast() {
+        let (sut, _) = makeSUT(content: "#a #b #c #d #e")
+        sut.loadPacks()
+        sut.copyPack(at: 2)
+
+        sut.moveCopiedPackToBottom()
+        sut.loadPacks()
+
+        #expect(sut.packs == ["#a #b", "#c #d", "#e"])
+    }
+
     @Test func moveCopiedPackToBottom_whenTheCopiedPackWasDeleted_movesNothing() {
         let (sut, _) = makeSUT(content: "#a #b #c #d #e #f")
         sut.loadPacks()

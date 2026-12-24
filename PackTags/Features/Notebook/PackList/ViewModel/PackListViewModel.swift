@@ -131,10 +131,18 @@ final class PackListViewModel {
     }
 
     private func movePack(at index: Int) {
-        guard packs.indices.contains(index) else { return }
-        let element = packs.remove(at: index)
-        packs.append(element)
+        let movedPack = packs.remove(at: index)
+        packs.insert(movedPack, at: indexBelowTheFullPacks)
         theme.content = packs.joined(separator: " ")
         repository.update(theme)
+    }
+
+    private var indexBelowTheFullPacks: Int {
+        guard let lastPack = packs.last, isIncomplete(lastPack) else { return packs.endIndex }
+        return packs.endIndex - 1
+    }
+
+    private func isIncomplete(_ pack: String) -> Bool {
+        pack.components(separatedBy: " ").count < settings.tagsPerPack
     }
 }
