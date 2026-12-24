@@ -1,10 +1,6 @@
 import SwiftUI
 
 struct FloatingTagView: View {
-    private enum Strings {
-        static let selectHint = "Selects the hashtag to copy".localized()
-    }
-
     private enum Constants {
         static let horizontalPadding: CGFloat = 10
         static let verticalPadding: CGFloat = 11
@@ -47,7 +43,6 @@ struct FloatingTagView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(hashtag.accessibilityLabel))
-        .accessibilityHint(Text(Strings.selectHint))
         .accessibilityAddTraits(hashtag.isSelected ? .isSelected : [])
     }
 }

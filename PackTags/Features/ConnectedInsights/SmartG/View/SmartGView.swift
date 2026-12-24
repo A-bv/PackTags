@@ -41,9 +41,7 @@ struct SmartGView: View {
 
     private func announce(_ text: String?) {
         guard let text else { return }
-        var announcement = AttributedString(text)
-        announcement.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(announcement).post()
+        VoiceOver.announce(text)
     }
 
     @ViewBuilder

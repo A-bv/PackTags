@@ -16,16 +16,24 @@ import UIKit
         #expect(cell.accessibilityTraits.contains(.button))
     }
 
-    @Test func settingsSwitchCell_exposesTheSwitchNamedByItsTitle() {
+    @Test func settingsSwitchCell_readsAsAButtonWithItsState_andTogglesOnActivation() {
+        var reported: Bool?
         let cell = SettingsSwitchCell(style: .default, reuseIdentifier: nil)
-
         cell.configure(with: SettingsSwitchOptionModel(
-            title: "Save & shuffle", iconBackgroundColor: .systemGreen, isOn: true, onToggle: { _ in }))
+            title: "Save & shuffle",
+            iconBackgroundColor: .systemBlue,
+            isOn: true,
+            onToggle: { reported = $0 }))
 
-        #expect(cell.isAccessibilityElement == false)
-        let element = cell.accessibilityElements?.first as? UISwitch
-        #expect(element?.accessibilityLabel == "Save & shuffle")
-        #expect(element?.isOn == true)
+        #expect(cell.isAccessibilityElement)
+        #expect(cell.accessibilityTraits == .button)
+        #expect(cell.accessibilityLabel == "Save & shuffle")
+        #expect(cell.accessibilityValue == "On")
+
+        #expect(cell.accessibilityActivate())
+
+        #expect(cell.accessibilityValue == "Off")
+        #expect(reported == false)
     }
 
     @Test func settingsStepperCell_speaksItsValueAndChangesItWithinItsRange() {

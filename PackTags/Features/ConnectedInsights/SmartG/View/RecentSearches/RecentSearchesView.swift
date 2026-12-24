@@ -1,10 +1,6 @@
 import SwiftUI
 
 struct RecentSearchesView: View {
-    private enum Strings {
-        static let searchAgainHint = "Searches this hashtag again".localized()
-    }
-
     private enum Constants {
         static let chipSpacing: CGFloat = 10
         static let chipContentSpacing: CGFloat = 5
@@ -50,7 +46,6 @@ struct RecentSearchesView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(row.hashtag), \(row.timeLeft)"))
-        .accessibilityHint(Text(Strings.searchAgainHint))
     }
 }
 

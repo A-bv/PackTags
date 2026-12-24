@@ -154,7 +154,6 @@
 "Select hashtags" = "Sélectionner les hashtags";
 "The pack %@ is highlighted" = "Le pack %@ est surligné";
 "Theme options" = "Options du thème";
-"Opens the pack in the editor" = "Ouvre le pack dans l'éditeur";
 "Close" = "Fermer";
 "Hashtags of the top post for #%@" = "Hashtags du meilleur post de #%@";
 "Hashtags of the %d top posts for #%@" = "Hashtags des %d meilleurs posts de #%@";
@@ -170,12 +169,10 @@
 "Untitled theme" = "Thème sans titre";
 "Saved in %@" = "Enregistré dans %@";
 "Already in your themes" = "Déjà dans vos thèmes";
-"Selects the hashtag to copy" = "Sélectionne le hashtag à copier";
 "%d searches left this week" = "%d recherches restantes cette semaine";
 "1 search left this week" = "1 recherche restante cette semaine";
 "No searches left this week" = "Plus aucune recherche cette semaine";
 "%dd" = "%dj";
-"Searches this hashtag again" = "Relance la recherche de ce hashtag";
 "Search a hashtag you want to post under" = "Cherchez un hashtag sous lequel vous voulez publier";
 "See the hashtags its best posts use, the most used shown biggest" = "Voyez les hashtags de ses meilleurs posts, les plus utilisés en plus grand";
 "Keep the ones you like and copy them in one tap" = "Gardez ceux qui vous plaisent et copiez-les d’un geste";
@@ -241,6 +238,9 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "%d hashtags" = "%d hashtags";
 "New theme" = "Nouveau thème";
 "Delete" = "Supprimer";
+
+"On" = "Activé";
+"Off" = "Non activé";
 
 /* Analytics: VoiceOver */
 "Likes, spoken" = "Mentions J'aime";
