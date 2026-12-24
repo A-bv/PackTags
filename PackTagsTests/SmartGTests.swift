@@ -448,6 +448,21 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         #expect(gateway.requested.contains("fast"))
     }
 
+    @Test func cancelledSearch_stopsLoading_andCanBeStartedAgain() async {
+        let gateway = DelayedRecordingGateway(slowHashtag: "slow")
+        let sut = SmartGViewModel(gateway: gateway, hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository(), searchTimeout: 5)
+        sut.hashtagEntry = "slow"
+        let search = Task { await sut.submitSearch() }
+        await waitUntilTheGatewayReceivesARequest(gateway)
+
+        search.cancel()
+        _ = await search.value
+
+        #expect(!sut.loading)
+        #expect(!sut.couldNotReachInstagram)
+        #expect(await sut.submitSearch() == .started)
+    }
+
     @Test func emptyResult_showsNoResults_notTheConnectionFailure() async {
         let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 

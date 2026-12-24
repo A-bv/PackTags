@@ -295,7 +295,8 @@ extension SmartGViewModel {
                 try await loadPostsOnMainActor(hashtag: hashtag, generation: generation)
             }
         } catch is CancellationError {
-            return
+            guard isLatestSearch(generation) else { return }
+            searchedHashtag = ""
         } catch {
             guard isLatestSearch(generation) else { return }
             AppLogger.insights.error("Hashtag search failed: \(error.localizedDescription, privacy: .private)")
