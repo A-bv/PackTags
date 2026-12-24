@@ -390,7 +390,7 @@ private func makeProfile(
 
         #expect(sut.overviewItems.count == 2)
         #expect(sut.overviewItems.map(\.label) == ["Likes", "Comments"])
-        #expect(sut.overviewItems.map(\.subtitle) == ["avg per post", "avg per post"])
+        #expect(sut.averagesTitle == "Average per post")
         #expect(sut.overviewItems[0].value == sut.overviewSectionData[0].value)
     }
 
@@ -400,7 +400,7 @@ private func makeProfile(
         ]))
         await sut.load()
 
-        #expect(sut.overviewItems[0].subtitle == " ")
+        #expect(sut.averagesTitle == "Reactions")
         #expect(sut.overviewItems[0].label == sut.overviewSectionData[0].title)
     }
 
@@ -466,14 +466,14 @@ private func makeProfile(
         #expect(sut.info.formulaParts.map(\.text) == ["Times the post was shown"])
     }
 
-    @Test func gaugeTitle_namesThePostTheGaugeShows() async throws {
+    @Test func gaugeTitle_givesThePositionOfTheSelectedPostAmongTheBars() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
         #expect(sut.gaugeTitle == "Latest post")
 
         sut.selectPost(id: 1)
-        #expect(sut.gaugeTitle == "This post")
+        #expect(sut.gaugeTitle == "Post 1 of 2")
     }
 
     @Test func selectMetric_changesMetricAndRecomputes() async throws {
@@ -533,12 +533,16 @@ private func makeProfile(
         await sut.load()
 
         #expect(sut.spokenProfile == "packtags, \(1000.formatted()) followers")
-        #expect(sut.spokenMetricSelection == "Metric selection")
-        #expect(sut.spokenInformationSection == "Information")
-        #expect(sut.spokenFiguresSection == "Figures")
-        #expect(sut.spokenPostSelectionSection == "Post selection")
-        #expect(sut.spokenAveragesSection == "Averages")
         #expect(sut.spokenSelectThePost == "Selectable bar. Double-tap to see this post.")
+    }
+
+    @Test func sectionTitles_nameEachStepOfTheScreen() async throws {
+        let sut = makeSUT(profile: try twoPostProfile())
+        await sut.load()
+
+        #expect(sut.metricSelectionTitle == "Metric selection")
+        #expect(sut.postSelectionTitle == "Post selection")
+        #expect(sut.resultTitle == "Post result")
     }
 
     @Test func spokenInfo_explainsTheCurrentMode() async throws {

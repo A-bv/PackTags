@@ -14,6 +14,7 @@ struct FormulaView: View {
             return formula + separator + text(for: part)
         }
         .font(.subheadline.weight(.semibold))
+        .imageScale(.small)
     }
 
     private func text(for part: FormulaPart) -> Text {

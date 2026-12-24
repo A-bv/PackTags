@@ -21,6 +21,7 @@ struct AnalyticsView: View {
         static let headerVerticalPadding: CGFloat = 8
         static let screenMargin: CGFloat = 20
         static let sectionSpacing: CGFloat = 12
+        static let titleSpacing: CGFloat = 8
         static let largestSectionSpacing: CGFloat = 56
         static let bottomMargin: CGFloat = 16
         static let barGradientColors: [Color] = [.brandAccentLight, .brandAccentDeep]
@@ -191,29 +192,34 @@ private extension AnalyticsView {
 
     var sections: some View {
         VStack(spacing: 0) {
-            spokenSection(viewModel.spokenMetricSelection) { metricSelector }
-            sectionGap
-            spokenSection(viewModel.spokenInformationSection) { infoLines }
-            sectionGap
-            spokenSection(viewModel.spokenFiguresSection) { performanceGauge }
+            titledSection(viewModel.metricSelectionTitle) {
+                metricSelector
+                infoBesideTheRatesToggle
+            }
             if viewModel.performanceChart == .gaugeWithPostBars {
                 sectionGap
-                spokenSection(viewModel.spokenPostSelectionSection) { postBars }
+                titledSection(viewModel.postSelectionTitle) { postBars }
             }
             sectionGap
-            spokenSection(viewModel.spokenAveragesSection) { OverviewGridView(items: viewModel.overviewItems) }
+            titledSection(viewModel.resultTitle) { performanceGauge }
+            sectionGap
+            titledSection(viewModel.averagesTitle) { OverviewGridView(items: viewModel.overviewItems) }
         }
         .padding(.horizontal, Constants.screenMargin)
         .padding(.top, Constants.sectionSpacing)
         .padding(.bottom, Constants.bottomMargin)
     }
 
-    func spokenSection(_ name: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(spacing: 0) {
+    func titledSection(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: Constants.titleSpacing) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(Color(UIColor.label))
+                .accessibilityAddTraits(.isHeader)
             content()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(name)
     }
 
     var sectionGap: some View {
@@ -244,17 +250,33 @@ private extension AnalyticsView {
             : AnyLayout(HStackLayout(alignment: .top))
     }
 
+    var infoBesideTheRatesToggle: some View {
+        infoLayout {
+            infoLines
+            ratesToggle
+        }
+        .analyticsWell()
+        .accessibilityElement(children: .contain)
+    }
+
+    var infoLayout: AnyLayout {
+        hasVeryLargeText
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.sectionSpacing))
+            : AnyLayout(HStackLayout(spacing: Constants.sectionSpacing))
+    }
+
     var infoLines: some View {
         VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
             FormulaView(parts: viewModel.info.formulaParts)
                 .lineLimit(hasVeryLargeText ? nil : 1)
+                .fixedSize(horizontal: false, vertical: true)
             Text(viewModel.info.message)
                 .font(.subheadline)
                 .foregroundColor(.secondaryText)
                 .lineLimit(Constants.fewestInfoMessageLines...)
         }
         .minimumScaleFactor(Constants.smallestTextScale)
-        .analyticsWell()
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(viewModel.spokenInfo)
     }
@@ -263,22 +285,12 @@ private extension AnalyticsView {
     var performanceGauge: some View {
         switch viewModel.performanceChart {
         case .singlePostCircle:
-            gaugeBesideTheRatesToggle(showsTheAverage: false) {
-                MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(viewModel.spokenSinglePostValue)
-            }
+            MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(viewModel.spokenSinglePostValue)
         case .gaugeWithPostBars:
-            gaugeBesideTheRatesToggle(showsTheAverage: true) {
-                HeroGaugeView(
-                    fillFraction: viewModel.gaugeFillFraction,
-                    averageFraction: viewModel.gaugeAverageFraction,
-                    valueText: viewModel.gaugeValueText,
-                    title: viewModel.gaugeTitle,
-                    changeText: viewModel.gaugeChangeText,
-                    spokenSummary: viewModel.spokenGauge,
-                    direction: viewModel.gaugeComparison.direction)
-            }
+            gaugeBesideTheAverage
         case nil:
             EmptyView()
         }
@@ -299,44 +311,34 @@ private extension AnalyticsView {
             onSlide: slideAcrossTheBars(to:))
     }
 
-    func gaugeBesideTheRatesToggle(showsTheAverage: Bool, @ViewBuilder gauge: () -> some View) -> some View {
-        Group {
-            if hasVeryLargeText {
-                VStack(spacing: Constants.sectionSpacing) {
-                    gauge()
-                        .accessibilitySortPriority(1)
-                    if showsTheAverage {
-                        averageLegend
-                    }
-                    ratesToggle
-                }
-                .frame(maxWidth: .infinity)
-            } else {
-                gaugeBetweenTheAverageAndTheRatesToggle(showsTheAverage: showsTheAverage, gauge: gauge)
+    @ViewBuilder
+    var gaugeBesideTheAverage: some View {
+        if hasVeryLargeText {
+            VStack(spacing: Constants.sectionSpacing) {
+                selectedPostGauge
+                averageLegend
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            HStack(spacing: Constants.gaugeClearance) {
+                averageLegend
+                    .frame(maxWidth: .infinity)
+                selectedPostGauge
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: 0)
             }
         }
-        .accessibilityElement(children: .contain)
     }
 
-    func gaugeBetweenTheAverageAndTheRatesToggle(
-        showsTheAverage: Bool,
-        @ViewBuilder gauge: () -> some View
-    ) -> some View {
-        ZStack {
-            gauge()
-                .frame(maxWidth: .infinity)
-                .accessibilitySortPriority(1)
-            HStack(spacing: 0) {
-                averageLegend
-                    .opacity(showsTheAverage ? 1 : 0)
-                    .padding(.trailing, Constants.gaugeClearance)
-                    .frame(maxWidth: .infinity)
-                Spacer(minLength: 0)
-                    .frame(width: HeroGaugeView.diameter)
-                ratesToggle
-                    .frame(maxWidth: .infinity)
-            }
-        }
+    var selectedPostGauge: some View {
+        HeroGaugeView(
+            fillFraction: viewModel.gaugeFillFraction,
+            averageFraction: viewModel.gaugeAverageFraction,
+            valueText: viewModel.gaugeValueText,
+            title: viewModel.gaugeTitle,
+            changeText: viewModel.gaugeChangeText,
+            spokenSummary: viewModel.spokenGauge,
+            direction: viewModel.gaugeComparison.direction)
     }
 
     var averageLegend: some View {

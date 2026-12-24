@@ -8,16 +8,9 @@ struct OverviewGridView: View {
         static let columnsCountWithVeryLargeText: Int = 1
         static let columnsSpacing: CGFloat = 12
         static let rowSpacing: CGFloat = 2
-        static let valueToSubtitleSpacing: CGFloat = 6
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private var valueLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.rowSpacing))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Constants.valueToSubtitleSpacing))
-    }
 
     private var columns: [GridItem] {
         Array(
@@ -48,18 +41,11 @@ struct OverviewGridView: View {
                         .foregroundColor(.secondaryText)
                 }
             }
-            valueLayout {
-                Text(item.value)
-                    .font(.title3)
-                    .fontWeight(.bold)
-                    .monospacedDigit()
-                    .foregroundColor(Color(UIColor.label))
-                Text(item.subtitle)
-                    .font(.footnote)
-                    .foregroundColor(.secondaryText)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                    .minimumScaleFactor(0.8)
-            }
+            Text(item.value)
+                .font(.title3)
+                .fontWeight(.bold)
+                .monospacedDigit()
+                .foregroundColor(Color(UIColor.label))
         }
         .analyticsWell()
     }

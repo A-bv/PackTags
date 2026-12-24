@@ -23,19 +23,22 @@ final class AnalyticsViewModel {
         static let reachFormula = "Accounts that saw the post".localized()
         static let viewsFormula = "Times the post was shown".localized()
         static let latestPost = "Latest post".localized()
-        static let thisPost = "This post".localized()
+        static let postPosition = "Post %d of %d".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
         static let savesWord = "saves".localized()
         static let sharesWord = "shares".localized()
-        static let averagePerPost = "avg per post".localized()
         static let aboveAverage = "above your average".localized()
         static let belowAverage = "below your average".localized()
         static let inLineWithAverage = "in line with your average".localized()
         static let spokenLikes = "Likes, spoken".localized()
         static let spokenLikesWord = "likes, spoken".localized()
         static let spokenProfile = "%@, %@ followers".localized()
-        static let spokenMetricSelection = "Metric selection".localized()
+        static let metricSelection = "Metric selection".localized()
+        static let postSelection = "Post selection".localized()
+        static let postResult = "Post result".localized()
+        static let averagePerPost = "Average per post".localized()
+        static let reactions = "Reactions".localized()
         static let spokenMetric = "Metric: %@".localized()
         static let spokenAverageOverPosts = "Your average over the last %d posts: %@".localized()
         static let spokenSelectedPost = "Selected post: %@".localized()
@@ -48,10 +51,6 @@ final class AnalyticsViewModel {
         static let spokenSwitchTo = "Double-tap to switch to %@.".localized()
         static let spokenGoBackTo = "Double-tap to go back to %@.".localized()
         static let spokenAveragePerPost = "%@, average per post: %@".localized()
-        static let spokenInformation = "Information".localized()
-        static let spokenFigures = "Figures".localized()
-        static let spokenPostSelection = "Post selection".localized()
-        static let spokenAverages = "Averages".localized()
         static let spokenEquals = "%@ equals %@".localized()
         static let spokenPurpose = "Purpose: %@".localized()
         static let spokenTitledValue = "%@: %@".localized()
@@ -172,8 +171,8 @@ extension AnalyticsViewModel {
     }
 
     var performanceChart: PerformanceChart? {
-        guard let transformedProfile else { return nil }
-        return transformedProfile.posts.count == 1 ? .singlePostCircle : .gaugeWithPostBars
+        guard transformedProfile != nil else { return nil }
+        return hasASinglePost ? .singlePostCircle : .gaugeWithPostBars
     }
 
     var showsRates: Bool {
@@ -181,7 +180,27 @@ extension AnalyticsViewModel {
     }
 
     var gaugeTitle: String {
-        selectedPostId == 0 ? Strings.latestPost : Strings.thisPost
+        guard selectedPostId != 0 else { return Strings.latestPost }
+        let postsCount = barChartData.count
+        return String(format: Strings.postPosition, postsCount - selectedPostId, postsCount)
+    }
+
+    private var hasASinglePost: Bool {
+        transformedProfile?.posts.count == 1
+    }
+}
+
+// MARK: - Section titles
+
+extension AnalyticsViewModel {
+    var metricSelectionTitle: String { Strings.metricSelection }
+
+    var postSelectionTitle: String { Strings.postSelection }
+
+    var resultTitle: String { Strings.postResult }
+
+    var averagesTitle: String {
+        hasASinglePost ? Strings.reactions : Strings.averagePerPost
     }
 }
 
@@ -321,17 +340,15 @@ extension AnalyticsViewModel {
     }
 
     var overviewItems: [AnalyticsOverviewItem] {
-        let isSinglePost = transformedProfile?.posts.count == 1
         let spokenTitles = [Strings.spokenLikes, Strings.comments]
         return zip(overviewSectionData, spokenTitles).map { cell, spokenTitle in
             AnalyticsOverviewItem(
                 id: cell.id,
                 label: cell.title,
                 value: cell.value,
-                subtitle: isSinglePost ? " " : Strings.averagePerPost,
                 systemImageName: cell.systemImageName,
                 spokenLabel: String(
-                    format: isSinglePost ? Strings.spokenTitledValue : Strings.spokenAveragePerPost,
+                    format: hasASinglePost ? Strings.spokenTitledValue : Strings.spokenAveragePerPost,
                     spokenTitle,
                     cell.value))
         }
@@ -345,26 +362,6 @@ extension AnalyticsViewModel {
         let handle = transformedProfile?.username ?? ""
         guard let followers = transformedProfile?.followersCount, followers > 0 else { return handle }
         return String(format: Strings.spokenProfile, handle, followers.formatted())
-    }
-
-    var spokenMetricSelection: String {
-        Strings.spokenMetricSelection
-    }
-
-    var spokenInformationSection: String {
-        Strings.spokenInformation
-    }
-
-    var spokenFiguresSection: String {
-        Strings.spokenFigures
-    }
-
-    var spokenPostSelectionSection: String {
-        Strings.spokenPostSelection
-    }
-
-    var spokenAveragesSection: String {
-        Strings.spokenAverages
     }
 
     var spokenInfo: String {
