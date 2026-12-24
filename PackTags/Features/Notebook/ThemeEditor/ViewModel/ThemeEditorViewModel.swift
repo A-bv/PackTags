@@ -10,7 +10,7 @@ final class ThemeEditorViewModel {
     var tagsPerPack: Int { settings.tagsPerPack }
     var isNewTheme: Bool { theme == nil }
     var canSave: Bool { !themeTitle.isEmpty }
-    var needsDefaultCover: Bool { theme?.image == nil }
+    var needsDefaultCover: Bool { theme.flatMap(repository.coverImage(of:)) == nil }
 
     init(
         theme: Theme?,
@@ -93,10 +93,9 @@ final class ThemeEditorViewModel {
             edited.name = themeTitle
             edited.content = text
             if let newCover {
-                edited.image = newCover.image
                 edited.thumbnail = newCover.thumbnail
             }
-            try repository.update(edited)
+            try repository.update(edited, newCoverImage: newCover?.image)
             theme = edited
         } else {
             theme = try repository.add(name: themeTitle, content: text, image: newCover?.image, thumbnail: newCover?.thumbnail)

@@ -23,6 +23,10 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
         entity(for: id).map(theme(from:))
     }
 
+    func coverImage(of theme: Theme) -> Data? {
+        entity(for: theme.id)?.image
+    }
+
     @discardableResult
     func add(name: String?, content: String?, image: Data?, thumbnail: Data?) throws -> Theme {
         let orderIndex = indexAfterTheLastTheme()
@@ -36,11 +40,11 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
         return theme(from: entity)
     }
 
-    func update(_ theme: Theme) throws {
+    func update(_ theme: Theme, newCoverImage: Data?) throws {
         guard let entity = entity(for: theme.id) else { return }
         entity.name = theme.name
         entity.content = theme.content
-        entity.image = theme.image
+        if let newCoverImage { entity.image = newCoverImage }
         entity.thumbnail = theme.thumbnail
         entity.orderIndex = theme.orderIndex
         try save()
@@ -88,7 +92,6 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
             id: ThemeID(rawValue: entity.objectID.uriRepresentation()),
             name: entity.name,
             content: entity.content,
-            image: entity.image,
             thumbnail: entity.thumbnail,
             orderIndex: entity.orderIndex)
     }

@@ -82,7 +82,9 @@ private final class FakeThemeRepository: ThemeRepositoryProtocol {
         return theme
     }
 
-    func update(_ theme: Theme) {
+    func coverImage(of theme: Theme) -> Data? { nil }
+
+    func update(_ theme: Theme, newCoverImage: Data?) {
         didSave = true
         if let index = stored.firstIndex(where: { $0.id == theme.id }) { stored[index] = theme }
     }
@@ -99,7 +101,6 @@ private func makeTheme(named name: String? = nil) -> Theme {
         id: ThemeID(rawValue: URL(string: "packtags://theme/\(UUID().uuidString)")!),
         name: name,
         content: nil,
-        image: nil,
         thumbnail: nil,
         orderIndex: 0)
 }

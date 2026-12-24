@@ -77,6 +77,17 @@ import CoreData
         #expect(sut.fetchAll().compactMap(\.name) == ["One", "Two"])
     }
 
+    @Test func update_changesTheCoverOnlyWhenGivenANewOne() throws {
+        let sut = makeSUT()
+        let theme = try sut.add(name: "A", content: nil, image: Data([1]), thumbnail: nil)
+
+        try sut.update(theme)
+        #expect(sut.coverImage(of: theme) == Data([1]))
+
+        try sut.update(theme, newCoverImage: Data([2]))
+        #expect(sut.coverImage(of: theme) == Data([2]))
+    }
+
     @Test func add_afterADeletion_givesTheNewThemeItsOwnPlaceAtTheEnd() throws {
         let sut = makeSUT()
         let first = try sut.add(name: "A", content: nil, image: nil, thumbnail: nil)

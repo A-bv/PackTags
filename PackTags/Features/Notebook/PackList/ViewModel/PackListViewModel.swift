@@ -20,7 +20,7 @@ final class PackListViewModel {
     private var copiedPack: String?
 
     var title: String { theme.name ?? "" }
-    var coverImageData: Data? { theme.image }
+    var coverImageData: Data? { repository.coverImage(of: theme) }
 
     init(
         theme: Theme,

@@ -673,7 +673,7 @@ import CoreData
 
         try sut.save(rawText: "#sea", newCover: ThemeEditorViewModel.Cover(image: image, thumbnail: thumbnail))
 
-        #expect(sut.theme?.image == image)
+        #expect(try repository.coverImage(of: #require(sut.theme)) == image)
         #expect(sut.theme?.thumbnail == thumbnail)
     }
 
@@ -687,7 +687,7 @@ import CoreData
         try sut.save(rawText: "#sea #sun", newCover: nil)
 
         #expect(!sut.needsDefaultCover)
-        #expect(sut.theme?.image == image)
+        #expect(try repository.coverImage(of: #require(sut.theme)) == image)
         #expect(sut.theme?.thumbnail == thumbnail)
     }
 
