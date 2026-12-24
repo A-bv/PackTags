@@ -77,7 +77,7 @@ final class ThemeEditorViewModel {
         }
     }
 
-    func save(rawText: String, imageData: Data?, thumbnailData: Data?) {
+    func save(rawText: String, imageData: Data?, thumbnailData: Data?) throws {
         let text = deduplicator.sanitize(
             rawText: rawText,
             currentThemeContent: theme?.content,
@@ -88,10 +88,10 @@ final class ThemeEditorViewModel {
             edited.content = text
             edited.image = imageData
             edited.thumbnail = thumbnailData
-            repository.update(edited)
+            try repository.update(edited)
             theme = edited
         } else {
-            theme = repository.add(name: themeTitle, content: text, image: imageData, thumbnail: thumbnailData)
+            theme = try repository.add(name: themeTitle, content: text, image: imageData, thumbnail: thumbnailData)
         }
     }
 

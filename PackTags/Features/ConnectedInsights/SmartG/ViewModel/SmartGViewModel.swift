@@ -36,6 +36,7 @@ final class SmartGViewModel {
         static let loadError = "Couldn't load hashtags.\nCheck your connection and try again.".localized()
         static let noResults = "Oops! Could not find hashtags.\nCheck your entry.".localized()
         static let alreadyInYourThemes = "Already in your themes".localized()
+        static let couldNotSave = "Couldn't save".localized()
     }
 
     private enum Constants {
@@ -51,6 +52,7 @@ final class SmartGViewModel {
     private var topPostsSummary: TopPostsSummary?
     private(set) var themes: [Theme] = []
     private(set) var saveConfirmation: String?
+    private(set) var saveFailed = false
 
     var loading = false
     var couldNotReachInstagram = false
@@ -167,15 +169,19 @@ extension SmartGViewModel {
         guard !added.isEmpty else { return confirmNothingNewWasSaved() }
         var updated = theme
         updated.content = ([theme.content].compactMap { $0 } + added).joined(separator: " ")
-        themeRepository.update(updated)
-        confirmSaved(in: title(of: updated))
+        save(in: title(of: updated)) { try themeRepository.update(updated) }
     }
 
     func saveSelectionInNewTheme() {
         let added = hashtagsNotYetSaved(currentThemeContent: nil)
         guard !added.isEmpty else { return confirmNothingNewWasSaved() }
-        themeRepository.add(name: newThemeName, content: added.joined(separator: " "), image: nil, thumbnail: nil)
-        confirmSaved(in: newThemeName)
+        save(in: newThemeName) {
+            try themeRepository.add(name: newThemeName, content: added.joined(separator: " "), image: nil, thumbnail: nil)
+        }
+    }
+
+    var saveSymbolName: String {
+        saveFailed ? "exclamationmark.circle" : "checkmark.circle"
     }
 
     func clearSaveConfirmation() {
@@ -194,12 +200,24 @@ extension SmartGViewModel {
         return HashtagParser.parse(notStoredElsewhere).filter { !alreadyInTheme.contains($0) }
     }
 
+    private func save(in themeName: String, _ store: () throws -> Void) {
+        do {
+            try store()
+            confirmSaved(in: themeName)
+        } catch {
+            saveFailed = true
+            saveConfirmation = Strings.couldNotSave
+        }
+    }
+
     private func confirmSaved(in themeName: String) {
         loadThemes()
+        saveFailed = false
         saveConfirmation = String(format: Strings.savedIn, themeName)
     }
 
     private func confirmNothingNewWasSaved() {
+        saveFailed = false
         saveConfirmation = Strings.alreadyInYourThemes
     }
 }

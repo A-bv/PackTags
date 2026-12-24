@@ -72,9 +72,9 @@ import CoreData
         (0..<sut.themeCount).map { sut.themeRow(at: $0)?.name }
     }
 
-    private func seedThemes(_ names: [String], in repository: CoreDataThemeRepository) {
+    private func seedThemes(_ names: [String], in repository: CoreDataThemeRepository) throws {
         for name in names {
-            repository.add(name: name, content: nil, image: nil, thumbnail: nil)
+            try repository.add(name: name, content: nil, image: nil, thumbnail: nil)
         }
     }
 
@@ -94,9 +94,9 @@ import CoreData
         #expect(!sut.consumeFirstTimeTipsAlert())
     }
 
-    @Test func loadThemes_populatesRowsAndNotifies() {
+    @Test func loadThemes_populatesRowsAndNotifies() throws {
         let (sut, repository) = makeSUT()
-        seedThemes(["A", "B"], in: repository)
+        try seedThemes(["A", "B"], in: repository)
 
         var didNotify = false
         sut.onUpdate = { didNotify = true }
@@ -106,19 +106,19 @@ import CoreData
         #expect(names(sut) == ["A", "B"])
     }
 
-    @Test func themeRow_exposesNameAndIsNilForStaleIndex() {
+    @Test func themeRow_exposesNameAndIsNilForStaleIndex() throws {
         let (sut, repository) = makeSUT()
-        seedThemes(["A"], in: repository)
+        try seedThemes(["A"], in: repository)
         sut.loadThemes()
 
         #expect(sut.themeRow(at: 0)?.name == "A")
         #expect(sut.themeRow(at: 9) == nil)
     }
 
-    @Test func selectTheme_atValidIndex_firesActionWithThatTheme() {
+    @Test func selectTheme_atValidIndex_firesActionWithThatTheme() throws {
         var selected: Theme?
         let (sut, repository) = makeSUT(navigation: noopNavigation(selectTheme: { selected = $0 }))
-        seedThemes(["A", "B"], in: repository)
+        try seedThemes(["A", "B"], in: repository)
         sut.loadThemes()
 
         sut.selectTheme(at: 1)
@@ -171,64 +171,90 @@ import CoreData
         #expect(fired)
     }
 
-    @Test func openSmartG_reloadsTheThemes_whenSmartHashtagsCloses() {
+    @Test func openSmartG_reloadsTheThemes_whenSmartHashtagsCloses() throws {
         var closeSmartG: () -> Void = {}
         let (sut, repository) = makeSUT(navigation: noopNavigation(openSmartG: { onClose in closeSmartG = onClose }))
         sut.loadThemes()
         sut.openSmartG()
 
-        repository.add(name: "#travel", content: "#sea", image: nil, thumbnail: nil)
+        try repository.add(name: "#travel", content: "#sea", image: nil, thumbnail: nil)
         closeSmartG()
 
         #expect(sut.themeCount == 1)
     }
 
-    @Test func applyOrder_persistsTheNewOrder() {
+    @Test func applyOrder_persistsTheNewOrder() throws {
         let (sut, repository) = makeSUT()
-        seedThemes(["A", "B", "C"], in: repository)
+        try seedThemes(["A", "B", "C"], in: repository)
         sut.loadThemes()
         let ids = sut.themeIDs
 
-        sut.applyOrder([ids[1], ids[2], ids[0]])
+        try sut.applyOrder([ids[1], ids[2], ids[0]])
 
         #expect(names(sut) == ["B", "C", "A"])
         #expect(repository.fetchAll().compactMap(\.name) == ["B", "C", "A"])
     }
 
-    @Test func applyOrder_ignoresAnOrderMissingThemes() {
+    @Test func applyOrder_ignoresAnOrderMissingThemes() throws {
         let (sut, repository) = makeSUT()
-        seedThemes(["A", "B"], in: repository)
+        try seedThemes(["A", "B"], in: repository)
         sut.loadThemes()
 
-        sut.applyOrder([sut.themeIDs[1]])
+        try sut.applyOrder([sut.themeIDs[1]])
 
         #expect(names(sut) == ["A", "B"])
     }
 
-    @Test func themeRow_countsTheHashtagsOfTheTheme() {
+    @Test func themeRow_countsTheHashtagsOfTheTheme() throws {
         let (sut, repository) = makeSUT()
-        repository.add(name: "One", content: "#travel", image: nil, thumbnail: nil)
-        repository.add(name: "Two", content: "#travel #sea", image: nil, thumbnail: nil)
+        try repository.add(name: "One", content: "#travel", image: nil, thumbnail: nil)
+        try repository.add(name: "Two", content: "#travel #sea", image: nil, thumbnail: nil)
         sut.loadThemes()
 
         #expect(sut.themeRow(at: 0)?.hashtagCountText == "1 hashtag")
         #expect(sut.themeRow(at: 1)?.hashtagCountText == "2 hashtags")
     }
 
-    @Test func deleteTheme_removesItFromRepository() {
+    @Test func deleteTheme_removesItFromRepository() throws {
         let (sut, repository) = makeSUT()
-        seedThemes(["A", "B"], in: repository)
+        try seedThemes(["A", "B"], in: repository)
         sut.loadThemes()
 
-        sut.deleteTheme(at: 0)
+        try sut.deleteTheme(at: 0)
 
         #expect(names(sut) == ["B"])
         #expect(repository.fetchAll().count == 1)
     }
 
-    @Test func deleteTheme_withInvalidIndex_doesNothing() {
+    @Test func deleteTheme_whenTheSaveFails_keepsTheThemeInTheList() throws {
+        let context = RefusingContext.inMemory()
+        let repository = CoreDataThemeRepository(context: context)
+        try seedThemes(["A", "B"], in: repository)
+        let sut = ThemeListViewModel(repository: repository, settings: FakeSettings(), navigation: noopNavigation())
+        sut.loadThemes()
+        context.refusesToSave = true
+
+        #expect(throws: RefusingContext.SaveRefused.self) { try sut.deleteTheme(at: 0) }
+
+        #expect(names(sut) == ["A", "B"])
+    }
+
+    @Test func applyOrder_whenTheSaveFails_keepsTheFormerOrder() throws {
+        let context = RefusingContext.inMemory()
+        let repository = CoreDataThemeRepository(context: context)
+        try seedThemes(["A", "B"], in: repository)
+        let sut = ThemeListViewModel(repository: repository, settings: FakeSettings(), navigation: noopNavigation())
+        sut.loadThemes()
+        context.refusesToSave = true
+
+        #expect(throws: RefusingContext.SaveRefused.self) { try sut.applyOrder(sut.themeIDs.reversed()) }
+
+        #expect(names(sut) == ["A", "B"])
+    }
+
+    @Test func deleteTheme_withInvalidIndex_doesNothing() throws {
         let (sut, _) = makeSUT()
-        sut.deleteTheme(at: 5)
+        try sut.deleteTheme(at: 5)
         #expect(sut.themeCount == 0)
     }
 }
@@ -253,9 +279,9 @@ import CoreData
         content: String? = "#a #b #c",
         clipboard: FakeClipboard = FakeClipboard(),
         navigation: PackListNavigation = PackListNavigation(editTheme: { _, _, _ in })
-    ) -> (PackListViewModel, FakeSettings) {
+    ) throws -> (PackListViewModel, FakeSettings) {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
-        let theme = repository.add(name: nil, content: content, image: nil, thumbnail: nil)
+        let theme = try repository.add(name: nil, content: content, image: nil, thumbnail: nil)
         let settings = FakeSettings()
         let viewModel = PackListViewModel(
             theme: theme,
@@ -266,9 +292,9 @@ import CoreData
         return (viewModel, settings)
     }
 
-    @Test func copyPack_putsThatPackOnTheClipboard() {
+    @Test func copyPack_putsThatPackOnTheClipboard() throws {
         let clipboard = FakeClipboard()
-        let (sut, _) = makeSUT(clipboard: clipboard)
+        let (sut, _) = try makeSUT(clipboard: clipboard)
         sut.loadPacks()
 
         sut.copyPack(at: 1)
@@ -276,10 +302,10 @@ import CoreData
         #expect(clipboard.string == sut.packs[1])
     }
 
-    @Test func editTheme_asksTheCoordinatorAndReportsWhenTheEditorCloses() {
+    @Test func editTheme_asksTheCoordinatorAndReportsWhenTheEditorCloses() throws {
         var requestedPack: String?
         var closedAfterSave: Bool?
-        let (sut, _) = makeSUT(navigation: PackListNavigation(editTheme: { _, pack, onClose in
+        let (sut, _) = try makeSUT(navigation: PackListNavigation(editTheme: { _, pack, onClose in
             requestedPack = pack
             onClose(true)
         }))
@@ -290,9 +316,9 @@ import CoreData
         #expect(closedAfterSave == true)
     }
 
-    @Test func loadPacks_afterTheEditorSaved_showsTheStoredContentAndEditsIt() {
+    @Test func loadPacks_afterTheEditorSaved_showsTheStoredContentAndEditsIt() throws {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
-        let opened = repository.add(name: "Travel", content: "#a #b", image: nil, thumbnail: nil)
+        let opened = try repository.add(name: "Travel", content: "#a #b", image: nil, thumbnail: nil)
         var themeSentToTheEditor: Theme?
         let sut = PackListViewModel(
             theme: opened,
@@ -302,7 +328,7 @@ import CoreData
             navigation: PackListNavigation(editTheme: { theme, _, _ in themeSentToTheEditor = theme }))
         var saved = opened
         saved.content = "#a #b #sun"
-        repository.update(saved)
+        try repository.update(saved)
 
         sut.loadPacks()
         sut.editTheme(highlighting: nil) { _ in }
@@ -311,9 +337,9 @@ import CoreData
         #expect(themeSentToTheEditor?.content == "#a #b #sun")
     }
 
-    @Test func copyPack_ignoresAnIndexOutsideThePacks() {
+    @Test func copyPack_ignoresAnIndexOutsideThePacks() throws {
         let clipboard = FakeClipboard()
-        let (sut, _) = makeSUT(clipboard: clipboard)
+        let (sut, _) = try makeSUT(clipboard: clipboard)
         sut.loadPacks()
 
         sut.copyPack(at: 9)
@@ -321,14 +347,14 @@ import CoreData
         #expect(clipboard.string == nil)
     }
 
-    @Test func loadPacks_chunksContentByTagsPerPack() {
-        let (sut, _) = makeSUT()
+    @Test func loadPacks_chunksContentByTagsPerPack() throws {
+        let (sut, _) = try makeSUT()
         sut.loadPacks()
         #expect(sut.packs == ["#a #b", "#c"])
     }
 
-    @Test func packRow_exposesFirstTagAndCountPerPack() {
-        let (sut, _) = makeSUT()
+    @Test func packRow_exposesFirstTagAndCountPerPack() throws {
+        let (sut, _) = try makeSUT()
         sut.loadPacks()
 
         #expect(sut.packRow(at: 0)?.firstTag == "#a")
@@ -337,8 +363,8 @@ import CoreData
         #expect(sut.packRow(at: 1)?.count == "1 hashtag".localized())
     }
 
-    @Test func packRow_previewsTheHashtagsThatFollowTheFirst() {
-        let (sut, settings) = makeSUT(content: "#a #b #c #d #e #f #g #h")
+    @Test func packRow_previewsTheHashtagsThatFollowTheFirst() throws {
+        let (sut, settings) = try makeSUT(content: "#a #b #c #d #e #f #g #h")
         settings.tagsPerPack = 7
         sut.loadPacks()
 
@@ -346,21 +372,21 @@ import CoreData
         #expect(sut.packRow(at: 1)?.nextTags == "")
     }
 
-    @Test func packRow_withStaleIndex_isNil() {
-        let (sut, _) = makeSUT()
+    @Test func packRow_withStaleIndex_isNil() throws {
+        let (sut, _) = try makeSUT()
         sut.loadPacks()
         #expect(sut.packRow(at: 9) == nil)
     }
 
-    @Test func packRow_whenThePackIsEmpty_saysItHasNoHashtags() {
-        let (sut, _) = makeSUT(content: "")
+    @Test func packRow_whenThePackIsEmpty_saysItHasNoHashtags() throws {
+        let (sut, _) = try makeSUT(content: "")
         sut.loadPacks()
         #expect(sut.packRow(at: 0)?.firstTag == nil)
         #expect(sut.packRow(at: 0)?.count == "0 hashtags".localized())
     }
 
-    @Test func postCopyAction_respectsKeepPacksOrderAndRedirectSettings() {
-        let (sut, settings) = makeSUT()
+    @Test func postCopyAction_respectsKeepPacksOrderAndRedirectSettings() throws {
+        let (sut, settings) = try makeSUT()
         settings.keepPacksOrder = true
         settings.openInstagramAfterCopy = true
         settings.instagramUsername = "packtags"
@@ -372,24 +398,24 @@ import CoreData
         #expect(action.instagramWebURL == "https://instagram.com/packtags")
     }
 
-    @Test func postCopyAction_withRedirectOff_hasNoLinks() {
-        let (sut, settings) = makeSUT()
+    @Test func postCopyAction_withRedirectOff_hasNoLinks() throws {
+        let (sut, settings) = try makeSUT()
         settings.openInstagramAfterCopy = false
 
         #expect(sut.postCopyAction().instagramAppURL == nil)
         #expect(sut.postCopyAction().shouldMovePackToBottom == true)
     }
 
-    @Test func toggleInstagramRedirect_withoutUsername_promptsForIt() {
-        let (sut, _) = makeSUT()
+    @Test func toggleInstagramRedirect_withoutUsername_promptsForIt() throws {
+        let (sut, _) = try makeSUT()
         guard case .promptForUsername = sut.toggleInstagramRedirect() else {
             Issue.record("expected promptForUsername")
             return
         }
     }
 
-    @Test func toggleInstagramRedirect_flipsTheSettingBothWays() {
-        let (sut, settings) = makeSUT()
+    @Test func toggleInstagramRedirect_flipsTheSettingBothWays() throws {
+        let (sut, settings) = try makeSUT()
         settings.instagramUsername = "packtags"
 
         guard case .enabled(let enabledName) = sut.toggleInstagramRedirect() else {
@@ -406,8 +432,8 @@ import CoreData
         #expect(!settings.openInstagramAfterCopy)
     }
 
-    @Test func saveInstagramUsername_trimsAndEnablesRedirect() {
-        let (sut, settings) = makeSUT()
+    @Test func saveInstagramUsername_trimsAndEnablesRedirect() throws {
+        let (sut, settings) = try makeSUT()
 
         let saved = sut.saveInstagramUsername("  packtags \n")
 
@@ -416,73 +442,110 @@ import CoreData
         #expect(settings.openInstagramAfterCopy)
     }
 
-    @Test func deletePack_removesThatPackAndKeepsTheOthersStored() {
-        let (sut, _) = makeSUT(content: "#a #b #c #d #e")
+    @Test func deletePack_removesThatPackAndKeepsTheOthersStored() throws {
+        let (sut, _) = try makeSUT(content: "#a #b #c #d #e")
         sut.loadPacks()
 
-        sut.deletePack(at: 1)
+        try sut.deletePack(at: 1)
         sut.loadPacks()
 
         #expect(sut.packs == ["#a #b", "#e"])
     }
 
-    @Test func moveCopiedPackToBottom_movesTheCopiedPackEvenAfterAnEarlierPackWasDeleted() {
-        let (sut, _) = makeSUT(content: "#a #b #c #d #e #f")
+    @Test func moveCopiedPackToBottom_movesTheCopiedPackEvenAfterAnEarlierPackWasDeleted() throws {
+        let (sut, _) = try makeSUT(content: "#a #b #c #d #e #f")
         sut.loadPacks()
         sut.copyPack(at: 1)
 
-        sut.deletePack(at: 0)
-        sut.moveCopiedPackToBottom()
+        try sut.deletePack(at: 0)
+        try sut.moveCopiedPackToBottom()
         sut.loadPacks()
 
         #expect(sut.packs == ["#e #f", "#c #d"])
     }
 
-    @Test func moveCopiedPackToBottom_keepsEveryPackWhole_whenTheLastOneIsIncomplete() {
-        let (sut, _) = makeSUT(content: "#a #b #c #d #e")
+    @Test func moveCopiedPackToBottom_keepsEveryPackWhole_whenTheLastOneIsIncomplete() throws {
+        let (sut, _) = try makeSUT(content: "#a #b #c #d #e")
         sut.loadPacks()
         sut.copyPack(at: 0)
 
-        sut.moveCopiedPackToBottom()
+        try sut.moveCopiedPackToBottom()
         sut.loadPacks()
 
         #expect(sut.packs == ["#c #d", "#a #b", "#e"])
     }
 
-    @Test func moveCopiedPackToBottom_leavesAnIncompletePackLast() {
-        let (sut, _) = makeSUT(content: "#a #b #c #d #e")
+    @Test func moveCopiedPackToBottom_leavesAnIncompletePackLast() throws {
+        let (sut, _) = try makeSUT(content: "#a #b #c #d #e")
         sut.loadPacks()
         sut.copyPack(at: 2)
 
-        sut.moveCopiedPackToBottom()
+        try sut.moveCopiedPackToBottom()
         sut.loadPacks()
 
         #expect(sut.packs == ["#a #b", "#c #d", "#e"])
     }
 
-    @Test func moveCopiedPackToBottom_whenTheCopiedPackWasDeleted_movesNothing() {
-        let (sut, _) = makeSUT(content: "#a #b #c #d #e #f")
+    @Test func moveCopiedPackToBottom_whenTheCopiedPackWasDeleted_movesNothing() throws {
+        let (sut, _) = try makeSUT(content: "#a #b #c #d #e #f")
         sut.loadPacks()
         sut.copyPack(at: 1)
 
-        sut.deletePack(at: 1)
-        sut.moveCopiedPackToBottom()
+        try sut.deletePack(at: 1)
+        try sut.moveCopiedPackToBottom()
         sut.loadPacks()
 
         #expect(sut.packs == ["#a #b", "#e #f"])
     }
 
-    @Test func deletePack_ignoresAnIndexOutsideThePacks() {
-        let (sut, _) = makeSUT()
+    @Test func deletePack_whenTheSaveFails_keepsThePackOnScreen() throws {
+        let context = RefusingContext.inMemory()
+        let repository = CoreDataThemeRepository(context: context)
+        let theme = try repository.add(name: nil, content: "#a #b #c", image: nil, thumbnail: nil)
+        let sut = PackListViewModel(
+            theme: theme,
+            repository: repository,
+            settings: FakeSettings(),
+            clipboard: FakeClipboard(),
+            navigation: PackListNavigation(editTheme: { _, _, _ in }))
         sut.loadPacks()
+        context.refusesToSave = true
 
-        sut.deletePack(at: 9)
+        #expect(throws: RefusingContext.SaveRefused.self) { try sut.deletePack(at: 0) }
 
         #expect(sut.packs == ["#a #b", "#c"])
     }
 
-    @Test func instagramUsername_isEmptyUntilSaved_thenGivesTheSavedAccount() {
-        let (sut, _) = makeSUT()
+    @Test func moveCopiedPackToBottom_whenTheSaveFails_keepsThePacksInPlace() throws {
+        let context = RefusingContext.inMemory()
+        let repository = CoreDataThemeRepository(context: context)
+        let theme = try repository.add(name: nil, content: "#a #b #c #d", image: nil, thumbnail: nil)
+        let sut = PackListViewModel(
+            theme: theme,
+            repository: repository,
+            settings: FakeSettings(),
+            clipboard: FakeClipboard(),
+            navigation: PackListNavigation(editTheme: { _, _, _ in }))
+        sut.loadPacks()
+        sut.copyPack(at: 0)
+        context.refusesToSave = true
+
+        #expect(throws: RefusingContext.SaveRefused.self) { try sut.moveCopiedPackToBottom() }
+
+        #expect(sut.packs == ["#a #b", "#c #d"])
+    }
+
+    @Test func deletePack_ignoresAnIndexOutsideThePacks() throws {
+        let (sut, _) = try makeSUT()
+        sut.loadPacks()
+
+        try sut.deletePack(at: 9)
+
+        #expect(sut.packs == ["#a #b", "#c"])
+    }
+
+    @Test func instagramUsername_isEmptyUntilSaved_thenGivesTheSavedAccount() throws {
+        let (sut, _) = try makeSUT()
         #expect(sut.instagramUsername == "")
 
         _ = sut.saveInstagramUsername("packtags")
@@ -533,12 +596,12 @@ import CoreData
         #expect(events == ["save", "cancel"])
     }
 
-    @Test func save_createsANewThemeWithSanitizedContent() {
+    @Test func save_createsANewThemeWithSanitizedContent() throws {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
         let sut = ThemeEditorViewModel(theme: nil, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Travel"
 
-        sut.save(rawText: "#sea #sea and some #sun", imageData: nil, thumbnailData: nil)
+        try sut.save(rawText: "#sea #sea and some #sun", imageData: nil, thumbnailData: nil)
 
         #expect(repository.fetchAll().count == 1)
         #expect(sut.theme?.name == "Travel")
@@ -588,30 +651,44 @@ import CoreData
         #expect(makeSUT().contentByPrepending(recognizedText: "#sun", to: "#sea") == "#sun\n\n#sea")
     }
 
-    @Test func save_updatesAnExistingTheme_withoutCreatingANewOne() {
+    @Test func save_updatesAnExistingTheme_withoutCreatingANewOne() throws {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
-        let existing = repository.add(name: "Old", content: "#old", image: nil, thumbnail: nil)
+        let existing = try repository.add(name: "Old", content: "#old", image: nil, thumbnail: nil)
 
         let sut = ThemeEditorViewModel(theme: existing, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Updated"
-        sut.save(rawText: "#new #new", imageData: nil, thumbnailData: nil)
+        try sut.save(rawText: "#new #new", imageData: nil, thumbnailData: nil)
 
         #expect(repository.fetchAll().count == 1)
         #expect(sut.theme?.name == "Updated")
         #expect(sut.theme?.content == "#new")
     }
 
-    @Test func save_storesImageAndThumbnailData() {
+    @Test func save_storesImageAndThumbnailData() throws {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
         let sut = ThemeEditorViewModel(theme: nil, repository: repository, settings: FakeSettings(), navigation: .ignored)
         sut.themeTitle = "Travel"
         let image = Data([0x01, 0x02])
         let thumbnail = Data([0x03])
 
-        sut.save(rawText: "#sea", imageData: image, thumbnailData: thumbnail)
+        try sut.save(rawText: "#sea", imageData: image, thumbnailData: thumbnail)
 
         #expect(sut.theme?.image == image)
         #expect(sut.theme?.thumbnail == thumbnail)
+    }
+
+    @Test func save_whenTheSaveFails_keepsTheFormerTheme() throws {
+        let context = RefusingContext.inMemory()
+        let repository = CoreDataThemeRepository(context: context)
+        let existing = try repository.add(name: "Travel", content: "#sea", image: nil, thumbnail: nil)
+        let sut = ThemeEditorViewModel(theme: existing, repository: repository, settings: FakeSettings(), navigation: .ignored)
+        context.refusesToSave = true
+
+        #expect(throws: RefusingContext.SaveRefused.self) {
+            try sut.save(rawText: "#sun", imageData: nil, thumbnailData: nil)
+        }
+
+        #expect(sut.theme == existing)
     }
 
     @Test func shuffleContent_dedupesAndPreservesTheTagSet() {
@@ -627,9 +704,9 @@ import CoreData
         #expect(makeSUT().contentForDisplay() == nil)
     }
 
-    @Test func contentForDisplay_groupsTheContentIntoPacks() {
+    @Test func contentForDisplay_groupsTheContentIntoPacks() throws {
         let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
-        let theme = repository.add(name: nil, content: "#a #b #c #d", image: nil, thumbnail: nil)
+        let theme = try repository.add(name: nil, content: "#a #b #c #d", image: nil, thumbnail: nil)
         let settings = FakeSettings()
         settings.tagsPerPack = 2
         let sut = ThemeEditorViewModel(theme: theme, repository: repository, settings: settings, navigation: .ignored)

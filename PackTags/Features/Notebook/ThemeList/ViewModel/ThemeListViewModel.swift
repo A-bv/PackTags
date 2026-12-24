@@ -104,16 +104,17 @@ final class ThemeListViewModel {
         onUpdate?()
     }
 
-    func applyOrder(_ orderedIDs: [ThemeID]) {
+    func applyOrder(_ orderedIDs: [ThemeID]) throws {
         let themesByID = Dictionary(uniqueKeysWithValues: themes.map { ($0.id, $0) })
         let reordered = orderedIDs.compactMap { themesByID[$0] }
         guard reordered.count == themes.count, reordered != themes else { return }
+        try repository.reorder(reordered)
         themes = reordered
-        repository.reorder(themes)
     }
 
-    func deleteTheme(at index: Int) {
+    func deleteTheme(at index: Int) throws {
         guard themes.indices.contains(index) else { return }
-        repository.delete(themes.remove(at: index))
+        try repository.delete(themes[index])
+        themes.remove(at: index)
     }
 }

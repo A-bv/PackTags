@@ -168,7 +168,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 
     @Test func saveSelection_appendsOnlyTheHashtagsTheThemeLacks() async throws {
         let themes = makeThemeRepository()
-        let theme = themes.add(name: "Voyage", content: "#sun #beach", image: nil, thumbnail: nil)
+        let theme = try themes.add(name: "Voyage", content: "#sun #beach", image: nil, thumbnail: nil)
         let sut = try await makeSearchedSUT(themeRepository: themes)
 
         sut.saveSelection(to: theme)
@@ -179,8 +179,8 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 
     @Test func saveSelection_skipsHashtagsAlreadyStoredInAnotherTheme() async throws {
         let themes = makeThemeRepository()
-        themes.add(name: "Mer", content: "#sea", image: nil, thumbnail: nil)
-        let target = themes.add(name: "Ciel", content: "#cloud", image: nil, thumbnail: nil)
+        try themes.add(name: "Mer", content: "#sea", image: nil, thumbnail: nil)
+        let target = try themes.add(name: "Ciel", content: "#cloud", image: nil, thumbnail: nil)
         let sut = try await makeSearchedSUT(themeRepository: themes)
 
         sut.saveSelection(to: target)
@@ -190,12 +190,54 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 
     @Test func saveSelectionInNewTheme_createsNothing_whenEveryHashtagIsAlreadyStored() async throws {
         let themes = makeThemeRepository()
-        themes.add(name: "Voyage", content: "#sea #sun", image: nil, thumbnail: nil)
+        try themes.add(name: "Voyage", content: "#sea #sun", image: nil, thumbnail: nil)
         let sut = try await makeSearchedSUT(themeRepository: themes)
 
         sut.saveSelectionInNewTheme()
 
         #expect(themes.fetchAll().count == 1)
+        #expect(sut.saveConfirmation == "Already in your themes")
+    }
+
+    @Test func saveSelectionInNewTheme_whenTheSaveFails_saysSoInsteadOfConfirming() async throws {
+        let context = RefusingContext.inMemory()
+        let sut = try await makeSearchedSUT(themeRepository: CoreDataThemeRepository(context: context))
+        context.refusesToSave = true
+
+        sut.saveSelectionInNewTheme()
+
+        #expect(sut.saveFailed)
+        #expect(sut.saveConfirmation == "Couldn't save")
+        #expect(sut.saveSymbolName == "exclamationmark.circle")
+        #expect(sut.themes.isEmpty)
+    }
+
+    @Test func savingAgainAfterAFailure_confirmsTheSave() async throws {
+        let context = RefusingContext.inMemory()
+        let sut = try await makeSearchedSUT(themeRepository: CoreDataThemeRepository(context: context))
+        context.refusesToSave = true
+        sut.saveSelectionInNewTheme()
+        context.refusesToSave = false
+
+        sut.saveSelectionInNewTheme()
+
+        #expect(!sut.saveFailed)
+        #expect(sut.saveConfirmation == "Saved in #travel")
+        #expect(sut.saveSymbolName == "checkmark.circle")
+    }
+
+    @Test func savingNothingNewAfterAFailure_noLongerShowsTheFailure() async throws {
+        let context = RefusingContext.inMemory()
+        let themes = CoreDataThemeRepository(context: context)
+        let sut = try await makeSearchedSUT(themeRepository: themes)
+        context.refusesToSave = true
+        sut.saveSelectionInNewTheme()
+        context.refusesToSave = false
+        try themes.add(name: "Voyage", content: "#sea #sun", image: nil, thumbnail: nil)
+
+        sut.saveSelectionInNewTheme()
+
+        #expect(!sut.saveFailed)
         #expect(sut.saveConfirmation == "Already in your themes")
     }
 

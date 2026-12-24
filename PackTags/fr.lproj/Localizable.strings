@@ -138,6 +138,8 @@
 "Retry" = "Réessayer";
 
 //Data store failure
+"Couldn't save" = "Échec de l'enregistrement";
+"Your changes weren't saved. Please try again." = "Vos modifications n'ont pas été enregistrées. Veuillez réessayer.";
 "Couldn't open your data" = "Impossible d'ouvrir vos données";
 "Your saved packs couldn't be loaded. You can reset the app's data to recover, which permanently removes saved packs, or close this and try again later." = "Vos packs enregistrés n'ont pas pu être chargés. Vous pouvez réinitialiser les données de l'app pour récupérer, ce qui supprime définitivement les packs enregistrés, ou fermer et réessayer plus tard.";
 "Reset data" = "Réinitialiser les données";

@@ -173,7 +173,11 @@ final class ThemeEditorViewController: UIViewController {
         let imageData = themeImage?.jpegData(compressionQuality: Constants.jpegQuality)
         let thumbnailData = themeImage?.resized(to: Constants.thumbnailSize)
             .jpegData(compressionQuality: Constants.jpegQuality)
-        viewModel.save(rawText: themeTextView.text, imageData: imageData, thumbnailData: thumbnailData)
+        do {
+            try viewModel.save(rawText: themeTextView.text, imageData: imageData, thumbnailData: thumbnailData)
+        } catch {
+            return AlertPresenter.showSaveError(from: self)
+        }
         dismiss(animated: true) { [weak self] in
             self?.viewModel.didClose(afterSaving: true)
         }

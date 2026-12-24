@@ -164,22 +164,27 @@ extension PackListViewController {
         guard packs.indices.contains(indexPath.row) else { return nil }
         let swipedPack = packs[indexPath.row]
         let delete = UIContextualAction(style: .destructive, title: Strings.delete) { [weak self] _, _, completion in
-            self?.deletePack(swipedPack)
-            completion(true)
+            completion(self?.deletePack(swipedPack) ?? false)
         }
         let swipeActions = UISwipeActionsConfiguration(actions: [delete])
         swipeActions.performsFirstActionWithFullSwipe = false
         return swipeActions
     }
 
-    private func deletePack(_ pack: String) {
-        guard let row = packs.firstIndex(of: pack) else { return }
-        viewModel.deletePack(at: row)
+    private func deletePack(_ pack: String) -> Bool {
+        guard let row = packs.firstIndex(of: pack) else { return false }
+        do {
+            try viewModel.deletePack(at: row)
+        } catch {
+            AlertPresenter.showSaveError(from: self)
+            return false
+        }
         tableView.performBatchUpdates {
             tableView.deleteRows(at: [IndexPath(row: row, section: 0)], with: .automatic)
         } completion: { [weak self] _ in
             self?.tableView.reloadData()
         }
+        return true
     }
 }
 
@@ -216,9 +221,17 @@ extension PackListViewController {
             if action.shouldMovePackToBottom {
                 try? await Task.sleep(for: .seconds(Constants.afterReorder))
                 guard !Task.isCancelled else { return }
-                self.viewModel.moveCopiedPackToBottom()
-                self.tableView.reloadData()
+                self.moveCopiedPackToBottom()
             }
+        }
+    }
+
+    private func moveCopiedPackToBottom() {
+        do {
+            try viewModel.moveCopiedPackToBottom()
+            tableView.reloadData()
+        } catch {
+            AlertPresenter.showSaveError(from: self)
         }
     }
 

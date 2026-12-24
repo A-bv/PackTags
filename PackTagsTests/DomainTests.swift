@@ -135,9 +135,9 @@ import Foundation
         #expect(result == "#Sun #beach")
     }
 
-    @Test func sanitize_removesTagsAlreadyStoredInOtherThemes() {
+    @Test func sanitize_removesTagsAlreadyStoredInOtherThemes() throws {
         let repository = makeRepository()
-        repository.add(name: nil, content: "#stored", image: nil, thumbnail: nil)
+        try repository.add(name: nil, content: "#stored", image: nil, thumbnail: nil)
         let sut = TagDeduplicator(repository: repository)
 
         let result = sut.sanitize(rawText: "#stored #fresh", currentThemeContent: nil, shuffle: false)
@@ -145,10 +145,10 @@ import Foundation
         #expect(result == "#fresh")
     }
 
-    @Test func sanitize_keepsTagsBelongingToTheCurrentTheme() {
+    @Test func sanitize_keepsTagsBelongingToTheCurrentTheme() throws {
         let repository = makeRepository()
-        let currentTheme = repository.add(name: nil, content: "#mine #also", image: nil, thumbnail: nil)
-        repository.add(name: nil, content: "#stored", image: nil, thumbnail: nil)
+        let currentTheme = try repository.add(name: nil, content: "#mine #also", image: nil, thumbnail: nil)
+        try repository.add(name: nil, content: "#stored", image: nil, thumbnail: nil)
         let sut = TagDeduplicator(repository: repository)
 
         let result = sut.sanitize(rawText: "#mine #also #stored #fresh", currentThemeContent: currentTheme.content, shuffle: false)

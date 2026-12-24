@@ -139,7 +139,7 @@ struct SmartGView: View {
     @ViewBuilder
     private var saveConfirmation: some View {
         if let confirmation = smartGViewModel.saveConfirmation {
-            Label(confirmation, systemImage: "checkmark.circle")
+            Label(confirmation, systemImage: smartGViewModel.saveSymbolName)
                 .font(.subheadline)
                 .foregroundColor(.brandAccentForeground)
                 .transition(.opacity)
@@ -148,12 +148,16 @@ struct SmartGView: View {
 
     private func saveSelection(to theme: Theme) {
         smartGViewModel.saveSelection(to: theme)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        playSaveHaptic()
     }
 
     private func saveSelectionInNewTheme() {
         smartGViewModel.saveSelectionInNewTheme()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        playSaveHaptic()
+    }
+
+    private func playSaveHaptic() {
+        UINotificationFeedbackGenerator().notificationOccurred(smartGViewModel.saveFailed ? .error : .success)
     }
 
     private func clearSaveConfirmationAfterAWhile() async {

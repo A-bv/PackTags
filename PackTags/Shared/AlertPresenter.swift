@@ -15,6 +15,8 @@ enum AlertPresenter {
         static let letsGo = "Let's go!".localized()
         static let tricksAndTips = "Tricks & Tips".localized()
         static let ok = "Ok".localized()
+        static let saveErrorTitle = "Couldn't save".localized()
+        static let saveErrorMessage = "Your changes weren't saved. Please try again.".localized()
         static let storeErrorTitle = "Couldn't open your data".localized()
         // swiftlint:disable:next line_length
         static let storeErrorMessage = "Your saved packs couldn't be loaded. You can reset the app's data to recover, which permanently removes saved packs, or close this and try again later.".localized()
@@ -94,6 +96,13 @@ enum AlertPresenter {
             title: Strings.storeResetTitle,
             message: Strings.storeResetMessage,
             actions: [UIAlertAction(title: Strings.ok, style: .default)])
+    }
+
+    static func showSaveError(from presenter: UIViewController) {
+        showMessage(
+            from: presenter.presentedViewController ?? presenter,
+            title: Strings.saveErrorTitle,
+            message: Strings.saveErrorMessage)
     }
 
     static func showMessage(from presenter: UIViewController, title: String, message: String) {

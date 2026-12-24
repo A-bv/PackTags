@@ -195,9 +195,18 @@ final class ThemeListViewController: UIViewController {
                 if case .theme(let id) = item { return id }
                 return nil
             }
-            self?.viewModel.applyOrder(orderedIDs)
+            self?.applyOrder(orderedIDs)
         }
         return dataSource
+    }
+
+    private func applyOrder(_ orderedIDs: [ThemeID]) {
+        do {
+            try viewModel.applyOrder(orderedIDs)
+        } catch {
+            applySnapshot()
+            AlertPresenter.showSaveError(from: self)
+        }
     }
 
     private func applySnapshot() {
@@ -243,10 +252,18 @@ final class ThemeListViewController: UIViewController {
 
     // MARK: - Deleting
 
+    private func deleteTheme(at index: Int) {
+        do {
+            try viewModel.deleteTheme(at: index)
+            applySnapshot()
+        } catch {
+            AlertPresenter.showSaveError(from: self)
+        }
+    }
+
     private func presentDeletionSafeAlert(forThemeAt index: Int) {
         let deleteAction = UIAlertAction(title: Strings.yes, style: .default) { [weak self] _ in
-            self?.viewModel.deleteTheme(at: index)
-            self?.applySnapshot()
+            self?.deleteTheme(at: index)
         }
         let cancelAction = UIAlertAction(title: Strings.cancel, style: .cancel)
         AlertPresenter.show(

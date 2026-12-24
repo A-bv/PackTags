@@ -117,27 +117,35 @@ final class PackListViewModel {
         return name
     }
 
-    func moveCopiedPackToBottom() {
+    func moveCopiedPackToBottom() throws {
         guard let copiedPack, let index = packs.firstIndex(of: copiedPack) else { return }
         self.copiedPack = nil
-        movePack(at: index)
+        try movePack(at: index)
     }
 
-    func deletePack(at index: Int) {
+    func deletePack(at index: Int) throws {
         guard packs.indices.contains(index) else { return }
-        packs.remove(at: index)
-        theme.content = packs.joined(separator: " ")
-        repository.update(theme)
+        var remainingPacks = packs
+        remainingPacks.remove(at: index)
+        try store(remainingPacks)
     }
 
-    private func movePack(at index: Int) {
-        let movedPack = packs.remove(at: index)
-        packs.insert(movedPack, at: indexBelowTheFullPacks)
-        theme.content = packs.joined(separator: " ")
-        repository.update(theme)
+    private func movePack(at index: Int) throws {
+        var reorderedPacks = packs
+        let movedPack = reorderedPacks.remove(at: index)
+        reorderedPacks.insert(movedPack, at: indexBelowTheFullPacks(of: reorderedPacks))
+        try store(reorderedPacks)
     }
 
-    private var indexBelowTheFullPacks: Int {
+    private func store(_ newPacks: [String]) throws {
+        var updated = theme
+        updated.content = newPacks.joined(separator: " ")
+        try repository.update(updated)
+        theme = updated
+        packs = newPacks
+    }
+
+    private func indexBelowTheFullPacks(of packs: [String]) -> Int {
         guard let lastPack = packs.last, isIncomplete(lastPack) else { return packs.endIndex }
         return packs.endIndex - 1
     }

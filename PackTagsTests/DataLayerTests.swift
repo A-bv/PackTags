@@ -17,7 +17,7 @@ import CoreData
         #expect(persistence.loadError == nil)
     }
 
-    @Test func destroyStore_wipesPersistedData() {
+    @Test func destroyStore_wipesPersistedData() throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("PackTagsDestroyTest-\(UUID().uuidString).sqlite")
         defer {
@@ -29,7 +29,7 @@ import CoreData
         let persistence = PersistenceController(storeURL: url)
         #expect(persistence.loadError == nil)
         let repo = CoreDataThemeRepository(context: persistence.viewContext)
-        repo.add(name: "Doomed", content: nil, image: nil, thumbnail: nil)
+        try repo.add(name: "Doomed", content: nil, image: nil, thumbnail: nil)
         #expect(repo.fetchAll().count == 1)
 
         persistence.destroyStore()
@@ -38,48 +38,48 @@ import CoreData
         #expect(CoreDataThemeRepository(context: reopened.viewContext).fetchAll().isEmpty)
     }
 
-    @Test func add_thenFetchAll_returnsTheStoredTheme() {
+    @Test func add_thenFetchAll_returnsTheStoredTheme() throws {
         let sut = makeSUT()
 
-        sut.add(name: "Travel", content: "#travel #sunset", image: nil, thumbnail: nil)
+        try sut.add(name: "Travel", content: "#travel #sunset", image: nil, thumbnail: nil)
 
         let fetched = sut.fetchAll()
         #expect(fetched.count == 1)
         #expect(fetched.first?.name == "Travel")
     }
 
-    @Test func fetchAll_sortsByOrderIndex() {
+    @Test func fetchAll_sortsByOrderIndex() throws {
         let sut = makeSUT()
 
-        let first = sut.add(name: "A", content: nil, image: nil, thumbnail: nil)
-        let second = sut.add(name: "B", content: nil, image: nil, thumbnail: nil)
-        sut.reorder([second, first])
+        let first = try sut.add(name: "A", content: nil, image: nil, thumbnail: nil)
+        let second = try sut.add(name: "B", content: nil, image: nil, thumbnail: nil)
+        try sut.reorder([second, first])
 
         #expect(sut.fetchAll().compactMap(\.name) == ["B", "A"])
     }
 
-    @Test func delete_removesThemeFromStore() {
+    @Test func delete_removesThemeFromStore() throws {
         let sut = makeSUT()
-        let theme = sut.add(name: "Doomed", content: nil, image: nil, thumbnail: nil)
+        let theme = try sut.add(name: "Doomed", content: nil, image: nil, thumbnail: nil)
 
-        sut.delete(theme)
+        try sut.delete(theme)
 
         #expect(sut.fetchAll().isEmpty)
     }
 
-    @Test func add_appendsEachThemeToTheStore() {
+    @Test func add_appendsEachThemeToTheStore() throws {
         let sut = makeSUT()
         #expect(sut.fetchAll().isEmpty)
 
-        sut.add(name: "One", content: nil, image: nil, thumbnail: nil)
-        sut.add(name: "Two", content: nil, image: nil, thumbnail: nil)
+        try sut.add(name: "One", content: nil, image: nil, thumbnail: nil)
+        try sut.add(name: "Two", content: nil, image: nil, thumbnail: nil)
 
         #expect(sut.fetchAll().compactMap(\.name) == ["One", "Two"])
     }
 
-    @Test func tagsAlreadyStored_returnsOnlyTagsPresentInThemeContent() {
+    @Test func tagsAlreadyStored_returnsOnlyTagsPresentInThemeContent() throws {
         let sut = makeSUT()
-        sut.add(name: nil, content: "#sunset #beach", image: nil, thumbnail: nil)
+        try sut.add(name: nil, content: "#sunset #beach", image: nil, thumbnail: nil)
 
         let matched = sut.tagsAlreadyStored(tags: ["#sunset", "#mountain"])
 
@@ -89,6 +89,63 @@ import CoreData
     @Test func tagsAlreadyStored_withEmptyInput_returnsEmpty() {
         let sut = makeSUT()
         #expect(sut.tagsAlreadyStored(tags: []).isEmpty)
+    }
+}
+
+// MARK: - Failed saves
+
+final class RefusingContext: NSManagedObjectContext, @unchecked Sendable {
+    struct SaveRefused: Error {}
+
+    var refusesToSave = false
+
+    override func save() throws {
+        guard !refusesToSave else { throw SaveRefused() }
+        try super.save()
+    }
+
+    @MainActor
+    static func inMemory() -> RefusingContext {
+        let context = RefusingContext(concurrencyType: .mainQueueConcurrencyType)
+        context.persistentStoreCoordinator = PersistenceController(inMemory: true).viewContext.persistentStoreCoordinator
+        return context
+    }
+}
+
+@Suite @MainActor struct FailedThemeSaveTests {
+    private let context = RefusingContext.inMemory()
+
+    @Test func add_whenTheSaveFails_leavesNoThemeBehind() throws {
+        let sut = CoreDataThemeRepository(context: context)
+        context.refusesToSave = true
+
+        #expect(throws: RefusingContext.SaveRefused.self) {
+            try sut.add(name: "Lost", content: nil, image: nil, thumbnail: nil)
+        }
+
+        #expect(sut.fetchAll().isEmpty)
+    }
+
+    @Test func update_whenTheSaveFails_restoresTheStoredTheme() throws {
+        let sut = CoreDataThemeRepository(context: context)
+        var theme = try sut.add(name: "Travel", content: "#sea", image: nil, thumbnail: nil)
+        context.refusesToSave = true
+        theme.content = "#sun"
+
+        #expect(throws: RefusingContext.SaveRefused.self) { try sut.update(theme) }
+
+        #expect(sut.theme(withID: theme.id)?.content == "#sea")
+    }
+
+    @Test func aFailedSave_doesNotBlockTheNextOne() throws {
+        let sut = CoreDataThemeRepository(context: context)
+        context.refusesToSave = true
+        _ = try? sut.add(name: "Lost", content: nil, image: nil, thumbnail: nil)
+        context.refusesToSave = false
+
+        try sut.add(name: "Kept", content: nil, image: nil, thumbnail: nil)
+
+        #expect(sut.fetchAll().map(\.name) == ["Kept"])
     }
 }
 

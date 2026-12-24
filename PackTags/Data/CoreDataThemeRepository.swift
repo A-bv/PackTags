@@ -24,7 +24,7 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
     }
 
     @discardableResult
-    func add(name: String?, content: String?, image: Data?, thumbnail: Data?) -> Theme {
+    func add(name: String?, content: String?, image: Data?, thumbnail: Data?) throws -> Theme {
         let orderIndex = currentCount()
         let entity = ThemeEntity(context: context)
         entity.name = name
@@ -32,31 +32,31 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
         entity.image = image
         entity.thumbnail = thumbnail
         entity.orderIndex = orderIndex
-        save()
+        try save()
         return theme(from: entity)
     }
 
-    func update(_ theme: Theme) {
+    func update(_ theme: Theme) throws {
         guard let entity = entity(for: theme.id) else { return }
         entity.name = theme.name
         entity.content = theme.content
         entity.image = theme.image
         entity.thumbnail = theme.thumbnail
         entity.orderIndex = theme.orderIndex
-        save()
+        try save()
     }
 
-    func delete(_ theme: Theme) {
+    func delete(_ theme: Theme) throws {
         guard let entity = entity(for: theme.id) else { return }
         context.delete(entity)
-        save()
+        try save()
     }
 
-    func reorder(_ orderedThemes: [Theme]) {
+    func reorder(_ orderedThemes: [Theme]) throws {
         for (index, theme) in orderedThemes.enumerated() {
             entity(for: theme.id)?.orderIndex = Int32(index)
         }
-        save()
+        try save()
     }
 
     func tagsAlreadyStored(tags: [String]) -> [String] {
@@ -111,13 +111,15 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
         }
     }
 
-    private func save() {
+    private func save() throws {
         guard context.hasChanges else { return }
 
         do {
             try context.save()
         } catch {
+            context.rollback()
             AppLogger.persistence.error("Failed to save themes: \(error.localizedDescription, privacy: .private)")
+            throw error
         }
     }
 }
