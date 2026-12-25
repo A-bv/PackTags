@@ -133,7 +133,7 @@ Why not another architecture:
 - **Package:** every API call lives in the Service package behind a protocol, so the app sends no request and UI tests swap in sample data.
 - **`async/await`:** network calls are `async`, so the screen stays responsive while waiting.
 - **Typed errors:** the package throws typed errors, so a connected screen knows which failures a new login fixes.
-  - e.g. `ConnectedInsightsError.missingFacebookToken` shows "Log in again", other failures show "Retry".
+  - e.g. an expired or missing Facebook token shows "Log in again", other failures show "Retry".
 - **Offline:** the app watches the connection, so Analytics and Smart Hashtags show an offline screen.
 - **Token:** the package gets the Facebook token through a protocol, so it does not import the Facebook SDK. The Facebook SDK keeps the token, and the package keeps the Instagram account id in the Keychain.
 
