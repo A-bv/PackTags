@@ -48,7 +48,6 @@
 "Import..." = "Importer...";
 "Manage..." = "Gérer...";
 
-"results" = "résultats";
  
 // InfoSetupIGCreatorVC()
 "topTextViewText" =
@@ -76,8 +75,6 @@
 //AnViewModel
 "Likes" = "J'aime";
 "Comments" = "Commentaires";
-"Average" = "Moyenne";
-"Selection" = "Sélection";
 
 //AnalyticsNew
 "Latest post" = "Dernier post";
