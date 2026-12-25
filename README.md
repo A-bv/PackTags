@@ -25,7 +25,7 @@ A UIKit and SwiftUI app built on Meta's Instagram Graph API. It depends on the F
 - Save hashtags as themed packs, each with its own cover picture.
 - Copy a pack in one tap, and open Instagram right after if you want.
 - Choose how many hashtags make a pack, from 5 to 30.
-- Drop duplicate and invalid hashtags automatically when you save.
+- Keep each hashtag only once across all your themes, and drop invalid ones, when you save. Hashtags in Hebrew or Arabic are not supported.
 - Shuffle the hashtags when you save, and keep the packs in order or move a copied pack to the bottom.
 - Lift hashtags from a screenshot, and find any hashtag in the editor.
 
@@ -41,7 +41,7 @@ Both parts work in English or French, in light or dark mode.
 - **Neumorphic design:** NeumorphicUIKit styles the UIKit screens and NeumorphicSwiftUI the SwiftUI ones from the same palette, so both kinds of screen look alike.
 - **Find in the editor (iOS 16):** `UIFindInteraction` brings the system find bar to the hashtag editor.
 - **Text from a screenshot:** `PHPickerViewController` picks the picture outside the app, so no photo library permission is needed, and Vision's `VNRecognizeTextRequest` reads the hashtags on the device.
-- **Hashtag parsing (iOS 16):** a Swift Regex literal finds the hashtags in any text you paste or type.
+- **Hashtag parsing (iOS 16):** a Swift Regex literal finds the hashtags in the text you paste or type, except those in Hebrew or Arabic.
 - **System sheets:** settings use the share sheet, the mail composer and `SFSafariViewController`, so sharing, contact and links stay in Apple's own screens.
 - **Review prompt:** StoreKit's `AppStore.requestReview` asks for a rating only after seven launches, and at most once per version.
 - **Accessibility:** UIKit text scales with `UIFontMetrics` and SwiftUI text uses text styles, so both follow the user's text size, and VoiceOver labels describe the controls. At the largest text sizes, some screens, e.g. Analytics and Smart Hashtags, stack their content and scroll.
@@ -140,7 +140,7 @@ Why not another architecture:
 
 ## Build & run
 
-Requires Xcode 16.3 or later (for the Swift 6.1 tools a test package needs) and the iOS 17 SDK.
+Requires Xcode 26 (CI uses 26.5). The app runs on iOS 17 or later.
 
 ```sh
 git clone https://github.com/A-bv/PackTags.git
@@ -155,10 +155,10 @@ Press **⌘R** to run the **PackTags** scheme and **⌘U** to run the tests, or 
 
 ```sh
 xcodebuild test -scheme PackTags \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
 ```
 
-Replace `iPhone 17 Pro` with any iOS 17+ simulator listed by `xcrun simctl list devices available`.
+The snapshots are recorded on this simulator, so the snapshot tests fail on any other one.
 
 ## Tests
 
