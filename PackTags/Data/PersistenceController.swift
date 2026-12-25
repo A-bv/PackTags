@@ -20,7 +20,12 @@ final class PersistenceController {
 
     private(set) var loadError: Error?
 
-    init(modelName: String = "PackTags", inMemory: Bool = false, storeURL: URL? = nil) {
+    init(
+        modelName: String = "PackTags",
+        inMemory: Bool = false,
+        storeURL: URL? = nil,
+        rebuildsAnUnreadableStore: Bool = false
+    ) {
         if let model = sharedModel(named: modelName) {
             container = NSPersistentContainer(name: modelName, managedObjectModel: model)
         } else {
@@ -35,23 +40,28 @@ final class PersistenceController {
             }
         }
 
-        var encounteredError: Error?
-        container.loadPersistentStores { _, error in
-            encounteredError = error
-        }
-        loadError = encounteredError
-
-        if let encounteredError {
-            AppLogger.persistence.fault("Failed to load persistent store '\(modelName, privacy: .public)': \(encounteredError.localizedDescription, privacy: .private)")
-        }
+        loadStore()
+        if rebuildsAnUnreadableStore, loadError != nil { resetStore() }
     }
 
-    func destroyStore() {
+    func resetStore() {
+        let coordinator = container.persistentStoreCoordinator
         guard let url = container.persistentStoreDescriptions.first?.url else { return }
         do {
-            try container.persistentStoreCoordinator.destroyPersistentStore(at: url, type: .sqlite)
+            try coordinator.persistentStores.forEach(coordinator.remove)
+            try coordinator.destroyPersistentStore(at: url, type: .sqlite)
         } catch {
             AppLogger.persistence.error("Failed to destroy store: \(error.localizedDescription, privacy: .private)")
+        }
+        viewContext.reset()
+        loadStore()
+    }
+
+    private func loadStore() {
+        loadError = nil
+        container.loadPersistentStores { [self] _, error in loadError = error }
+        if let loadError {
+            AppLogger.persistence.fault("Failed to load persistent store '\(self.container.name, privacy: .public)': \(loadError.localizedDescription, privacy: .private)")
         }
     }
 
@@ -61,11 +71,20 @@ final class PersistenceController {
         guard context.hasChanges else { return true }
 
         do {
-            try context.save()
+            try context.saveInLoadedStore()
             return true
         } catch {
             AppLogger.persistence.error("Failed to save view context: \(error.localizedDescription, privacy: .private)")
             return false
         }
+    }
+}
+
+extension NSManagedObjectContext {
+    struct NoStoreLoaded: Error {}
+
+    func saveInLoadedStore() throws {
+        guard persistentStoreCoordinator?.persistentStores.isEmpty == false else { throw NoStoreLoaded() }
+        try save()
     }
 }

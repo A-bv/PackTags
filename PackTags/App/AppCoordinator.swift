@@ -12,7 +12,7 @@ final class AppCoordinator: CoordinatorProtocol {
         self.window = window
         self.navigationController = StatusBarForwardingNavigationController()
         let persistence = PersistenceController()
-        let smartTagsPersistence = PersistenceController(modelName: "SmartTags")
+        let smartTagsPersistence = PersistenceController(modelName: "SmartTags", rebuildsAnUnreadableStore: true)
         let appSettings = UserDefaultsAppSettings()
         let insightsGateway: any ConnectedInsightsGatewayProtocol =
             ProcessInfo.processInfo.arguments.contains("-uitests")
@@ -54,7 +54,8 @@ final class AppCoordinator: CoordinatorProtocol {
             guard let self else { return }
             AlertPresenter.showStoreLoadError(from: self.navigationController) { [weak self] in
                 guard let self else { return }
-                self.dependencies.persistence.destroyStore()
+                self.dependencies.persistence.resetStore()
+                guard self.dependencies.persistence.loadError == nil else { return self.presentStoreLoadError() }
                 AlertPresenter.showStoreResetConfirmation(from: self.navigationController)
             }
         }

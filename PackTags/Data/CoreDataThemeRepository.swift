@@ -121,7 +121,7 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
         guard context.hasChanges else { return }
 
         do {
-            try context.save()
+            try context.saveInLoadedStore()
         } catch {
             context.rollback()
             AppLogger.persistence.error("Failed to save themes: \(error.localizedDescription, privacy: .private)")

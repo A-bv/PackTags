@@ -24,7 +24,7 @@ final class CoreDataHashtagRepository: HashtagRepositoryProtocol {
         entry.addDate = searchDate
 
         do {
-            try context.save()
+            try context.saveInLoadedStore()
         } catch {
             discardUnsavedChanges(afterSaveError: error)
         }

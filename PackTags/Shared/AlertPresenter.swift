@@ -22,7 +22,7 @@ enum AlertPresenter {
         static let storeErrorMessage = "Your saved packs couldn't be loaded. You can reset the app's data to recover, which permanently removes saved packs, or close this and try again later.".localized()
         static let resetData = "Reset data".localized()
         static let storeResetTitle = "Data reset".localized()
-        static let storeResetMessage = "Please reopen PackTags to start fresh.".localized()
+        static let storeResetMessage = "You can create themes again.".localized()
     }
 
     static func show(

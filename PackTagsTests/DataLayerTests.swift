@@ -17,25 +17,68 @@ import CoreData
         #expect(persistence.loadError == nil)
     }
 
-    @Test func destroyStore_wipesPersistedData() throws {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PackTagsDestroyTest-\(UUID().uuidString).sqlite")
-        defer {
-            for suffix in ["", "-wal", "-shm"] {
-                try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + suffix))
-            }
+    private func withStoreFile(_ content: Data? = nil, _ body: (URL) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("Store.sqlite")
+        try content?.write(to: url)
+        try body(url)
+    }
+
+    private let unreadableStore = Data(repeating: 0x41, count: 8192)
+
+    @Test func resetStore_wipesTheDataAndCanSaveAgainAtOnce() throws {
+        try withStoreFile { url in
+            let persistence = PersistenceController(storeURL: url)
+            let repo = CoreDataThemeRepository(context: persistence.viewContext)
+            try repo.add(name: "Doomed", content: nil, image: nil, thumbnail: nil)
+
+            persistence.resetStore()
+            #expect(repo.fetchAll().isEmpty)
+
+            try repo.add(name: "New", content: nil, image: nil, thumbnail: nil)
+            let reopened = PersistenceController(storeURL: url)
+            #expect(CoreDataThemeRepository(context: reopened.viewContext).fetchAll().map(\.name) == ["New"])
         }
+    }
 
-        let persistence = PersistenceController(storeURL: url)
-        #expect(persistence.loadError == nil)
-        let repo = CoreDataThemeRepository(context: persistence.viewContext)
-        try repo.add(name: "Doomed", content: nil, image: nil, thumbnail: nil)
-        #expect(repo.fetchAll().count == 1)
+    @Test func anUnreadableStore_isKeptUntilItIsReset_thenSavesWithoutARelaunch() throws {
+        try withStoreFile(unreadableStore) { url in
+            let persistence = PersistenceController(storeURL: url)
+            #expect(persistence.loadError != nil)
+            #expect(try Data(contentsOf: url) == unreadableStore)
 
-        persistence.destroyStore()
+            persistence.resetStore()
+            #expect(persistence.loadError == nil)
 
-        let reopened = PersistenceController(storeURL: url)
-        #expect(CoreDataThemeRepository(context: reopened.viewContext).fetchAll().isEmpty)
+            let repo = CoreDataThemeRepository(context: persistence.viewContext)
+            try repo.add(name: "New", content: nil, image: nil, thumbnail: nil)
+            #expect(repo.fetchAll().map(\.name) == ["New"])
+        }
+    }
+
+    @Test func anUnreadableStore_isRebuiltOnItsOwn_whenAsked() throws {
+        try withStoreFile(unreadableStore) { url in
+            let persistence = PersistenceController(modelName: "SmartTags", storeURL: url, rebuildsAnUnreadableStore: true)
+            #expect(persistence.loadError == nil)
+
+            let repo = CoreDataHashtagRepository(context: persistence.viewContext)
+            repo.recordSearch("sea")
+            #expect(repo.savedHashtags().map(\.title) == ["sea"])
+        }
+    }
+
+    @Test func savingWithoutALoadedStore_failsWithoutCrashing() throws {
+        try withStoreFile(unreadableStore) { url in
+            let persistence = PersistenceController(storeURL: url)
+            let repo = CoreDataThemeRepository(context: persistence.viewContext)
+
+            #expect(throws: NSManagedObjectContext.NoStoreLoaded.self) {
+                try repo.add(name: "Lost", content: nil, image: nil, thumbnail: nil)
+            }
+            #expect(repo.fetchAll().isEmpty)
+        }
     }
 
     @Test func add_thenFetchAll_returnsTheStoredTheme() throws {
