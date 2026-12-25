@@ -46,21 +46,17 @@ An iPhone app in two parts: a notebook that keeps your hashtags ready to copy, a
 
 ## Architecture
 
-The app follows MVVM-C (Model, View, ViewModel, Coordinator). The code has six layers:
+The app follows MVVM-C (Model, View, ViewModel, Coordinator):
 
-- **Entry** starts the app: the App.
-- **Navigation** decides what comes next: the Coordinators build each screen with its ViewModel and open the next one. The app has them so that UIKit and SwiftUI screens are opened the same way.
-  - e.g. a coordinator hosts a SwiftUI screen in a `UIHostingController`.
-- **Presentation** is what the user sees and taps: the Screens, built from the pieces of the Design system.
-  - e.g. the notebook, onboarding and settings use UIKit, and the connected features use SwiftUI.
-- **Logic** is the work behind a screen: its ViewModel, and the Domain that holds the product rules. A ViewModel has no UI code, so tests run it directly. A screen without logic has no ViewModel.
-  - e.g. Analytics has one, the setup help screen has none.
-- **Persistence** saves data on the device: the Repository reads and writes the Local store.
-- **Networking** talks to the server: the Service fetches data, and Sign-in gives it the access token. The Web API is the **Server**, outside the app.
+- **Model:** the data.
+- **View:** UI elements that show the data and send the user's actions to their ViewModel.
+- **ViewModel:** gets the data, holds the screen's state and handles the logic behind its UI elements.
+  - e.g. `AnalyticsViewModel` loads the user's recent posts when the screen opens, and reports an error if that fails.
+- **Coordinator:** builds each screen and opens the next one.
 
-In MVVM terms, a Screen is the View, and the Models are the plain data that the layers pass to each other.
+A screen without logic needs no ViewModel.
 
-- e.g. a theme with its name and hashtags. It has two Models: a persistence model as the Local store saves it, and a domain model, `Theme`, as the rest of the app uses it.
+On the diagram, the Screens are the Views.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -90,59 +86,66 @@ In MVVM terms, a Screen is the View, and the Models are the plain data that the 
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-Why not another architecture:
-
-- **MVC** keeps logic and navigation in the view controllers. Here UIKit and SwiftUI screens share the same flows, so one place decides navigation for both.
-- **MVVM without coordinators** lets each screen present the next one. Here several flows open the same screens, so each screen would depend on the others.
-- **TCA** (The Composable Architecture) sends every change through one store and its reducers. Here most state stays inside one screen, so a shared store is not needed.
-- **VIPER** splits each screen into five parts. Here a ViewModel and a coordinator do the work of the presenter, interactor and router.
-- **Clean Architecture** adds use cases between the ViewModels and the data. Here the Domain layer holds the rules, so use cases would only pass calls through.
+- **MVC** keeps logic and navigation in the view controllers. Here UIKit and SwiftUI screens share the same flows, so the coordinators decide navigation for both.
+- **MVVM without coordinators** lets each screen present the next one. Here several flows open the same screens, so each of those screens would have to know what comes next in every flow.
+- **TCA** (The Composable Architecture) sends every change through one shared store. Here each screen's state stays in its ViewModel and the Repository shares the saved themes, so that store is not needed.
+- **VIPER** splits each screen into five parts. Here the ViewModel and the coordinator do the work of three of them.
+- **Clean Architecture** adds use cases between the ViewModels and the data. Here the ViewModels call the Domain rules and the Repository directly, so use cases would have no work to do.
 
 </details>
 
 ### Workflow
 
-1. **Launch.** The *App* opens the *Local store*, creates the *Service* and starts the first *Coordinator*.
-   - e.g. `AppCoordinator` passes the shared parts to the other coordinators.
-2. **Display.** A coordinator builds a *Screen* and its *ViewModel*. The screen uses the styles and pieces of the *Design system*.
-   - e.g. `NotebookCoordinator` builds the first screen.
-3. **Navigation.** The screen sends your taps to its ViewModel. To change screen, the ViewModel asks its coordinator. Coordinators form a tree: a parent starts its children, and a coordinator used by several flows is created once.
-   - e.g. tapping "#" makes `NotebookCoordinator` ask `ConnectedInsightsCoordinator` to open Smart Hashtags.
-4. **Access.** A connected screen needs a session. Without one, the login screen opens first.
-   - e.g. `FacebookLoginCoordinator`.
-5. **Data.** On the device, the ViewModel reads and saves through the *Repository*, which uses the Local store. On the web, it fetches through the Service, which calls the *Web API* with the token from *Sign-in*. *Domain* rules shape the result.
-   - e.g. a Smart Hashtags search is recorded, fetched, then ranked by `HashtagRanking`.
+- **Navigate:** the screen sends the tap to its ViewModel, which asks its Coordinator to open the next screen.
+  - e.g. tapping "#" makes `ThemeListViewModel` ask `NotebookCoordinator` to open Smart Hashtags.
+- **Save:** the ViewModel applies the Domain rules, then saves through the Repository.
+  - e.g. `ThemeEditorViewModel` cleans the hashtags with `TagDeduplicator`, then saves the theme.
+- **Access:** before a connected screen opens, the Coordinator asks the Service if the account is connected, and opens the login screen first if not.
+  - e.g. `FacebookLoginCoordinator`.
+- **Fetch:** the ViewModel asks the Service, which calls the Web API.
+  - e.g. a Smart Hashtags search is saved in the recent searches, fetched, then ranked by `HashtagRanking`.
 
 ### Navigation
 
-- **Exceptions:** the screen opens alerts and system sheets, and some screens close without asking the coordinator.
+- **`UIHostingController`:** a coordinator puts each SwiftUI screen in one, so UIKit and SwiftUI screens open the same way.
+- **Coordinator tree:** a parent starts its children, and several flows can share one coordinator.
+  - e.g. the notebook and the settings share `ConnectedInsightsCoordinator`.
+- **Without a coordinator:** a screen opens its own alerts and system sheets, and some screens close on their own.
   - e.g. the share sheet in the settings, the theme editor after a save.
+
+### Presentation
+
+- **UIKit and SwiftUI:** the notebook, onboarding and settings are UIKit screens. The connected screens and their setup are SwiftUI.
+- **Screens without a ViewModel:** the setup help screen, which shows fixed instructions.
+  - e.g. `SetupInfoView`.
 
 ### Logic
 
-- **Observation (iOS 17):** the ViewModels of SwiftUI screens are `@Observable`, so the view updates when they change. Those of UIKit screens notify the view through a closure.
+- **Observation (iOS 17):** a SwiftUI screen's ViewModel is `@Observable`, so the screen follows its changes. A UIKit screen reads its ViewModel, and the ViewModel can call the screen back through a closure.
   - e.g. `ThemeListViewModel.onUpdate`.
-- **Strict concurrency (Swift 6):** the app compiles with complete concurrency checking, so a data race is a compile error.
-- **Timeouts:** a request races against a timer, so a stalled request ends with an error.
+- **Concurrency (Swift 6):** the app passes Swift 6's strict concurrency checks.
+- **Dependency injection:** the ViewModels receive the Service, Sign-in, the repositories and the settings as protocols, so a fake can replace each one.
+  - e.g. `AppCoordinator` creates the shared services once, and the coordinators pass them on.
+- **Timeout:** a request races against a timer, so a stalled request ends with an error.
+- **Latest search:** the answer to an older search is dropped, so it cannot replace a newer one.
 - **Child ViewModel:** a ViewModel can build a smaller one, without a coordinator.
   - e.g. `SmartGViewModel` builds `RecentSearchesViewModel`.
-- **Superseded searches:** the answer to an older search is dropped, so it cannot replace a newer one.
 
 ### Networking
 
-- **Package:** every API call lives in the Service package behind a protocol, so the app sends no request and UI tests swap in sample data.
-- **`async/await`:** network calls are `async`, so the screen stays responsive while waiting.
-- **Typed errors:** the package throws typed errors, so a connected screen knows which failures a new login fixes.
-  - e.g. an expired or missing Facebook token shows "Log in again", other failures show "Retry".
-- **Offline:** the app watches the connection, so Analytics and Smart Hashtags show an offline screen.
-- **Token:** the package gets the Facebook token through a protocol, so it does not import the Facebook SDK. The Facebook SDK keeps the token, and the package keeps the Instagram account id in the Keychain.
+- **Package:** every API call lives in the Service package, so the app's own code sends none.
+- **`async/await`:** the app waits for the Web API without freezing the screen.
+- **Errors:** the Service throws typed errors, so a connected screen knows which failures a new login fixes.
+  - e.g. an expired or missing Facebook login shows "Log in again", other failures show "Retry".
+- **Offline:** the app watches the connection, and Analytics and Smart Hashtags show an offline screen when it is lost.
+- **Sign-in:** the Service asks Sign-in for the user's access through a protocol, so it does not import the sign-in SDK. The SDK keeps the login, and the Service keeps the Instagram account id in the Keychain.
 
 ### Persistence
 
-- **Repositories:** they implement contracts defined in the Domain, so the rules do not depend on Core Data.
-- **Core Data stack:** it lives in one file, so tests build an in-memory one.
-- **Settings:** the app settings sit behind a protocol, so tests give a fake one.
-  - e.g. `UserDefaultsAppSettings` keeps them in UserDefaults.
+- **Repositories:** they implement the Domain's protocols and return plain values, so the rules and the screens do not depend on Core Data.
+  - e.g. `CoreDataThemeRepository` turns a saved `ThemeEntity` into a `Theme`.
+- **Core Data stack:** one file sets it up, with an in-memory mode for tests.
+- **Settings:** the app settings are kept in `UserDefaults`.
 
 ## Build & run
 
