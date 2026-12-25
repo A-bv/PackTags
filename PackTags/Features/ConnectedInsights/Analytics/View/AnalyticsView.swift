@@ -40,6 +40,7 @@ struct AnalyticsView: View {
         static let averageSwatchWidth: CGFloat = 12
         static let averageSwatchDash: [CGFloat] = [4, 3]
         static let averageSwatchOpacity: CGFloat = 0.6
+        static let shownSymbolSpacing: CGFloat = 4
         static let gaugeClearance: CGFloat = 8
     }
 
@@ -365,6 +366,7 @@ private extension AnalyticsView {
             VStack(spacing: Constants.spacingInsideASection) {
                 selectedPostGauge
                 averageLegend
+                shownMetric
             }
             .frame(maxWidth: .infinity)
         } else {
@@ -372,8 +374,8 @@ private extension AnalyticsView {
                 averageLegend
                     .frame(maxWidth: .infinity)
                 selectedPostGauge
-                Color.clear
-                    .frame(maxWidth: .infinity, maxHeight: 0)
+                shownMetric
+                    .frame(maxWidth: .infinity)
             }
         }
     }
@@ -409,6 +411,31 @@ private extension AnalyticsView {
         .lineLimit(1)
         .minimumScaleFactor(Constants.smallestTextScale)
         .accessibilityHidden(true)
+    }
+
+    var shownMetric: some View {
+        VStack(spacing: Constants.averageLegendSpacing) {
+            Text(verbatim: "0")
+                .hidden()
+                .overlay { shownMetricSymbols.fixedSize() }
+                .font(.subheadline.weight(.semibold))
+            Text(viewModel.metricLabel(viewModel.metric))
+                .font(.footnote)
+                .foregroundColor(.secondaryText)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(Constants.smallestTextScale)
+        .accessibilityHidden(true)
+    }
+
+    var shownMetricSymbols: some View {
+        HStack(spacing: Constants.shownSymbolSpacing) {
+            Image(systemName: viewModel.metricSymbolName(viewModel.metric))
+            if viewModel.showsRates {
+                Image(systemName: Symbols.rates)
+            }
+        }
+        .foregroundColor(.brandAccentForeground)
     }
 
     var ratesToggle: some View {
