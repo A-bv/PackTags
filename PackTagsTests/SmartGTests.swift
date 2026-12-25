@@ -188,6 +188,16 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         #expect(themes.fetchAll().first { $0.id == target.id }?.content == "#cloud #sun")
     }
 
+    @Test func saveSelection_addsNoCopyOfAHashtagTheThemeHasWithOtherCapitals() async throws {
+        let themes = makeThemeRepository()
+        let target = try themes.add(name: "Mer", content: "#Sea", image: nil, thumbnail: nil)
+        let sut = try await makeSearchedSUT(themeRepository: themes)
+
+        sut.saveSelection(to: target)
+
+        #expect(themes.fetchAll().first?.content == "#Sea #sun")
+    }
+
     @Test func saveSelectionInNewTheme_createsNothing_whenEveryHashtagIsAlreadyStored() async throws {
         let themes = makeThemeRepository()
         try themes.add(name: "Voyage", content: "#sea #sun", image: nil, thumbnail: nil)

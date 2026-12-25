@@ -23,20 +23,12 @@ struct TagDeduplicator {
     }
 
     private func tagsAlreadyStored(among tags: [String], excluding currentThemeContent: String?) -> [String] {
-        guard let content = currentThemeContent, !content.isEmpty else {
-            return repository.tagsAlreadyStored(tags: tags)
-        }
-
-        let contentTags = content
-            .replacingOccurrences(of: "\n\n", with: " ")
-            .components(separatedBy: " ")
-        let candidates = Array(Set(tags).subtracting(contentTags))
-
-        return repository.tagsAlreadyStored(tags: candidates)
+        let currentTags = HashtagParser.comparableTags(in: currentThemeContent)
+        return repository.tagsAlreadyStored(tags: tags.filter { !currentTags.contains(HashtagParser.comparable($0)) })
     }
 
     private func deduplicated(_ tags: [String]) -> [String] {
         var seen = Set<String>()
-        return tags.filter { seen.insert($0.lowercased()).inserted }
+        return tags.filter { seen.insert(HashtagParser.comparable($0)).inserted }
     }
 }

@@ -65,24 +65,8 @@ final class CoreDataThemeRepository: ThemeRepositoryProtocol {
 
     func tagsAlreadyStored(tags: [String]) -> [String] {
         guard !tags.isEmpty else { return [] }
-
-        let escaped = tags.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
-        let request = NSFetchRequest<ThemeEntity>(entityName: "ThemeCD")
-        request.predicate = NSPredicate(format: "content MATCHES %@", ".*(\(escaped))\\b.*")
-
-        do {
-            let matchingThemes = try context.fetch(request)
-            var matchedTags = Set<String>()
-            for theme in matchingThemes {
-                guard let content = theme.content else { continue }
-                let contentTags = Set(content.components(separatedBy: " "))
-                matchedTags.formUnion(contentTags.intersection(tags))
-            }
-            return Array(matchedTags)
-        } catch {
-            AppLogger.persistence.error("Failed to match stored tags: \(error.localizedDescription, privacy: .private)")
-            return []
-        }
+        let storedTags = Set(fetchAll().flatMap { HashtagParser.comparableTags(in: $0.content) })
+        return tags.filter { storedTags.contains(HashtagParser.comparable($0)) }
     }
 
     // MARK: - Core Data ↔ domain

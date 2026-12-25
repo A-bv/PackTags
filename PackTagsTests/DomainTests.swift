@@ -145,6 +145,26 @@ import Foundation
         #expect(result == "#fresh")
     }
 
+    @Test func sanitize_removesTagsStoredInAnotherThemeWithOtherCapitals() throws {
+        let repository = makeRepository()
+        try repository.add(name: nil, content: "#Paris", image: nil, thumbnail: nil)
+        let sut = TagDeduplicator(repository: repository)
+
+        let result = sut.sanitize(rawText: "#paris #fresh", currentThemeContent: nil, shuffle: false)
+
+        #expect(result == "#fresh")
+    }
+
+    @Test func sanitize_keepsATagOfTheCurrentThemeWhoseCapitalsChanged() throws {
+        let repository = makeRepository()
+        let currentTheme = try repository.add(name: nil, content: "#Paris", image: nil, thumbnail: nil)
+        let sut = TagDeduplicator(repository: repository)
+
+        let result = sut.sanitize(rawText: "#paris", currentThemeContent: currentTheme.content, shuffle: false)
+
+        #expect(result == "#paris")
+    }
+
     @Test func sanitize_keepsTagsBelongingToTheCurrentTheme() throws {
         let repository = makeRepository()
         let currentTheme = try repository.add(name: nil, content: "#mine #also", image: nil, thumbnail: nil)

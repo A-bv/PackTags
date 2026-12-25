@@ -201,11 +201,11 @@ extension SmartGViewModel {
     }
 
     private func hashtagsNotYetSaved(currentThemeContent: String?) -> [String] {
-        let alreadyInTheme = Set(currentThemeContent.map(HashtagParser.parse) ?? [])
+        let alreadyInTheme = HashtagParser.comparableTags(in: currentThemeContent)
         let selection = hashtagsToCopy.map(\.name).joined(separator: " ")
         let notStoredElsewhere = TagDeduplicator(repository: themeRepository)
             .sanitize(rawText: selection, currentThemeContent: currentThemeContent, shuffle: false)
-        return HashtagParser.parse(notStoredElsewhere).filter { !alreadyInTheme.contains($0) }
+        return HashtagParser.parse(notStoredElsewhere).filter { !alreadyInTheme.contains(HashtagParser.comparable($0)) }
     }
 
     private func save(in themeName: String, _ store: () throws -> Void) {
