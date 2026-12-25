@@ -9,7 +9,7 @@
 ![UIKit + SwiftUI](https://img.shields.io/badge/UI-UIKit%20%2B%20SwiftUI-8E44AD)
 ![App Store](https://img.shields.io/badge/App%20Store-shipped%20(temporarily%20removed)-lightgrey)
 
-A UIKit and SwiftUI app built on Meta's Instagram Graph API. It depends on the Facebook SDK for sign-in and on five Swift packages of my own: [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit), [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit). Shipped on the App Store, and temporarily removed while it is relisted.
+An iPhone app in two parts: a notebook that keeps your hashtags ready to copy, and connected screens that find hashtags and show how your posts perform, through Instagram's official API.
 
 <p align="center">
   <a href="docs/screenshots/themes.png"><img src="docs/screenshots/themes.png" width="160" alt="The theme list: a grid of cards, each with a cover picture, the theme's name and its number of hashtags"></a>
@@ -23,30 +23,26 @@ A UIKit and SwiftUI app built on Meta's Instagram Graph API. It depends on the F
 
 **Notebook (offline, no account):**
 
-- Save hashtags as themed packs, each with its own cover picture.
-- Copy a pack in one tap, and open Instagram right after if you want.
-- Choose how many hashtags make a pack, from 5 to 30.
-- Keep each hashtag only once across all your themes, and drop invalid ones, when you save. Hashtags in Hebrew or Arabic are not supported.
-- Shuffle the hashtags when you save, and keep the packs in order or move a copied pack to the bottom.
-- Lift hashtags from a screenshot, and find any hashtag in the editor.
+- Save hashtags as themes, each with its own cover picture.
+- Copy them in packs of 5 to 30 with one tap, and open Instagram right after if you want.
+- Keep each hashtag only once across all your themes. Hashtags in Hebrew or Arabic are not supported.
+- Shuffle the hashtags when you save, and move a copied pack to the bottom.
+- Lift hashtags from a screenshot.
 
-**Connected insights (Instagram Business account):**
+**Connected screens (Instagram Business account):**
 
-- **Smart Hashtags:** search a hashtag to see the tags its top posts use most, pick the ones you want and copy them, with your recent searches and Instagram's weekly search quota at hand.
-- **Analytics:** see the engagement, reach and views of your recent posts, as numbers or rates, against your own average.
-
-Both parts work in English or French, in light or dark mode.
+- **Smart Hashtags:** search a hashtag to see the ones its top posts use most, then copy them or save them in a theme.
+- **Analytics:** compare the engagement, reach and views of each recent post with your average, as numbers or rates.
 
 ## Interface
 
-- **Neumorphic design:** NeumorphicUIKit styles the UIKit screens and NeumorphicSwiftUI the SwiftUI ones from the same palette, so both kinds of screen look alike.
-- **Find in the editor (iOS 16):** `UIFindInteraction` brings the system find bar to the hashtag editor.
-- **Text from a screenshot:** `PHPickerViewController` picks the picture outside the app, so no photo library permission is needed, and Vision's `VNRecognizeTextRequest` reads the hashtags on the device.
-- **Hashtag parsing (iOS 16):** a Swift Regex literal finds the hashtags in the text you paste or type, except those in Hebrew or Arabic.
-- **System sheets:** settings use the share sheet, the mail composer and `SFSafariViewController`, so sharing, contact and links stay in Apple's own screens.
-- **Review prompt:** StoreKit's `AppStore.requestReview` asks for a rating only after seven launches, and at most once per version.
-- **Accessibility:** UIKit text scales with `UIFontMetrics` and SwiftUI text uses text styles, so both follow the user's text size, and VoiceOver labels describe the controls. At the largest text sizes, some screens, e.g. Analytics and Smart Hashtags, stack their content and scroll.
-- **Localization:** the app is in English and French. The code uses the English text as the key, except for a few texts, and `Localizable.strings` gives the French translation.
+- **Neumorphic design:** soft raised and pressed shapes, the same on the UIKit and SwiftUI screens.
+- **Editor:** tap hashtags to select several at once, and find one with the system's search bar.
+- **Text recognition:** Apple's Vision reads the hashtags in a screenshot.
+- **System screens:** sharing, mail, web pages and the photo picker are Apple's own.
+- **Rating request:** shown only after seven launches, and at most once per version.
+- **Accessibility:** VoiceOver describes the controls, and text follows the user's chosen size.
+- **Languages and appearance:** English and French, light and dark.
 
 ## Architecture
 
@@ -148,11 +144,9 @@ Why not another architecture:
 - **Settings:** the app settings sit behind a protocol, so tests give a fake one.
   - e.g. `UserDefaultsAppSettings` keeps them in UserDefaults.
 
-> **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
-
 ## Build & run
 
-Requires Xcode 26 (CI uses 26.5). The app runs on iOS 17 or later.
+Requires Xcode 26.
 
 ```sh
 git clone https://github.com/A-bv/PackTags.git
@@ -161,7 +155,7 @@ cp Secrets.xcconfig.template Secrets.xcconfig   # placeholder is enough to build
 open PackTags.xcodeproj                          # SPM resolves packages on open
 ```
 
-The notebook works offline out of the box; the connected features also need real Facebook credentials in `Secrets.xcconfig` and an Instagram Business account, which the app walks you through linking.
+The notebook works right away. The connected screens also need real Facebook credentials in `Secrets.xcconfig` and an Instagram Business account, which the app helps you link.
 
 Press **⌘R** to run the **PackTags** scheme and **⌘U** to run the tests, or from the terminal:
 
@@ -170,23 +164,20 @@ xcodebuild test -scheme PackTags \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
 ```
 
-The snapshots are recorded on this simulator, so the snapshot tests fail on any other one.
+Keep this simulator: the snapshot tests fail on any other.
 
 ## Tests
 
-- **Unit tests** (`PackTagsTests`, Swift Testing) cover the view models, coordinators, repositories and domain rules. View models, repositories and rules receive their dependencies through `init`, and the coordinators assemble them, so the tests run against fakes and in-memory Core Data stores, with no network.
-- **Snapshot tests** (`PackTagsTests/SnapshotTests.swift`, swift-snapshot-testing) record a few views in light and dark mode.
-- **UI tests** (`PackTagsUITests`, XCUITest) launch the app with the `-uitests` argument, which swaps the Instagram service for sample data. They open Analytics and Smart Hashtags, run `performAccessibilityAudit()` on the theme and pack lists, the editor, Settings, the Instagram connection screens, Analytics and Smart Hashtags, some of them at the largest text size, and measure cold launch time with `XCTApplicationLaunchMetric`.
-
-On every push to `main` and every pull request that changes more than the Markdown files and `docs/`, CI runs SwiftLint, then builds the app with placeholder Facebook credentials and runs all three suites with Xcode 26.5 on an iPhone 17 Pro Max simulator, the device the snapshots are recorded on. It keeps the downloaded packages between runs, and skips the launch time test, whose timings vary too much on shared CI machines to mean anything.
+- **Unit tests:** the view models, coordinators, saved data and hashtag rules, with fake services and no internet.
+- **Snapshot tests:** a few views, compared with recorded pictures in light and dark mode.
+- **UI tests:** the main screens with sample data. Apple's accessibility audit runs on them, without its contrast check on a few.
+- **CI:** SwiftLint and the tests run on every push to `main` and every pull request, except when only the documentation changes.
 
 ## Privacy
 
-- **The notebook needs no account.** Themes, packs and recent searches are kept in Core Data on the device, and settings in `UserDefaults`. Tags lifted from a screenshot are read on the device with Vision, and the image comes through `PHPickerViewController`, so the app never asks for access to the photo library.
-- **The connected features talk only to Meta.** After a Facebook login, the app calls the Meta Graph API at `graph.facebook.com` with the user's token.
-- **App Tracking Transparency.** The tracking prompt only appears when the user opens the Facebook setup, because Meta ties the Graph token to it (see the worked example above). The Facebook SDK's automatic event logging and advertiser ID collection are turned off in `Info.plist`.
-- **Privacy manifest.** `PrivacyInfo.xcprivacy` declares tracking, since the app shows the tracking prompt before the Facebook login. It lists no tracking domains, because iOS blocks those when tracking is denied and `graph.facebook.com` must stay reachable. It declares no collected data and one required-reason API, `UserDefaults` (reason `CA92.1`).
-- **Diagnostics stay local.** MetricKit crash and performance reports are only written to the device log.
+- **On the device:** themes, recent searches, settings and crash reports stay on the iPhone. Screenshots are read there too, and the app never asks for access to the photo library.
+- **Instagram data:** after a Facebook login, the app exchanges data only with Meta. The Facebook SDK's usage logging and advertising identifier are turned off.
+- **Tracking permission:** the app asks for it only when the Facebook setup opens, because Meta refuses to send the figures without it. [How this was found, and the options weighed](docs/CONNECTED_INSIGHTS_ATT.md).
 
 ## Author
 
