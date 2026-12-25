@@ -49,16 +49,21 @@ Both parts work in English or French, in light or dark mode.
 
 ## Architecture
 
-The app follows MVVM-C (Model, View, ViewModel, Coordinator). The code has four roles. A Domain layer holds the product rules.
+The app follows MVVM-C (Model, View, ViewModel, Coordinator). The code has six layers:
 
-- **Models** are plain data. Each source has its own kind.
-  - e.g. the Repository turns Core Data entities into the domain's `Theme`.
-- **Views** are the screens (the Screens and the Design system in the diagram). The notebook, onboarding and settings use UIKit. The connected features use SwiftUI.
+- **Entry** starts the app: the App.
+- **Navigation** decides what comes next: the Coordinators build each screen with its ViewModel and open the next one. The app has them so that UIKit and SwiftUI screens are opened the same way.
   - e.g. a coordinator hosts a SwiftUI screen in a `UIHostingController`.
-- **The ViewModel** holds a screen's state and logic, so tests run it without the UI.
-  - e.g. `AnalyticsViewModel`.
-- **Coordinators** build each screen with its ViewModel and decide which screen comes next. A screen presents only alerts and system sheets; the theme editor and the onboarding also close themselves.
-  - e.g. `NotebookCoordinator` builds `ThemeListViewModel`.
+- **Presentation** is what the user sees and taps: the Screens, built from the pieces of the Design system.
+  - e.g. the notebook, onboarding and settings use UIKit, and the connected features use SwiftUI.
+- **Logic** is the work behind a screen: its ViewModel, and the Domain that holds the product rules. A ViewModel has no UI code, so tests run it directly. A screen without logic has no ViewModel.
+  - e.g. Analytics has one, the setup help screen has none.
+- **Persistence** saves data on the device: the Repository reads and writes the Local store.
+- **Networking** talks to the server: the Service fetches data, and Sign-in gives it the access token. The Web API is the **Server**, outside the app.
+
+In MVVM terms, a Screen is the View, and the Models are the plain data that the layers pass to each other.
+
+- e.g. a theme with its name and hashtags. It has two Models: a persistence model as the Local store saves it, and a domain model, `Theme`, as the rest of the app uses it.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -111,6 +116,11 @@ Why not another architecture:
 5. **Data.** On the device, the ViewModel reads and saves through the *Repository*, which uses the Local store. On the web, it fetches through the Service, which calls the *Web API* with the token from *Sign-in*. *Domain* rules shape the result.
    - e.g. a Smart Hashtags search is recorded, fetched, then ranked by `HashtagRanking`.
 
+### Navigation
+
+- **Exceptions:** the screen opens alerts and system sheets, and some screens close without asking the coordinator.
+  - e.g. the share sheet in the settings, the theme editor after a save.
+
 ### Logic
 
 - **Observation (iOS 17):** the ViewModels of SwiftUI screens are `@Observable`, so the view updates when they change. Those of UIKit screens notify the view through a closure.
@@ -123,18 +133,19 @@ Why not another architecture:
 
 ### Networking
 
-- **Package:** every API call lives in the Service package behind a protocol, so the app holds no API code and UI tests swap in sample data.
+- **Package:** every API call lives in the Service package behind a protocol, so the app sends no request and UI tests swap in sample data.
 - **`async/await`:** network calls are `async`, so the screen stays responsive while waiting.
-- **Typed errors:** the package throws typed errors, so the login screen knows which failures a new login fixes.
-  - e.g. `ConnectedInsightsError.missingFacebookToken`.
+- **Typed errors:** the package throws typed errors, so a connected screen knows which failures a new login fixes.
+  - e.g. `ConnectedInsightsError.missingFacebookToken` shows "Log in again", other failures show "Retry".
 - **Offline:** the app watches the connection, so Analytics and Smart Hashtags show an offline screen.
-- **Token:** the package gets the Facebook token through a protocol, so it does not import the Facebook SDK. It keeps the token in the Keychain.
+- **Token:** the package gets the Facebook token through a protocol, so it does not import the Facebook SDK. The Facebook SDK keeps the token, and the package keeps the Instagram account id in the Keychain.
 
 ### Persistence
 
 - **Repositories:** they implement contracts defined in the Domain, so the rules do not depend on Core Data.
 - **Core Data stack:** it lives in one file, so tests build an in-memory one.
 - **Settings:** the app settings sit behind a protocol, so tests give a fake one.
+  - e.g. `UserDefaultsAppSettings` keeps them in UserDefaults.
 
 > **Worked example.** Diagnosing why analytics silently broke after a Facebook SDK upgrade (the classic Graph token's validity became coupled to App Tracking Transparency) is written up as an ADR, with the on-device test matrix and the alternatives weighed: **[docs/CONNECTED_INSIGHTS_ATT.md](docs/CONNECTED_INSIGHTS_ATT.md)**.
 

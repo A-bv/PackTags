@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 1448" width="1090" height="1448" role="img" aria-labelledby="title desc">
   <title id="title">PackTags architecture</title>
-  <desc id="desc">How the app is built, one block per layer, with arrows from each part to the parts it uses. When the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, signs in through Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.</desc>
+  <desc id="desc">How the app is built, one block per layer, with arrows from each part to the parts it uses. When the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, checks the session with Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.</desc>
   <style>
     .bg { fill: #ffffff; }
     .band { fill: #f3f5f8; }
