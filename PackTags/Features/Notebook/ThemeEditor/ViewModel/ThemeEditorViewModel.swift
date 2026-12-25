@@ -31,6 +31,14 @@ final class ThemeEditorViewModel {
         return TagPackFormatter.format(content, tagsPerPack: tagsPerPack)
     }
 
+    func hasUnsavedChanges(rawText: String, coverChanged: Bool) -> Bool {
+        let shownAtFirst = contentForDisplay() ?? ""
+        let textChanged = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+            != shownAtFirst.trimmingCharacters(in: .whitespacesAndNewlines)
+        let titleChanged = themeTitle != (theme?.name ?? "")
+        return textChanged || titleChanged || coverChanged
+    }
+
     // MARK: - Naming
 
     struct NameAlert: Equatable {

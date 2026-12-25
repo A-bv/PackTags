@@ -66,6 +66,7 @@ final class ThemeEditorViewController: UIViewController {
     // MARK: - State
 
     private var newCoverImage: UIImage?
+    private var hasPickedACover = false
 
     var packToHighlight: String?
 
@@ -189,6 +190,13 @@ final class ThemeEditorViewController: UIViewController {
     // MARK: - Cancel
 
     @objc private func cancel() {
+        guard viewModel.hasUnsavedChanges(rawText: themeTextView.text, coverChanged: hasPickedACover) else {
+            return closeWithoutSaving()
+        }
+        AlertPresenter.showDiscardChanges(from: self) { [weak self] in self?.closeWithoutSaving() }
+    }
+
+    private func closeWithoutSaving() {
         dismiss(animated: true) { [weak self] in
             self?.viewModel.didClose(afterSaving: false)
         }
@@ -261,6 +269,7 @@ extension ThemeEditorViewController {
         imagePicker.present(from: self) { [weak self] image in
             guard let self else { return }
             self.newCoverImage = image.resized(to: Constants.coverImageSize)
+            self.hasPickedACover = true
             AlertPresenter.showMessage(from: self, title: "", message: Strings.imageSelected)
         }
     }

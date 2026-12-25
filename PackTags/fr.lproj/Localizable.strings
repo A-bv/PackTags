@@ -139,6 +139,12 @@
 "Couldn't load hashtags.\nCheck your connection and try again." = "Impossible de charger les hashtags.\nVérifiez votre connexion et réessayez.";
 "Retry" = "Réessayer";
 
+//Editor
+"Discard changes?" = "Abandonner les modifications ?";
+"Your changes won't be saved." = "Vos modifications ne seront pas enregistrées.";
+"Discard" = "Abandonner";
+"Keep editing" = "Continuer l'édition";
+
 //Data store failure
 "Couldn't save" = "Échec de l'enregistrement";
 "Your changes weren't saved. Please try again." = "Vos modifications n'ont pas été enregistrées. Veuillez réessayer.";

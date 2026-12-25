@@ -608,6 +608,28 @@ import CoreData
         #expect(sut.theme?.content == "#sea #sun")
     }
 
+    @Test func hasUnsavedChanges_isFalse_whenTheEditorIsLeftAsItWasOpened() throws {
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let theme = try repository.add(name: "Travel", content: "#sea #sun #sky", image: nil, thumbnail: nil)
+        let sut = makeSUT(theme: theme)
+        let shownText = try #require(sut.contentForDisplay())
+
+        #expect(!sut.hasUnsavedChanges(rawText: shownText, coverChanged: false))
+        #expect(!sut.hasUnsavedChanges(rawText: shownText + "\n", coverChanged: false))
+        #expect(!makeSUT().hasUnsavedChanges(rawText: "", coverChanged: false))
+    }
+
+    @Test func hasUnsavedChanges_isTrue_onceTheTextTitleOrCoverChanged() throws {
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let theme = try repository.add(name: "Travel", content: "#sea", image: nil, thumbnail: nil)
+        let sut = makeSUT(theme: theme)
+
+        #expect(sut.hasUnsavedChanges(rawText: "#sea #sun", coverChanged: false))
+        #expect(sut.hasUnsavedChanges(rawText: "#sea", coverChanged: true))
+        sut.themeTitle = "Holiday"
+        #expect(sut.hasUnsavedChanges(rawText: "#sea", coverChanged: false))
+    }
+
     @Test func spokenEditorName_startsWithTheThemeOnceItHasAName() {
         let sut = makeSUT()
         #expect(sut.spokenEditorName == "Hashtags".localized())
