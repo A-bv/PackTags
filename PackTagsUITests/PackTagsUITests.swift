@@ -314,7 +314,8 @@ final class PackTagsUITests: XCTestCase {
     private func refuseTrackingIfAsked() {
         let request = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         guard request.waitForExistence(timeout: 3) else { return }
-        request.buttons["Ask App Not to Track"].tap()
+        let refuseButton = request.buttons.element(boundBy: 0)
+        refuseButton.tap()
         XCTAssertTrue(request.waitForNonExistence(timeout: 5), "Expected the tracking request to close")
     }
 
