@@ -14,10 +14,6 @@ final class AppCoordinator: CoordinatorProtocol {
         let persistence = PersistenceController()
         let smartTagsPersistence = PersistenceController(modelName: "SmartTags", rebuildsAnUnreadableStore: true)
         let appSettings = UserDefaultsAppSettings()
-        let insightsGateway: any ConnectedInsightsGatewayProtocol =
-            ProcessInfo.processInfo.arguments.contains("-uitests")
-            ? DemoConnectedInsightsGateway()
-            : ConnectedInsightsGateway(tokenProvider: FacebookAccessTokenProvider())
         let themeRepository = CoreDataThemeRepository(context: persistence.viewContext)
         self.dependencies = AppDependencies(
             persistence: persistence,
@@ -25,11 +21,18 @@ final class AppCoordinator: CoordinatorProtocol {
             appSettings: appSettings,
             connectedInsights: ConnectedInsightsCoordinator(
                 settings: appSettings,
-                gateway: insightsGateway,
+                gateway: Self.makeInsightsGateway(),
                 hashtagRepository: CoreDataHashtagRepository(context: smartTagsPersistence.viewContext),
                 themeRepository: themeRepository),
             reviewPrompt: ReviewPromptPolicy(store: ReviewPromptStore())
         )
+    }
+
+    private static func makeInsightsGateway() -> any ConnectedInsightsGatewayProtocol {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-uitests") { return DemoConnectedInsightsGateway() }
+        #endif
+        return ConnectedInsightsGateway(tokenProvider: FacebookAccessTokenProvider())
     }
 
     func saveChanges() {

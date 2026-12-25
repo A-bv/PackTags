@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import ConnectedInsights
 
@@ -75,3 +76,4 @@ struct DemoConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
         }
     }
 }
+#endif

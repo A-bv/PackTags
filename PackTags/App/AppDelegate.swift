@@ -13,9 +13,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        let uiTesting = ProcessInfo.processInfo.arguments.contains("-uitests")
-        if uiTesting || !UserDefaultsAppSettings().hasSeenOnboarding { seedData() }
-        if uiTesting { UserDefaultsAppSettings().hasSeenOnboarding = true }
+        if !UserDefaultsAppSettings().hasSeenOnboarding { seedData() }
+        #if DEBUG
+        prepareForUITests()
+        #endif
 
         configureNeumorphicTheme()
         setupAppearance()
@@ -38,6 +39,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             sourceApplication: options[UIApplication.OpenURLOptionsKey.sourceApplication] as? String,
             annotation: options[UIApplication.OpenURLOptionsKey.annotation])
     }
+
+    #if DEBUG
+    private func prepareForUITests() {
+        guard ProcessInfo.processInfo.arguments.contains("-uitests") else { return }
+        seedData()
+        UserDefaultsAppSettings().hasSeenOnboarding = true
+    }
+    #endif
 
     // MARK: - Style
     private func setupAppearance() {
