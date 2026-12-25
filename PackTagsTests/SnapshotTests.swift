@@ -48,7 +48,7 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     func testMonoCircle() {
-        assertLightAndDark(MonoCircleView(monoCircleValue: 12.1, isRate: false))
+        assertLightAndDark(MonoCircleView(valueText: MetricFormatter.text(for: 12.1, isRate: false)))
     }
 
     func testThemeCards() {

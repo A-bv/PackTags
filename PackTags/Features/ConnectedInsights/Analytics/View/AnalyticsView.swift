@@ -319,7 +319,7 @@ private extension AnalyticsView {
     var performanceGauge: some View {
         switch viewModel.performanceChart {
         case .singlePostCircle:
-            MonoCircleView(monoCircleValue: viewModel.averageRate, isRate: viewModel.showsRates)
+            MonoCircleView(valueText: viewModel.gaugeValueText)
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(viewModel.spokenSinglePostResult)
@@ -375,7 +375,7 @@ private extension AnalyticsView {
             title: viewModel.gaugeTitle,
             changeText: viewModel.gaugeChangeText,
             spokenSummary: viewModel.spokenResult,
-            direction: viewModel.gaugeComparison.direction)
+            direction: viewModel.gaugeDirection)
         .accessibilityFocused($spokenElement, equals: .result)
     }
 

@@ -8,7 +8,7 @@ struct HeroGaugeView: View {
     let title: String
     let changeText: String
     let spokenSummary: String
-    let direction: GaugeComparisonDirection
+    let direction: GaugeComparisonDirection?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -124,7 +124,7 @@ private extension HeroGaugeView {
 
     var changeLabel: some View {
         HStack(spacing: Constants.changeSymbolSpacing) {
-            Image(systemName: changeSymbolName)
+            if let changeSymbolName { Image(systemName: changeSymbolName) }
             Text(changeText)
         }
         .font(.footnote.weight(.semibold))
@@ -132,11 +132,12 @@ private extension HeroGaugeView {
         .foregroundColor(Color(UIColor.label))
     }
 
-    var changeSymbolName: String {
+    var changeSymbolName: String? {
         switch direction {
         case .above: return "arrow.up"
         case .below: return "arrow.down"
         case .inLine: return "equal"
+        case nil: return nil
         }
     }
 }

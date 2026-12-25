@@ -9,9 +9,9 @@ enum ProfileDataTransformer {
     }
 
     private struct Insights {
-        let reach: CGFloat
-        let views: CGFloat
-        let interactions: CGFloat
+        let reach: CGFloat?
+        let views: CGFloat?
+        let interactions: CGFloat?
     }
 
     static func transform(
@@ -57,7 +57,15 @@ extension ProfileDataTransformer {
             AppLogger.insights.debug("Media item missing reach/views/total_interactions insights.")
             return nil
         }
-        return Insights(reach: reach, views: views, interactions: interactions)
+        let hasReactions = likes(of: post) > 0 || comments(of: post) > 0 || interactions > 0
+        return Insights(
+            reach: knownFigure(reach, hasReactions: hasReactions),
+            views: knownFigure(views, hasReactions: hasReactions),
+            interactions: knownFigure(interactions, hasReactions: hasReactions))
+    }
+
+    private static func knownFigure(_ figure: CGFloat, hasReactions: Bool) -> CGFloat? {
+        figure == 0 && hasReactions ? nil : figure
     }
 
     private static func insight(named name: String, of post: InstagramPost) -> CGFloat? {
@@ -68,7 +76,7 @@ extension ProfileDataTransformer {
 // MARK: - Figures
 
 extension ProfileDataTransformer {
-    private static func value(of metric: AnalyticsMetric, in insights: Insights) -> CGFloat {
+    private static func value(of metric: AnalyticsMetric, in insights: Insights) -> CGFloat? {
         switch metric {
         case .engagement: return insights.interactions
         case .reach: return insights.reach
@@ -76,7 +84,7 @@ extension ProfileDataTransformer {
         }
     }
 
-    private static func rate(of metric: AnalyticsMetric, in insights: Insights, followersCount: Int?) -> CGFloat {
+    private static func rate(of metric: AnalyticsMetric, in insights: Insights, followersCount: Int?) -> CGFloat? {
         switch metric {
         case .engagement: return percentageOrZero(insights.interactions, of: CGFloat(followersCount ?? 0))
         case .reach: return percentageOrZero(insights.interactions, of: insights.reach)
@@ -84,7 +92,8 @@ extension ProfileDataTransformer {
         }
     }
 
-    private static func percentageOrZero(_ part: CGFloat, of whole: CGFloat) -> CGFloat {
-        whole == 0 ? 0 : part * 100 / whole
+    private static func percentageOrZero(_ part: CGFloat?, of whole: CGFloat?) -> CGFloat? {
+        guard let part, let whole else { return nil }
+        return whole == 0 ? 0 : part * 100 / whole
     }
 }

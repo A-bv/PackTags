@@ -4,7 +4,7 @@ struct TransformedProfileModel {
     struct MeasuredPost {
         let likes: Int
         let comments: Int
-        let rate: CGFloat
+        let rate: CGFloat?
     }
 
     let username: String?
@@ -20,11 +20,15 @@ struct TransformedProfileModel {
     }
 
     var averageRate: CGFloat {
-        average(of: posts.map(\.rate))
+        average(of: knownRates)
     }
 
     var maxRate: CGFloat {
-        posts.map(\.rate).max() ?? 0
+        knownRates.max() ?? 0
+    }
+
+    var knownRates: [CGFloat] {
+        posts.compactMap(\.rate)
     }
 
     private func average<Value: BinaryFloatingPoint>(of values: [Value]) -> Value {

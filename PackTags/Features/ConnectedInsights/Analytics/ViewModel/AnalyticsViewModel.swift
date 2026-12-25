@@ -23,6 +23,9 @@ final class AnalyticsViewModel {
         static let reachFormula = "Accounts that saw the post".localized()
         static let viewsFormula = "Times the post was shown".localized()
         static let latestPost = "Latest post".localized()
+        static let missingFigure = "-"
+        static let notProvided = "Not provided".localized()
+        static let notProvidedByInstagram = "not provided by Instagram".localized()
         static let postPosition = "Post %d of %d".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
@@ -130,8 +133,21 @@ extension AnalyticsViewModel {
         Double(measuredPost(withID: selectedPostId)?.rate ?? 0)
     }
 
+    private var isSelectedFigureMissing: Bool {
+        guard let post = measuredPost(withID: selectedPostId) else { return false }
+        return post.rate == nil
+    }
+
+    private var isAverageMissing: Bool {
+        transformedProfile?.knownRates.isEmpty == true
+    }
+
     var gaugeComparison: GaugeComparison {
         GaugeComparison(value: selectedRate, average: averageRate)
+    }
+
+    var gaugeDirection: GaugeComparisonDirection? {
+        isSelectedFigureMissing ? nil : gaugeComparison.direction
     }
 
     var gaugeFillFraction: Double {
@@ -145,15 +161,16 @@ extension AnalyticsViewModel {
     }
 
     var gaugeValueText: String {
-        MetricFormatter.text(for: selectedRate, isRate: showsRates)
+        isSelectedFigureMissing ? Strings.missingFigure : MetricFormatter.text(for: selectedRate, isRate: showsRates)
     }
 
     var gaugeAverageText: String {
-        MetricFormatter.text(for: averageRate, isRate: showsRates)
+        isAverageMissing ? Strings.missingFigure : MetricFormatter.text(for: averageRate, isRate: showsRates)
     }
 
     var gaugeChangeText: String {
-        gaugeComparison.direction == .inLine ? "" : "\(gaugeComparison.magnitudePercent)%"
+        guard !isSelectedFigureMissing else { return Strings.notProvided }
+        return gaugeComparison.direction == .inLine ? "" : "\(gaugeComparison.magnitudePercent)%"
     }
 
     var gaugeComparisonText: String {
@@ -393,7 +410,7 @@ extension AnalyticsViewModel {
     }
 
     var spokenResult: String {
-        "\(spokenValueOfTheSelectedPost) \(spokenComparison)"
+        isSelectedFigureMissing ? spokenValueOfTheSelectedPost : "\(spokenValueOfTheSelectedPost) \(spokenComparison)"
     }
 
     var spokenSinglePostResult: String {
@@ -401,7 +418,9 @@ extension AnalyticsViewModel {
     }
 
     private var spokenValueOfTheSelectedPost: String {
-        let value = MetricFormatter.spoken(for: selectedRate, isRate: showsRates)
+        let value = isSelectedFigureMissing
+            ? Strings.notProvidedByInstagram
+            : MetricFormatter.spoken(for: selectedRate, isRate: showsRates)
         guard selectedPostId != 0 else {
             return String(format: Strings.spokenLatestPostResult, info.title, value)
         }
@@ -413,7 +432,7 @@ extension AnalyticsViewModel {
             format: Strings.spokenComparison,
             gaugeComparisonText,
             MetricFormatter.spoken(for: averageRate, isRate: showsRates),
-            barChartData.count)
+            transformedProfile?.knownRates.count ?? 0)
     }
 
     var spokenRatesToggle: String {
@@ -512,12 +531,13 @@ extension AnalyticsViewModel {
 
         let maxRate = safeMaxRate
         barChartData = posts.enumerated().map { index, post in
-            BarChartPostModel(
+            let rate = post.rate ?? 0
+            return BarChartPostModel(
                 id: index,
                 post: "\(index + 1)",
-                rate: post.rate,
-                rateText: MetricFormatter.compact(Double(post.rate)),
-                barHeight: BarChartPostModel.barHeight(rate: post.rate, maxRate: maxRate))
+                rate: rate,
+                rateText: post.rate == nil ? Strings.missingFigure : MetricFormatter.compact(Double(rate)),
+                barHeight: BarChartPostModel.barHeight(rate: rate, maxRate: maxRate))
         }
     }
 

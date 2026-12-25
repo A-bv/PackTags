@@ -110,13 +110,31 @@ private func makeProfile(
 
     @Test func transform_zeroDenominators_produceZeroRatesInsteadOfNaN() throws {
         let profile = try makeProfile(followers: 0, medias: [
-            (likes: 1, comments: 1, reach: 0, impressions: 0, engagement: 10)
+            (likes: 0, comments: 0, reach: 0, impressions: 0, engagement: 0)
         ])
 
-        let model = try #require(ProfileDataTransformer.transform(
-            response: profile, metric: .reach, rawInsights: false))
+        for metric in [AnalyticsMetric.engagement, .reach, .views] {
+            let model = try #require(ProfileDataTransformer.transform(
+                response: profile, metric: metric, rawInsights: false))
+            #expect(model.posts.map(\.rate) == [0])
+        }
+    }
 
-        #expect(model.posts.map(\.rate) == [0])
+    @Test func transform_aPostWithReactionsButNoViews_isLeftOutOfTheAverage() throws {
+        let profile = try makeProfile(followers: 200, medias: [
+            (likes: 12, comments: 0, reach: 50, impressions: 0, engagement: 12),
+            (likes: 20, comments: 4, reach: 300, impressions: 400, engagement: 24)
+        ])
+
+        let views = try #require(ProfileDataTransformer.transform(response: profile, metric: .views))
+        #expect(views.posts.map(\.rate) == [nil, 400])
+        #expect(views.averageRate == 400)
+
+        let viewRates = try #require(ProfileDataTransformer.transform(response: profile, metric: .views, rawInsights: false))
+        #expect(viewRates.posts.map(\.rate) == [nil, 6])
+
+        let reach = try #require(ProfileDataTransformer.transform(response: profile, metric: .reach))
+        #expect(reach.posts.map(\.rate) == [50, 300])
     }
 }
 
@@ -380,6 +398,38 @@ private func makeProfile(
         #expect(sut.selectedRate == 12)
         sut.selectPost(id: 1)
         #expect(sut.selectedRate == 24)
+    }
+
+    @Test func aPostWithReactionsButNoViews_showsThatTheFigureIsMissing() async throws {
+        let sut = makeSUT(profile: try makeProfile(followers: 200, medias: [
+            (likes: 12, comments: 0, reach: 50, impressions: 0, engagement: 12),
+            (likes: 20, comments: 4, reach: 300, impressions: 400, engagement: 24)
+        ]))
+        await sut.load()
+        #expect(sut.gaugeValueText == "12")
+
+        sut.selectMetric(.views)
+        #expect(sut.gaugeValueText == "-")
+        #expect(sut.gaugeAverageText == "400")
+        #expect(sut.gaugeChangeText == "Not provided")
+        #expect(sut.gaugeDirection == nil)
+        #expect(sut.spokenResult == "Views of your latest post: not provided by Instagram.")
+
+        sut.selectPost(id: 1)
+        #expect(sut.gaugeValueText == "400")
+        #expect(sut.gaugeDirection == .inLine)
+    }
+
+    @Test func whenNoPostHasViews_theAverageIsMissingToo() async throws {
+        let sut = makeSUT(profile: try makeProfile(medias: [
+            (likes: 12, comments: 0, reach: 50, impressions: 0, engagement: 12)
+        ]))
+        await sut.load()
+
+        sut.selectMetric(.views)
+
+        #expect(sut.gaugeValueText == "-")
+        #expect(sut.gaugeAverageText == "-")
     }
 
     @Test func gaugeComparison_comparesSelectedRateToAverage() async throws {

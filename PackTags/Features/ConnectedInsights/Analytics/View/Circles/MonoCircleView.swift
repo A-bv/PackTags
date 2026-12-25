@@ -8,13 +8,11 @@ struct MonoCircleView: View {
         static let smallestTextScale: CGFloat = 0.4
     }
     
-    let monoCircleValue: Double
-    let isRate: Bool
+    let valueText: String
     
     var body: some View {
         VStack {
-            let text = MetricFormatter.text(for: monoCircleValue, isRate: isRate)
-            Text(text)
+            Text(valueText)
                 .font(.title2)
                 .fontWeight(.bold)
                 .foregroundColor(Constants.textColor)
@@ -30,5 +28,5 @@ struct MonoCircleView: View {
 }
 
 #Preview {
-    MonoCircleView(monoCircleValue: 12.1, isRate: false)
+    MonoCircleView(valueText: "12.1")
 }
