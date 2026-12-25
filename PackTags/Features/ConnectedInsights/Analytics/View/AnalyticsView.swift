@@ -6,8 +6,6 @@ struct AnalyticsView: View {
     private enum Strings {
         static let analyticsTitle = "Analytics".localized()
         static let closeAnalytics = "Close analytics".localized()
-        static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
-        static let retry = "Retry".localized()
         static let rates = "Rates".localized()
         static let avg = "Avg".localized()
     }
@@ -87,8 +85,13 @@ struct AnalyticsView: View {
     private var loadOutcome: some View {
         if !monitor.isConnected {
             OfflineView()
-        } else if viewModel.loadFailed {
-            scrollingWhenTooTall { errorRetryView }
+        } else if let failure = viewModel.failure, let message = viewModel.failureMessage {
+            scrollingWhenTooTall {
+                FailureView(
+                    message: message,
+                    recoveryTitle: failure.recoveryTitle,
+                    onRecover: viewModel.recoverFromFailure)
+            }
         } else if viewModel.profile == nil {
             LoadingView(loading: .constant(true))
         } else if let message = viewModel.emptyStateMessage {
@@ -99,22 +102,6 @@ struct AnalyticsView: View {
         } else {
             scrollingWhenTooTall { sections }
         }
-    }
-
-    private var errorRetryView: some View {
-        VStack(spacing: 16) {
-            Text(Strings.loadError)
-                .multilineTextAlignment(.center)
-                .foregroundColor(Color(UIColor.label))
-            Button {
-                Task { await viewModel.load() }
-            } label: {
-                Text(Strings.retry)
-                    .foregroundColor(.brandAccentForeground)
-            }
-            .buttonStyle(NeumorphicButtonStyle())
-        }
-        .padding()
     }
 }
 

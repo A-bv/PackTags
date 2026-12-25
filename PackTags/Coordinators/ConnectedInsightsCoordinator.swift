@@ -56,7 +56,8 @@ final class ConnectedInsightsCoordinator: ConnectedInsightsProtocol {
     ) {
         switch destination {
         case .analytics:
-            present(AnalyticsView(viewModel: AnalyticsViewModel(gateway: gateway)).onDisappear(perform: onClose), from: presenter)
+            let viewModel = AnalyticsViewModel(gateway: gateway, askToLogIn: askToLogIn(overTheScreenOf: presenter))
+            present(AnalyticsView(viewModel: viewModel).onDisappear(perform: onClose), from: presenter)
         case .smartG:
             let viewModel = SmartGViewModel(
                 gateway: gateway,

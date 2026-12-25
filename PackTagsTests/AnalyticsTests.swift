@@ -242,7 +242,7 @@ private func makeProfile(
 
         await sut.load()
 
-        #expect(sut.loadFailed == true)
+        #expect(sut.failure == .connection)
         #expect(sut.profile == nil)
     }
 
@@ -255,7 +255,60 @@ private func makeProfile(
         await task.value
 
         #expect(sut.profile == nil)
-        #expect(sut.loadFailed == false)
+        #expect(sut.failure == nil)
+    }
+
+    private final class FailingOnceGateway: ConnectedInsightsGatewayProtocol {
+        private let profile: Profile
+        private var error: Error?
+        init(error: Error, then profile: Profile) { self.error = error; self.profile = profile }
+        func accessState() -> ConnectedInsightsAccessState { .ready }
+        func setup(facebookToken: String) async throws {}
+        func reset() {}
+        func businessDiscovery(account: String) async throws -> Profile { profile }
+        func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { [] }
+        func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
+            defer { error = nil }
+            if let error { throw error }
+            return profile
+        }
+    }
+
+    @Test func load_whenTheSessionExpired_asksToLogInThenLoadsTheProfile() async throws {
+        let expiredToken = InstagramGraphServiceError.graphHTTPError(
+            statusCode: 400, body: #"{"error":{"type":"OAuthException","code":190}}"#)
+        var timesAskedToLogIn = 0
+        let profile = try twoPostProfile()
+        let sut = AnalyticsViewModel(
+            gateway: FailingOnceGateway(error: expiredToken, then: profile),
+            askToLogIn: { onLoggedIn in
+                timesAskedToLogIn += 1
+                onLoggedIn()
+            })
+
+        await sut.load()
+        #expect(sut.failure == .sessionExpired)
+        #expect(sut.failureMessage == "Your Facebook session has expired.\nLog in again to continue.")
+
+        await sut.recoverFromFailure()
+        #expect(timesAskedToLogIn == 1)
+        while sut.profile == nil { await Task.yield() }
+        #expect(sut.failure == nil)
+    }
+
+    @Test func load_whenTheServerFails_retriesWithoutAskingToLogIn() async throws {
+        let profile = try twoPostProfile()
+        let sut = AnalyticsViewModel(
+            gateway: FailingOnceGateway(error: InstagramGraphServiceError.emptyResponse, then: profile),
+            askToLogIn: { _ in Issue.record("No login is needed") })
+
+        await sut.load()
+        #expect(sut.failure == .other)
+        #expect(sut.failureMessage == "Instagram couldn't answer.\nTry again later.")
+
+        await sut.recoverFromFailure()
+        #expect(sut.failure == nil)
+        #expect(sut.profile != nil)
     }
 
     private func twoPostProfile() throws -> Profile {

@@ -37,6 +37,7 @@ final class AnalyticsViewModel {
         static let metricSelection = "Metric selection".localized()
         static let postSelection = "Post selection".localized()
         static let postResult = "Post result".localized()
+        static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
         static let averagePerPost = "Average per post".localized()
         static let reactions = "Reactions".localized()
         static let spokenSelectedMetric = "Currently selected metric: %@".localized()
@@ -77,6 +78,7 @@ final class AnalyticsViewModel {
 
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
     @ObservationIgnored private let loadTimeout: Double
+    @ObservationIgnored private let askToLogIn: AskToLogIn
 
     var metric: AnalyticsMetric = .engagement
     var rawInsights = true
@@ -85,7 +87,7 @@ final class AnalyticsViewModel {
     // MARK: - Live data
     var transformedProfile: TransformedProfileModel?
     var profile: Profile?
-    var loadFailed = false
+    private(set) var failure: InsightsFailure?
 
     var overviewSectionData = [
         AnalyticsOverviewModel(
@@ -102,9 +104,14 @@ final class AnalyticsViewModel {
     var barChartData: [BarChartPostModel] = [BarChartPostModel(id: 0, post: "", rate: 0, rateText: "", barHeight: 0)]
 
     // MARK: - Init
-    init(gateway: any ConnectedInsightsGatewayProtocol, loadTimeout: Double = Constants.stalledLoadTimeout) {
+    init(
+        gateway: any ConnectedInsightsGatewayProtocol,
+        loadTimeout: Double = Constants.stalledLoadTimeout,
+        askToLogIn: @escaping AskToLogIn = { _ in }
+    ) {
         self.gateway = gateway
         self.loadTimeout = loadTimeout
+        self.askToLogIn = askToLogIn
     }
 }
 
@@ -454,7 +461,7 @@ extension AnalyticsViewModel {
     }
 
     func load() async {
-        loadFailed = false
+        failure = nil
 
         do {
             try await withThrowingTimeout(seconds: loadTimeout) { [self] in
@@ -464,8 +471,17 @@ extension AnalyticsViewModel {
             return
         } catch {
             AppLogger.insights.error("Failed to load analytics profile: \(error.localizedDescription, privacy: .private)")
-            loadFailed = true
+            failure = InsightsFailure(error)
         }
+    }
+
+    var failureMessage: String? {
+        failure?.message(whenOffline: Strings.loadError)
+    }
+
+    func recoverFromFailure() async {
+        guard failure == .sessionExpired else { return await load() }
+        askToLogIn { Task { await self.load() } }
     }
 
     private func fetchProfileOnMainActor() async throws {
