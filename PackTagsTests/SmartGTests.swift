@@ -557,7 +557,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
     }
 
     private func waitUntilTheGatewayReceivesARequest(_ gateway: DelayedRecordingGateway) async {
-        while gateway.requested.isEmpty { await Task.yield() }
+        await waitUntil { !gateway.requested.isEmpty }
     }
 }
 

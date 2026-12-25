@@ -292,7 +292,7 @@ private func makeProfile(
 
         await sut.recoverFromFailure()
         #expect(timesAskedToLogIn == 1)
-        while sut.profile == nil { await Task.yield() }
+        await waitUntil { sut.profile != nil }
         #expect(sut.failure == nil)
     }
 

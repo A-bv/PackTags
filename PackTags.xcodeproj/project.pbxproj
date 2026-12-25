@@ -139,6 +139,7 @@
 		AB0000000000000000000D22 /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D21 /* AnalyticsTests.swift */; };
 		AB0000000000000000000D12 /* TagCloudTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D11 /* TagCloudTests.swift */; };
 		AB0000000000000000000D02 /* InstagramPostFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D01 /* InstagramPostFixtures.swift */; };
+		3C1A5E71071F4AB5B600E031 /* WaitUntil.swift in Sources */ = {isa = PBXBuildFile; fileRef = E803AA8DAC0F4DE7BF4BFEC3 /* WaitUntil.swift */; };
 		AB0000000000000000000914 /* AppTrackingAuthorizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000913 /* AppTrackingAuthorizer.swift */; };
 		AB0000000000000000000916 /* FacebookLoginOutcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000915 /* FacebookLoginOutcome.swift */; };
 		AB0000000000000000000918 /* FacebookLoginCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000917 /* FacebookLoginCoordinator.swift */; };
@@ -343,6 +344,7 @@
 		AB0000000000000000000D21 /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D11 /* TagCloudTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D01 /* InstagramPostFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstagramPostFixtures.swift; sourceTree = "<group>"; };
+		E803AA8DAC0F4DE7BF4BFEC3 /* WaitUntil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitUntil.swift; sourceTree = "<group>"; };
 		AB0000000000000000000913 /* AppTrackingAuthorizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTrackingAuthorizer.swift; sourceTree = "<group>"; };
 		AB0000000000000000000915 /* FacebookLoginOutcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginOutcome.swift; sourceTree = "<group>"; };
 		AB0000000000000000000917 /* FacebookLoginCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginCoordinator.swift; sourceTree = "<group>"; };
@@ -865,6 +867,7 @@
 				AB0000000000000000000D21 /* AnalyticsTests.swift */,
 				AB0000000000000000000D11 /* TagCloudTests.swift */,
 				AB0000000000000000000D01 /* InstagramPostFixtures.swift */,
+				E803AA8DAC0F4DE7BF4BFEC3 /* WaitUntil.swift */,
 				AB0000000000000000000931 /* SettingsAccessibilityTests.swift */,
 				AB0000000000000000000941 /* ThemeImagePickerTests.swift */,
 				AB0000000000000000000943 /* ThemeThumbnailCacheTests.swift */,
@@ -1416,6 +1419,7 @@
 				AB0000000000000000000D22 /* AnalyticsTests.swift in Sources */,
 				AB0000000000000000000D12 /* TagCloudTests.swift in Sources */,
 				AB0000000000000000000D02 /* InstagramPostFixtures.swift in Sources */,
+				3C1A5E71071F4AB5B600E031 /* WaitUntil.swift in Sources */,
 				AB0000000000000000000932 /* SettingsAccessibilityTests.swift in Sources */,
 				AB0000000000000000000942 /* ThemeImagePickerTests.swift in Sources */,
 				AB0000000000000000000944 /* ThemeThumbnailCacheTests.swift in Sources */,
