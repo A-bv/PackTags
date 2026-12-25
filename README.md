@@ -11,10 +11,11 @@
 A UIKit and SwiftUI app built on Meta's Instagram Graph API. It depends on the Facebook SDK for sign-in and on five Swift packages of my own: [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit), [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit). Shipped on the App Store, and temporarily removed while it is relisted.
 
 <p align="center">
-  <a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" width="185" alt="Post analytics, the hashtag editor, a themed pack, and the theme list"></a>
-  <a href="docs/screenshots/dark-mode.png"><img src="docs/screenshots/dark-mode.png" width="185" alt="A themed pack in dark mode"></a>
-  <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" width="185" alt="The tap-to-select hashtag editor over a themed pack"></a>
-  <a href="docs/screenshots/smart-hashtags.png"><img src="docs/screenshots/smart-hashtags.png" width="185" alt="Smart Hashtags: discover tags for any topic, ranked by frequency in recent posts"></a>
+  <a href="docs/screenshots/themes.png"><img src="docs/screenshots/themes.png" width="160" alt="The theme list: a grid of cards, each with a cover picture, the theme's name and its number of hashtags"></a>
+  <a href="docs/screenshots/pack.png"><img src="docs/screenshots/pack.png" width="160" alt="The Animals theme: its cover picture above packs of 30 hashtags, each with a Copy button"></a>
+  <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" width="160" alt="The hashtag editor in selection mode, with a few hashtags highlighted"></a>
+  <a href="docs/screenshots/analytics.png"><img src="docs/screenshots/analytics.png" width="160" alt="Analytics: the latest post's engagement in a ring beside the average, the metric buttons, and a bar for each post"></a>
+  <a href="docs/screenshots/smart-hashtags.png"><img src="docs/screenshots/smart-hashtags.png" width="160" alt="Smart Hashtags: the hashtags used most in the top posts of a search, ready to pick and copy"></a>
 </p>
 
 ## Features
