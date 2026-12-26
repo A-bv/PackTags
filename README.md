@@ -101,7 +101,7 @@ On the diagram, the Screens are the Views.
 - **Save:** the ViewModel applies the Domain rules, then saves through the Repository.
   - e.g. `ThemeEditorViewModel` cleans the hashtags with `TagDeduplicator`, then saves the theme.
 - **Access:** before a connected screen opens, the Coordinator asks the Service if the account is connected, and opens the login screen first if not.
-  - e.g. `FacebookLoginCoordinator`.
+  - e.g. `ConnectedInsightsCoordinator` asks, then `FacebookLoginCoordinator` opens the login screen.
 - **Fetch:** the ViewModel asks the Service, which calls the Web API.
   - e.g. a Smart Hashtags search is saved in the recent searches, fetched, then ranked by `HashtagRanking`.
 
