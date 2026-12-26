@@ -1,4 +1,5 @@
 import Testing
+import class FBSDKCoreKit.Settings
 import Foundation
 @testable import PackTags
 import ConnectedInsights
@@ -274,5 +275,15 @@ import ConnectedInsights
 extension FacebookLoginNavigation {
     static var ignored: FacebookLoginNavigation {
         FacebookLoginNavigation(close: {}, didConnect: {}, didFindExistingConnection: {}, showSetupInfo: {})
+    }
+}
+
+// MARK: - Facebook SDK version
+
+@Suite struct FacebookSDKVersionTests {
+
+    @MainActor
+    @Test func theFacebookSDKUsesTheSameAPIVersionAsTheInsights() {
+        #expect(Settings.shared.graphAPIVersion == ConnectedInsightsConfiguration.production.graphAPIVersion)
     }
 }

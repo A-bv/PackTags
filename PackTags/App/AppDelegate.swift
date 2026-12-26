@@ -1,4 +1,5 @@
 import UIKit
+import ConnectedInsights
 import FBSDKCoreKit
 import NeumorphicUIKit
 
@@ -20,7 +21,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         setupAppearance()
         metricsReporter.start()
 
-        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+        startFacebook(application, launchOptions: launchOptions)
 
         return true
     }
@@ -32,6 +33,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         UserDefaultsAppSettings().hasSeenOnboarding = true
     }
     #endif
+
+    // MARK: - Facebook
+    private func startFacebook(
+        _ application: UIApplication,
+        launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+    ) {
+        Settings.shared.graphAPIVersion = ConnectedInsightsConfiguration.production.graphAPIVersion
+        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
 
     // MARK: - Style
     private func setupAppearance() {
