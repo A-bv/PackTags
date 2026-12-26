@@ -41,7 +41,7 @@ An iPhone app in two parts: a notebook that keeps your hashtags ready to copy, a
 - **Text recognition:** Apple's Vision reads the hashtags in a screenshot.
 - **System screens:** sharing, mail, web pages and the photo picker are Apple's own.
 - **Rating request:** shown only after seven launches, and at most once per version.
-- **Accessibility:** VoiceOver describes the controls, and text follows the user's chosen size.
+- **Accessibility:** checked with Apple's accessibility audit, but not reviewed against WCAG 2.1 AA. VoiceOver describes the controls, and text follows the user's chosen size. Known limits: the app stays in portrait, and in light mode the white text on unselected hashtags in Smart Hashtags is hard to read.
 - **Languages and appearance:** English and French, light and dark.
 
 ## Architecture
