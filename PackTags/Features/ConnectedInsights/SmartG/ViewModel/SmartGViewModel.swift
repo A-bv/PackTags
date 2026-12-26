@@ -43,8 +43,7 @@ final class SmartGViewModel {
     private enum Constants {
         static let searchTimeout: Double = 15
         static let topHashtagsLimit = 10
-        static let fewestPreselectedHashtags = 1
-        static let spokenHashtagsLimit = 5
+        static let preselectedHashtags = 1...5
     }
 
     private(set) var topHashtags: [RankedHashtag] = []
@@ -279,8 +278,8 @@ extension SmartGViewModel {
 
     var spokenPool: String? {
         guard !topHashtags.isEmpty else { return nil }
-        let mostUsedHashtags = topHashtags.prefix(Constants.spokenHashtagsLimit).map(\.name).joined(separator: ", ")
-        return VoiceOver.readingHashtags(in: "\(poolTitle). \(mostUsedHashtags)")
+        let hashtags = hashtagsToCopy.map(\.name).joined(separator: ", ")
+        return VoiceOver.readingHashtags(in: "\(poolTitle). \(hashtags)")
     }
 
     var failureMessage: String? {
@@ -349,7 +348,8 @@ extension SmartGViewModel {
     }
 
     private var preselectedCount: Int {
-        max(topPostsSummary?.hashtagsPerPost ?? 0, Constants.fewestPreselectedHashtags)
+        let allowed = Constants.preselectedHashtags
+        return min(max(topPostsSummary?.hashtagsPerPost ?? 0, allowed.lowerBound), allowed.upperBound)
     }
 
     private func showFailure(_ error: Error) {

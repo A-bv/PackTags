@@ -106,15 +106,17 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         #expect(sut.spokenSearchState == sut.poolTitle)
     }
 
-    @Test func spokenPool_listsTheFiveMostUsedHashtagsAfterTheTitle() async throws {
-        let captions = ["#a #b #c #d #e #f", "#a #b #c #d #e", "#a #b #c #d", "#a #b #c", "#a #b", "#a"]
+    @Test func spokenPool_readsTheHashtagsThatCopyTakes() async throws {
+        let clipboard = FakeClipboard()
         let sut = SmartGViewModel(
-            gateway: StubHashtagGateway(posts: try makePosts(captions: captions)),
-            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+            gateway: StubHashtagGateway(posts: try makePosts(captions: Array(repeating: "#a #b #c #d #e #f #g", count: 6))),
+            hashtagRepository: SpyHashtagRepository(), clipboard: clipboard, themeRepository: makeThemeRepository())
         #expect(sut.spokenPool == nil)
 
         await sut.search("#travel")
+        sut.copyHashtags()
 
+        #expect(clipboard.string == "#a #b #c #d #e")
         #expect(sut.spokenPool == "Hashtags of the 6 top posts for hashtag travel. "
             + "hashtag a, hashtag b, hashtag c, hashtag d, hashtag e")
     }
