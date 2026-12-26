@@ -60,6 +60,7 @@ final class ThemeListViewController: UIViewController {
         view.backgroundColor = .colorBkgd
         let header = addHeader()
         addCollectionView(below: header)
+        hideTheThemesFromVoiceOver()
         viewModel.onUpdate = { [weak self] in
             self?.thumbnails.removeAll()
             self?.applySnapshot()
@@ -121,6 +122,19 @@ final class ThemeListViewController: UIViewController {
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
+    }
+
+    private func hideTheThemesFromVoiceOver() {
+        updateWhetherTheThemesAreSpoken()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(updateWhetherTheThemesAreSpoken),
+            name: UIAccessibility.voiceOverStatusDidChangeNotification,
+            object: nil)
+    }
+
+    @objc private func updateWhetherTheThemesAreSpoken() {
+        collectionView.accessibilityElementsHidden = UIAccessibility.isVoiceOverRunning
     }
 
     private func makeLayout() -> UICollectionViewLayout {

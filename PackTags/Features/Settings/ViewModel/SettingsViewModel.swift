@@ -51,6 +51,7 @@ final class SettingsViewModel {
     }
 
     var onViewEvent: ((ViewEvent) -> Void)?
+    var hidesNotebookSettings = false
 
     var sections: [SettingsSectionModel] { buildSections() }
 
@@ -74,26 +75,24 @@ final class SettingsViewModel {
 
     private func buildSections() -> [SettingsSectionModel] {
         let actions = makeActions()
-        return [
-            accountSection(actions),
-            hashtagsSection(),
-            helpSection(actions),
-            aboutSection(actions),
-            legalSection(actions)
-        ]
+        let notebookSections = hidesNotebookSettings ? [] : [hashtagsSection()]
+        return [accountSection(actions)]
+            + notebookSections
+            + [helpSection(actions), aboutSection(actions), legalSection(actions)]
     }
 
     private func accountSection(_ actions: SettingsActions) -> SettingsSectionModel {
-        return SettingsSectionModel(title: Strings.account, options: [
-            .staticCell(model: SettingsOptionModel(
-                title: Strings.instagram,
-                iconBackgroundColor: .systemRed,
-                handler: actions.editInstagramUsername)),
-            .staticCell(model: SettingsOptionModel(
-                title: Strings.facebookLogin,
-                iconBackgroundColor: .systemOrange,
-                handler: actions.openFacebookSetup))
-        ])
+        let instagram = SettingsOptionType.staticCell(model: SettingsOptionModel(
+            title: Strings.instagram,
+            iconBackgroundColor: .systemRed,
+            handler: actions.editInstagramUsername))
+        let facebookLogin = SettingsOptionType.staticCell(model: SettingsOptionModel(
+            title: Strings.facebookLogin,
+            iconBackgroundColor: .systemOrange,
+            handler: actions.openFacebookSetup))
+        return SettingsSectionModel(
+            title: Strings.account,
+            options: hidesNotebookSettings ? [facebookLogin] : [instagram, facebookLogin])
     }
 
     private func hashtagsSection() -> SettingsSectionModel {

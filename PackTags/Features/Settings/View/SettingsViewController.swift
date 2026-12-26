@@ -37,6 +37,21 @@ final class SettingsViewController: UIViewController {
         viewModel.onViewEvent = { [weak self] event in self?.handle(event) }
         view.addSubview(tableView)
         tableView.frame = view.bounds
+        hideTheNotebookSettingsFromVoiceOver()
+    }
+
+    private func hideTheNotebookSettingsFromVoiceOver() {
+        updateWhetherTheNotebookSettingsAreShown()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(updateWhetherTheNotebookSettingsAreShown),
+            name: UIAccessibility.voiceOverStatusDidChangeNotification,
+            object: nil)
+    }
+
+    @objc private func updateWhetherTheNotebookSettingsAreShown() {
+        viewModel.hidesNotebookSettings = UIAccessibility.isVoiceOverRunning
+        tableView.reloadData()
     }
 
     private func handle(_ event: SettingsViewModel.ViewEvent) {

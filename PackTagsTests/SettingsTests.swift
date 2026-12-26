@@ -148,6 +148,21 @@ import CoreData
         #expect(settings.tagsPerPack == 11)
     }
 
+    @Test func sections_leaveOutTheNotebookSettings_whenTheyAreHidden() {
+        let vm = SettingsViewModel(settings: FakeSettings(), navigation: navigation())
+        let everySection = vm.sections.map(\.title)
+
+        vm.hidesNotebookSettings = true
+
+        #expect(vm.sections.map(\.title) == everySection.filter { $0 != "Hashtags".localized() })
+        #expect(vm.sections[0].options.count == 1)
+        guard case .staticCell(let model) = vm.sections[0].options[0] else {
+            Issue.record("expected the Facebook login row")
+            return
+        }
+        #expect(model.title == "Facebook Login".localized())
+    }
+
     @Test func shareRow_emitsShareAppEvent() {
         let vm = SettingsViewModel(settings: FakeSettings(), navigation: navigation())
         var event: SettingsViewModel.ViewEvent?
