@@ -74,12 +74,12 @@ On the diagram, the Screens are the Views.
 
 | Role | Kind | Name |
 | --- | --- | --- |
+| App | `LIBRARY` | [MetricKit](https://developer.apple.com/documentation/metrickit), for performance reports; [StoreKit](https://developer.apple.com/documentation/storekit), for the review prompt |
+| Screens | `LIBRARY` | [TapTagKit](https://github.com/A-bv/TapTagKit), by the author, for hashtags the user can tap; [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), by the author, for a list over a cover image; [Vision](https://developer.apple.com/documentation/vision); [PhotosUI](https://developer.apple.com/documentation/photosui), for picking a photo; [SafariServices](https://developer.apple.com/documentation/safariservices), for opening web pages inside the app; [MessageUI](https://developer.apple.com/documentation/messageui), for the support email; [Network](https://developer.apple.com/documentation/network), for watching the connection |
 | Design system | `LIBRARY` | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
-| Screens | `LIBRARY` | [TapTagKit](https://github.com/A-bv/TapTagKit) and [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), both by the author |
-| Sign-in | `LIBRARY` | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk), with Apple's AppTrackingTransparency |
+| Sign-in | `LIBRARY` | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk); [AppTrackingTransparency](https://developer.apple.com/documentation/apptrackingtransparency), for the tracking permission |
 | Service | `LIBRARY` | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
 | Web API | `EXTERNAL` | the Meta Graph API, at `graph.facebook.com` |
-| App | `LIBRARY` | Apple's MetricKit for performance reports, StoreKit for the review prompt |
 
 </details>
 
