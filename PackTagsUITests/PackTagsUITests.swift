@@ -95,7 +95,7 @@ final class PackTagsUITests: XCTestCase {
             XCTAssertTrue(app.textViews["Food, Hashtags"].waitForExistence(timeout: 5), "Expected the editor to open on the pack")
             app.buttons["Select hashtags"].tap()
 
-            let hashtag = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#' AND NOT label CONTAINS ','")).firstMatch
+            let hashtag = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'hashtag ' AND NOT label CONTAINS ','")).firstMatch
             XCTAssertTrue(hashtag.waitForExistence(timeout: 5), "Expected each hashtag to be a button")
             XCTAssertTrue(hashtag.isHittable, "Expected the pack to open on its first hashtag")
             XCTAssertFalse(hashtag.isSelected, "Expected no hashtag to start selected")
