@@ -27,21 +27,18 @@ An iPhone app in two parts: a notebook that keeps your hashtags ready to copy, a
 - Copy them in packs of 5 to 30 with one tap, and open Instagram right after if you want.
 - Keep each hashtag only once across all your themes. Hashtags in Hebrew or Arabic are not supported.
 - Shuffle the hashtags when you save, and move a copied pack to the bottom.
-- Lift hashtags from a screenshot.
+- Lift hashtags from a screenshot, with Apple's Vision text recognition.
 
 **Connected screens (Instagram Business account):**
 
 - **Smart Hashtags:** search a hashtag to see the ones its top posts use most, then copy them or save them in a theme.
 - **Analytics:** compare the engagement, reach and views of each recent post with your average, as numbers or rates.
 
-## Interface
+**Both parts:** English and French, in light or dark mode.
 
-- **Neumorphic design:** soft raised and pressed shapes, the same on the UIKit and SwiftUI screens.
-- **Editor:** tap hashtags to select several at once, and find one with the system's search bar.
-- **Text recognition:** Apple's Vision reads the hashtags in a screenshot.
-- **System screens:** sharing, mail, web pages and the photo picker are Apple's own.
-- **Rating request:** shown only after seven launches, and at most once per version.
-- **Languages and appearance:** English and French, light and dark.
+## Design
+
+- **Neumorphic:** soft raised and pressed shapes, the same on the UIKit and SwiftUI screens.
 
 ## Architecture
 
