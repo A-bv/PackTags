@@ -64,12 +64,14 @@ final class ThemeEditorViewModel {
 
     var spokenEditorName: String {
         let hashtags = "Hashtags".localized()
-        return themeTitle.isEmpty ? hashtags : "\(themeTitle), \(hashtags)"
+        return themeTitle.isEmpty ? hashtags : "\(VoiceOver.readingHashtags(in: themeTitle)), \(hashtags)"
     }
 
     func spokenHighlight(of pack: String) -> String? {
         guard let firstTag = pack.split(separator: " ").first else { return nil }
-        return String(format: "The pack %@ is highlighted".localized(), String(firstTag))
+        return String(
+            format: "The pack %@ is highlighted".localized(),
+            VoiceOver.readingHashtags(in: String(firstTag)))
     }
 
     // MARK: - Text recognition

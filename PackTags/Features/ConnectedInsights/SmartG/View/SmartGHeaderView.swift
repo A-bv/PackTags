@@ -30,6 +30,7 @@ struct SmartGHeaderView: View {
         }
         .padding(.horizontal, SmartGLayout.screenMargin)
         .padding(.top)
+        .accessibilityElement(children: .contain)
     }
 }
 

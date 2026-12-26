@@ -45,7 +45,7 @@ struct RecentSearchesView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("\(row.hashtag), \(row.timeLeft)"))
+        .accessibilityLabel(VoiceOver.readingHashtags(in: "\(row.hashtag), \(row.timeLeft)"))
     }
 }
 

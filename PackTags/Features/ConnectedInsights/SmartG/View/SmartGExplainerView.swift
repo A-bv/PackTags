@@ -21,6 +21,7 @@ struct SmartGExplainerView: View {
             step(Strings.copyStep, systemImage: "doc.on.doc")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func step(_ text: String, systemImage: String) -> some View {

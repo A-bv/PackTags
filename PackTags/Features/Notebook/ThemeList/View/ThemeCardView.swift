@@ -30,6 +30,7 @@ struct ThemeCardView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(Color(UIColor.label))
                     .lineLimit(1)
+                    .accessibilityLabel(VoiceOver.readingHashtags(in: name))
                 Text(detail)
                     .font(.footnote)
                     .foregroundColor(.secondary)

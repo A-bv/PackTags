@@ -5,10 +5,15 @@ enum VoiceOver {
     private enum Strings {
         static let isOn = "On".localized()
         static let isOff = "Off".localized()
+        static let hashtag = "hashtag "
     }
 
     static func state(isOn: Bool) -> String {
         isOn ? Strings.isOn : Strings.isOff
+    }
+
+    nonisolated static func readingHashtags(in text: String) -> String {
+        text.replacingOccurrences(of: "#", with: Strings.hashtag)
     }
 
     static func waitForTheNewElements() async {
@@ -23,7 +28,7 @@ enum VoiceOver {
     }
 
     static func announce(_ text: String) {
-        var announcement = AttributedString(text)
+        var announcement = AttributedString(readingHashtags(in: text))
         announcement.accessibilitySpeechAnnouncementPriority = .high
         AccessibilityNotification.Announcement(announcement).post()
     }

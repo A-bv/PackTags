@@ -17,10 +17,12 @@ private enum Constants {
 struct TopHashtagsView<Placeholder: View>: View {
     let hashtags: [CloudHashtag]
     let title: String
+    let spokenSummary: String?
     let onToggle: (CloudHashtag) -> Void
     @ViewBuilder let placeholder: () -> Placeholder
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
     @State private var cloudFrame: CGRect = .zero
@@ -28,20 +30,33 @@ struct TopHashtagsView<Placeholder: View>: View {
     @State private var showsCompactCloud = false
 
     var body: some View {
+        if isVoiceOverOn, let spokenSummary {
+            pool
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spokenSummary)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            pool
+                .accessibilityElement(children: .contain)
+        }
+    }
+}
+
+private extension TopHashtagsView {
+    var pool: some View {
         VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
             header
             cloudWell
         }
         .padding(.horizontal, SmartGLayout.screenMargin)
     }
-}
 
-private extension TopHashtagsView {
     var header: some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
             .foregroundColor(Color(UIColor.label))
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
     func cloudLayout(isCompact: Bool) -> TagCloudLayout {
@@ -140,6 +155,7 @@ private extension TopHashtagsView {
         hashtags: ["#travel", "#wanderlust", "#nature"]
             .map { CloudHashtag(name: $0, isSelected: false, prominence: 0.5, accessibilityLabel: $0) },
         title: "Hashtags of the 10 top posts for #travel",
+        spokenSummary: "Hashtags of the 10 top posts for hashtag travel",
         onToggle: { _ in },
         placeholder: { SmartGExplainerView() })
     .padding(.vertical)

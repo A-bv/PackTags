@@ -640,7 +640,7 @@ import CoreData
 
     @Test func spokenHighlight_namesThePackByItsFirstHashtag() {
         let sut = makeSUT()
-        #expect(sut.spokenHighlight(of: "#sea #sun") == String(format: "The pack %@ is highlighted".localized(), "#sea"))
+        #expect(sut.spokenHighlight(of: "#sea #sun") == String(format: "The pack %@ is highlighted".localized(), "hashtag sea"))
         #expect(sut.spokenHighlight(of: "") == nil)
     }
 

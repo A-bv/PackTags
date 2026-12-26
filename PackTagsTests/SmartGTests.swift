@@ -106,6 +106,19 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         #expect(sut.spokenSearchState == sut.poolTitle)
     }
 
+    @Test func spokenPool_listsTheFiveMostUsedHashtagsAfterTheTitle() async throws {
+        let captions = ["#a #b #c #d #e #f", "#a #b #c #d #e", "#a #b #c #d", "#a #b #c", "#a #b", "#a"]
+        let sut = SmartGViewModel(
+            gateway: StubHashtagGateway(posts: try makePosts(captions: captions)),
+            hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+        #expect(sut.spokenPool == nil)
+
+        await sut.search("#travel")
+
+        #expect(sut.spokenPool == "Hashtags of the 6 top posts for hashtag travel. "
+            + "hashtag a, hashtag b, hashtag c, hashtag d, hashtag e")
+    }
+
     @Test func poolTitle_usesTheSingularForOnePost() async throws {
         let sut = SmartGViewModel(
             gateway: StubHashtagGateway(posts: try makePosts(captions: ["#sea"])),
@@ -617,6 +630,15 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         sut.load()
 
         #expect(sut.weeklyQuotaText == "29 searches left this week")
+    }
+
+    @Test func spokenSectionTitle_namesThePreviousSearchesOnlyWhenThereAreSome() {
+        let sut = makeSUT(saved: [SavedHashtag(title: "#a", searchDate: now)])
+        #expect(sut.spokenSectionTitle == "30 searches left this week")
+
+        sut.load()
+
+        #expect(sut.spokenSectionTitle == "Previous searches. 29 searches left this week")
     }
 
     @Test func weeklyQuotaText_usesTheSingular_whenOneSearchIsLeft() {

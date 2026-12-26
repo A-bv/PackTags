@@ -177,7 +177,8 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         nextTagsLabel.text = row?.nextTags
         nextTagsLabel.isHidden = isTextVeryLarge || row?.nextTags.isEmpty ?? true
         countLabel.text = row?.count
-        packStack.accessibilityLabel = [row?.firstTag, row?.count].compactMap { $0 }.joined(separator: ", ")
-        copyButton.accessibilityLabel = [Strings.copyLabel, row?.firstTag].compactMap { $0 }.joined(separator: " ")
+        let spokenFirstTag = row?.firstTag.map(VoiceOver.readingHashtags(in:))
+        packStack.accessibilityLabel = [spokenFirstTag, row?.count].compactMap { $0 }.joined(separator: ", ")
+        copyButton.accessibilityLabel = [Strings.copyLabel, spokenFirstTag].compactMap { $0 }.joined(separator: " ")
     }
 }

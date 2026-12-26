@@ -10,6 +10,7 @@ final class RecentSearchesViewModel {
         static let noSearchesLeft = "No searches left this week".localized()
         static let oneDayLeft = "1 day left".localized()
         static let daysLeft = "%d days left".localized()
+        static let previousSearches = "Previous searches".localized()
         static let shortDaysLeft = "%dd".localized()
     }
 
@@ -29,6 +30,10 @@ final class RecentSearchesViewModel {
         case 1: return Strings.oneSearchLeft
         default: return String(format: Strings.searchesLeft, searchesLeft)
         }
+    }
+
+    var spokenSectionTitle: String {
+        rows.isEmpty ? weeklyQuotaText : "\(Strings.previousSearches). \(weeklyQuotaText)"
     }
 
     private var searchesLeft: Int {

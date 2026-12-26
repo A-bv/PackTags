@@ -77,10 +77,14 @@ struct SmartGView: View {
             TopHashtagsView(
                 hashtags: smartGViewModel.cloudHashtags,
                 title: smartGViewModel.poolTitle,
+                spokenSummary: smartGViewModel.spokenPool,
                 onToggle: toggle,
                 placeholder: { poolPlaceholder })
-            formatTipLine
-            actionButtons
+            VStack(spacing: Constants.sectionSpacing) {
+                formatTipLine
+                actionButtons
+            }
+            .accessibilityElement(children: .contain)
         }
         .padding(.bottom, SmartGLayout.bottomMargin)
         .ignoresSafeArea(.keyboard)

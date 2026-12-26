@@ -48,9 +48,9 @@ final class PackTagsUITests: XCTestCase {
             Self.isTheTitleOverTheCoverPhoto(issue, title: themeTitle) || Self.isTextTheAuditCannotLocate(issue)
         }
         for cell in app.cells.allElementsBoundByIndex where cell.isHittable {
-            let copyButton = cell.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy #")).firstMatch
+            let copyButton = cell.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy hashtag")).firstMatch
             XCTAssertTrue(copyButton.exists, "Expected each visible pack to name its Copy button")
-            let pack = cell.buttons.matching(NSPredicate(format: "label MATCHES %@", "#\\S+, \\d+ hashtags?")).firstMatch
+            let pack = cell.buttons.matching(NSPredicate(format: "label MATCHES %@", "hashtag \\S+, \\d+ hashtags?")).firstMatch
             XCTAssertTrue(pack.exists, "Expected each visible pack to speak its first hashtag in full and its total")
         }
     }
@@ -60,7 +60,7 @@ final class PackTagsUITests: XCTestCase {
         let app = launchedApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
         openFirstPackList(in: app)
         let pack = firstPack(in: app)
-        let copyButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy #")).firstMatch
+        let copyButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy hashtag")).firstMatch
         XCTAssertTrue(copyButton.isHittable, "Expected the Copy button to stay within reach")
         XCTAssertGreaterThanOrEqual(copyButton.frame.minY, pack.frame.maxY, "Expected Copy to leave the pack the full width")
         try app.performAccessibilityAudit(for: .textClipped)
@@ -138,7 +138,7 @@ final class PackTagsUITests: XCTestCase {
 
     @MainActor
     private func firstPack(in app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "#")).firstMatch
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "hashtag ")).firstMatch
     }
 
     @MainActor

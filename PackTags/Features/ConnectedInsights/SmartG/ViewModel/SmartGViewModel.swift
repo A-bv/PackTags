@@ -44,6 +44,7 @@ final class SmartGViewModel {
         static let searchTimeout: Double = 15
         static let topHashtagsLimit = 10
         static let fewestPreselectedHashtags = 1
+        static let spokenHashtagsLimit = 5
     }
 
     private(set) var topHashtags: [RankedHashtag] = []
@@ -274,6 +275,12 @@ extension SmartGViewModel {
         return analyzedPostCount == 1
             ? String(format: Strings.poolTitleForOnePost, resultsHashtag)
             : String(format: Strings.poolTitle, analyzedPostCount, resultsHashtag)
+    }
+
+    var spokenPool: String? {
+        guard !topHashtags.isEmpty else { return nil }
+        let mostUsedHashtags = topHashtags.prefix(Constants.spokenHashtagsLimit).map(\.name).joined(separator: ", ")
+        return VoiceOver.readingHashtags(in: "\(poolTitle). \(mostUsedHashtags)")
     }
 
     var failureMessage: String? {

@@ -5,6 +5,7 @@ struct InteractionBarView: View {
     @Bindable var smartGViewModel: SmartGViewModel
 
     @FocusState private var showKeyBoard: Bool
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     private enum Constants {
         static let textFieldCornerRadius: CGFloat = 15
@@ -22,7 +23,11 @@ struct InteractionBarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.quotaSpacing) {
             textField
-            quotaOrRecentSearches
+            if isVoiceOverOn {
+                spokenRecentSearches
+            } else {
+                quotaOrRecentSearches
+            }
         }
         .padding(.horizontal, SmartGLayout.screenMargin)
     }
@@ -43,6 +48,7 @@ private extension InteractionBarView {
                 .onSubmit {
                     search()
                 }
+                .accessibilityAddTraits(.isHeader)
         }
         .font(.headline)
         .dynamicTypeSize(...Constants.largestSizeKeepingPlaceholderReadable)
@@ -56,11 +62,27 @@ private extension InteractionBarView {
         showKeyBoard && !smartGViewModel.recentSearches.rows.isEmpty
     }
 
+    var spokenRecentSearches: some View {
+        VStack(alignment: .leading, spacing: Constants.quotaSpacing) {
+            weeklyQuota
+                .accessibilityLabel(smartGViewModel.recentSearches.spokenSectionTitle)
+                .accessibilityAddTraits(.isHeader)
+            if !smartGViewModel.recentSearches.rows.isEmpty {
+                RecentSearchesView(rows: smartGViewModel.recentSearches.rows, onSearchAgain: searchAgain)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    var weeklyQuota: some View {
+        Text(smartGViewModel.recentSearches.weeklyQuotaText)
+            .font(.caption)
+            .foregroundColor(.secondaryText)
+    }
+
     var quotaOrRecentSearches: some View {
         ZStack(alignment: .leading) {
-            Text(smartGViewModel.recentSearches.weeklyQuotaText)
-                .font(.caption)
-                .foregroundColor(.secondaryText)
+            weeklyQuota
                 .opacity(showsRecentSearches ? 0 : 1)
                 .accessibilityHidden(showsRecentSearches)
             RecentSearchesView(rows: smartGViewModel.recentSearches.rows, onSearchAgain: searchAgain)
