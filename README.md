@@ -62,7 +62,7 @@ On the diagram, the Screens are the Views.
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, checks the session with Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, checks the login with Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service reads the login from Sign-in and calls the Web API over HTTPS.">
     </picture>
   </a>
   <br>
@@ -138,7 +138,7 @@ On the diagram, the Screens are the Views.
 - **Errors:** the Service throws typed errors, so a connected screen knows which failures a new login fixes.
   - e.g. an expired or missing Facebook login shows "Log in again", other failures show "Retry".
 - **Offline:** the app watches the connection, and Analytics and Smart Hashtags show an offline screen when it is lost.
-- **Sign-in:** the Service asks Sign-in for the user's access through a protocol, so it does not import the sign-in SDK. The SDK keeps the login, and the Service keeps the Instagram account id in the Keychain.
+- **Sign-in:** the Service reads the login through a protocol, so it does not import the sign-in SDK. The SDK keeps the login, and the Service keeps the Instagram account id in the Keychain.
 
 ### Persistence
 

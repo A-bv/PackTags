@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 1448" width="1090" height="1448" role="img" aria-labelledby="title desc">
   <title id="title">PackTags architecture</title>
-  <desc id="desc">How the app is built, one block per layer, with arrows from each part to the parts it uses. When the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, checks the session with Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service gets its token from Sign-in and calls the Web API over HTTPS.</desc>
+  <desc id="desc">How the app is built, one block per layer, with arrows from each part to the parts it uses. When the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, checks the login with Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service reads the login from Sign-in and calls the Web API over HTTPS.</desc>
   <style>
     .bg { fill: #ffffff; }
     .band { fill: #f3f5f8; }
@@ -108,7 +108,7 @@
   <rect class="pill p-kb" x="754" y="427.5" width="50.5" height="16" rx="8"/><text class="k kb" x="761" y="439" textLength="36.5">FILES</text><text class="tn" x="812.5" y="439">Data/NameController.swift</text>
   <rect class="card" x="738" y="882" width="324" height="96" rx="10" filter="url(#sh)"/>
   <text class="nm" x="754" y="904">Sign-in</text>
-  <text class="ds" x="754" y="924">Signs the user in and gives the access token.</text>
+  <text class="ds" x="754" y="924">Signs the user in and keeps the login.</text>
   <rect class="pill p-kp" x="754" y="933.5" width="64.7" height="16" rx="8"/><text class="k kp" x="761" y="945" textLength="50.7">LIBRARY</text><text class="tn" x="826.7" y="945">sign-in SDK</text>
   <rect class="pill p-kb" x="754" y="953.5" width="50.5" height="16" rx="8"/><text class="k kb" x="761" y="965" textLength="36.5">FILES</text><text class="tn" x="812.5" y="965">Features/*/Services/Name.swift</text>
   <rect class="card" x="738" y="1026" width="324" height="76" rx="10" filter="url(#sh)"/>
@@ -129,7 +129,7 @@
   <path class="link c3" d="M158.0,606.0 C89.7,606.0 106.8,678.4 106.8,750.8 M106.8,770.8 C106.8,843.2 89.7,915.6 158.0,915.6" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="158.0" cy="606.0" r="3.2"/>
   <path class="link c6" d="M320.0,978.0 L320.0,992.0 M320.0,1012.0 L320.0,1026.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="320.0" cy="978.0" r="3.2"/>
   <path class="link c6" d="M482.0,901.2 C674.0,901.2 674.0,744.9 674.0,588.6 M674.0,568.6 C674.0,412.3 674.0,256.0 738.0,256.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="901.2" r="3.2"/>
-  <path class="link c6" d="M482.0,930.0 L570.5,930.0 M688.5,930.0 L738.0,930.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="930.0" r="3.2"/>
+  <path class="link c6" d="M482.0,930.0 L576.5,930.0 M682.5,930.0 L738.0,930.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="930.0" r="3.2"/>
   <path class="link c6" d="M482.0,958.8 C539.2,958.8 539.2,1014.5 596.5,1014.5 M654.5,1014.5 C696.2,1014.5 696.2,1048.8 738.0,1048.8" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="482.0" cy="958.8" r="3.2"/>
   <path class="link c5" d="M900.0,294.0 L900.0,308.0 M900.0,328.0 L900.0,342.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="900.0" cy="294.0" r="3.2"/>
   <path class="link c0" d="M900.0,1026.0 L900.0,1012.0 M900.0,992.0 L900.0,978.0" marker-end="url(#a-c0)"/><circle class="start h-c0" cx="900.0" cy="1026.0" r="3.2"/>
@@ -143,10 +143,10 @@
   <rect class="lbl-bg" x="67.3" y="750.8" width="79.0" height="20.0"/><text class="lbl t-c3" x="106.8" y="764.4" text-anchor="middle">send actions</text>
   <text class="lbl t-c6" x="320.0" y="1005.6" text-anchor="middle">applies rules</text>
   <rect class="lbl-bg" x="627.0" y="568.6" width="94.0" height="20.0"/><text class="lbl t-c6" x="674.0" y="582.2" text-anchor="middle">reads and saves</text>
-  <rect class="lbl-bg" x="570.5" y="921.0" width="118.0" height="18"/><text class="lbl t-c6" x="629.5" y="933.6" text-anchor="middle">checks the session</text>
+  <rect class="lbl-bg" x="576.5" y="921.0" width="106.0" height="18"/><text class="lbl t-c6" x="629.5" y="933.6" text-anchor="middle">checks the login</text>
   <rect class="lbl-bg" x="596.5" y="1005.5" width="58.0" height="18"/><text class="lbl t-c6" x="625.5" y="1018.1" text-anchor="middle">fetches</text>
   <text class="lbl t-c5" x="900.0" y="321.6" text-anchor="middle">reads and writes</text>
-  <text class="lbl t-c0" x="900.0" y="1005.6" text-anchor="middle">gets token</text>
+  <text class="lbl t-c0" x="900.0" y="1005.6" text-anchor="middle">reads the login</text>
   <text class="lbl t-c0" x="1013.4" y="1135.6" text-anchor="middle">HTTPS</text>
   <rect class="band" x="16" y="1312" width="1058" height="120" rx="14"/>
   <text class="layer" x="32" y="1334">PLATFORM</text>
