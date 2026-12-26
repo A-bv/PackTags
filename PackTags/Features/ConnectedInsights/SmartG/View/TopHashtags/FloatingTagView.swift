@@ -9,6 +9,7 @@ struct FloatingTagView: View {
         static let smallestTextScale: CGFloat = 0.4
         static let cornerRadius: CGFloat = 10
         static let seeThroughFillOpacity: CGFloat = 0.55
+        static let highContrastFillOpacity: CGFloat = 0.9
         static let lightEdgeOpacity: CGFloat = 0.45
         static let lightEdgeWidth: CGFloat = 1
         static let selectedBadgeOverhang: CGFloat = 7
@@ -19,6 +20,8 @@ struct FloatingTagView: View {
 
     @ScaledMetric(relativeTo: .headline) private var leastUsedFontSize: CGFloat = 13
     @ScaledMetric(relativeTo: .headline) private var mostUsedFontSize: CGFloat = 24
+
+    @Environment(\.colorSchemeContrast) private var contrast
 
     let hashtag: CloudHashtag
     var isCompact = false
@@ -58,7 +61,11 @@ private extension FloatingTagView {
     }
 
     var fillColor: Color {
-        hashtag.isSelected ? .brandAccent : Color.brandAccent.opacity(Constants.seeThroughFillOpacity)
+        hashtag.isSelected ? .brandAccent : Color.brandAccent.opacity(unselectedFillOpacity)
+    }
+
+    var unselectedFillOpacity: CGFloat {
+        contrast == .increased ? Constants.highContrastFillOpacity : Constants.seeThroughFillOpacity
     }
 
     var lightEdgeColor: Color {
