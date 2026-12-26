@@ -176,9 +176,9 @@ Keep this simulator: the snapshot tests fail on any other.
 
 **Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
 
-- **Works:** VoiceOver describes the controls, and text follows the user's chosen size.
-- **To fix:** the app stays in portrait, and contrast is low in Analytics and on the Facebook button.
-- **Not checked:** keyboard use.
+- **Works:** VoiceOver in Analytics and Smart Hashtags, and text follows the user's chosen size.
+- **Limits:** with VoiceOver, the notebook is hidden, and hashtags can't be chosen one by one.
+- **To fix:** the app stays in portrait, and contrast is low in Analytics and on the Facebook button. Keyboard use is not checked.
 
 ## Privacy
 
