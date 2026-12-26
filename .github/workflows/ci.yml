@@ -44,6 +44,8 @@ jobs:
           restore-keys: packages-${{ runner.arch }}-
       # The snapshots were recorded on Apple silicon, so the UI tests workflow
       # runs them.
+      # On a cold machine, xcodebuild finds no simulator until they are listed.
+      - run: xcrun simctl list devices available
       - name: Run the unit tests
         run: |
           xcodebuild test \
