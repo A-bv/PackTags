@@ -357,7 +357,7 @@ final class PackTagsUITests: XCTestCase {
             XCTAssertTrue(app.buttons["#travel, 10 posts"].waitForExistence(timeout: 5), "Expected the sample hashtags")
             try app.performAccessibilityAudit { issue in
                 Self.isOnTheSearchFieldKeptReadable(issue)
-                    || Self.isTheContrastOfAHashtagChip(issue)
+                    || Self.isAContrastTheAuditCannotLocate(issue)
                     || Self.isTheContrastOfTheReadableSaveCaption(issue)
             }
         }
@@ -369,8 +369,8 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
-    private static func isTheContrastOfAHashtagChip(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
-        issue.auditType == .contrast && (issue.element == nil || issue.element?.label.hasPrefix("#") == true)
+    private static func isAContrastTheAuditCannotLocate(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        issue.auditType == .contrast && issue.element == nil
     }
 
     @MainActor
