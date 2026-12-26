@@ -31,7 +31,8 @@ The only variable that flips the outcome is the user's ATT answer. Forcing `Sett
 ## Constraints of the Graph API path
 
 **ATT wall**
-- ATT consent is mandatory; denial yields a token the Graph rejects.
+- ATT consent is mandatory at login; denial yields a token the Graph rejects.
+- Once logged in, Analytics still loads after tracking is turned off (tried on an iPhone, December 2026).
 - The ATT prompt appears only once, and recovery requires iOS Settings.
 - No code circumvention (the tracking flag is OS-ATT-driven).
 - Cannot downgrade the SDK (Privacy Manifest requirement forces ≥17).
@@ -48,7 +49,7 @@ The only variable that flips the outcome is the user's ATT answer. Forcing `Sett
 
 **Ongoing maintenance & fragility**
 - Token lifecycle (long-lived tokens ~60 days; refresh / re-login handling).
-- Graph API version deprecation treadmill (currently v23.0).
+- Graph API version deprecation treadmill.
 - Inconsistent official documentation.
 - Exposure to Meta's unilateral platform changes (which triggered this work).
 
