@@ -7,6 +7,8 @@ struct FacebookLoginView: View {
         static let trackingOff = "App tracking off".localized()
         static let trackingOffDetail = "Meta features need app tracking. Turn on Allow Tracking in Settings.".localized()
         static let manage = "Manage".localized()
+        static let spokenManage = "App tracking setting".localized()
+        static let spokenGuide = "spokenFacebookLoginGuide".localized()
         static let setupHelp = "Setup".localized()
         static let reset = "Reset Facebook Login".localized()
         static let wrongSetupTitle = "Edit Your Setup".localized()
@@ -29,6 +31,7 @@ struct FacebookLoginView: View {
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     @State private var viewModel: FacebookLoginViewModel
 
@@ -50,6 +53,9 @@ struct FacebookLoginView: View {
                         VStack(spacing: Constants.sectionSpacing) {
                             trackingRow
                             Spacer(minLength: 0)
+                            if isVoiceOverOn {
+                                spokenGuide
+                            }
                             loginButton
                             Spacer(minLength: 0)
                             resetButton
@@ -162,6 +168,7 @@ struct FacebookLoginView: View {
                     .frame(minWidth: Constants.smallestTapTarget, minHeight: Constants.smallestTapTarget)
                     .contentShape(Rectangle())
             }
+            .accessibilityLabel(Text(Strings.spokenManage))
             Button { showTrackingInfo = true } label: {
                 Image(systemName: "info.circle")
                     .frame(minWidth: Constants.smallestTapTarget, minHeight: Constants.smallestTapTarget)
@@ -170,6 +177,13 @@ struct FacebookLoginView: View {
             .accessibilityLabel(Text(Strings.trackingInfoTitle))
         }
         .tint(.brandAccentForeground)
+    }
+
+    private var spokenGuide: some View {
+        Text(Strings.spokenGuide)
+            .font(.footnote)
+            .foregroundStyle(Color.secondaryText)
+            .padding(.horizontal)
     }
 
     private var loginButton: some View {
@@ -189,7 +203,7 @@ struct FacebookLoginView: View {
         Button { viewModel.resetFacebookSession() } label: {
             Text(Strings.reset)
                 .font(.footnote)
-                .foregroundStyle(Color.secondaryText)
+                .foregroundStyle(Color.brandAccentForeground)
                 .frame(minHeight: Constants.smallestTapTarget)
                 .contentShape(Rectangle())
         }

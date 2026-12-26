@@ -3,13 +3,14 @@ import SwiftUI
 struct SetupInfoView: View {
     private enum Strings {
         // swiftlint:disable:next line_length
-        static let intro = "Meta features are only available to Creator/Business Instagram accounts connected to a Facebook page.".localized()
-        static let topLabel = "Creator /Business account:".localized()
+        static let intro = "Meta features are only available to Creator or Business Instagram accounts connected to a Facebook page.".localized()
+        static let topLabel = "Creator or Business account:".localized()
         static let topText = "topTextViewText".localized()
         static let bottomLabel = "If you do not have a connected page:".localized()
         static let bottomText = "bottomTextViewText".localized()
         static let openInstagram = "Open Instagram".localized()
         static let close = "Close".localized()
+        static let menu = "menu".localized()
     }
 
     private enum Constants {
@@ -38,6 +39,7 @@ struct SetupInfoView: View {
     let onClose: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     var body: some View {
         NavigationStack {
@@ -100,7 +102,9 @@ struct SetupInfoView: View {
                             .font(.system(size: Constants.bulletSize))
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
-                        Text(step).font(.body)
+                        Text(step)
+                            .font(.body)
+                            .accessibilityLabel(spoken(step))
                     }
                 }
             }
@@ -121,6 +125,10 @@ struct SetupInfoView: View {
                 .foregroundStyle(.facebookBlue)
                 .frame(width: Constants.iconSize, height: Constants.iconSize)
         }
+    }
+
+    private func spoken(_ step: String) -> String {
+        isVoiceOverOn ? step.replacingOccurrences(of: "≡", with: Strings.menu) : step
     }
 
     private func steps(from text: String) -> [String] {

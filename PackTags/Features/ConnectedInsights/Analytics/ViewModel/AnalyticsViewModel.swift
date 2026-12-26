@@ -8,8 +8,8 @@ final class AnalyticsViewModel {
     private enum Strings {
         static let likes = "Likes".localized()
         static let comments = "Comments".localized()
-        static let noMedia = "No media have been posted yet\nas a Business/Creator account".localized()
-        static let dataUnavailable = "Data unavailable\n\nOr\n\nLikely no new posts\nas a Business/Creator account".localized()
+        static let noMedia = "No media have been posted yet\nas a Business or Creator account".localized()
+        static let dataUnavailable = "Data unavailable\n\nOr\n\nLikely no new posts\nas a Business or Creator account".localized()
         static let followers = "followers".localized()
         static let engagement = "Engagement".localized()
         static let reach = "Reach".localized()

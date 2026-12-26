@@ -53,7 +53,7 @@
 "topTextViewText" =
 "
 ✶ Allez sur votre page Instagram.
-⭑ Tappez sur \"≡\".
+⭑ Appuyez sur \"≡\".
 ⭑ Puis sur \"Paramètres\".
 ⭑ Allez sur \"Outils et contrôles\".
 ⭑ Changer de type de compte.
@@ -63,7 +63,7 @@
 "
 ⭑ Allez sur votre page Instagram.
 ⭑ Appuyez sur \"Modifier profil\".
-⭑ Créez/Liez une page Facebook.
+⭑ Créez ou liez une page Facebook.
 ";
 
 "Open Instagram" = "Ouvrir Instagram";
@@ -80,8 +80,8 @@
 "Latest post" = "Dernier post";
 "Not provided" = "Non fourni";
 "not provided by Instagram" = "non fourni par Instagram";
-"No media have been posted yet\nas a Business/Creator account" = "Aucun média n'a encore été publié\npar un compte Entreprise/Créateur";
-"Data unavailable\n\nOr\n\nLikely no new posts\nas a Business/Creator account" = "Données indisponibles\n\nOu\n\nProbablement pas de nouvelles publications\npar un compte Business/Creator";
+"No media have been posted yet\nas a Business or Creator account" = "Aucun média n'a encore été publié\npar un compte Entreprise ou Créateur";
+"Data unavailable\n\nOr\n\nLikely no new posts\nas a Business or Creator account" = "Données indisponibles\n\nOu\n\nProbablement pas de nouvelles publications\npar un compte Entreprise ou Créateur";
 "Engagement" = "Engagement";
 "Reach" = "Portée";
 "Views" = "Vues";
@@ -213,7 +213,7 @@
             
 Connectez-vous à nouveau et modifiez vos paramètres :
             
-• Un compte Instagram Creator/Business est nécessaire.
+• Un compte Instagram Créateur ou Entreprise est nécessaire.
             
 • Sélectionnez uniquement la page Facebook qui est liée à votre compte Instagram.
             
@@ -233,16 +233,19 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "App tracking on" = "Suivi activé";
 "App tracking off" = "Suivi désactivé";
 "Manage" = "Gérer";
+"App tracking setting" = "Réglage du suivi de l'app";
+"menu" = "menu";
+"spokenFacebookLoginGuide" = "Avant d'appuyer sur le bouton Connexion à Facebook, vérifiez avec le bouton Configuration que votre compte est bien configuré. Assurez-vous que le suivi est activé. Vous pourrez le désactiver après la connexion.\n\nAprès avoir appuyé, passez l'avertissement. Vous arrivez sur la page de Meta. Balayez horizontalement jusqu'à entendre « Continuer en tant que » ou « Annuler ».";
 "Why tracking?" = "Pourquoi le suivi ?";
 "Enable Tracking" = "Activer le suivi";
 "Reset Facebook Login" = "Réinitialiser la connexion Facebook";
-"Meta features are only available to Creator/Business Instagram accounts connected to a Facebook page." = "Les fonctionnalités Meta sont réservées aux comptes Instagram Créateur/Entreprise connectés à une page Facebook.";
+"Meta features are only available to Creator or Business Instagram accounts connected to a Facebook page." = "Les fonctionnalités Meta sont réservées aux comptes Instagram Créateur ou Entreprise connectés à une page Facebook.";
 "If you do not have a connected page:" = "Si vous n'avez pas de page liée :";
 "Meta features need app tracking. Turn on Allow Tracking in Settings." = "Les fonctionnalités Meta nécessitent le suivi de l'app. Activez « Autoriser le suivi » dans Réglages.";
 "Get Started" = "Commencer";
 "Next" = "Suivant";
 "trackingInfoMessage" = "Meta l'exige pour ces fonctionnalités. Modifiez ce choix à tout moment dans Réglages → Apps → PackTags.";
-"Creator /Business account:" = "Compte Créateur /Entreprise :";
+"Creator or Business account:" = "Compte Créateur ou Entreprise :";
 "1 hashtag" = "1 hashtag";
 "%d hashtags" = "%d hashtags";
 "New theme" = "Nouveau thème";

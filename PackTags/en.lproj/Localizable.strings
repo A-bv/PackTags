@@ -12,7 +12,7 @@
 " 
 ⭑ Go to your Instagram page.
 ⭑ Tap \"Edit Profile\".
-⭑ Create/Link a Facebook page.
+⭑ Create or link a Facebook page.
 ";
 
 //Alerts
@@ -20,7 +20,7 @@
             
 Login again and edit your settings:
             
-• A Creator/Business Instagram account is needed.
+• A Creator or Business Instagram account is needed.
             
 • Select only the Facebook page that is linked to your Instagram account.
 
@@ -33,13 +33,13 @@ Tap \"Setup\" for more information.";
 "Why tracking?" = "Why tracking?";
 "Enable Tracking" = "Enable Tracking";
 "Setup" = "Setup";
-"Meta features are only available to Creator/Business Instagram accounts connected to a Facebook page." = "Meta features are only available to Creator/Business Instagram accounts connected to a Facebook page.";
+"Meta features are only available to Creator or Business Instagram accounts connected to a Facebook page." = "Meta features are only available to Creator or Business Instagram accounts connected to a Facebook page.";
 "If you do not have a connected page:" = "If you do not have a connected page:";
 "Meta features need app tracking. Turn on Allow Tracking in Settings." = "Meta features need app tracking. Turn on Allow Tracking in Settings.";
 "Get Started" = "Get Started";
 "Next" = "Next";
 "trackingInfoMessage" = "Meta requires it for these features. Change this anytime in Settings → Apps → PackTags.";
-"Creator /Business account:" = "Creator /Business account:";
+"spokenFacebookLoginGuide" = "Before you press the Facebook Login button, use the Setup button to check that your account is ready. Make sure app tracking is on. You can turn it off after you log in.\n\nAfter you press it, go past the warning. You arrive on Meta's page. Swipe sideways until you hear “Continue as” or “Cancel”.";
 
 /* Analytics: VoiceOver */
 "Likes, spoken" = "Likes";
