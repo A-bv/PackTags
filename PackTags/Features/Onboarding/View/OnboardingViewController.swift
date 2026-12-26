@@ -236,7 +236,8 @@ extension OnboardingViewController {
     }
 
     private func scroll(to page: Int) {
-        scrollView.setContentOffset(CGPoint(x: offset(of: page), y: 0), animated: true)
+        let slides = !UIAccessibility.isReduceMotionEnabled
+        scrollView.setContentOffset(CGPoint(x: offset(of: page), y: 0), animated: slides)
     }
 
     private var isBetweenPages: Bool {

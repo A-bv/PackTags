@@ -5,6 +5,7 @@ struct LoadingView: View {
         static let loading = "Loading...".localized()
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var loading: Bool
     private enum Constants {
         static let loadingIndicatorFrame: CGFloat = 70
@@ -17,8 +18,7 @@ struct LoadingView: View {
                 .edgesIgnoringSafeArea(.all)
 
             if loading {
-                RotatingDotsIndicatorView()
-                    .foregroundColor(Constants.indicatorColor)
+                indicator
                     .frame(
                         width: Constants.loadingIndicatorFrame,
                         height: Constants.loadingIndicatorFrame,
@@ -26,6 +26,18 @@ struct LoadingView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(Strings.loading))
             }
+        }
+    }
+
+    @ViewBuilder
+    private var indicator: some View {
+        if reduceMotion {
+            ProgressView()
+                .controlSize(.large)
+                .tint(Constants.indicatorColor)
+        } else {
+            RotatingDotsIndicatorView()
+                .foregroundColor(Constants.indicatorColor)
         }
     }
 }
