@@ -52,7 +52,7 @@ The app follows MVVM-C (Model, View, ViewModel, Coordinator):
 
 A screen without logic needs no ViewModel.
 
-On the diagram, the Screens are the Views.
+On the diagram, the Screens are the Views. The Models are the data the parts pass to each other, so they have no box of their own.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -120,7 +120,7 @@ On the diagram, the Screens are the Views.
 - **Observation (iOS 17):** a SwiftUI screen's ViewModel is `@Observable`, so the screen follows its changes. A UIKit screen reads its ViewModel, and the ViewModel can call the screen back through a closure.
   - e.g. `ThemeListViewModel.onUpdate`.
 - **Concurrency (Swift 6):** the app passes Swift 6's strict concurrency checks.
-- **Dependency injection:** the ViewModels receive the Service, Sign-in, the repositories and the settings as protocols, so a fake can replace each one.
+- **Dependency injection:** the ViewModels receive the Service, Sign-in, the repositories and the settings as protocols, so tests can replace them with fakes.
   - e.g. `AppCoordinator` creates the shared services once, and the coordinators pass them on.
 - **Timeout:** a request races against a timer, so a stalled request ends with an error.
 - **Latest search:** the answer to an older search is dropped, so it cannot replace a newer one.
