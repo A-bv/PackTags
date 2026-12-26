@@ -77,6 +77,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         setupScrollView()
         setupSlides()
         setupPageControl()
+        readOnly(page: viewModel.currentPage)
         showIllustrationsUnlessTextIsVeryLarge()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (screen: OnboardingViewController, _) in
             screen.showIllustrationsUnlessTextIsVeryLarge()
@@ -141,6 +142,10 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
     private func setupPageControl() {
         pageControl.numberOfPages = viewModel.pages.count
         pageControl.addTarget(self, action: #selector(didPickPage), for: .valueChanged)
+    }
+
+    private func readOnly(page: Int) {
+        view.accessibilityElements = [slideColumns[page], pageControl, nextButton]
     }
 
     private func showIllustrationsUnlessTextIsVeryLarge() {
@@ -229,6 +234,7 @@ extension OnboardingViewController {
         viewModel.currentPage = page
         pageControl.currentPage = page
         nextButton.setTitle(viewModel.buttonTitle, for: .normal)
+        readOnly(page: page)
     }
 
     private func offset(of page: Int) -> CGFloat {
@@ -256,6 +262,7 @@ extension OnboardingViewController {
             return
         }
         scroll(to: nextPage)
+        readOnly(page: nextPage)
         UIAccessibility.post(notification: .layoutChanged, argument: slideColumns[nextPage])
     }
 }

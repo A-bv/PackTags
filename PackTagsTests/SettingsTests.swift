@@ -219,6 +219,21 @@ import CoreData
         #expect(sut.buttonTitle == "Get Started".localized())
     }
 
+    @Test @MainActor func voiceOver_readsThePagesOneAtATimeInOrder() {
+        let viewModel = OnboardingViewModel(appSettings: FakeSettings(), navigation: OnboardingNavigation(didFinish: {}))
+        let screen = OnboardingViewController(viewModel: viewModel)
+        screen.loadViewIfNeeded()
+        let pages = UIScrollView(frame: CGRect(x: 0, y: 0, width: 300, height: 600))
+
+        let spoken = viewModel.pages.indices.map { page in
+            pages.contentOffset.x = 300 * CGFloat(page)
+            screen.scrollViewDidScroll(pages)
+            return (screen.view.accessibilityElements?.first as? UIView)?.accessibilityLabel
+        }
+
+        #expect(spoken == viewModel.pages.map { "\($0.title). \($0.caption)" })
+    }
+
     @Test func didDismiss_tellsTheCoordinatorOnboardingFinished() {
         var finished = false
         let sut = OnboardingViewModel(
