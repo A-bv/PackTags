@@ -35,7 +35,7 @@ Analytics and Smart Hashtags use Instagram's official API.
 
 ## Architecture
 
-The app is modular and follows MVVM-C.
+The app follows MVVM-C.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
