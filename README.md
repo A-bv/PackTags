@@ -23,6 +23,8 @@ PackTags started with an observation: mixing hashtags in a certain way seemed to
 
 The first version, started in 2020, used storyboards and ran on the iPhone 5. SwiftUI was added later. In 2026 the app was rebuilt with coordinators and Swift 6.
 
+The app is also on [Instagram](https://instagram.com/packtags.app).
+
 ## Features
 
 - **Notebook:** shuffle your hashtags into packs and copy one in a tap, even offline.
