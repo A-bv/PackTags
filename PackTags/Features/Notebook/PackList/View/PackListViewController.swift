@@ -28,6 +28,7 @@ final class PackListViewController: CoverImageTableViewController {
 
     private let composeButton = UIBarButtonItem()
     private let instaButton = UIBarButtonItem()
+    private let coverShade = CoverShadeView()
     private var instagramRedirectTask: Task<Void, Never>?
     private var shownRowHeights: [Int: CGFloat] = [:]
 
@@ -80,6 +81,16 @@ final class PackListViewController: CoverImageTableViewController {
         viewModel.loadPacks()
         barBackgroundColor = .colorBkgd
         showCoverImage()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        shadeTheCoverBehindTheBar()
+    }
+
+    private func shadeTheCoverBehindTheBar() {
+        guard let cover = tableView.backgroundView else { return }
+        coverShade.cover(barHeight: view.safeAreaInsets.top, in: cover)
     }
 
     private func showCoverImage() {
