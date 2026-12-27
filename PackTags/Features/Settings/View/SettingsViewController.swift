@@ -87,7 +87,8 @@ private extension SettingsViewController {
             from: self,
             title: Strings.instagram,
             message: message,
-            placeholder: placeholder
+            placeholder: placeholder,
+            contentType: .username
         ) { [weak self] inputName in
             self?.viewModel.saveInstagramUsername(inputName)
         }

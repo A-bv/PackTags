@@ -48,6 +48,7 @@ enum AlertPresenter {
         message: String,
         placeholder: String,
         text: String = "",
+        contentType: UITextContentType? = nil,
         completion: @escaping (String) -> Void
     ) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
@@ -62,6 +63,7 @@ enum AlertPresenter {
         alert.addTextField { textField in
             textField.placeholder = placeholder
             textField.text = text
+            textField.textContentType = contentType
             textField.addAction(UIAction { _ in
                 let text = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 save.isEnabled = !text.isEmpty

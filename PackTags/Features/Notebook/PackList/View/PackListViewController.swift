@@ -252,7 +252,8 @@ extension PackListViewController {
             title: Strings.instagram,
             message: Strings.username,
             placeholder: Strings.enterUsername,
-            text: viewModel.instagramUsername
+            text: viewModel.instagramUsername,
+            contentType: .username
         ) { [weak self] inputName in
             guard let self else { return }
             let name = self.viewModel.saveInstagramUsername(inputName)
