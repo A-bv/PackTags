@@ -39,7 +39,10 @@ private extension InteractionBarView {
             Image(systemName: "number")
                 .foregroundColor(.brandAccentForeground)
                 .accessibilityHidden(true)
-            TextField(Strings.enterHashtagPlaceholder, text: $smartGViewModel.hashtagEntry)
+            TextField(
+                Strings.enterHashtagPlaceholder,
+                text: $smartGViewModel.hashtagEntry,
+                prompt: Text(Strings.enterHashtagPlaceholder).foregroundColor(.secondaryText))
                 .foregroundColor(Color(UIColor.label))
                 .textInputAutocapitalization(.never)
                 .disableAutocorrection(true)

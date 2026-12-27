@@ -33,7 +33,7 @@ final class SettingsRowView: UIStackView {
 
     private let valueLabel: UILabel = {
         let label = SettingsRowView.bodyLabel()
-        label.textColor = .secondaryLabel
+        label.textColor = .secondaryText
         label.isHidden = true
         label.setContentHuggingPriority(.required, for: .horizontal)
         label.setContentCompressionResistancePriority(.required, for: .horizontal)

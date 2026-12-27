@@ -33,7 +33,7 @@ struct ThemeCardView: View {
                     .accessibilityLabel(VoiceOver.readingHashtags(in: name))
                 Text(detail)
                     .font(.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.secondaryText)
                     .lineLimit(1)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -94,7 +94,7 @@ struct NewThemeCardView: View {
                     .lineLimit(1)
                 Text(Strings.holdToDelete)
                     .font(.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.secondaryText)
                     .lineLimit(2)
             }
             .fixedSize(horizontal: false, vertical: true)

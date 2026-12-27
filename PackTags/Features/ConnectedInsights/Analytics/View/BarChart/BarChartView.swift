@@ -9,6 +9,8 @@ struct BarChartView: View {
         static let averageLineDash: [CGFloat] = [4, 3]
         static let averageLineOpacity: CGFloat = 0.6
         static let unselectedBarOpacity: CGFloat = 0.35
+        static let barOutlineOpacity: CGFloat = 0.75
+        static let barOutlineWidth: CGFloat = 1
         static let averageLabelSpacing: CGFloat = 4
         static let slideStartDistance: CGFloat = 8
     }
@@ -92,8 +94,10 @@ private extension BarChartView {
         let fill: AnyShapeStyle = isSelected
             ? AnyShapeStyle(LinearGradient(colors.first ?? .brandAccentLight, colors.last ?? .brandAccentDeep))
             : AnyShapeStyle(Color.brandAccent.opacity(Constants.unselectedBarOpacity))
-        return RoundedRectangle(cornerRadius: Constants.barWidth / 2)
+        let shape = RoundedRectangle(cornerRadius: Constants.barWidth / 2)
+        return shape
             .fill(fill)
+            .strokeBorder(Color.brandAccentForeground.opacity(Constants.barOutlineOpacity), lineWidth: Constants.barOutlineWidth)
             .frame(width: Constants.barWidth, height: post.barHeight)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }

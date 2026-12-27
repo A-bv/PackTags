@@ -27,6 +27,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
     private let nextButton: UIButton = {
         let button = UIButton(type: .system)
+        button.tintColor = .brandAccentForeground
         button.titleLabel?.font = .preferredFont(forTextStyle: .body)
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false

@@ -60,7 +60,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         label.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(
             for: .systemFont(ofSize: Constants.secondaryFontSize, weight: .medium))
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = .secondaryLabel
+        label.textColor = .secondaryText
         return label
     }
 
