@@ -235,7 +235,7 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "Manage" = "Gérer";
 "App tracking setting" = "Réglage du suivi de l'app";
 "menu" = "menu";
-"spokenFacebookLoginGuide" = "Avant d'appuyer sur le bouton Connexion à Facebook, vérifiez avec le bouton Configuration que votre compte est bien configuré. Assurez-vous que le suivi est activé. Vous pourrez le désactiver après la connexion.\n\nAprès avoir appuyé, passez l'avertissement. Vous arrivez sur la page de Meta. Balayez horizontalement jusqu'à entendre « Continuer en tant que » ou « Annuler ».";
+"spokenFacebookLoginGuide" = "Avant de vous connecter, ouvrez le bouton Configuration pour vérifier que votre compte est prêt. Assurez-vous aussi que le suivi est activé. Vous pourrez le désactiver après la connexion.\n\nAppuyez ensuite sur le bouton Connexion à Facebook, puis sur Continuer dans l'avertissement. La page de Meta s'ouvre. Balayez vers la droite jusqu'à entendre « Continuer en tant que » pour vous connecter, ou « Annuler » pour revenir.";
 "Why tracking?" = "Pourquoi le suivi ?";
 "Enable Tracking" = "Activer le suivi";
 "Reset Facebook Login" = "Réinitialiser la connexion Facebook";
