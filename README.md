@@ -132,9 +132,7 @@ SwiftLint and the tests run on every push to `main` and every pull request, unle
 
 **Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, four still open.
 
-- **Works:** larger text, a keyboard on the main screens (the theme editor was not tried), and VoiceOver in Analytics and Smart Hashtags.
-- **To fix:** on a theme's page, the title and the buttons at the top fade out for a moment while scrolling.
-- **Limits:** the app stays in portrait. With VoiceOver, the notebook is hidden, and hashtags can't be chosen one by one.
+**To reach 3/3:** let the app rotate, keep the top of a theme's page visible while scrolling, let VoiceOver read the notebook and choose single hashtags, then listen to the app with VoiceOver.
 
 ## Privacy
 
