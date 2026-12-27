@@ -44,9 +44,6 @@
 "Edit picture" = "Modifier l'image";
 "Text Recognition" = "Reconnaissance de texte";
 "Shuffle hashtags" = "Mélanger les hashtags";
-"Edit..." = "Modifier...";
-"Import..." = "Importer...";
-"Manage..." = "Gérer...";
 
  
 // InfoSetupIGCreatorVC()
@@ -161,7 +158,6 @@
 "Close analytics" = "Fermer les analyses";
 "Select hashtags" = "Sélectionner les hashtags";
 "The pack %@ is highlighted" = "Le pack %@ est surligné";
-"Theme options" = "Options du thème";
 "Close" = "Fermer";
 "Hashtags of the top post for #%@" = "Hashtags du meilleur post de #%@";
 "Hashtags of the %d top posts for #%@" = "Hashtags des %d meilleurs posts de #%@";
@@ -275,3 +271,8 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "Information: %@" = "Information : %@";
 "%@ equals %@" = "%@ égale %@";
 "Purpose: %@" = "Utilité : %@";
+"Select" = "Choisir";
+"Shuffle" = "Mélanger";
+"Scan" = "Scanner";
+"Cover" = "Image";
+"Save" = "Enregistrer";

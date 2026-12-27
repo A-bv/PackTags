@@ -83,7 +83,9 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(hashtags.waitForExistence(timeout: 5), "Expected the editor to name its text after the theme")
         let packListIsCovered = expectation(for: NSPredicate(format: "hittable == false"), evaluatedWith: firstPack(in: app))
         wait(for: [packListIsCovered], timeout: 5)
-        try app.performAccessibilityAudit()
+        try app.performAccessibilityAudit { issue in
+            Self.isOnAnElementTheAuditCannotName(issue)
+        }
     }
 
     @MainActor

@@ -48,6 +48,7 @@
 		023D2B992A4D0A5E006E2D35 /* OfflineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023D2B982A4D0A5E006E2D35 /* OfflineView.swift */; };
 		E8FBE1F988A54064B06AEFD4 /* FailureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */; };
 		AB0000000000000000030502 /* CircleCloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030501 /* CircleCloseButton.swift */; };
+		875323A3113D46B9BDF04E3C /* CircleSymbolButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E7485CB07D4D289A3C2EBF /* CircleSymbolButton.swift */; };
 		02491C5926779A4900F98E17 /* SetupInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02491C5826779A4900F98E17 /* SetupInfoView.swift */; };
 		02491C692680883800F98E17 /* UIColor+AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02491C682680883700F98E17 /* UIColor+AppColors.swift */; };
 		025479DF26C7EEA000E28724 /* SeedData in Resources */ = {isa = PBXBuildFile; fileRef = 025479DE26C7EEA000E28724 /* SeedData */; };
@@ -87,6 +88,8 @@
 		AB0000000000000000EE1102 /* RoundActionTray.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1101 /* RoundActionTray.swift */; };
 		AB0000000000000000EE1202 /* RaisedEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1201 /* RaisedEmblem.swift */; };
 		AB0000000000000000030E02 /* RoundToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030E01 /* RoundToggle.swift */; };
+		38BE2B73C9C745D9B935EE09 /* AccentPillButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34F9C3F34694543985A0D43 /* AccentPillButton.swift */; };
+		820F23BFAD134348A3D58A96 /* ScreenHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BDD6F4A439447988E398DF /* ScreenHeader.swift */; };
 		AB0000000000000000030902 /* RoundActionButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030901 /* RoundActionButtonStyle.swift */; };
 		AB0000000000000000030702 /* TagCloudLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030701 /* TagCloudLayout.swift */; };
 		02FA30812A004C7D006A48CC /* InteractionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FA30802A004C7D006A48CC /* InteractionBarView.swift */; };
@@ -130,7 +133,7 @@
 		AB0000000000000000030402 /* SavedHashtagWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030401 /* SavedHashtagWindow.swift */; };
 		AB0000000000000000000102 /* DomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000101 /* DomainTests.swift */; };
 		AB0000000000000000000302 /* FacebookAccessTokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */; };
-		AB0000000000000000000908 /* KeyboardFindButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000907 /* KeyboardFindButton.swift */; };
+		44469F20937D4B639FA80969 /* ThemeEditorHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */; };
 		AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000909 /* ThemeImagePicker.swift */; };
 		AB0000000000000000000912 /* SmartGTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000911 /* SmartGTests.swift */; };
 		AB0000000000000000000D52 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D51 /* SettingsTests.swift */; };
@@ -174,6 +177,7 @@
 		AB0000000000000000010252 /* RotatingDotsIndicatorItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010251 /* RotatingDotsIndicatorItemView.swift */; };
 		AB0000000000000000010262 /* VisualEffectBlurView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010261 /* VisualEffectBlurView.swift */; };
 		AB0000000000000000010272 /* Color+AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010271 /* Color+AppColors.swift */; };
+		A21C0B00E6DE4D999282A1CC /* ScreenLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AAC2A3395874C3890B247D0 /* ScreenLayout.swift */; };
 		ABCDEF00000000000000DB02 /* NeumorphicPalette+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */; };
 		AB0000000000000000031802 /* NeumorphicMetrics+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031801 /* NeumorphicMetrics+App.swift */; };
 		AB0000000000000000010282 /* LinearGradient+Init.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010281 /* LinearGradient+Init.swift */; };
@@ -254,6 +258,7 @@
 		023D2B982A4D0A5E006E2D35 /* OfflineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineView.swift; sourceTree = "<group>"; };
 		E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailureView.swift; sourceTree = "<group>"; };
 		AB0000000000000000030501 /* CircleCloseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleCloseButton.swift; sourceTree = "<group>"; };
+		D9E7485CB07D4D289A3C2EBF /* CircleSymbolButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleSymbolButton.swift; sourceTree = "<group>"; };
 		02491C5826779A4900F98E17 /* SetupInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupInfoView.swift; sourceTree = "<group>"; };
 		02491C682680883700F98E17 /* UIColor+AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIColor+AppColors.swift"; sourceTree = "<group>"; };
 		025479DE26C7EEA000E28724 /* SeedData */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SeedData; sourceTree = "<group>"; };
@@ -293,6 +298,8 @@
 		AB0000000000000000EE1101 /* RoundActionTray.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundActionTray.swift; sourceTree = "<group>"; };
 		AB0000000000000000EE1201 /* RaisedEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedEmblem.swift; sourceTree = "<group>"; };
 		AB0000000000000000030E01 /* RoundToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundToggle.swift; sourceTree = "<group>"; };
+		F34F9C3F34694543985A0D43 /* AccentPillButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentPillButton.swift; sourceTree = "<group>"; };
+		C6BDD6F4A439447988E398DF /* ScreenHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenHeader.swift; sourceTree = "<group>"; };
 		AB0000000000000000030901 /* RoundActionButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundActionButtonStyle.swift; sourceTree = "<group>"; };
 		AB0000000000000000030701 /* TagCloudLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudLayout.swift; sourceTree = "<group>"; };
 		02FA30802A004C7D006A48CC /* InteractionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionBarView.swift; sourceTree = "<group>"; };
@@ -335,7 +342,7 @@
 		AB0000000000000000030401 /* SavedHashtagWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedHashtagWindow.swift; sourceTree = "<group>"; };
 		AB0000000000000000000101 /* DomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookAccessTokenProvider.swift; sourceTree = "<group>"; };
-		AB0000000000000000000907 /* KeyboardFindButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardFindButton.swift; sourceTree = "<group>"; };
+		14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorHeaderView.swift; sourceTree = "<group>"; };
 		AB0000000000000000000909 /* ThemeImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePicker.swift; sourceTree = "<group>"; };
 		AB0000000000000000000911 /* SmartGTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D51 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
@@ -377,6 +384,7 @@
 		AB0000000000000000010251 /* RotatingDotsIndicatorItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotatingDotsIndicatorItemView.swift; sourceTree = "<group>"; };
 		AB0000000000000000010261 /* VisualEffectBlurView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectBlurView.swift; sourceTree = "<group>"; };
 		AB0000000000000000010271 /* Color+AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+AppColors.swift"; sourceTree = "<group>"; };
+		4AAC2A3395874C3890B247D0 /* ScreenLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenLayout.swift"; sourceTree = "<group>"; };
 		ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NeumorphicPalette+App.swift"; sourceTree = "<group>"; };
 		AB0000000000000000031801 /* NeumorphicMetrics+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NeumorphicMetrics+App.swift"; sourceTree = "<group>"; };
 		AB0000000000000000010281 /* LinearGradient+Init.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LinearGradient+Init.swift"; sourceTree = "<group>"; };
@@ -705,7 +713,7 @@
 			isa = PBXGroup;
 			children = (
 				02CAC9B6259105B400BE5E57 /* ThemeEditorViewController.swift */,
-				AB0000000000000000000907 /* KeyboardFindButton.swift */,
+				14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -954,6 +962,7 @@
 				0281B98F287A344C00344D3E /* NavigationBar */,
 				AB0000000000000000010281 /* LinearGradient+Init.swift */,
 				AB0000000000000000010271 /* Color+AppColors.swift */,
+				4AAC2A3395874C3890B247D0 /* ScreenLayout.swift */,
 				ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */,
 				AB0000000000000000031801 /* NeumorphicMetrics+App.swift */,
 				02491C682680883700F98E17 /* UIColor+AppColors.swift */,
@@ -970,6 +979,8 @@
 				AB0000000000000000EE1101 /* RoundActionTray.swift */,
 				AB0000000000000000EE1201 /* RaisedEmblem.swift */,
 				AB0000000000000000030E01 /* RoundToggle.swift */,
+				F34F9C3F34694543985A0D43 /* AccentPillButton.swift */,
+				C6BDD6F4A439447988E398DF /* ScreenHeader.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -1006,6 +1017,7 @@
 				023D2B982A4D0A5E006E2D35 /* OfflineView.swift */,
 				E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */,
 				AB0000000000000000030501 /* CircleCloseButton.swift */,
+				D9E7485CB07D4D289A3C2EBF /* CircleSymbolButton.swift */,
 				AB0000000000000000010241 /* RotatingDotsIndicatorView.swift */,
 				AB0000000000000000010251 /* RotatingDotsIndicatorItemView.swift */,
 				AB0000000000000000010261 /* VisualEffectBlurView.swift */,
@@ -1254,6 +1266,7 @@
 				023D2B992A4D0A5E006E2D35 /* OfflineView.swift in Sources */,
 				E8FBE1F988A54064B06AEFD4 /* FailureView.swift in Sources */,
 				AB0000000000000000030502 /* CircleCloseButton.swift in Sources */,
+				875323A3113D46B9BDF04E3C /* CircleSymbolButton.swift in Sources */,
 				02F89B2B29743FE4008F363D /* SmartGHeaderView.swift in Sources */,
 				AB0000000000000000031702 /* FormatTipView.swift in Sources */,
 				0207BB872FD3736C0007F3D3 /* AppCoordinator.swift in Sources */,
@@ -1269,6 +1282,8 @@
 				AB0000000000000000EE1102 /* RoundActionTray.swift in Sources */,
 				AB0000000000000000EE1202 /* RaisedEmblem.swift in Sources */,
 				AB0000000000000000030E02 /* RoundToggle.swift in Sources */,
+				38BE2B73C9C745D9B935EE09 /* AccentPillButton.swift in Sources */,
+				820F23BFAD134348A3D58A96 /* ScreenHeader.swift in Sources */,
 				AB0000000000000000030702 /* TagCloudLayout.swift in Sources */,
 				02FD6CB226D8008400AB16E4 /* ReviewPromptPolicy.swift in Sources */,
 				AB0000000000000000010052 /* ReviewPromptStore.swift in Sources */,
@@ -1301,6 +1316,7 @@
 				AB0000000000000000000302 /* FacebookAccessTokenProvider.swift in Sources */,
 				AB0000000000000000010282 /* LinearGradient+Init.swift in Sources */,
 				AB0000000000000000010272 /* Color+AppColors.swift in Sources */,
+				A21C0B00E6DE4D999282A1CC /* ScreenLayout.swift in Sources */,
 				ABCDEF00000000000000DB02 /* NeumorphicPalette+App.swift in Sources */,
 				AB0000000000000000031802 /* NeumorphicMetrics+App.swift in Sources */,
 				0207BB892FD3736C0007F3D3 /* NotebookCoordinator.swift in Sources */,
@@ -1335,7 +1351,7 @@
 				AB0000000000000000000918 /* FacebookLoginCoordinator.swift in Sources */,
 				0234E7BB287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift in Sources */,
 				02D709D92A59940E0009F7C3 /* RecentSearchesView.swift in Sources */,
-				AB0000000000000000000908 /* KeyboardFindButton.swift in Sources */,
+				44469F20937D4B639FA80969 /* ThemeEditorHeaderView.swift in Sources */,
 				AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */,
 				02491C692680883800F98E17 /* UIColor+AppColors.swift in Sources */,
 				020621572666DBCC0072C404 /* BarChartPostModel.swift in Sources */,

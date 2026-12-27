@@ -1,5 +1,7 @@
 import Foundation
+import Observation
 
+@Observable
 final class ThemeEditorViewModel {
     private let repository: any ThemeRepositoryProtocol
     private let settings: any AppSettingsProtocol
@@ -7,6 +9,11 @@ final class ThemeEditorViewModel {
     private let navigation: ThemeEditorNavigation
     private(set) var theme: Theme?
     var themeTitle: String
+    var isSelectingHashtags = false
+    var isKeyboardOpen = false
+    var isSearching = false
+    var offersSearch: Bool { isKeyboardOpen && !isSearching }
+    private(set) var hashtagCount = 0
     var tagsPerPack: Int { settings.tagsPerPack }
     var isNewTheme: Bool { theme == nil }
     var canSave: Bool { !themeTitle.isEmpty }
@@ -37,6 +44,20 @@ final class ThemeEditorViewModel {
             != shownAtFirst.trimmingCharacters(in: .whitespacesAndNewlines)
         let titleChanged = themeTitle != (theme?.name ?? "")
         return textChanged || titleChanged || coverChanged
+    }
+
+    // MARK: - Header
+
+    var screenTitle: String {
+        themeTitle.isEmpty ? "New Theme".localized() : themeTitle
+    }
+
+    var hashtagCountText: String {
+        hashtagCount == 1 ? "1 hashtag".localized() : String(format: "%d hashtags".localized(), hashtagCount)
+    }
+
+    func countHashtags(in rawText: String) {
+        hashtagCount = HashtagParser.parse(rawText).count
     }
 
     // MARK: - Naming

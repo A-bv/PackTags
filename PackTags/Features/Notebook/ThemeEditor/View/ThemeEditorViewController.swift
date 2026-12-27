@@ -1,24 +1,23 @@
 import UIKit
+import SwiftUI
 import TapTagKit
+import NeumorphicSwiftUI
 
 final class ThemeEditorViewController: UIViewController {
     private enum Constants {
-        static let contentInset: CGFloat = 8
+        static let gapAroundTheText: CGFloat = 8
+        static let textInset = UIEdgeInsets(top: 14, left: 10, bottom: 14, right: 10)
+        static let narrowTextInset = UIEdgeInsets(top: 12, left: 2, bottom: 12, right: 2)
+        static let narrowMargin: CGFloat = 10
         static let coverImageSize = CGSize(width: 600, height: 600)
         static let thumbnailSize = CGSize(width: 135.333, height: 135.333)
         static let jpegQuality: CGFloat = 0.8
-        static let highlightAlpha: CGFloat = 0.3
+        static let keyboardAnimationDuration: TimeInterval = 0.25
+        static let highlightAlpha: CGFloat = 0.16
+        static let highlightAlphaInDarkMode: CGFloat = 0.4
     }
 
     private enum Strings {
-        static let rename = "Rename".localized()
-        static let editPicture = "Edit picture".localized()
-        static let textRecognition = "Text Recognition".localized()
-        static let shuffleHashtags = "Shuffle hashtags".localized()
-        static let menuSectionEdit = "Edit...".localized()
-        static let menuSectionImport = "Import...".localized()
-        static let menuSectionManage = "Manage...".localized()
-        static let themeOptions = "Theme options".localized()
         static let noTextRecognized = "No text found in the photo.".localized()
         static let imageSelected = "Image selected! Save to update.".localized()
     }
@@ -32,14 +31,19 @@ final class ThemeEditorViewController: UIViewController {
     private let themeTextView: TapTextView = {
         let textView = TapTextView()
         var configuration = TapTextView.Configuration(
-            tagHighlightColor: .selectionAccent,
+            tagHighlightColor: .brandAccentForeground,
             selectedTagTextColor: .systemBackground)
         configuration.accessibility.selectButtonLabel = "Select hashtags".localized()
         textView.configuration = configuration
         textView.font = .preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.textColor = .label
-        textView.backgroundColor = .systemBackground
+        textView.backgroundColor = .clear
+        textView.layer.cornerRadius = ScreenLayout.cornerRadius
+        textView.layer.cornerCurve = .continuous
+        textView.clipsToBounds = true
+        textView.tintColor = .brandAccentForeground
+        textView.isFindInteractionEnabled = true
         textView.keyboardDismissMode = .interactive
         textView.autocorrectionType = .no
         textView.spellCheckingType = .no
@@ -49,24 +53,14 @@ final class ThemeEditorViewController: UIViewController {
         return textView
     }()
 
-    private lazy var saveButton: UIBarButtonItem = UIBarButtonItem(
-        barButtonSystemItem: .save,
-        target: self,
-        action: #selector(save))
-
-    private lazy var cancelButton: UIBarButtonItem = UIBarButtonItem(
-        barButtonSystemItem: .cancel,
-        target: self,
-        action: #selector(cancel))
-
-    private let findButton = KeyboardFindButton()
-
     private let spinner = UIActivityIndicatorView()
 
     // MARK: - State
 
     private var newCoverImage: UIImage?
     private var hasPickedACover = false
+    private var gapAboveTheKeyboard: NSLayoutConstraint?
+    private var sideMargins: [NSLayoutConstraint] = []
 
     var packToHighlight: String?
 
@@ -87,13 +81,13 @@ final class ThemeEditorViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .colorBkgd
+        navigationController?.setNavigationBarHidden(true, animated: false)
 
-        setupViewHierarchy()
-        setupConstraints()
-        setupNavigationItems()
+        addTheTextInItsWell(below: addHeader())
+        themeTextView.tagDelegate = self
         setupSpinner()
-        findButton.attach(to: themeTextView, in: view)
+        followTheKeyboard()
 
         loadEntries()
         themeTitleDidChange()
@@ -120,24 +114,80 @@ final class ThemeEditorViewController: UIViewController {
 
     // MARK: - Setup
 
-    private func setupViewHierarchy() {
-        view.addSubview(themeTextView)
+    private func addHeader() -> UIView {
+        let header = addHosted(ThemeEditorHeaderView(
+            viewModel: viewModel,
+            onCancel: { [weak self] in self?.cancel() },
+            onSave: { [weak self] in self?.save() },
+            onSearch: { [weak self] in self?.search() },
+            tools: ThemeEditorTools(
+                select: { [weak self] in self?.themeTextView.beginSelection() },
+                shuffle: { [weak self] in self?.shuffle() },
+                scanText: { [weak self] in self?.importTextFromPhoto() },
+                changeCover: { [weak self] in self?.pickCoverImage() },
+                rename: { [weak self] in self?.showNameThemeAlert() })),
+            constraints: { header in [
+                header.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor),
+                header.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+                header.trailingAnchor.constraint(equalTo: self.view.trailingAnchor)
+            ] })
+        header.setContentHuggingPriority(.required, for: .vertical)
+        header.setContentCompressionResistancePriority(.required, for: .vertical)
+        return header
     }
 
-    private func setupConstraints() {
-        let safeArea = view.safeAreaLayoutGuide
+    private func addTheTextInItsWell(below header: UIView) {
+        let well = addHosted(
+            Color.clear.neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: ScreenLayout.cornerRadius)),
+            constraints: { well in [
+                well.topAnchor.constraint(equalTo: header.bottomAnchor, constant: Constants.gapAroundTheText),
+                well.bottomAnchor.constraint(
+                    lessThanOrEqualTo: self.view.safeAreaLayoutGuide.bottomAnchor, constant: -Constants.gapAroundTheText)
+            ] })
+        let gapAboveTheKeyboard = well.bottomAnchor.constraint(
+            equalTo: view.bottomAnchor, constant: -Constants.gapAroundTheText)
+        gapAboveTheKeyboard.priority = .defaultHigh
+        gapAboveTheKeyboard.isActive = true
+        self.gapAboveTheKeyboard = gapAboveTheKeyboard
+        sideMargins = [
+            well.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: well.trailingAnchor)
+        ]
+        NSLayoutConstraint.activate(sideMargins)
+        fitTheMarginsToTheTextSize()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (editor: Self, _) in
+            editor.fitTheMarginsToTheTextSize()
+        }
+        well.setContentHuggingPriority(.defaultLow, for: .vertical)
+        well.isUserInteractionEnabled = false
+        view.addSubview(themeTextView)
         NSLayoutConstraint.activate([
-            themeTextView.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: Constants.contentInset),
-            themeTextView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: Constants.contentInset),
-            themeTextView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -Constants.contentInset),
-            themeTextView.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: -Constants.contentInset)
+            themeTextView.topAnchor.constraint(equalTo: well.topAnchor),
+            themeTextView.leadingAnchor.constraint(equalTo: well.leadingAnchor),
+            themeTextView.trailingAnchor.constraint(equalTo: well.trailingAnchor),
+            themeTextView.bottomAnchor.constraint(equalTo: well.bottomAnchor)
         ])
     }
 
-    private func setupNavigationItems() {
-        navigationItem.leftBarButtonItem = cancelButton
-        navigationItem.rightBarButtonItems = [saveButton, buttonMenu(), themeTextView.makeTapTextViewButton()]
-        navigationController?.view.tintColor = UITextView.appearance().tintColor
+    private func fitTheMarginsToTheTextSize() {
+        let hasVeryLargeText = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        themeTextView.textContainerInset = hasVeryLargeText ? Constants.narrowTextInset : Constants.textInset
+        for margin in sideMargins {
+            margin.constant = hasVeryLargeText ? Constants.narrowMargin : ScreenLayout.margin
+        }
+    }
+
+    private func addHosted(_ content: some View, constraints: (UIView) -> [NSLayoutConstraint]) -> UIView {
+        let host = UIHostingController(rootView: content.neumorphicTheme(.app))
+        host.sizingOptions = .intrinsicContentSize
+        host.safeAreaRegions = []
+        host.view.backgroundColor = .clear
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(host)
+        view.addSubview(host.view)
+        host.didMove(toParent: self)
+        NSLayoutConstraint.activate(constraints(host.view))
+        return host.view
     }
 
     private func setupSpinner() {
@@ -151,7 +201,7 @@ final class ThemeEditorViewController: UIViewController {
 
     private func loadEntries() {
         if let text = viewModel.contentForDisplay() {
-            themeTextView.text = text
+            show(text)
         }
         if viewModel.needsDefaultCover {
             newCoverImage = UIImage(named: "logoLong")
@@ -159,18 +209,22 @@ final class ThemeEditorViewController: UIViewController {
     }
 
     private func themeTitleDidChange() {
-        saveButton.isEnabled = viewModel.canSave
         themeTextView.accessibilityLabel = viewModel.spokenEditorName
     }
 
-    private func replaceText(with text: String) {
+    private func show(_ text: String) {
         themeTextView.text = text
+        viewModel.countHashtags(in: text)
+    }
+
+    private func replaceText(with text: String) {
+        show(text)
         UIAccessibility.post(notification: .layoutChanged, argument: themeTextView)
     }
 
     // MARK: - Save
 
-    @objc private func save() {
+    private func save() {
         do {
             try viewModel.save(rawText: themeTextView.text, newCover: newCoverImage.map(cover(from:)))
         } catch {
@@ -189,7 +243,7 @@ final class ThemeEditorViewController: UIViewController {
 
     // MARK: - Cancel
 
-    @objc private func cancel() {
+    private func cancel() {
         guard viewModel.hasUnsavedChanges(rawText: themeTextView.text, coverChanged: hasPickedACover) else {
             return closeWithoutSaving()
         }
@@ -203,61 +257,78 @@ final class ThemeEditorViewController: UIViewController {
     }
 }
 
-// MARK: - Options menu
+// MARK: - Text changes and hashtag selection
+
+extension ThemeEditorViewController: TapTextViewDelegate {
+    private func shuffle() {
+        replaceText(with: viewModel.shuffleContent(rawText: themeTextView.text ?? ""))
+    }
+
+    func tapTextViewDidStartSelection(_ textView: TapTextView) {
+        viewModel.isSelectingHashtags = true
+    }
+
+    func tapTextViewDidFinishSelection(_ textView: TapTextView) {
+        viewModel.isSelectingHashtags = false
+    }
+
+    func tapTextViewDidChangeText(_ textView: TapTextView) {
+        viewModel.countHashtags(in: textView.text ?? "")
+    }
+}
+
+// MARK: - Keyboard and search
 
 extension ThemeEditorViewController {
+    private var isFindNavigatorVisible: Bool {
+        themeTextView.findInteraction?.isFindNavigatorVisible == true
+    }
 
-    private func buttonMenu() -> UIBarButtonItem {
-        let editName = UIAction(
-            title: Strings.rename,
-            image: UIImage(systemName: "tag")
-        ) { [weak self] _ in
-            self?.showNameThemeAlert()
-        }
+    private func followTheKeyboard() {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(keyboardWillChangeFrame),
+            name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(keyboardDidShow),
+            name: UIResponder.keyboardDidShowNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(keyboardWillHide),
+            name: UIResponder.keyboardWillHideNotification, object: nil)
+    }
 
-        let editPicture = UIAction(
-            title: Strings.editPicture,
-            image: UIImage(systemName: "photo.on.rectangle.angled")
-        ) { [weak self] _ in
-            self?.pickCoverImage()
-        }
+    private func search() {
+        viewModel.isSearching = true
+        themeTextView.findInteraction?.presentFindNavigator(showingReplace: false)
+    }
 
-        let textRecon = UIAction(
-            title: Strings.textRecognition,
-            image: UIImage(systemName: "doc.text.viewfinder")
-        ) { [weak self] _ in
-            self?.importTextFromPhoto()
-        }
+    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+        guard let keyboard = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+              let window = view.window else { return }
+        let keyboardTop = view.convert(keyboard, from: window.screen.coordinateSpace).minY
+        endTheText(above: max(0, view.bounds.maxY - keyboardTop))
+    }
 
-        let shuffle = UIAction(
-            title: Strings.shuffleHashtags,
-            image: UIImage(systemName: "shuffle.circle")
-        ) { [weak self] _ in
-            guard let self, let textToShuffle = self.themeTextView.text else { return }
-            self.replaceText(with: self.viewModel.shuffleContent(rawText: textToShuffle))
-        }
+    private func endTheText(above keyboardHeight: CGFloat) {
+        gapAboveTheKeyboard?.constant = -keyboardHeight - Constants.gapAroundTheText
+        UIView.animate(withDuration: Constants.keyboardAnimationDuration) { self.view.layoutIfNeeded() }
+    }
 
-        let edit = UIMenu(
-            title: Strings.menuSectionEdit,
-            options: .displayInline,
-            children: [editName, editPicture])
+    @objc private func keyboardDidShow() {
+        viewModel.isSearching = isFindNavigatorVisible
+        viewModel.isKeyboardOpen = themeTextView.isFirstResponder || isFindNavigatorVisible
+        DispatchQueue.main.async { [weak self] in self?.keepTheCursorVisible() }
+    }
 
-        let htgImport = UIMenu(
-            title: Strings.menuSectionImport,
-            options: .displayInline,
-            children: [textRecon])
+    private func keepTheCursorVisible() {
+        guard themeTextView.isFirstResponder else { return }
+        view.layoutIfNeeded()
+        themeTextView.scrollRangeToVisible(themeTextView.selectedRange)
+    }
 
-        let manage = UIMenu(
-            title: Strings.menuSectionManage,
-            options: .displayInline,
-            children: [shuffle])
-
-        let item = UIBarButtonItem(
-            image: UIImage(systemName: "ellipsis.circle"),
-            primaryAction: nil,
-            menu: UIMenu(title: "", children: [edit, htgImport, manage]))
-        item.accessibilityLabel = Strings.themeOptions
-        return item
+    @objc private func keyboardWillHide() {
+        endTheText(above: 0)
+        viewModel.isSearching = false
+        viewModel.isKeyboardOpen = false
     }
 }
 
@@ -324,17 +395,25 @@ extension ThemeEditorViewController {
     }
 
     private func highlight(_ pack: String) {
-        themeTextView.text = (themeTextView.text ?? "") + "\n"
+        show((themeTextView.text ?? "") + "\n")
         guard let match = themeTextView.text.range(of: pack + "\n") else { return }
 
         let highlight = NSRange(match, in: themeTextView.text)
         let highlighted = NSMutableAttributedString(attributedString: themeTextView.attributedText)
         highlighted.addAttribute(
             .backgroundColor,
-            value: UIColor.customPurple.withAlphaComponent(Constants.highlightAlpha),
+            value: highlightColor,
             range: highlight)
         themeTextView.attributedText = highlighted
         scrollToStart(of: highlight)
+    }
+
+    private var highlightColor: UIColor {
+        UIColor { traits in
+            let isDark = traits.userInterfaceStyle == .dark
+            return .brandAccent.withAlphaComponent(
+                isDark ? Constants.highlightAlphaInDarkMode : Constants.highlightAlpha)
+        }
     }
 
     private func scrollToStart(of highlight: NSRange) {

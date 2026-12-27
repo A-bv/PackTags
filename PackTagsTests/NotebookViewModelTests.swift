@@ -575,6 +575,35 @@ import CoreData
         return ThemeEditorViewModel(theme: theme, repository: repository, settings: FakeSettings(), navigation: .ignored)
     }
 
+    @Test func screenTitle_isTheThemeName_orNewThemeUntilItHasOne() {
+        let sut = makeSUT()
+        #expect(sut.screenTitle == "New Theme".localized())
+
+        sut.themeTitle = "Travel"
+        #expect(sut.screenTitle == "Travel")
+    }
+
+    @Test func hashtagCountText_followsTheText() {
+        let sut = makeSUT()
+
+        sut.countHashtags(in: "#sea and #sun")
+        #expect(sut.hashtagCountText == String(format: "%d hashtags".localized(), 2))
+
+        sut.countHashtags(in: "#sea")
+        #expect(sut.hashtagCountText == "1 hashtag".localized())
+    }
+
+    @Test func search_isOfferedWhileTyping_untilItOpens() {
+        let sut = makeSUT()
+        #expect(!sut.offersSearch)
+
+        sut.isKeyboardOpen = true
+        #expect(sut.offersSearch)
+
+        sut.isSearching = true
+        #expect(!sut.offersSearch)
+    }
+
     @Test func canSave_requiresATitle() {
         let sut = makeSUT()
         #expect(!sut.canSave)

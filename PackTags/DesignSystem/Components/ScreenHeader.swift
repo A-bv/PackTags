@@ -1,0 +1,61 @@
+import SwiftUI
+
+private enum Constants {
+    static let sideSpacing: CGFloat = 12
+    static let titleSpacing: CGFloat = 2
+    static let smallestTitleScale: CGFloat = 0.8
+    static let smallestSubtitleScale: CGFloat = 0.5
+}
+
+struct ScreenHeader<Leading: View, Trailing: View>: View {
+    let title: String
+    let subtitle: String
+    var showsTitles = true
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let trailing: () -> Trailing
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        content
+            .padding(.horizontal, ScreenLayout.margin)
+            .padding(.vertical, ScreenLayout.headerPadding)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: ScreenLayout.headerPadding) {
+                HStack {
+                    leading()
+                    Spacer()
+                    trailing()
+                }
+                if showsTitles { titles }
+            }
+        } else {
+            HStack(spacing: Constants.sideSpacing) {
+                leading()
+                titles
+                trailing()
+            }
+        }
+    }
+
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: Constants.titleSpacing) {
+            Text(title)
+                .font(.title2.weight(.bold))
+                .foregroundColor(Color(UIColor.label))
+                .minimumScaleFactor(Constants.smallestTitleScale)
+                .accessibilityLabel(VoiceOver.readingHashtags(in: title))
+                .accessibilityAddTraits(.isHeader)
+            Text(subtitle)
+                .font(.subheadline)
+                .foregroundColor(.secondaryText)
+                .minimumScaleFactor(Constants.smallestSubtitleScale)
+        }
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
