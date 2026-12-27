@@ -124,8 +124,7 @@ An object receives what it needs, instead of creating it.
 - **Unit tests (Swift Testing):** logic, navigation and saved data, without the internet.
 - **Snapshot tests (XCTest):** a few views, in light and dark mode.
 - **UI tests (XCTest):** the main screens, with sample data. They also run Apple's accessibility audit, without its contrast check on a few screens.
-
-SwiftLint and the tests run on every push to `main` and every pull request, unless only the docs changed.
+- **CI:** GitHub Actions runs SwiftLint and the tests when the code changes.
 
 ## Accessibility
 
