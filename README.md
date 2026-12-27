@@ -35,12 +35,7 @@ Analytics and Smart Hashtags use Instagram's official API.
 
 ## Architecture
 
-The app is modular and follows MVVM-C. Each of its four parts has its own responsibility:
-
-- **Model:** the data the app works with.
-- **View:** what the user sees.
-- **ViewModel:** the logic behind a screen.
-- **Coordinator:** the navigation between screens.
+The app is modular and follows MVVM-C.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -52,6 +47,8 @@ The app is modular and follows MVVM-C. Each of its four parts has its own respon
   <br>
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
+
+MVVM-C stands for **Model** (the data), **View** (what the user sees), **ViewModel** (the logic behind a screen) and **Coordinator** (the navigation between screens).
 
 <details>
 <summary><b>Built with</b></summary>
