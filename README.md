@@ -25,23 +25,11 @@ The first version, started in 2020, used storyboards and ran on the iPhone 5. Sw
 
 ## Features
 
-### Notebook
+- **Notebook:** shuffle your hashtags into packs and copy one in a tap, even offline.
+- **Analytics:** spot the posts that beat your average in engagement, reach and views.
+- **Smart Hashtags:** find the hashtags behind the top posts.
 
-- Sort your hashtags by theme, then shuffle them into packs.
-- Copy a pack in one tap, even offline.
-- Import hashtags from a screenshot.
-
-### Analytics
-
-- Spot the posts that beat your average.
-- Follow engagement, reach and views, as numbers or rates.
-
-### Smart Hashtags
-
-- Find the hashtags behind the top posts.
-- See which format leads: photo, video or carousel.
-
-Analytics and Smart Hashtags use Instagram's official API. The app is in English and French, with a dark mode.
+Analytics and Smart Hashtags use Instagram's official API.
 
 ## Architecture
 
