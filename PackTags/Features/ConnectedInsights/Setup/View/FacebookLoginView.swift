@@ -168,7 +168,7 @@ struct FacebookLoginView: View {
                     .frame(minWidth: Constants.smallestTapTarget, minHeight: Constants.smallestTapTarget)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel(Text(Strings.spokenManage))
+            .accessibilityLabel(Text(isVoiceOverOn ? Strings.spokenManage : Strings.manage))
             Button { showTrackingInfo = true } label: {
                 Image(systemName: "info.circle")
                     .frame(minWidth: Constants.smallestTapTarget, minHeight: Constants.smallestTapTarget)
