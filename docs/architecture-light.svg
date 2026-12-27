@@ -53,7 +53,7 @@
   <rect class="band" x="170" y="848" width="340" height="264" rx="14"/>
   <text class="layer" x="186" y="870">LOGIC</text>
   <text class="sub" x="249.0" y="870">the work behind each screen</text>
-  <rect class="band" x="750" y="184" width="340" height="278" rx="14"/>
+  <rect class="band" x="750" y="184" width="340" height="298" rx="14"/>
   <text class="layer" x="766" y="206">PERSISTENCE</text>
   <text class="sub" x="890.2" y="206">saved on the device</text>
   <rect class="band" x="750" y="848" width="340" height="140" rx="14"/>
@@ -95,17 +95,18 @@
   <text class="nm" x="194" y="1048">Domain</text>
   <text class="ds" x="194" y="1068">Holds the app's own data types and rules.</text>
   <rect class="pill p-kb" x="194" y="1077.5" width="50.5" height="16" rx="8"/><text class="k kb" x="201" y="1089" textLength="36.5">FILES</text><text class="tn" x="252.5" y="1089">Domain/**/Name.swift</text>
-  <rect class="card" x="758" y="218" width="324" height="76" rx="10" filter="url(#sh)"/>
-  <rect class="h-c5" x="758" y="221" width="4" height="70" rx="2"/>
+  <rect class="card" x="758" y="218" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c5" x="758" y="221" width="4" height="90" rx="2"/>
   <text class="nm" x="774" y="240">Repository</text>
-  <text class="ds" x="774" y="260">Reads and writes the saved data.</text>
+  <text class="ds" x="774" y="260">Reads and writes the saved data and the settings.</text>
   <rect class="pill p-kb" x="774" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="781" y="281" textLength="36.5">FILES</text><text class="tn" x="832.5" y="281">Data/NameRepository.swift</text>
-  <path class="card" d="M758,354 V440 A162.0,12 0 0 0 1082,440 V354 Z" filter="url(#sh)"/>
-  <ellipse class="store-top" cx="920.0" cy="354" rx="162.0" ry="12"/>
-  <text class="nm" x="774" y="378">Local store</text>
-  <text class="ds" x="774" y="398">Keeps saved data on the device.</text>
-  <rect class="pill p-kp" x="774" y="407.5" width="64.7" height="16" rx="8"/><text class="k kp" x="781" y="419" textLength="50.7">LIBRARY</text><text class="tn" x="846.7" y="419">Core Data</text>
-  <rect class="pill p-kb" x="774" y="427.5" width="50.5" height="16" rx="8"/><text class="k kb" x="781" y="439" textLength="36.5">FILES</text><text class="tn" x="832.5" y="439">Data/NameController.swift</text>
+  <rect class="pill p-kb" x="774" y="289.5" width="50.5" height="16" rx="8"/><text class="k kb" x="781" y="301" textLength="36.5">FILES</text><text class="tn" x="832.5" y="301">Data/NameSettings.swift</text>
+  <path class="card" d="M758,374 V460 A162.0,12 0 0 0 1082,460 V374 Z" filter="url(#sh)"/>
+  <ellipse class="store-top" cx="920.0" cy="374" rx="162.0" ry="12"/>
+  <text class="nm" x="774" y="398">Local store</text>
+  <text class="ds" x="774" y="418">Keeps saved data on the device.</text>
+  <rect class="pill p-kp" x="774" y="427.5" width="64.7" height="16" rx="8"/><text class="k kp" x="781" y="439" textLength="50.7">LIBRARY</text><text class="tn" x="846.7" y="439">Core Data, UserDefaults</text>
+  <rect class="pill p-kb" x="774" y="447.5" width="50.5" height="16" rx="8"/><text class="k kb" x="781" y="459" textLength="36.5">FILES</text><text class="tn" x="832.5" y="459">Data/NameController.swift</text>
   <rect class="card" x="758" y="882" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c0" x="758" y="885" width="4" height="90" rx="2"/>
   <text class="nm" x="774" y="904">Services</text>
@@ -117,7 +118,7 @@
   <text class="ds" x="774" y="1104">Provides the data, as JSON over HTTPS.</text>
   <rect class="pill p-kn" x="774" y="1113.5" width="71.8" height="16" rx="8"/><text class="k kn" x="781" y="1125" textLength="57.8">EXTERNAL</text><text class="tn" x="853.8" y="1125">remote server</text>
   <path class="link dash c2" d="M453.4,294.0 L453.4,314.0 M453.4,334.0 L453.4,378.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="453.4" cy="294.0" r="3.2"/>
-  <path class="link dash c2" d="M502.0,244.6 L520.0,244.6 C586.0,244.6 630.0,271.1 630.0,310.8 L630.0,310.8 M630.0,330.8 L630.0,330.8 C630.0,370.5 674.0,397.0 740.0,397.0 L758.0,397.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="502.0" cy="244.6" r="3.2"/>
+  <path class="link dash c2" d="M502.0,244.6 L520.0,244.6 C586.0,244.6 630.0,275.1 630.0,320.8 L630.0,320.8 M630.0,340.8 L630.0,340.8 C630.0,386.5 674.0,417.0 740.0,417.0 L758.0,417.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="502.0" cy="244.6" r="3.2"/>
   <path class="link dash c2" d="M502.0,271.2 L520.0,271.2 C547.3,271.2 565.5,295.8 565.5,332.7 L565.5,332.7 M565.5,352.7 L565.5,679.6 C565.5,847.1 635.3,958.8 740.0,958.8 L758.0,958.8" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="502.0" cy="271.2" r="3.2"/>
   <path class="link c1" d="M453.4,474.0 L453.4,494.0 M453.4,514.0 L453.4,558.0" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="453.4" cy="474.0" r="3.2"/>
   <path class="link c1" d="M502.0,426.0 L520.0,426.0 C586.0,426.0 630.0,496.4 630.0,602.0 L630.0,651.2 M630.0,671.2 L630.0,720.4 C630.0,826.0 674.0,896.4 740.0,896.4 L758.0,896.4" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="502.0" cy="426.0" r="3.2"/>
@@ -125,12 +126,12 @@
   <path class="link c3" d="M340.0,654.0 L340.0,668.0 M340.0,688.0 L340.0,702.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="340.0" cy="654.0" r="3.2"/>
   <path class="link c3" d="M178.0,606.0 L160.0,606.0 C143.2,606.0 132.0,623.9 132.0,650.8 L132.0,822.6 M132.0,842.6 L132.0,870.8 C132.0,897.7 143.2,915.6 160.0,915.6 L178.0,915.6" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="178.0" cy="606.0" r="3.2"/>
   <path class="link c6" d="M340.0,978.0 L340.0,992.0 M340.0,1012.0 L340.0,1026.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="340.0" cy="978.0" r="3.2"/>
-  <path class="link c6" d="M502.0,901.2 L520.0,901.2 C624.4,901.2 694.0,789.8 694.0,622.8 L694.0,588.6 M694.0,568.6 L694.0,329.6 C694.0,285.4 712.4,256.0 740.0,256.0 L758.0,256.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="502.0" cy="901.2" r="3.2"/>
+  <path class="link c6" d="M502.0,901.2 L520.0,901.2 C624.4,901.2 694.0,789.8 694.0,622.8 L694.0,593.6 M694.0,573.6 L694.0,339.6 C694.0,295.4 712.4,266.0 740.0,266.0 L758.0,266.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="502.0" cy="901.2" r="3.2"/>
   <path class="link c6" d="M502.0,930.0 L529.7,930.0 M635.7,930.0 L758.0,930.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="502.0" cy="930.0" r="3.2"/>
-  <path class="link c5" d="M920.0,294.0 L920.0,308.0 M920.0,328.0 L920.0,342.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="920.0" cy="294.0" r="3.2"/>
+  <path class="link c5" d="M920.0,314.0 L920.0,328.0 M920.0,348.0 L920.0,362.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="920.0" cy="314.0" r="3.2"/>
   <path class="link c0" d="M1033.4,978.0 L1033.4,998.0 M1033.4,1018.0 L1033.4,1062.0" marker-end="url(#a-c0)"/><circle class="start h-c0" cx="1033.4" cy="978.0" r="3.2"/>
   <text class="lbl t-c2" x="453.4" y="327.6" text-anchor="middle">starts</text>
-  <rect class="lbl-bg" x="610.0" y="310.8" width="40.0" height="20.0"/><text class="lbl t-c2" x="630.0" y="324.4" text-anchor="middle">opens</text>
+  <rect class="lbl-bg" x="610.0" y="320.8" width="40.0" height="20.0"/><text class="lbl t-c2" x="630.0" y="334.4" text-anchor="middle">opens</text>
   <rect class="lbl-bg" x="539.5" y="332.7" width="52.0" height="20.0"/><text class="lbl t-c2" x="565.5" y="346.3" text-anchor="middle">creates</text>
   <text class="lbl t-c1" x="453.4" y="507.6" text-anchor="middle">build</text>
   <rect class="lbl-bg" x="583.0" y="651.2" width="94.0" height="20.0"/><text class="lbl t-c1" x="630.0" y="664.8" text-anchor="middle">check the login</text>
@@ -138,9 +139,9 @@
   <text class="lbl t-c3" x="340.0" y="681.6" text-anchor="middle">reuse</text>
   <rect class="lbl-bg" x="92.5" y="822.6" width="79.0" height="20.0"/><text class="lbl t-c3" x="132.0" y="836.2" text-anchor="middle">send actions</text>
   <text class="lbl t-c6" x="340.0" y="1005.6" text-anchor="middle">applies rules</text>
-  <rect class="lbl-bg" x="647.0" y="568.6" width="94.0" height="20.0"/><text class="lbl t-c6" x="694.0" y="582.2" text-anchor="middle">reads and saves</text>
+  <rect class="lbl-bg" x="647.0" y="573.6" width="94.0" height="20.0"/><text class="lbl t-c6" x="694.0" y="587.2" text-anchor="middle">reads and saves</text>
   <rect class="lbl-bg" x="529.7" y="921.0" width="106.0" height="18"/><text class="lbl t-c6" x="582.7" y="933.6" text-anchor="middle">logs in, fetches</text>
-  <text class="lbl t-c5" x="920.0" y="321.6" text-anchor="middle">reads and writes</text>
+  <text class="lbl t-c5" x="920.0" y="341.6" text-anchor="middle">reads and writes</text>
   <text class="lbl t-c0" x="1033.4" y="1011.6" text-anchor="middle">HTTPS</text>
   <rect class="band" x="16" y="1188" width="1078" height="120" rx="14"/>
   <text class="layer" x="32" y="1210">PLATFORM</text>
