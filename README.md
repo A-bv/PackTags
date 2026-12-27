@@ -29,7 +29,7 @@ An iPhone app in two parts: an offline notebook for your hashtags, and connected
 - Shuffle the hashtags when you save, and move a copied pack to the bottom.
 - Lift hashtags from a screenshot, with Apple's Vision text recognition.
 
-**Connected screens (Instagram Business account):**
+**Connected screens (Creator or Business Instagram account linked to a Facebook Page):**
 
 - **Smart Hashtags:** search a hashtag to see the ones its top posts use most, then copy them or save them in a theme.
 - **Analytics:** compare the engagement, reach and views of each recent post with your average, as numbers or rates.
@@ -154,7 +154,7 @@ cp Secrets.xcconfig.template Secrets.xcconfig   # placeholder is enough to build
 open PackTags.xcodeproj                          # SPM resolves packages on open
 ```
 
-The notebook works right away. The connected screens also need real Facebook credentials in `Secrets.xcconfig` and an Instagram Business account, which the app helps you link.
+The notebook works right away. The connected screens also need real Facebook credentials in `Secrets.xcconfig`, and a Creator or Business Instagram account linked to a Facebook Page, which the app helps you set up.
 
 Press **⌘R** to run the **PackTags** scheme and **⌘U** to run the tests, or from the terminal:
 
