@@ -11,72 +11,29 @@ final class AnalyticsViewModel {
         static let noMedia = "No media have been posted yet\nas a Business or Creator account".localized()
         static let dataUnavailable = "Data unavailable\n\nOr\n\nLikely no new posts\nas a Business or Creator account".localized()
         static let followers = "followers".localized()
-        static let engagement = "Engagement".localized()
-        static let reach = "Reach".localized()
-        static let views = "Views".localized()
-        static let eR = "Engagement rate".localized()
-        static let eRR = "Engagement rate by reach".localized()
-        static let eRV = "Engagement rate by views".localized()
-        static let engagementRateFormula = "Engagement ÷ followers × 100".localized()
-        static let reachRateFormula = "Engagement ÷ reach × 100".localized()
-        static let viewsRateFormula = "Engagement ÷ views × 100".localized()
-        static let reachFormula = "Accounts that saw the post".localized()
-        static let viewsFormula = "Times the post was shown".localized()
         static let latestPost = "Latest post".localized()
         static let missingFigure = "-"
         static let notProvided = "Not provided".localized()
-        static let notProvidedByInstagram = "not provided by Instagram".localized()
         static let postPosition = "Post %d of %d".localized()
         static let likesWord = "likes".localized()
         static let commentsWord = "comments".localized()
-        static let savesWord = "saves".localized()
-        static let sharesWord = "shares".localized()
         static let aboveAverage = "above your average".localized()
         static let belowAverage = "below your average".localized()
         static let inLineWithAverage = "in line with your average".localized()
         static let spokenLikes = "Likes, spoken".localized()
-        static let spokenLikesWord = "likes, spoken".localized()
-        static let spokenProfile = "%@, %@ followers".localized()
         static let metricSelection = "Metric selection".localized()
         static let postSelection = "Post selection".localized()
         static let postResult = "Post result".localized()
         static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
         static let averagePerPost = "Average per post".localized()
         static let reactions = "Reactions".localized()
-        static let spokenSelectedMetric = "Currently selected metric: %@".localized()
         static let spokenPostSelector = "Post selector".localized()
-        static let spokenSelectedPost = "Selected post: %@".localized()
-        static let spokenPosition = "%d of %d".localized()
-        static let spokenLatestPosition = "%d of %d, the latest".localized()
-        static let spokenOldestPosition = "%d of %d, the oldest".localized()
-        static let spokenPostReactions = "Likes: %@. Comments: %@.".localized()
-        static let spokenLatestPostResult = "%@ of your latest post: %@.".localized()
-        static let spokenPostResult = "%@ of post %d of %d: %@.".localized()
-        static let spokenComparison = "That is %@, which is %@ over your last %d posts.".localized()
         static let spokenAveragePerPost = "%@, average per post: %@".localized()
-        static let spokenInformation = "Information: %@".localized()
-        static let spokenEquals = "%@ equals %@".localized()
-        static let spokenPurpose = "Purpose: %@".localized()
         static let spokenTitledValue = "%@: %@".localized()
-        static let engagementDefinition = "Spot the posts that get the most reactions.".localized()
-        static let reachDefinition = "See how far your post goes, followers or not.".localized()
-        static let viewsDefinition = "More views than reach: people come back to it.".localized()
-        static let eRDefinition = "The engagement rate tells if your followers react.".localized()
-        static let eRRDefinition = "The engagement rate by reach tells if the post is liked.".localized()
-        static let eRVDefinition = "The engagement rate by views tells if views get reactions.".localized()
     }
 
     private enum Constants {
         static let stalledLoadTimeout: Double = 15
-    }
-
-    private enum Symbols {
-        static let likes = "suit.heart.fill"
-        static let comments = "text.bubble.fill"
-        static let saves = "bookmark.fill"
-        static let shares = "paperplane.fill"
-        static let reach = "person.2.fill"
-        static let views = "eye.fill"
     }
 
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
@@ -97,12 +54,12 @@ final class AnalyticsViewModel {
             id: 0,
             title: Strings.likes,
             value: "0",
-            systemImageName: Symbols.likes),
+            systemImageName: AnalyticsSymbols.likes),
         AnalyticsOverviewModel(
             id: 1,
             title: Strings.comments,
             value: "0",
-            systemImageName: Symbols.comments)]
+            systemImageName: AnalyticsSymbols.comments)]
 
     var barChartData: [BarChartPostModel] = [BarChartPostModel(id: 0, post: "", rate: 0, rateText: "", barHeight: 0)]
 
@@ -205,15 +162,7 @@ extension AnalyticsViewModel {
 
     var gaugeTitle: String {
         guard selectedPostId != 0 else { return Strings.latestPost }
-        return String(format: Strings.postPosition, selectedPosition, barChartData.count)
-    }
-
-    private var selectedPosition: Int {
-        position(ofPost: selectedPostId)
-    }
-
-    private func position(ofPost id: Int) -> Int {
-        barChartData.count - id
+        return String(format: Strings.postPosition, barChartData.count - selectedPostId, barChartData.count)
     }
 
     private var hasASinglePost: Bool {
@@ -227,7 +176,7 @@ extension AnalyticsViewModel {
     var metricSelectionTitle: String { Strings.metricSelection }
 
     var spokenMetricSelectionTitle: String {
-        "\(metricSelectionTitle). \(String(format: Strings.spokenSelectedMetric, info.title))"
+        speech.selectedMetric(after: metricSelectionTitle)
     }
 
     var postSelectionTitle: String { Strings.postSelection }
@@ -294,64 +243,17 @@ extension AnalyticsViewModel {
 
 extension AnalyticsViewModel {
     func metricLabel(_ metric: AnalyticsMetric) -> String {
-        switch metric {
-        case .engagement: return Strings.engagement
-        case .reach: return Strings.reach
-        case .views: return Strings.views
-        }
+        AnalyticsMetricWording.label(of: metric)
     }
 
     func metricSymbolName(_ metric: AnalyticsMetric) -> String {
-        switch metric {
-        case .engagement: return Symbols.likes
-        case .reach: return Symbols.reach
-        case .views: return Symbols.views
-        }
+        AnalyticsMetricWording.symbolName(of: metric)
     }
 
-    var info: AnalyticsInfo { info(for: metric, showingValues: rawInsights) }
+    var info: AnalyticsInfo { wording.info }
 
-    private func info(for metric: AnalyticsMetric, showingValues: Bool) -> AnalyticsInfo {
-        AnalyticsInfo(
-            id: "\(metric)-\(showingValues)",
-            title: infoTitle(for: metric, showingValues: showingValues),
-            formulaParts: formulaParts(for: metric, showingValues: showingValues),
-            message: infoMessage(for: metric, showingValues: showingValues))
-    }
-
-    private func formulaParts(for metric: AnalyticsMetric, showingValues: Bool) -> [FormulaPart] {
-        guard metric == .engagement, showingValues else {
-            return FormulaPart.parts(of: infoFormula(for: metric, showingValues: showingValues))
-        }
-        return FormulaPart.icons(adding: [
-            (Strings.likesWord, Symbols.likes),
-            (Strings.commentsWord, Symbols.comments),
-            (Strings.savesWord, Symbols.saves),
-            (Strings.sharesWord, Symbols.shares)])
-    }
-
-    private func infoFormula(for metric: AnalyticsMetric, showingValues: Bool) -> String {
-        switch metric {
-        case .engagement: return Strings.engagementRateFormula
-        case .reach: return showingValues ? Strings.reachFormula : Strings.reachRateFormula
-        case .views: return showingValues ? Strings.viewsFormula : Strings.viewsRateFormula
-        }
-    }
-
-    private func infoTitle(for metric: AnalyticsMetric, showingValues: Bool) -> String {
-        switch metric {
-        case .engagement: return showingValues ? Strings.engagement : Strings.eR
-        case .reach: return showingValues ? Strings.reach : Strings.eRR
-        case .views: return showingValues ? Strings.views : Strings.eRV
-        }
-    }
-
-    private func infoMessage(for metric: AnalyticsMetric, showingValues: Bool) -> String {
-        switch metric {
-        case .engagement: return showingValues ? Strings.engagementDefinition : Strings.eRDefinition
-        case .reach: return showingValues ? Strings.reachDefinition : Strings.eRRDefinition
-        case .views: return showingValues ? Strings.viewsDefinition : Strings.eRVDefinition
-        }
+    private var wording: AnalyticsMetricWording {
+        AnalyticsMetricWording(metric: metric, showsValues: rawInsights)
     }
 
     var emptyStateMessage: String? {
@@ -397,77 +299,32 @@ extension AnalyticsViewModel {
 // MARK: - VoiceOver
 
 extension AnalyticsViewModel {
-    var spokenProfile: String {
-        let handle = transformedProfile?.username ?? ""
-        guard let followers = transformedProfile?.followersCount, followers > 0 else { return handle }
-        return String(format: Strings.spokenProfile, handle, followers.formatted())
-    }
+    var spokenProfile: String { speech.profileSummary }
 
-    var spokenInfo: String {
-        let formula = String(format: Strings.spokenEquals, info.title, spokenFormula)
-        let purpose = String(format: Strings.spokenPurpose, info.message)
-        return String(format: Strings.spokenInformation, "\(formula). \(purpose)")
-    }
+    var spokenInfo: String { speech.information }
 
-    var spokenResult: String {
-        isSelectedFigureMissing ? spokenValueOfTheSelectedPost : "\(spokenValueOfTheSelectedPost) \(spokenComparison)"
-    }
+    var spokenResult: String { speech.resultWithComparison }
 
-    var spokenSinglePostResult: String {
-        spokenValueOfTheSelectedPost
-    }
-
-    private var spokenValueOfTheSelectedPost: String {
-        let value = isSelectedFigureMissing
-            ? Strings.notProvidedByInstagram
-            : MetricFormatter.spoken(for: selectedRate, isRate: showsRates)
-        guard selectedPostId != 0 else {
-            return String(format: Strings.spokenLatestPostResult, info.title, value)
-        }
-        return String(format: Strings.spokenPostResult, info.title, selectedPosition, barChartData.count, value)
-    }
-
-    private var spokenComparison: String {
-        String(
-            format: Strings.spokenComparison,
-            gaugeComparisonText,
-            MetricFormatter.spoken(for: averageRate, isRate: showsRates),
-            transformedProfile?.knownRates.count ?? 0)
-    }
+    var spokenSinglePostResult: String { speech.result }
 
     var spokenRatesToggle: String {
-        infoTitle(for: metric, showingValues: false)
+        AnalyticsMetricWording(metric: metric, showsValues: false).title
     }
 
-    var spokenPostSelector: String {
-        Strings.spokenPostSelector
-    }
+    var spokenPostSelector: String { Strings.spokenPostSelector }
 
-    var spokenSelectedPost: String {
-        [spokenSelection(ofPost: selectedPostId), spokenReactions].compactMap { $0 }.joined(separator: ". ")
-    }
+    var spokenSelectedPost: String { speech.selectedPostWithReactions }
 
-    func spokenSelection(ofPost id: Int) -> String {
-        let position = String(format: spokenPositionFormat(ofPost: id), position(ofPost: id), barChartData.count)
-        return String(format: Strings.spokenSelectedPost, position)
-    }
+    func spokenSelection(ofPost id: Int) -> String { speech.selection(ofPost: id) }
 
-    private func spokenPositionFormat(ofPost id: Int) -> String {
-        if id == 0 { return Strings.spokenLatestPosition }
-        return position(ofPost: id) == 1 ? Strings.spokenOldestPosition : Strings.spokenPosition
-    }
-
-    private var spokenReactions: String? {
-        guard let post = measuredPost(withID: selectedPostId) else { return nil }
-        return String(format: Strings.spokenPostReactions, post.likes.formatted(), post.comments.formatted())
-    }
-
-    private var spokenFormula: String {
-        guard metric == .engagement, rawInsights else {
-            return infoFormula(for: metric, showingValues: rawInsights)
-        }
-        return [Strings.spokenLikesWord, Strings.commentsWord, Strings.savesWord, Strings.sharesWord]
-            .joined(separator: " + ")
+    private var speech: AnalyticsSpeech {
+        AnalyticsSpeech(
+            wording: wording,
+            profile: transformedProfile,
+            selectedPostId: selectedPostId,
+            selectedPost: measuredPost(withID: selectedPostId),
+            postCount: barChartData.count,
+            comparisonWithTheAverage: gaugeComparisonText)
     }
 }
 
