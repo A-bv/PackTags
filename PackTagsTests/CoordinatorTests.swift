@@ -242,6 +242,15 @@ private func makeTheme(named name: String? = nil) -> Theme {
         #expect(editor?.packToHighlight == nil)
     }
 
+    @Test func editorOverTheCover_choosesItsOwnClockColor() {
+        let theme = makeTheme(named: "Travel")
+        let (sut, nav, _) = makeSUT(themes: [theme])
+
+        sut.makePackListNavigation().editTheme(theme, nil) { _ in }
+
+        #expect(nav.presentedVC?.modalPresentationCapturesStatusBarAppearance == true)
+    }
+
     @Test func editingPackFromSwipe_highlightsThatPack() {
         let theme = makeTheme(named: "Travel")
         let (sut, nav, _) = makeSUT(themes: [theme])

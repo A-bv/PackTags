@@ -145,6 +145,7 @@ final class NotebookCoordinator: CoordinatorProtocol {
     private func presentInNavController(_ viewController: ThemeEditorViewController, transition: UIModalTransitionStyle) {
         let nc = UINavigationController(rootViewController: viewController)
         nc.modalPresentationStyle = .overFullScreen
+        nc.modalPresentationCapturesStatusBarAppearance = true
         nc.modalTransitionStyle = transition
         navigationController.present(nc, animated: true)
     }

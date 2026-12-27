@@ -28,7 +28,6 @@ final class PackListViewController: CoverImageTableViewController {
 
     private let composeButton = UIBarButtonItem()
     private let instaButton = UIBarButtonItem()
-    private let coverShade = CoverShadeView()
     private var instagramRedirectTask: Task<Void, Never>?
     private var shownRowHeights: [Int: CGFloat] = [:]
 
@@ -83,16 +82,6 @@ final class PackListViewController: CoverImageTableViewController {
         showCoverImage()
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        shadeTheCoverBehindTheBar()
-    }
-
-    private func shadeTheCoverBehindTheBar() {
-        guard let cover = tableView.backgroundView else { return }
-        coverShade.cover(barHeight: view.safeAreaInsets.top, in: cover)
-    }
-
     private func showCoverImage() {
         guard let coverImage else { return }
         setCoverImage(coverImage)
@@ -110,11 +99,6 @@ extension PackListViewController {
         tableView.reloadData()
         navigationItem.title = viewModel.title
         showCoverImage()
-        suspendsCoverStatusBarStyle = false
-    }
-
-    private func editorDidClose() {
-        suspendsCoverStatusBarStyle = false
     }
 }
 
@@ -206,13 +190,8 @@ extension PackListViewController {
     }
 
     private func presentThemeVC(showingPack pack: String?) {
-        suspendsCoverStatusBarStyle = true
         viewModel.editTheme(highlighting: pack) { [weak self] saved in
-            if saved {
-                self?.editorDidSave()
-            } else {
-                self?.editorDidClose()
-            }
+            if saved { self?.editorDidSave() }
         }
     }
 }

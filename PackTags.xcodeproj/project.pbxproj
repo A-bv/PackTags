@@ -36,7 +36,6 @@
 		02211DD02FD7074D002FDB14 /* ConnectedInsights in Frameworks */ = {isa = PBXBuildFile; productRef = 02211DCF2FD7074D002FDB14 /* ConnectedInsights */; };
 		02211DD62FD75F76002FDB14 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02211DD52FD75F76002FDB14 /* TextRecognizer.swift */; };
 		0226F19C259EAB93006E086C /* PackCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19B259EAB93006E086C /* PackCell.swift */; };
-		253248396A1B49F4B4023D49 /* CoverShadeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58A218EC81CC4FE0BF59532F /* CoverShadeView.swift */; };
 		0226F19E259EABB4006E086C /* PackListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19D259EABB4006E086C /* PackListViewController.swift */; };
 		AB0000000000000000031602 /* FormatTip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031601 /* FormatTip.swift */; };
 		AB0000000000000000031502 /* TopPostsSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031501 /* TopPostsSummary.swift */; };
@@ -243,7 +242,6 @@
 		021EB81B28846FEE00463B42 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		02211DD52FD75F76002FDB14 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
 		0226F19B259EAB93006E086C /* PackCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackCell.swift; sourceTree = "<group>"; };
-		58A218EC81CC4FE0BF59532F /* CoverShadeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverShadeView.swift; sourceTree = "<group>"; };
 		0226F19D259EABB4006E086C /* PackListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListViewController.swift; sourceTree = "<group>"; };
 		AB0000000000000000031601 /* FormatTip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTip.swift; sourceTree = "<group>"; };
 		AB0000000000000000031501 /* TopPostsSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPostsSummary.swift; sourceTree = "<group>"; };
@@ -678,7 +676,6 @@
 			children = (
 				0226F19D259EABB4006E086C /* PackListViewController.swift */,
 				0226F19B259EAB93006E086C /* PackCell.swift */,
-				58A218EC81CC4FE0BF59532F /* CoverShadeView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -1278,7 +1275,6 @@
 				5A0000000000000000000052 /* ReviewPromptStoreProtocol.swift in Sources */,
 				02FB550A24FFA2AA00174E34 /* AppDelegate.swift in Sources */,
 				0226F19C259EAB93006E086C /* PackCell.swift in Sources */,
-				253248396A1B49F4B4023D49 /* CoverShadeView.swift in Sources */,
 				021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */,
 				021D76172759A00D00F54054 /* SmartGView.swift in Sources */,
 				AB0000000000000000032402 /* SmartGLayout.swift in Sources */,
@@ -1822,7 +1818,7 @@
 			repositoryURL = "https://github.com/A-bv/TableViewControllerCoverKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 8.0.0;
+				minimumVersion = 10.0.0;
 			};
 		};
 		AB0000000000000000002001 /* XCRemoteSwiftPackageReference "NeumorphicUIKit" */ = {
