@@ -45,23 +45,18 @@ Analytics and Smart Hashtags use Instagram's official API. The app is in English
 
 ## Architecture
 
-The app follows MVVM-C (Model, View, ViewModel, Coordinator):
+The app is modular and follows MVVM-C. Each of its four parts has its own responsibility:
 
-- **Model:** the data.
-- **View:** UI elements that show the data and send the user's actions to their ViewModel.
-- **ViewModel:** gets the data, holds the screen's state and handles the logic behind its UI elements.
-  - e.g. `AnalyticsViewModel` loads the user's recent posts when the screen opens, and reports an error if that fails.
-- **Coordinator:** builds each screen and opens the next one.
-
-A screen without logic needs no ViewModel.
-
-On the diagram, the Screens are the Views. The Models are the data the parts pass to each other, so they have no box of their own.
+- **Model:** the data the app works with.
+- **View:** what the user sees.
+- **ViewModel:** the logic behind a screen.
+- **Coordinator:** the navigation between screens.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Service. Coordinators build the Screens, and the ViewModel asks its Coordinator to navigate. Screens reuse the Design system and send actions to the ViewModel, which applies the Domain rules, reads and saves through the Repository, checks the login with Sign-in and fetches data through the Service. The Repository reads and writes the Local store, and the Service reads the login from Sign-in and calls the Web API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Services. Coordinators build the Views and check the login with the Services. Views reuse the Design system and send actions to their ViewModel. The ViewModel asks its Coordinator to navigate, applies the Domain rules, reads and saves through the Repository, and logs in and fetches data through the Services. The Repository reads and writes the Local store. The Services call the Web API over HTTPS.">
     </picture>
   </a>
   <br>
@@ -71,80 +66,71 @@ On the diagram, the Screens are the Views. The Models are the data the parts pas
 <details>
 <summary><b>Built with</b></summary>
 
-| Role | Kind | Name |
-| --- | --- | --- |
-| App | `LIBRARY` | [MetricKit](https://developer.apple.com/documentation/metrickit), for performance reports; [StoreKit](https://developer.apple.com/documentation/storekit), for the review prompt |
-| Screens | `LIBRARY` | [TapTagKit](https://github.com/A-bv/TapTagKit), by the author, for hashtags the user can tap; [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit), by the author, for a list over a cover image; [Vision](https://developer.apple.com/documentation/vision); [PhotosUI](https://developer.apple.com/documentation/photosui), for picking a photo; [SafariServices](https://developer.apple.com/documentation/safariservices), for opening web pages inside the app; [MessageUI](https://developer.apple.com/documentation/messageui), for the support email; [Network](https://developer.apple.com/documentation/network), for watching the connection |
-| Design system | `LIBRARY` | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit) and [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI), both by the author |
-| Sign-in | `LIBRARY` | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk); [AppTrackingTransparency](https://developer.apple.com/documentation/apptrackingtransparency), for the tracking permission |
-| Service | `LIBRARY` | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights), by the author |
-| Web API | `EXTERNAL` | the Meta Graph API, at `graph.facebook.com` |
+| Part | Name | Used for | From |
+| --- | --- | --- | --- |
+| Views | [TapTagKit](https://github.com/A-bv/TapTagKit) | hashtags the user can tap | Custom |
+| Views | [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit) | a list over a cover picture | Custom |
+| Design system | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit), [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI) | raised and pressed shapes | Custom |
+| Services | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights) | the calls to Instagram, without the Facebook SDK | Custom |
+| App | [MetricKit](https://developer.apple.com/documentation/metrickit) | performance reports | Apple |
+| Coordinators | [StoreKit](https://developer.apple.com/documentation/storekit) | the review prompt | Apple |
+| Views | [Vision](https://developer.apple.com/documentation/vision) | reading the text of a screenshot | Apple |
+| Views | [PhotosUI](https://developer.apple.com/documentation/photosui) | picking a photo | Apple |
+| Views | [SafariServices](https://developer.apple.com/documentation/safariservices) | web pages inside the app | Apple |
+| Views | [MessageUI](https://developer.apple.com/documentation/messageui) | the support email | Apple |
+| Views | [Network](https://developer.apple.com/documentation/network) | noticing a lost connection | Apple |
+| Services | [Keychain](https://developer.apple.com/documentation/security/keychain-services) | the Instagram account id | Apple |
+| Services | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk) | the login | Meta |
+| Services | [AppTrackingTransparency](https://developer.apple.com/documentation/apptrackingtransparency) | the tracking permission | Apple |
+| Local store | [UserDefaults](https://developer.apple.com/documentation/foundation/userdefaults) | the settings | Apple |
+| Web API | [Meta Graph API](https://developers.facebook.com/docs/graph-api/) | the data itself | Meta |
 
 </details>
 
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-- **MVC** keeps logic and navigation in the view controllers. Here UIKit and SwiftUI screens share the same flows, so the coordinators decide navigation for both.
-- **MVVM without coordinators** lets each screen present the next one. Here several flows open the same screens, so each of those screens would have to know what comes next in every flow.
-- **TCA** (The Composable Architecture) sends every change through one shared store. Here each screen's state stays in its ViewModel and the Repository shares the saved themes, so that store is not needed.
-- **VIPER** splits each screen into five parts. Here the ViewModel and the coordinator do the work of three of them.
-- **Clean Architecture** adds use cases between the ViewModels and the data. Here the ViewModels call the Domain rules and the Repository directly, so use cases would have no work to do.
+- **MVC:** simpler, but logic and navigation pile up in the view controllers.
+- **MVVM without coordinators:** fewer parts, but each screen has to know which one comes next.
+- **TCA** (The Composable Architecture): one store for the whole app, but the Repository already shares the data between screens.
+- **VIPER:** five parts for every screen. The ViewModel and the Coordinator do the same job with fewer.
+- **Clean Architecture:** an extra layer between the ViewModels and the data, which would mostly pass calls along.
 
 </details>
 
-### Workflow
+<details>
+<summary><b>Example workflow: saving a hashtag</b></summary>
 
-- **Navigate:** the screen sends the tap to its ViewModel, which asks its Coordinator to open the next screen.
-  - e.g. tapping "#" makes `ThemeListViewModel` ask `NotebookCoordinator` to open Smart Hashtags.
-- **Save:** the ViewModel applies the Domain rules, then saves through the Repository.
-  - e.g. `ThemeEditorViewModel` cleans the hashtags with `TagDeduplicator`, then saves the theme.
-- **Access:** before a connected screen opens, the Coordinator asks the Service if the account is connected, and opens the login screen first if not.
-  - e.g. `ConnectedInsightsCoordinator` asks, then `FacebookLoginCoordinator` opens the login screen.
-- **Fetch:** the ViewModel asks the Service, which calls the Web API.
-  - e.g. a Smart Hashtags search is saved in the recent searches, fetched, then ranked by `HashtagRanking`.
+1. The **App** starts the first **Coordinator**, which shows the list of themes.
+2. The user taps "#". The **View** tells its **ViewModel**, which asks the **Coordinator** to open the search.
+3. The **Coordinator** checks the login with the **Services**, then opens the search.
+4. The user types a hashtag. The **ViewModel** asks the **Services** for the top posts, which come from the **Web API**.
+5. The **Domain** rules find the hashtags those posts use most.
+6. The user picks a theme. The **Repository** saves the hashtags in the **Local store**.
 
-### Navigation
+</details>
 
-- **`UIHostingController`:** a coordinator puts each SwiftUI screen in one, so UIKit and SwiftUI screens open the same way.
-- **Coordinator tree:** a parent starts its children, and several flows can share one coordinator.
-  - e.g. the notebook and the settings share `ConnectedInsightsCoordinator`.
-- **Without a coordinator:** a screen opens its own alerts and system sheets, and some screens close on their own.
-  - e.g. the share sheet in the settings, the theme editor after a save.
+## Technical choices
 
-### Presentation
+### Screens
 
-- **UIKit and SwiftUI:** the notebook, onboarding and settings are UIKit screens. The connected screens and their setup are SwiftUI.
-- **Screens without a ViewModel:** the setup help screen, which shows fixed instructions.
-  - e.g. `SetupInfoView`.
+- **UIKit and SwiftUI:** the app is a hybrid. `UIHostingController` shows the SwiftUI screens inside UIKit.
+- **Observation (iOS 17):** Apple's latest way to update SwiftUI screens. A screen redraws when the data in its `@Observable` ViewModel changes.
+- **Closures:** the older way, in UIKit. The ViewModel calls the screen back.
 
-### Logic
+### Concurrency
 
-- **Observation (iOS 17):** a SwiftUI screen's ViewModel is `@Observable`, so the screen follows its changes. A UIKit screen reads its ViewModel, and the ViewModel can call the screen back through a closure.
-  - e.g. `ThemeListViewModel.onUpdate`.
-- **Concurrency (Swift 6):** the app passes Swift 6's strict concurrency checks.
-- **Dependency injection:** the ViewModels receive the Service, Sign-in, the repositories and the settings as protocols, so tests can replace them with fakes.
-  - e.g. `AppCoordinator` creates the shared services once, and the coordinators pass them on.
-- **Timeout:** a request races against a timer, so a stalled request ends with an error.
-- **Latest search:** the answer to an older search is dropped, so it cannot replace a newer one.
-- **Child ViewModel:** a ViewModel can build a smaller one, without a coordinator.
-  - e.g. `SmartGViewModel` builds `RecentSearchesViewModel`.
+- **`async/await`:** the app stays responsive during a long task, e.g. a call to Instagram.
+- **Continuations:** make older callback code work with `async/await`, e.g. the Facebook login.
+- **`@MainActor`:** keeps screen updates on the main thread.
+- **Swift 6:** the compiler rejects code where two threads could change the same data at once.
 
-### Networking
+### Dependency injection
 
-- **Package:** every API call lives in the Service package, so the app's own code sends none.
-- **`async/await`:** the app waits for the Web API without freezing the screen.
-- **Errors:** the Service throws typed errors, so a connected screen knows which failures a new login fixes.
-  - e.g. an expired or missing Facebook login shows "Log in again", other failures show "Retry".
-- **Offline:** the app watches the connection, and Analytics and Smart Hashtags show an offline screen when it is lost.
-- **Sign-in:** the Service reads the login through a protocol, so it does not import the sign-in SDK. The SDK keeps the login, and the Service keeps the Instagram account id in the Keychain.
+An object receives what it needs, instead of creating it.
 
-### Persistence
-
-- **Repositories:** they implement the Domain's protocols and return plain values, so the rules and the screens do not depend on Core Data.
-  - e.g. `CoreDataThemeRepository` turns a saved `ThemeEntity` into a `Theme`.
-- **Core Data stack:** one file sets it up, with an in-memory mode for tests.
-- **Settings:** the app settings are kept in `UserDefaults`.
+- **How:** the **App** layer creates the shared services and repositories. The **Coordinators** pass them to the **ViewModels**.
+- **Why:** the screens share the same data. Thanks to protocols, tests can replace a real service with a fake one.
 
 ## Tests
 
