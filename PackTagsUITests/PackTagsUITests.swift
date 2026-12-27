@@ -349,17 +349,33 @@ final class PackTagsUITests: XCTestCase {
     func testSmartHashtagsHasNoAccessibilityIssues() throws {
         for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
             let app = launchedApp(textSize: textSize)
-            openSmartHashtags(in: app)
-            let hashtagField = app.textFields["Enter a hashtag"]
-            XCTAssertTrue(hashtagField.waitForExistence(timeout: 5), "Expected the hashtag search field")
-            hashtagField.tap()
-            hashtagField.typeText("travel\n")
-            XCTAssertTrue(app.buttons["#travel, 10 posts"].waitForExistence(timeout: 5), "Expected the sample hashtags")
+            searchForTravel(in: app)
             try app.performAccessibilityAudit { issue in
                 Self.isOnTheSearchFieldKeptReadable(issue)
                     || Self.isAContrastTheAuditCannotLocate(issue)
                     || Self.isTheContrastOfTheReadableSaveCaption(issue)
             }
+        }
+    }
+
+    @MainActor
+    private func searchForTravel(in app: XCUIApplication) {
+        openSmartHashtags(in: app)
+        let hashtagField = app.textFields["Enter a hashtag"]
+        XCTAssertTrue(hashtagField.waitForExistence(timeout: 5), "Expected the hashtag search field")
+        hashtagField.tap()
+        hashtagField.typeText("travel\n")
+        XCTAssertTrue(app.buttons["#travel, 10 posts"].waitForExistence(timeout: 5), "Expected the sample hashtags")
+    }
+
+    @MainActor
+    func testHashtagsAreReadableInDarkMode() throws {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        let app = launchedApp()
+        searchForTravel(in: app)
+        try app.performAccessibilityAudit(for: .contrast) { issue in
+            issue.element?.label.hasPrefix("#") != true
         }
     }
 

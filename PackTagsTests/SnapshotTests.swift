@@ -64,6 +64,20 @@ final class ViewSnapshotTests: XCTestCase {
             .background(Color.bgFillColor))
     }
 
+    func testSelectedHashtagStandsOutFromUnselectedOne() {
+        assertLightAndDark(
+            HStack(spacing: 24) {
+                FloatingTagView(hashtag: hashtag("#travel", isSelected: true), onTap: {})
+                FloatingTagView(hashtag: hashtag("#beach", isSelected: false), onTap: {})
+            }
+            .padding(24)
+            .background(Color.bgFillColor))
+    }
+
+    private func hashtag(_ name: String, isSelected: Bool) -> CloudHashtag {
+        CloudHashtag(name: name, isSelected: isSelected, prominence: 0.5, accessibilityLabel: name)
+    }
+
     func testThemeListHeader() {
         assertLightAndDark(
             ThemeListHeaderView(onSettings: {}, onSmartHashtags: {}, onAnalytics: {})

@@ -8,8 +8,8 @@ struct FloatingTagView: View {
         static let compactFontScale: CGFloat = 0.85
         static let smallestTextScale: CGFloat = 0.4
         static let cornerRadius: CGFloat = 10
-        static let unselectedFillOpacityInLight: CGFloat = 0.87
-        static let unselectedFillOpacityInDark: CGFloat = 0.55
+        static let unselectedFillOpacityInLight: CGFloat = 0.12
+        static let unselectedFillOpacityInDark: CGFloat = 0.18
         static let lightEdgeOpacity: CGFloat = 0.45
         static let lightEdgeWidth: CGFloat = 1
         static let selectedBadgeOverhang: CGFloat = 7
@@ -33,14 +33,14 @@ struct FloatingTagView: View {
                 .font(fontSizedByUse)
                 .lineLimit(1)
                 .minimumScaleFactor(Constants.smallestTextScale)
-                .foregroundColor(.white)
+                .foregroundColor(textColor)
                 .padding(.horizontal, Constants.horizontalPadding)
                 .padding(.vertical, isCompact ? Constants.compactVerticalPadding : Constants.verticalPadding)
                 .background(shape.fill(fillColor))
                 .overlay(shape.strokeBorder(lightEdgeColor, lineWidth: Constants.lightEdgeWidth))
                 .overlay(alignment: .topTrailing) { selectedBadge }
                 .shadow(
-                    color: Color.brandAccent.opacity(Constants.shadowOpacity),
+                    color: shadowColor,
                     radius: Constants.shadowRadius,
                     y: Constants.shadowDrop)
         }
@@ -60,6 +60,10 @@ private extension FloatingTagView {
         return .system(size: isCompact ? fullSize * Constants.compactFontScale : fullSize, weight: .semibold)
     }
 
+    var textColor: Color {
+        hashtag.isSelected ? .white : .brandAccentForeground
+    }
+
     var fillColor: Color {
         hashtag.isSelected ? .brandAccent : Color.brandAccent.opacity(unselectedFillOpacity)
     }
@@ -69,7 +73,11 @@ private extension FloatingTagView {
     }
 
     var lightEdgeColor: Color {
-        Color.white.opacity(Constants.lightEdgeOpacity)
+        hashtag.isSelected ? .white.opacity(Constants.lightEdgeOpacity) : .clear
+    }
+
+    var shadowColor: Color {
+        hashtag.isSelected ? .brandAccent.opacity(Constants.shadowOpacity) : .clear
     }
 
     @ViewBuilder var selectedBadge: some View {
