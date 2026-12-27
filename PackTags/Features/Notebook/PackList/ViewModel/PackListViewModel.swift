@@ -7,10 +7,6 @@ final class PackListViewModel {
         static let hashtagCount = "%d hashtags".localized()
     }
 
-    private enum Constants {
-        static let previewedTags = 5
-    }
-
     private let repository: any ThemeRepositoryProtocol
     private let settings: any AppSettingsProtocol
     private let clipboard: any ClipboardProtocol
@@ -47,7 +43,6 @@ final class PackListViewModel {
 
     struct PackRow {
         let firstTag: String?
-        let nextTags: String
         let count: String
     }
 
@@ -61,10 +56,7 @@ final class PackListViewModel {
         case 1: count = Strings.oneHashtag
         default: count = String(format: Strings.hashtagCount, tags.count)
         }
-        return PackRow(
-            firstTag: tags.first,
-            nextTags: tags.dropFirst().prefix(Constants.previewedTags).joined(separator: " "),
-            count: count)
+        return PackRow(firstTag: tags.first, count: count)
     }
 
     func editTheme(highlighting pack: String?, onClose: @escaping (_ saved: Bool) -> Void) {

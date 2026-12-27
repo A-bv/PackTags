@@ -11,9 +11,8 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         static let horizontalPadding = CGFloat(30)
         static let verticalPadding = CGFloat(10)
         static let copyButtonSpacing = CGFloat(10)
-        static let secondaryFontSize = CGFloat(13)
-        static let secondLineTopSpacing = CGFloat(5)
-        static let secondLineSpacing = CGFloat(6)
+        static let countFontSize = CGFloat(13)
+        static let countTopSpacing = CGFloat(5)
         
         static let copyButtonShadowRadius = CGFloat(7)
         static let copyButtonFontSize = CGFloat(17)
@@ -22,6 +21,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         static let copyButtonCornerRadius = copyButtonHeight/2
         
         static let cellLabelFontSize = CGFloat(19)
+        static let smallestTagScale = CGFloat(0.7)
     }
     
     private let rowStack: UIStackView = {
@@ -35,7 +35,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         let stack = UIStackView()
         stack.axis = .vertical
         stack.alignment = .leading
-        stack.spacing = Constants.secondLineTopSpacing
+        stack.spacing = Constants.countTopSpacing
         stack.isAccessibilityElement = true
         stack.accessibilityTraits = .button
         return stack
@@ -46,23 +46,21 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         label.font = UIFontMetrics(forTextStyle: .headline).scaledFont(
             for: UIFont.boldSystemFont(ofSize: Constants.cellLabelFontSize))
         label.adjustsFontForContentSizeCategory = true
-        label.numberOfLines = 0
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = Constants.smallestTagScale
         label.textColor = .label
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
     
-    private let nextTagsLabel = PackCell.secondaryLabel()
-    private let countLabel = PackCell.secondaryLabel()
-
-    private static func secondaryLabel() -> UILabel {
+    private let countLabel: UILabel = {
         let label = UILabel()
         label.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(
-            for: .systemFont(ofSize: Constants.secondaryFontSize, weight: .medium))
+            for: .systemFont(ofSize: Constants.countFontSize, weight: .medium))
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryText
         return label
-    }
+    }()
 
     var buttonTapCallback: () -> Void = { }
         
@@ -120,13 +118,8 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         self.contentView.backgroundColor = .colorBkgd
         self.backgroundColor = .clear
 
-        nextTagsLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-
-        let secondLine = UIStackView(arrangedSubviews: [nextTagsLabel, countLabel])
-        secondLine.spacing = Constants.secondLineSpacing
-
         packStack.addArrangedSubview(cellLabel)
-        packStack.addArrangedSubview(secondLine)
+        packStack.addArrangedSubview(countLabel)
         rowStack.addArrangedSubview(packStack)
         rowStack.addArrangedSubview(copyButton)
         contentView.addSubview(rowStack)
@@ -173,9 +166,8 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         rowStack.alignment = isTextVeryLarge ? .leading : .center
         copyButtonWidth.constant = UIFontMetrics(forTextStyle: .headline)
             .scaledValue(for: Constants.copyButtonWidth, compatibleWith: traitCollection)
+        cellLabel.numberOfLines = isTextVeryLarge ? 0 : 1
         cellLabel.text = row?.firstTag
-        nextTagsLabel.text = row?.nextTags
-        nextTagsLabel.isHidden = isTextVeryLarge || row?.nextTags.isEmpty ?? true
         countLabel.text = row?.count
         let spokenFirstTag = row?.firstTag.map(VoiceOver.readingHashtags(in:))
         packStack.accessibilityLabel = [spokenFirstTag, row?.count].compactMap { $0 }.joined(separator: ", ")

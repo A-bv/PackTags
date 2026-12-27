@@ -363,15 +363,6 @@ import CoreData
         #expect(sut.packRow(at: 1)?.count == "1 hashtag".localized())
     }
 
-    @Test func packRow_previewsTheHashtagsThatFollowTheFirst() throws {
-        let (sut, settings) = try makeSUT(content: "#a #b #c #d #e #f #g #h")
-        settings.tagsPerPack = 7
-        sut.loadPacks()
-
-        #expect(sut.packRow(at: 0)?.nextTags == "#b #c #d #e #f")
-        #expect(sut.packRow(at: 1)?.nextTags == "")
-    }
-
     @Test func packRow_withStaleIndex_isNil() throws {
         let (sut, _) = try makeSUT()
         sut.loadPacks()
