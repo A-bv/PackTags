@@ -1,6 +1,6 @@
 # PackTags
 
-**Grow the engagement of your Instagram posts with better hashtags.**
+**Keep your Instagram hashtags ready to copy, and see how your posts perform.**
 
 [![CI](https://github.com/A-bv/PackTags/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/PackTags/actions/workflows/ci.yml)
 [![UI tests](https://github.com/A-bv/PackTags/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/PackTags/actions/workflows/ui-tests.yml)
@@ -9,7 +9,7 @@
 ![UIKit + SwiftUI](https://img.shields.io/badge/UI-UIKit%20%2B%20SwiftUI-8E44AD)
 ![App Store](https://img.shields.io/badge/App%20Store-shipped%20(temporarily%20removed)-lightgrey)
 
-An iPhone app in two parts: a notebook that keeps your hashtags ready to copy, and connected screens that find hashtags and show how your posts perform, through Instagram's official API.
+An iPhone app in two parts: an offline notebook for your hashtags, and connected screens that use Instagram's official API.
 
 <p align="center">
   <a href="docs/screenshots/themes.png"><img src="docs/screenshots/themes.png" width="160" alt="The theme list: a grid of cards, each with a cover picture, the theme's name and its number of hashtags"></a>
