@@ -174,11 +174,11 @@ Keep this simulator: the snapshot tests fail on any other.
 
 ## Accessibility
 
-**Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, four still open.
 
-- **Works:** VoiceOver in Analytics and Smart Hashtags, and text follows the user's chosen size.
-- **Limits:** with VoiceOver, the notebook is hidden, and hashtags can't be chosen one by one.
-- **To fix:** the app stays in portrait, and contrast is low in Analytics and on the Facebook button. Keyboard use is not checked.
+- **Works:** larger text, a keyboard on the main screens (the theme editor was not tried), and VoiceOver in Analytics and Smart Hashtags.
+- **To fix:** on a theme's page, the title and the buttons at the top fade out for a moment while scrolling.
+- **Limits:** the app stays in portrait. With VoiceOver, the notebook is hidden, and hashtags can't be chosen one by one.
 
 ## Privacy
 
