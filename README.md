@@ -1,6 +1,6 @@
 # PackTags
 
-**Keep your Instagram hashtags ready to copy, and see how your posts perform.**
+**An iOS app that helps you grow your Instagram engagement by managing your hashtags and tracking your stats.**
 
 [![CI](https://github.com/A-bv/PackTags/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/PackTags/actions/workflows/ci.yml)
 [![UI tests](https://github.com/A-bv/PackTags/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/PackTags/actions/workflows/ui-tests.yml)
@@ -8,8 +8,6 @@
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-007AFF?logo=apple&logoColor=white)
 ![UIKit + SwiftUI](https://img.shields.io/badge/UI-UIKit%20%2B%20SwiftUI-8E44AD)
 ![App Store](https://img.shields.io/badge/App%20Store-shipped%20(temporarily%20removed)-lightgrey)
-
-An iPhone app in two parts: an offline notebook for your hashtags, and connected screens that use Instagram's official API.
 
 <p align="center">
   <a href="docs/screenshots/themes.png"><img src="docs/screenshots/themes.png" width="160" alt="The theme list: a grid of cards, each with a cover picture, the theme's name and its number of hashtags"></a>
@@ -19,26 +17,31 @@ An iPhone app in two parts: an offline notebook for your hashtags, and connected
   <a href="docs/screenshots/smart-hashtags.png"><img src="docs/screenshots/smart-hashtags.png" width="160" alt="Smart Hashtags: the hashtags used most in the top posts of a search, ready to pick and copy"></a>
 </p>
 
+## About
+
+PackTags started with an observation: mixing hashtags in a certain way seemed to make posts perform better. At first it was done by hand, then with a small script. The app came after.
+
+The first version, started in 2020, used storyboards and ran on the iPhone 5. SwiftUI was added later. In 2026 the app was rebuilt with coordinators and Swift 6.
+
 ## Features
 
-**Notebook (offline, no account):**
+### Notebook
 
-- Save hashtags as themes, each with its own cover picture.
-- Copy them in packs of 5 to 30 with one tap, and open Instagram right after if you want.
-- Keep each hashtag only once across all your themes.
-- Shuffle the hashtags when you save, and move a copied pack to the bottom.
-- Lift hashtags from a screenshot, with Apple's Vision text recognition.
+- Sort your hashtags by theme, then shuffle them into packs.
+- Copy a pack in one tap, even offline.
+- Import hashtags from a screenshot.
 
-**Connected screens (Creator or Business Instagram account linked to a Facebook Page):**
+### Analytics
 
-- **Smart Hashtags:** search a hashtag to see the ones its top posts use most, then copy them or save them in a theme.
-- **Analytics:** compare the engagement, reach and views of each recent post with your average, as numbers or rates.
+- Spot the posts that beat your average.
+- Follow engagement, reach and views, as numbers or rates.
 
-**Both parts:** English and French, in light or dark mode.
+### Smart Hashtags
 
-## Design
+- Find the hashtags behind the top posts.
+- See which format leads: photo, video or carousel.
 
-- **Neumorphic:** soft raised and pressed shapes, the same on the UIKit and SwiftUI screens.
+Analytics and Smart Hashtags use Instagram's official API. The app is in English and French, with a dark mode.
 
 ## Architecture
 
@@ -143,34 +146,13 @@ On the diagram, the Screens are the Views. The Models are the data the parts pas
 - **Core Data stack:** one file sets it up, with an in-memory mode for tests.
 - **Settings:** the app settings are kept in `UserDefaults`.
 
-## Build & run
-
-Requires Xcode 26.
-
-```sh
-git clone https://github.com/A-bv/PackTags.git
-cd PackTags
-cp Secrets.xcconfig.template Secrets.xcconfig   # placeholder is enough to build
-open PackTags.xcodeproj                          # SPM resolves packages on open
-```
-
-The notebook works right away. The connected screens also need real Facebook credentials in `Secrets.xcconfig`, and a Creator or Business Instagram account linked to a Facebook Page, which the app helps you set up.
-
-Press **⌘R** to run the **PackTags** scheme and **⌘U** to run the tests, or from the terminal:
-
-```sh
-xcodebuild test -scheme PackTags \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
-```
-
-Keep this simulator: the snapshot tests fail on any other.
-
 ## Tests
 
-- **Unit tests:** the view models, coordinators, saved data and hashtag rules, with fake services and no internet.
-- **Snapshot tests:** a few views, compared with recorded pictures in light and dark mode.
-- **UI tests:** the main screens with sample data. Apple's accessibility audit runs on them, without its contrast check on a few.
-- **CI:** SwiftLint and the tests run on every push to `main` and every pull request, except when only the documentation changes.
+- **Unit tests (Swift Testing):** logic, navigation and saved data, without the internet.
+- **Snapshot tests (XCTest):** a few views, in light and dark mode.
+- **UI tests (XCTest):** the main screens, with sample data. They also run Apple's accessibility audit, without its contrast check on a few screens.
+
+SwiftLint and the tests run on every push to `main` and every pull request, unless only the docs changed.
 
 ## Accessibility
 
@@ -182,9 +164,32 @@ Keep this simulator: the snapshot tests fail on any other.
 
 ## Privacy
 
-- **On the device:** themes, recent searches, settings and crash reports stay on the iPhone. Screenshots are read there too, and the app never asks for access to the photo library.
-- **Instagram data:** after a Facebook login, the app exchanges data only with Meta. The Facebook SDK's usage logging and advertising identifier are turned off.
-- **Tracking permission:** the app asks for it only when the Facebook setup opens, because Meta refuses to send the figures without it. [How this was found, and the options weighed](docs/CONNECTED_INSIGHTS_ATT.md).
+- Themes, settings and screenshots stay on the iPhone.
+- You pick photos in Apple's photo picker. The app only sees the ones you choose.
+- After the Facebook login, data goes to Meta only. Facebook's usage logging and advertising identifier are turned off.
+- Meta requires the tracking permission to send the stats. [Why, and the options weighed](docs/CONNECTED_INSIGHTS_ATT.md).
+
+## Build & run
+
+Requires Xcode 26.
+
+```sh
+git clone https://github.com/A-bv/PackTags.git
+cd PackTags
+cp Secrets.xcconfig.template Secrets.xcconfig   # placeholder is enough to build
+open PackTags.xcodeproj                          # SPM resolves packages on open
+```
+
+The notebook works right away. Analytics and Smart Hashtags also need your own Facebook app's credentials in `Secrets.xcconfig`, and a Creator or Business Instagram account.
+
+Press **⌘R** to run the **PackTags** scheme and **⌘U** to run the tests, or from the terminal:
+
+```sh
+xcodebuild test -scheme PackTags \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
+```
+
+Keep this simulator: the snapshot tests fail on any other.
 
 ## Author
 
