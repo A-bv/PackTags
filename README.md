@@ -25,7 +25,7 @@ An iPhone app in two parts: an offline notebook for your hashtags, and connected
 
 - Save hashtags as themes, each with its own cover picture.
 - Copy them in packs of 5 to 30 with one tap, and open Instagram right after if you want.
-- Keep each hashtag only once across all your themes. Hashtags in Hebrew or Arabic are not supported.
+- Keep each hashtag only once across all your themes.
 - Shuffle the hashtags when you save, and move a copied pack to the bottom.
 - Lift hashtags from a screenshot, with Apple's Vision text recognition.
 
