@@ -6,7 +6,6 @@ import NeumorphicSwiftUI
 
 final class SettingsViewController: UIViewController {
     private enum Strings {
-        static let settingsTitle = "Settings".localized()
         static let instagram = "Instagram".localized()
         static let mailRecipient = "packtagsapp@gmail.com"
         static let contactUs = "Contact Us".localized()
@@ -26,30 +25,21 @@ final class SettingsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = Strings.settingsTitle
         view.backgroundColor = .colorBkgd
-        useThePageColorForTheNavigationBar()
+        view.accessibilityViewIsModal = true
         viewModel.onViewEvent = { [weak self] event in self?.handle(event) }
         showSettings()
     }
 
     private func showSettings() {
-        let host = UIHostingController(rootView: SettingsView(viewModel: viewModel).neumorphicTheme(.app))
+        let settings = SettingsView(viewModel: viewModel, onClose: { [weak self] in self?.dismiss(animated: true) })
+        let host = UIHostingController(rootView: settings.neumorphicTheme(.app))
         host.view.backgroundColor = .clear
         addChild(host)
         view.addSubview(host.view)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         host.didMove(toParent: self)
-    }
-
-    private func useThePageColorForTheNavigationBar() {
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .colorBkgd
-        appearance.shadowColor = .clear
-        navigationItem.standardAppearance = appearance
-        navigationItem.scrollEdgeAppearance = appearance
     }
 
     private func handle(_ event: SettingsViewModel.ViewEvent) {

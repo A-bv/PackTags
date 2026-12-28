@@ -234,11 +234,26 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testReplayingTheIntroductionComesBackToTheSettingsWhichThenClose() throws {
+        let app = launchedApp()
+        openSettings(in: app)
+        openSettingsRow("On Board", in: app)
+        app.buttons["Next"].tap()
+        app.buttons["Next"].tap()
+        app.buttons["Get Started"].tap()
+
+        let close = app.buttons["Close settings"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "Expected to come back to the settings")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5), "Expected the settings to close")
+        XCTAssertTrue(app.buttons["Settings"].isHittable, "Expected to come back to the theme list")
+    }
+
+    @MainActor
     private func openSettings(in app: XCUIApplication) {
         let settings = app.buttons["Settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Expected the Settings button")
         settings.tap()
-        XCTAssertTrue(settings.waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
         let quantity = app.descendants(matching: .any)["Quantity Per Pack"].firstMatch
         XCTAssertTrue(quantity.waitForExistence(timeout: 5), "Expected the settings to open")
     }

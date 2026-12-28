@@ -5,6 +5,7 @@ final class SettingsCoordinator: CoordinatorProtocol {
     let navigationController: UINavigationController
     private let dependencies: AppDependencies
     private var onboardingCoordinator: OnboardingCoordinator?
+    private weak var settingsScreen: UIViewController?
 
     init(navigationController: UINavigationController, dependencies: AppDependencies) {
         self.navigationController = navigationController
@@ -14,7 +15,10 @@ final class SettingsCoordinator: CoordinatorProtocol {
     func start() {
         let viewModel = SettingsViewModel(settings: dependencies.appSettings, navigation: makeSettingsNavigation())
         let viewController = SettingsViewController(viewModel: viewModel)
-        navigationController.pushViewController(viewController, animated: true)
+        viewController.modalPresentationStyle = .overFullScreen
+        viewController.modalTransitionStyle = .coverVertical
+        settingsScreen = viewController
+        navigationController.present(viewController, animated: true)
     }
 
     func makeSettingsNavigation() -> SettingsNavigation {
@@ -26,16 +30,16 @@ final class SettingsCoordinator: CoordinatorProtocol {
     }
 
     private func replayOnboarding() {
+        guard let settingsScreen else { return }
         dependencies.appSettings.hasSeenOnboarding = false
-        let onboarding = OnboardingCoordinator(
-            navigationController: navigationController,
-            appSettings: dependencies.appSettings)
+        let onboarding = OnboardingCoordinator(appSettings: dependencies.appSettings)
         onboarding.onFinish = { [weak self] in self?.onboardingCoordinator = nil }
         onboardingCoordinator = onboarding
-        onboarding.start()
+        onboarding.start(from: settingsScreen)
     }
 
     private func presentConnectedInsights(_ destination: ConnectedInsightsDestination) {
-        dependencies.connectedInsights.open(destination, from: navigationController)
+        guard let settingsScreen else { return }
+        dependencies.connectedInsights.open(destination, from: settingsScreen)
     }
 }

@@ -1,22 +1,20 @@
 import UIKit
 
 @MainActor
-final class OnboardingCoordinator: CoordinatorProtocol {
-    let navigationController: UINavigationController
+final class OnboardingCoordinator {
     private let appSettings: any AppSettingsProtocol
 
     var onFinish: (() -> Void)?
 
-    init(navigationController: UINavigationController, appSettings: any AppSettingsProtocol) {
-        self.navigationController = navigationController
+    init(appSettings: any AppSettingsProtocol) {
         self.appSettings = appSettings
     }
 
-    func start() {
+    func start(from presenter: UIViewController) {
         let viewModel = OnboardingViewModel(appSettings: appSettings, navigation: makeOnboardingNavigation())
         let viewController = OnboardingViewController(viewModel: viewModel)
         viewController.modalPresentationStyle = .fullScreen
-        navigationController.present(viewController, animated: true)
+        presenter.present(viewController, animated: true)
     }
 
     func makeOnboardingNavigation() -> OnboardingNavigation {

@@ -80,15 +80,13 @@ final class NotebookCoordinator: CoordinatorProtocol {
     }
 
     private func startOnboarding(onFinish: @escaping () -> Void) {
-        let onboarding = OnboardingCoordinator(
-            navigationController: navigationController,
-            appSettings: dependencies.appSettings)
+        let onboarding = OnboardingCoordinator(appSettings: dependencies.appSettings)
         onboarding.onFinish = { [weak self] in
             self?.onboardingCoordinator = nil
             onFinish()
         }
         onboardingCoordinator = onboarding
-        onboarding.start()
+        onboarding.start(from: navigationController)
     }
 
     private func showSettings() {

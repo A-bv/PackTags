@@ -198,12 +198,12 @@ private func makeTheme(named name: String? = nil) -> Theme {
         #expect(nav.presentedVC is UINavigationController)
     }
 
-    @Test func openSettings_pushesSettings() {
+    @Test func openSettings_presentsSettings() {
         let (sut, nav, _) = makeSUT()
 
         sut.makeThemeListNavigation().openSettings()
 
-        #expect(nav.pushedVC is SettingsViewController)
+        #expect(nav.presentedVC is SettingsViewController)
     }
 
     @Test func openAnalytics_routesToConnectedInsights() {
@@ -326,26 +326,28 @@ private func makeTheme(named name: String? = nil) -> Theme {
         return (SettingsCoordinator(navigationController: nav, dependencies: dependencies), nav)
     }
 
-    @Test func start_pushesSettings() {
+    @Test func start_presentsSettings() {
         let (sut, nav) = makeSUT()
         sut.start()
-        #expect(nav.pushedVC is SettingsViewController)
+        #expect(nav.presentedVC is SettingsViewController)
     }
 
     @Test func facebookSetup_routesToConnectedInsights() {
         let connectedInsights = SpyConnectedInsightsCoordinator()
         let (sut, nav) = makeSUT(connectedInsights: connectedInsights)
+        sut.start()
         sut.makeSettingsNavigation().openFacebookSetup()
         #expect(connectedInsights.openedDestination == .setup)
-        #expect(connectedInsights.presenter === nav)
+        #expect(connectedInsights.presenter === nav.presentedVC)
     }
 
     @Test func setupInfo_routesToConnectedInsights() {
         let connectedInsights = SpyConnectedInsightsCoordinator()
         let (sut, nav) = makeSUT(connectedInsights: connectedInsights)
+        sut.start()
         sut.makeSettingsNavigation().openSetupInfo()
         #expect(connectedInsights.openedDestination == .setupInfo)
-        #expect(connectedInsights.presenter === nav)
+        #expect(connectedInsights.presenter === nav.presentedVC)
     }
 }
 
