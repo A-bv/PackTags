@@ -15,6 +15,7 @@ final class PackListViewController: CoverImageTableViewController {
         static let instagramRedirect = "Instagram redirect".localized()
         static let ok = "Ok".localized()
         static let edit = "Edit".localized()
+        static let back = "Back".localized()
     }
 
     private enum Constants {
@@ -26,9 +27,9 @@ final class PackListViewController: CoverImageTableViewController {
 
     private let viewModel: PackListViewModel
 
-    private let composeButton = UIBarButtonItem()
-    private let instaButton = UIBarButtonItem()
+    private weak var systemSwipeBackDelegate: UIGestureRecognizerDelegate?
     private var instagramRedirectTask: Task<Void, Never>?
+    private var arePhotoButtonsShown = false
     private var shownRowHeights: [Int: CGFloat] = [:]
 
     private var packs: [String] { viewModel.packs }
@@ -52,26 +53,21 @@ final class PackListViewController: CoverImageTableViewController {
 
     // MARK: - Lifecycle
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        keepTheSwipeBack()
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         instagramRedirectTask?.cancel()
+        giveTheSwipeBackToTheSystem()
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         self.title = viewModel.title
 
-        composeButton.image = UIImage(named: "EditPic")
-        composeButton.target = self
-        composeButton.action = #selector(didTapCompose)
-        composeButton.accessibilityLabel = Strings.editTheme
-
-        instaButton.image = UIImage(named: "insta2")
-        instaButton.target = self
-        instaButton.action = #selector(didTapInstagram)
-        instaButton.accessibilityLabel = Strings.instagramRedirect
-
-        navigationItem.rightBarButtonItems = [composeButton, instaButton]
 
         tableView.register(PackCell.self)
         tableView.backgroundColor = .colorBkgd
@@ -81,6 +77,8 @@ final class PackListViewController: CoverImageTableViewController {
         viewModel.loadPacks()
         barBackgroundColor = .colorBkgd
         showCoverImage()
+        arePhotoButtonsShown = coverImage != nil
+        showBarButtons(animated: false)
     }
 
     private func showCoverImage() {
@@ -88,8 +86,74 @@ final class PackListViewController: CoverImageTableViewController {
         setCoverImage(coverImage)
     }
 
-    @objc private func didTapInstagram() {
-        statusAutoDirectToInstagram()
+}
+
+// MARK: - Bar buttons
+extension PackListViewController: UIGestureRecognizerDelegate {
+    private var barActions: [RoundBarButton] {
+        [
+            RoundBarButton(systemName: "camera", accessibilityLabel: Strings.instagramRedirect) { [weak self] in
+                self?.statusAutoDirectToInstagram()
+            },
+            RoundBarButton(systemName: "pencil", accessibilityLabel: Strings.editTheme) { [weak self] in
+                self?.presentThemeVC(showingPack: nil)
+            }
+        ]
+    }
+
+    private func showBarButtons(animated: Bool) {
+        if arePhotoButtonsShown {
+            navigationItem.setLeftBarButton(nil, animated: animated)
+            navigationItem.setRightBarButtonItems(UIBarButtonItem.glass(barActions), animated: animated)
+        } else {
+            navigationItem.setLeftBarButton(.round([roundBackButton]), animated: animated)
+            navigationItem.setRightBarButtonItems([.round(barActions)], animated: animated)
+        }
+    }
+
+    private var roundBackButton: RoundBarButton {
+        RoundBarButton(systemName: "chevron.backward", accessibilityLabel: Strings.back) { [weak self] in
+            self?.goBack()
+        }
+    }
+
+    private func matchTheBarButtonsToWhatIsBehindThem() {
+        let isPhotoBehind = coverImage != nil && isPhotoBehindTheBar
+        guard isPhotoBehind != arePhotoButtonsShown else { return }
+        arePhotoButtonsShown = isPhotoBehind
+        showBarButtons(animated: true)
+    }
+
+    private var isPhotoBehindTheBar: Bool {
+        let topOfTheRows = -tableView.contentOffset.y
+        return topOfTheRows > view.safeAreaInsets.top
+    }
+
+    override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        super.scrollViewDidScroll(scrollView)
+        guard viewIfLoaded?.window != nil else { return }
+        matchTheBarButtonsToWhatIsBehindThem()
+    }
+
+    private func goBack() {
+        navigationController?.popViewController(animated: true)
+    }
+
+    override func accessibilityPerformEscape() -> Bool {
+        goBack()
+        return true
+    }
+
+    private func keepTheSwipeBack() {
+        let swipeBack = navigationController?.interactivePopGestureRecognizer
+        guard swipeBack?.delegate !== self else { return }
+        systemSwipeBackDelegate = swipeBack?.delegate
+        swipeBack?.delegate = self
+    }
+
+    private func giveTheSwipeBackToTheSystem() {
+        guard let systemSwipeBackDelegate else { return }
+        navigationController?.interactivePopGestureRecognizer?.delegate = systemSwipeBackDelegate
     }
 }
 
@@ -100,6 +164,7 @@ extension PackListViewController {
         tableView.reloadData()
         navigationItem.title = viewModel.title
         showCoverImage()
+        matchTheBarButtonsToWhatIsBehindThem()
     }
 }
 
@@ -194,10 +259,6 @@ extension PackListViewController {
 
 // MARK: - Compose & show
 extension PackListViewController {
-    @objc private func didTapCompose() {
-        presentThemeVC(showingPack: nil)
-    }
-
     private func presentThemeVC(showingPack pack: String?) {
         viewModel.editTheme(highlighting: pack) { [weak self] saved in
             if saved { self?.editorDidSave() }

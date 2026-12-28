@@ -151,6 +151,22 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testAThemePageClosesWithItsBackButtonAndWithASwipeFromTheEdge() throws {
+        let app = launchedApp()
+        openFirstPackList(in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Smart Hashtags"].waitForExistence(timeout: 5), "Expected Back to return to the themes")
+
+        openFirstPackList(in: app)
+        app.swipeUp()
+        app.swipeUp()
+        let leftEdge = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.7))
+        let rightSide = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.7))
+        leftEdge.press(forDuration: 0.05, thenDragTo: rightSide)
+        XCTAssertTrue(app.buttons["Smart Hashtags"].waitForExistence(timeout: 5), "Expected the swipe to return to the themes")
+    }
+
+    @MainActor
     func testRedirectMessageClosesWithItsOkButton() throws {
         let app = launchedApp(arguments: ["-Instagram Username", "packtags.app"])
         openFirstPackList(in: app)

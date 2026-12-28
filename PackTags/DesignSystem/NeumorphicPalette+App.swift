@@ -13,6 +13,17 @@ extension NeumorphicPalette {
             background: .bgFillColor)
     }
 
+    static var overAPhoto: NeumorphicPalette {
+        NeumorphicPalette(
+            gradientStart: .mphStart,
+            gradientEnd: .mphEnd,
+            lowerShadow: .black.opacity(0.3),
+            upperShadow: .clear,
+            highlightStroke: .brandAccent,
+            baseStroke: .brandAccentDeep,
+            background: .bgFillColor)
+    }
+
     static var aurora: NeumorphicPalette {
         NeumorphicPalette(
             gradientStart: .auroraBlue,
