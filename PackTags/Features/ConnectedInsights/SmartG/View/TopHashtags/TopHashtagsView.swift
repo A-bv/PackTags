@@ -3,15 +3,30 @@ import NeumorphicSwiftUI
 
 private enum Constants {
     static let sectionSpacing: CGFloat = 12
-    static let wellCornerRadius: CGFloat = 22
-    static let wellPadding: CGFloat = 22
-    static let wellDepth: CGFloat = 9
+    static let wellCornerRadius = ScreenLayout.cornerRadius
+    static let wellPadding: CGFloat = 16
+    static let wellDepth: CGFloat = 8
     static let wellShadowRadius: CGFloat = 9
     static let tagSpacing: CGFloat = 12
+    static let roomyRowSpacing: CGFloat = 22
     static let rowSpacing: CGFloat = 8
     static let compactRowSpacing: CGFloat = 4
     static let shortestDragDistance: CGFloat = 8
     static let wellSpace = "cloudWell"
+}
+
+private enum CloudDensity {
+    case roomy
+    case regular
+    case compact
+
+    var rowSpacing: CGFloat {
+        switch self {
+        case .roomy: return Constants.roomyRowSpacing
+        case .regular: return Constants.rowSpacing
+        case .compact: return Constants.compactRowSpacing
+        }
+    }
 }
 
 struct TopHashtagsView<Placeholder: View>: View {
@@ -27,7 +42,7 @@ struct TopHashtagsView<Placeholder: View>: View {
     @State private var tagSizes: [String: CGSize] = [:]
     @State private var cloudFrame: CGRect = .zero
     @State private var wellSize: CGSize = .zero
-    @State private var showsCompactCloud = false
+    @State private var shownDensity = CloudDensity.regular
 
     var body: some View {
         if isVoiceOverOn, let spokenSummary {
@@ -59,10 +74,10 @@ private extension TopHashtagsView {
             .accessibilityAddTraits(.isHeader)
     }
 
-    func cloudLayout(isCompact: Bool) -> TagCloudLayout {
+    func cloudLayout(_ density: CloudDensity) -> TagCloudLayout {
         TagCloudLayout(
             spacing: Constants.tagSpacing,
-            rowSpacing: isCompact ? Constants.compactRowSpacing : Constants.rowSpacing)
+            rowSpacing: density.rowSpacing)
     }
 
     var cloudWell: some View {
@@ -74,9 +89,10 @@ private extension TopHashtagsView {
                 }
             } else {
                 ViewThatFits(in: .vertical) {
-                    cloud(isCompact: false)
-                    cloud(isCompact: true)
-                    ScrollView { cloud(isCompact: true) }
+                    cloud(.roomy)
+                    cloud(.regular)
+                    cloud(.compact)
+                    ScrollView { cloud(.compact) }
                 }
             }
         }
@@ -94,11 +110,11 @@ private extension TopHashtagsView {
             radius: Constants.wellShadowRadius)
     }
 
-    func cloud(isCompact: Bool) -> some View {
-        let layout = cloudLayout(isCompact: isCompact)
+    func cloud(_ density: CloudDensity) -> some View {
+        let layout = cloudLayout(density)
         return layout {
             ForEach(hashtags, id: \.name) { hashtag in
-                FloatingTagView(hashtag: hashtag, isCompact: isCompact, onTap: { onToggle(hashtag) })
+                FloatingTagView(hashtag: hashtag, isCompact: density == .compact, onTap: { onToggle(hashtag) })
                     .onGeometryChange(for: CGSize.self) { proxy in
                         proxy.size
                     } action: { size in
@@ -114,7 +130,7 @@ private extension TopHashtagsView {
             proxy.frame(in: .named(Constants.wellSpace))
         } action: { frame in
             cloudFrame = frame
-            showsCompactCloud = isCompact
+            shownDensity = density
         }
         .onChange(of: hashtags.map(\.name)) { drag = TagCloudDrag() }
     }
@@ -136,7 +152,7 @@ private extension TopHashtagsView {
         let names = hashtags.map(\.name)
         let sizes = names.compactMap { tagSizes[$0] }
         guard sizes.count == names.count else { return [:] }
-        let frames = cloudLayout(isCompact: showsCompactCloud).restingFrames(
+        let frames = cloudLayout(shownDensity).restingFrames(
             sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudFrame.width)
         return Dictionary(uniqueKeysWithValues: zip(names, frames))
     }

@@ -3,7 +3,7 @@ import NeumorphicSwiftUI
 
 struct SmartGView: View {
     private enum Constants {
-        static let sectionSpacing: CGFloat = 24
+        static let sectionSpacing: CGFloat = 20
         static let actionButtonSpacing: CGFloat = 48
         static let saveConfirmationDuration: Duration = .seconds(2)
     }
@@ -51,8 +51,10 @@ struct SmartGView: View {
 
     private var searchSections: some View {
         VStack(spacing: Constants.sectionSpacing) {
-            SmartGHeaderView()
-            InteractionBarView(smartGViewModel: smartGViewModel)
+            VStack(spacing: ScreenLayout.gapInsideASection) {
+                SmartGHeaderView()
+                InteractionBarView(smartGViewModel: smartGViewModel)
+            }
             searchOutcome
         }
     }

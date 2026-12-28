@@ -8,12 +8,13 @@ struct InteractionBarView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     private enum Constants {
-        static let textFieldCornerRadius: CGFloat = 15
+        static let textFieldCornerRadius = ScreenLayout.cornerRadius
         static let textFieldIconSpacing: CGFloat = 8
-        static let textFieldHorizontalPadding: CGFloat = 14
-        static let textFieldVerticalPadding: CGFloat = 12
+        static let textFieldHorizontalPadding: CGFloat = 16
+        static let textFieldVerticalPadding: CGFloat = 14
         static let largestSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
-        static let quotaSpacing: CGFloat = 12
+        static let quotaInset: CGFloat = 4
+        static let quotaSpacing: CGFloat = 8
     }
 
     private enum Strings {
@@ -81,6 +82,7 @@ private extension InteractionBarView {
         Text(smartGViewModel.recentSearches.weeklyQuotaText)
             .font(.caption)
             .foregroundColor(.secondaryText)
+            .padding(.leading, Constants.quotaInset)
     }
 
     var quotaOrRecentSearches: some View {

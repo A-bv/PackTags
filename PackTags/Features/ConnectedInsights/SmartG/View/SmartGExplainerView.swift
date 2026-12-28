@@ -9,7 +9,7 @@ struct SmartGExplainerView: View {
 
     private enum Constants {
         static let stepSpacing: CGFloat = 18
-        static let iconWidth: CGFloat = 28
+        static let symbolSpacing: CGFloat = 14
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -25,11 +25,9 @@ struct SmartGExplainerView: View {
     }
 
     private func step(_ text: String, systemImage: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(spacing: Constants.symbolSpacing) {
             if !dynamicTypeSize.isAccessibilitySize {
-                Image(systemName: systemImage)
-                    .frame(width: Constants.iconWidth)
-                    .accessibilityHidden(true)
+                InsetSymbol(systemName: systemImage)
             }
             Text(text)
                 .fixedSize(horizontal: false, vertical: true)

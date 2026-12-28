@@ -2,12 +2,12 @@ import SwiftUI
 
 struct FloatingTagView: View {
     private enum Constants {
-        static let horizontalPadding: CGFloat = 10
+        static let horizontalPadding: CGFloat = 12
         static let verticalPadding: CGFloat = 11
         static let compactVerticalPadding: CGFloat = 6
         static let compactFontScale: CGFloat = 0.85
         static let smallestTextScale: CGFloat = 0.4
-        static let cornerRadius: CGFloat = 10
+        static let cornerRadius: CGFloat = 12
         static let unselectedFillOpacityInLight: CGFloat = 0.12
         static let unselectedFillOpacityInDark: CGFloat = 0.18
         static let lightEdgeOpacity: CGFloat = 0.45

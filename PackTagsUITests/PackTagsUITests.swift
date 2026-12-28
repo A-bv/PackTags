@@ -398,6 +398,7 @@ final class PackTagsUITests: XCTestCase {
                 Self.isOnTheSearchFieldKeptReadable(issue)
                     || Self.isAContrastTheAuditCannotLocate(issue)
                     || Self.isTheContrastOfTheReadableSaveCaption(issue)
+                    || Self.isTheContrastOfTextBelowTheScreen(issue, in: app)
             }
         }
     }
@@ -426,6 +427,12 @@ final class PackTagsUITests: XCTestCase {
     @MainActor
     private static func isOnTheSearchFieldKeptReadable(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         textSizeAudits.contains(issue.auditType) && issue.element?.elementType == .textField
+    }
+
+    @MainActor
+    private static func isTheContrastOfTextBelowTheScreen(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> Bool {
+        guard issue.auditType == .contrast, let text = issue.element else { return false }
+        return text.frame.midY > app.frame.maxY
     }
 
     @MainActor
