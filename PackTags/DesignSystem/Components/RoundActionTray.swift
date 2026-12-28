@@ -30,7 +30,7 @@ struct RoundActionTrayButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: vibrateAndAct) {
             Image(systemName: systemName)
                 .font(.headline.weight(.semibold))
                 .foregroundColor(.brandAccentForeground)
@@ -39,6 +39,11 @@ struct RoundActionTrayButton: View {
         .buttonStyle(NeumorphicButtonStyle())
         .neumorphicMetrics(.trayBump)
         .accessibilityLabel(label)
+    }
+
+    private func vibrateAndAct() {
+        Haptics.tap()
+        action()
     }
 }
 

@@ -106,7 +106,10 @@ struct ThemeEditorHeaderView: View {
         action: @escaping () -> Void
     ) -> some View {
         VStack(spacing: RoundActionCaption.spacingBelowTheButton) {
-            Button(action: action) {
+            Button {
+                Haptics.tap()
+                action()
+            } label: {
                 RoundActionIcon(systemName: systemName, isEnabled: !viewModel.isSelectingHashtags)
             }
             .buttonStyle(RoundActionButtonStyle())

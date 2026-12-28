@@ -51,7 +51,10 @@ struct SettingsSwitchRow: View {
             SettingsRowLabel(title: model.title, systemImageName: model.systemImageName)
         }
         .toggleStyle(CarvedSwitchToggleStyle())
-        .onChange(of: isOn) { _, isOn in model.onToggle(isOn) }
+        .onChange(of: isOn) { _, isOn in
+            model.onToggle(isOn)
+            Haptics.select()
+        }
     }
 }
 
@@ -117,6 +120,6 @@ struct SettingsStepperRow: View {
         guard let stepped = model.value(value, steppedBy: amount) else { return }
         value = stepped
         model.onChange(value)
-        UISelectionFeedbackGenerator().selectionChanged()
+        Haptics.tapLightly()
     }
 }

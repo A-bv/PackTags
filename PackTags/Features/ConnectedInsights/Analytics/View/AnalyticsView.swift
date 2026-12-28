@@ -112,25 +112,25 @@ private extension AnalyticsView {
 private extension AnalyticsView {
     func pickMetric(_ metric: AnalyticsMetric) {
         if viewModel.selectMetric(metric) == .changed {
-            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            Haptics.tap()
         }
     }
 
     func toggleRates() {
         viewModel.showValues(viewModel.showsRates)
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        Haptics.tap()
         ratesToggleCount += 1
     }
 
     func pickPost(id: Int) {
         if viewModel.selectPost(id: id) == .changed {
-            UISelectionFeedbackGenerator().selectionChanged()
+            Haptics.select()
         }
     }
 
     func slideAcrossTheBars(to fraction: CGFloat) {
         if viewModel.selectPost(atHorizontalFraction: fraction) == .changed {
-            UISelectionFeedbackGenerator().selectionChanged()
+            Haptics.select()
         }
     }
 }

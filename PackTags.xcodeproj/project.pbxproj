@@ -179,6 +179,7 @@
 		AB0000000000000000010262 /* VisualEffectBlurView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010261 /* VisualEffectBlurView.swift */; };
 		AB0000000000000000010272 /* Color+AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000010271 /* Color+AppColors.swift */; };
 		A21C0B00E6DE4D999282A1CC /* ScreenLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AAC2A3395874C3890B247D0 /* ScreenLayout.swift */; };
+		0F6E68A65872495EB3191900 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD97A823A5A049D0B2ED69AC /* Haptics.swift */; };
 		D355923FE3D349AD9C7C4953 /* UIFont+Rounded.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4FB01FCF0341BDAFBE420C /* UIFont+Rounded.swift */; };
 		34A9F143FE3F4DF59F241ABC /* View+PackTagsStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1DD3F559C64F45A164E98C /* View+PackTagsStyle.swift */; };
 		ABCDEF00000000000000DB02 /* NeumorphicPalette+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */; };
@@ -390,6 +391,7 @@
 		AB0000000000000000010261 /* VisualEffectBlurView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectBlurView.swift; sourceTree = "<group>"; };
 		AB0000000000000000010271 /* Color+AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+AppColors.swift"; sourceTree = "<group>"; };
 		4AAC2A3395874C3890B247D0 /* ScreenLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenLayout.swift"; sourceTree = "<group>"; };
+		BD97A823A5A049D0B2ED69AC /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Haptics.swift"; sourceTree = "<group>"; };
 		7A4FB01FCF0341BDAFBE420C /* UIFont+Rounded.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIFont+Rounded.swift"; sourceTree = "<group>"; };
 		7A1DD3F559C64F45A164E98C /* View+PackTagsStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+PackTagsStyle.swift"; sourceTree = "<group>"; };
 		ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NeumorphicPalette+App.swift"; sourceTree = "<group>"; };
@@ -973,6 +975,7 @@
 				AB0000000000000000010281 /* LinearGradient+Init.swift */,
 				AB0000000000000000010271 /* Color+AppColors.swift */,
 				4AAC2A3395874C3890B247D0 /* ScreenLayout.swift */,
+				BD97A823A5A049D0B2ED69AC /* Haptics.swift */,
 				7A4FB01FCF0341BDAFBE420C /* UIFont+Rounded.swift */,
 				7A1DD3F559C64F45A164E98C /* View+PackTagsStyle.swift */,
 				ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */,
@@ -1337,6 +1340,7 @@
 				AB0000000000000000010282 /* LinearGradient+Init.swift in Sources */,
 				AB0000000000000000010272 /* Color+AppColors.swift in Sources */,
 				A21C0B00E6DE4D999282A1CC /* ScreenLayout.swift in Sources */,
+				0F6E68A65872495EB3191900 /* Haptics.swift in Sources */,
 				D355923FE3D349AD9C7C4953 /* UIFont+Rounded.swift in Sources */,
 				34A9F143FE3F4DF59F241ABC /* View+PackTagsStyle.swift in Sources */,
 				ABCDEF00000000000000DB02 /* NeumorphicPalette+App.swift in Sources */,

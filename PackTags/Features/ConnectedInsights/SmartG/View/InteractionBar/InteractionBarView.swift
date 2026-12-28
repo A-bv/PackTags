@@ -118,7 +118,6 @@ private extension InteractionBarView {
     }
 
     func searchAgain(_ row: RecentSearchRow) {
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         showKeyBoard = false
         Task { await smartGViewModel.searchAgain(row.title) }
     }
@@ -129,7 +128,6 @@ private extension InteractionBarView {
     }
 
     func search() {
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         showKeyBoard = false
         Task { await smartGViewModel.submitSearch() }
     }

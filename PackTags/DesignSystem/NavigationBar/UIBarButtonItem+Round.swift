@@ -46,6 +46,7 @@ private struct RoundBarButtonRow: View {
                     systemName: button.systemName,
                     color: .brandAccentForeground,
                     accessibilityLabel: button.accessibilityLabel,
+                    vibrates: false,
                     action: button.action)
                 .accessibilityShowsLargeContentViewer {
                     Label(button.accessibilityLabel, systemImage: button.systemName)

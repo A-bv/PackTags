@@ -29,10 +29,16 @@ struct SmartGView: View {
         }
         .onChange(of: smartGViewModel.saveConfirmation) { _, confirmation in announce(confirmation) }
         .onChange(of: smartGViewModel.loading) { announce(smartGViewModel.spokenSearchState) }
+        .onChange(of: smartGViewModel.cloudHashtags.map(\.name)) { _, names in vibrateWhenTagsAppear(names) }
         .onAppear {
             smartGViewModel.loadRecentSearches()
             smartGViewModel.loadThemes()
         }
+    }
+
+    private func vibrateWhenTagsAppear(_ names: [String]) {
+        guard !names.isEmpty else { return }
+        Haptics.tap()
     }
 
     private func announce(_ text: String?) {
@@ -157,16 +163,10 @@ struct SmartGView: View {
 
     private func saveSelection(to theme: Theme) {
         smartGViewModel.saveSelection(to: theme)
-        playSaveHaptic()
     }
 
     private func saveSelectionInNewTheme() {
         smartGViewModel.saveSelectionInNewTheme()
-        playSaveHaptic()
-    }
-
-    private func playSaveHaptic() {
-        UINotificationFeedbackGenerator().notificationOccurred(smartGViewModel.saveFailed ? .error : .success)
     }
 
     private func clearSaveConfirmationAfterAWhile() async {
@@ -178,12 +178,11 @@ struct SmartGView: View {
 
     private func toggle(_ hashtag: CloudHashtag) {
         smartGViewModel.toggleSelection(ofHashtagNamed: hashtag.name)
-        UISelectionFeedbackGenerator().selectionChanged()
     }
 
     private func copyHashtags() {
         smartGViewModel.copyHashtags()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.tapLightly()
     }
 }
 

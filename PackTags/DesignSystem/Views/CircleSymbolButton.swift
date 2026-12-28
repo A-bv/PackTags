@@ -9,10 +9,11 @@ struct CircleSymbolButton: View {
     let systemName: String
     let color: Color
     let accessibilityLabel: String
+    var vibrates = true
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: vibrateAndAct) {
             Image(systemName: systemName)
                 .font(.body.weight(.semibold))
                 .foregroundColor(color)
@@ -22,5 +23,10 @@ struct CircleSymbolButton: View {
         .buttonStyle(NeumorphicButtonStyle())
         .neumorphicMetrics(.circleButton)
         .accessibilityLabel(Text(accessibilityLabel))
+    }
+
+    private func vibrateAndAct() {
+        if vibrates { Haptics.tap() }
+        action()
     }
 }

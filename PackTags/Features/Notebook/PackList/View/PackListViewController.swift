@@ -226,6 +226,7 @@ extension PackListViewController {
 
     private func copyPack(at index: Int) {
         viewModel.copyPack(at: index)
+        Haptics.tapLightly()
         goInsta()
     }
 
@@ -248,6 +249,7 @@ extension PackListViewController {
             AlertPresenter.showSaveError(from: self)
             return false
         }
+        Haptics.succeed()
         tableView.performBatchUpdates {
             tableView.deleteRows(at: [IndexPath(row: row, section: 0)], with: .automatic)
         } completion: { [weak self] _ in
