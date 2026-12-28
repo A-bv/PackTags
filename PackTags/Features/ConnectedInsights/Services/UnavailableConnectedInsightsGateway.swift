@@ -5,7 +5,7 @@ struct UnavailableConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
     nonisolated init() {}
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
     func setup(facebookToken: String) async throws { throw ConnectedInsightsError.setupRequired }
-    func reset() {}
+    func reset() -> Bool { true }
     func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] {
         throw ConnectedInsightsError.setupRequired
     }

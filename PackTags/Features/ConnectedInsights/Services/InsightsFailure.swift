@@ -51,7 +51,7 @@ enum InsightsFailure: Equatable {
     }
 
     private static func isExpiredSession(_ error: Error) -> Bool {
-        if case ConnectedInsightsError.missingFacebookToken = error { return true }
+        if error is ConnectedInsightsError { return true }
         if case let InstagramGraphServiceError.missingCredentials(hasToken, _) = error { return !hasToken }
         return graphErrorCode(of: error) == GraphErrorCode.invalidToken
     }

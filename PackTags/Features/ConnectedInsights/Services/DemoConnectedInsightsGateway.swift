@@ -5,7 +5,7 @@ import ConnectedInsights
 struct DemoConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
     func accessState() -> ConnectedInsightsAccessState { .ready }
     func setup(facebookToken: String) async throws {}
-    func reset() {}
+    func reset() -> Bool { true }
 
     func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] {
         try Self.decode([InstagramPost].self, from: Self.samplePosts)

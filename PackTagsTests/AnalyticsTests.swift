@@ -228,7 +228,7 @@ private func makeProfile(
         init(profile: Profile) { self.profile = profile }
         func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
         func setup(facebookToken: String) async throws {}
-        func reset() {}
+        func reset() -> Bool { true }
         func businessDiscovery(account: String) async throws -> Profile { throw ConnectedInsightsError.setupRequired }
         func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { [] }
         func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile { profile }
@@ -240,7 +240,7 @@ private func makeProfile(
         init(profile: Profile, delay: Duration) { self.profile = profile; self.delay = delay }
         func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
         func setup(facebookToken: String) async throws {}
-        func reset() {}
+        func reset() -> Bool { true }
         func businessDiscovery(account: String) async throws -> Profile { throw ConnectedInsightsError.setupRequired }
         func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { [] }
         func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
@@ -282,7 +282,7 @@ private func makeProfile(
         init(error: Error, then profile: Profile) { self.error = error; self.profile = profile }
         func accessState() -> ConnectedInsightsAccessState { .ready }
         func setup(facebookToken: String) async throws {}
-        func reset() {}
+        func reset() -> Bool { true }
         func businessDiscovery(account: String) async throws -> Profile { profile }
         func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { [] }
         func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
@@ -312,6 +312,18 @@ private func makeProfile(
         #expect(timesAskedToLogIn == 1)
         await waitUntil { sut.profile != nil }
         #expect(sut.failure == nil)
+    }
+
+    @Test(arguments: [
+        ConnectedInsightsError.setupRequired, .missingFacebookToken, .missingInstagramBusinessAccountId
+    ])
+    func load_whenTheAccountIsNoLongerSetUp_offersToLogInAgain(error: ConnectedInsightsError) async throws {
+        let sut = AnalyticsViewModel(gateway: FailingOnceGateway(error: error, then: try twoPostProfile()))
+
+        await sut.load()
+
+        #expect(sut.failure == .sessionExpired)
+        #expect(sut.failure?.recoveryTitle == "Log in again")
     }
 
     @Test func load_whenTheServerFails_retriesWithoutAskingToLogIn() async throws {

@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/A-bv/ConnectedInsights",
       "state" : {
-        "revision" : "54d7320d9bffdb7aa07f4d326051017e479d4cf3",
-        "version" : "4.3.0"
+        "revision" : "a7e3077be724eb2a609cbd2e439ace8ccae66fe6",
+        "version" : "5.0.0"
       }
     },
     {

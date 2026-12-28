@@ -19,7 +19,10 @@ import ConnectedInsights
             setupTokens.append(facebookToken)
             if let setupError { throw setupError }
         }
-        func reset() { resetCount += 1 }
+        func reset() -> Bool {
+            resetCount += 1
+            return true
+        }
         func businessDiscovery(account: String) async throws -> Profile { throw ConnectedInsightsError.setupRequired }
         func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { [] }
         func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {

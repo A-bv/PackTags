@@ -664,7 +664,7 @@ private struct StubHashtagGateway: ConnectedInsightsGatewayProtocol, @unchecked 
     let posts: [InstagramPost]
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
     func setup(facebookToken: String) async throws {}
-    func reset() {}
+    func reset() -> Bool { true }
     func businessDiscovery(account: String) async throws -> Profile { throw ConnectedInsightsError.setupRequired }
     func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { posts }
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
@@ -700,7 +700,7 @@ private final class DelayedRecordingGateway: ConnectedInsightsGatewayProtocol, @
 
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
     func setup(facebookToken: String) async throws {}
-    func reset() {}
+    func reset() -> Bool { true }
     func businessDiscovery(account: String) async throws -> Profile { throw ConnectedInsightsError.setupRequired }
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
         throw ConnectedInsightsError.setupRequired
@@ -716,7 +716,7 @@ private final class DelayedRecordingGateway: ConnectedInsightsGatewayProtocol, @
 private struct EmptyHashtagGateway: ConnectedInsightsGatewayProtocol {
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
     func setup(facebookToken: String) async throws {}
-    func reset() {}
+    func reset() -> Bool { true }
     func businessDiscovery(account: String) async throws -> Profile { throw ConnectedInsightsError.setupRequired }
     func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { [] }
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
@@ -728,7 +728,7 @@ private struct ThrowingGateway: ConnectedInsightsGatewayProtocol {
     let error: Error
     func accessState() -> ConnectedInsightsAccessState { .needsSetup(.setupRequired) }
     func setup(facebookToken: String) async throws {}
-    func reset() {}
+    func reset() -> Bool { true }
     func businessDiscovery(account: String) async throws -> Profile { throw ConnectedInsightsError.setupRequired }
     func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] { throw error }
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
