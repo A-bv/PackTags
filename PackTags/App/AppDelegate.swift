@@ -1,7 +1,6 @@
 import UIKit
 import ConnectedInsights
 import FBSDKCoreKit
-import NeumorphicUIKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -17,7 +16,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         prepareForUITests()
         #endif
 
-        configureNeumorphicTheme()
         setupAppearance()
         metricsReporter.start()
 
@@ -53,15 +51,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         UITableView.appearance().tintColor = color
     }
 
-    // MARK: - Theme
-    private func configureNeumorphicTheme() {
-        Neumorphism.configure(NeumorphicColors(
-            surface: .colorBkgd,
-            darkShadow: .shadowColor,
-            lightShadow: .lightShadowColor,
-            bottom: .bottomColor))
-    }
-    
     // MARK: - UISceneSession Lifecycle
     func application(
         _ application: UIApplication,

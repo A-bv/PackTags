@@ -29,15 +29,6 @@
       }
     },
     {
-      "identity" : "neumorphicuikit",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/A-bv/NeumorphicUIKit",
-      "state" : {
-        "revision" : "f9307bfa1ae38d4e489b7a88d3abf4b84e40887f",
-        "version" : "3.1.0"
-      }
-    },
-    {
       "identity" : "swift-custom-dump",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-custom-dump",
