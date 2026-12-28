@@ -1,6 +1,6 @@
 # PackTags
 
-**An iOS app that helps you grow your Instagram engagement by managing your hashtags and tracking your stats.**
+**An iOS app that helps you grow your Instagram engagement with better hashtags and clear stats.**
 
 [![CI](https://github.com/A-bv/PackTags/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/PackTags/actions/workflows/ci.yml)
 [![UI tests](https://github.com/A-bv/PackTags/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/PackTags/actions/workflows/ui-tests.yml)
