@@ -20,7 +20,7 @@ final class PackListViewController: CoverImageTableViewController {
     private enum Constants {
         static let afterCopy: TimeInterval = 0.8
         static let afterReorder: TimeInterval = 0.5
-        static let defaultRowHeight: CGFloat = 96
+        static let defaultRowHeight: CGFloat = 108
         static let firstRowCornerRadius: CGFloat = 22
     }
 
@@ -75,6 +75,7 @@ final class PackListViewController: CoverImageTableViewController {
 
         tableView.register(PackCell.self)
         tableView.backgroundColor = .colorBkgd
+        tableView.separatorStyle = .none
         tableView.rowHeight = UITableView.automaticDimension
 
         viewModel.loadPacks()

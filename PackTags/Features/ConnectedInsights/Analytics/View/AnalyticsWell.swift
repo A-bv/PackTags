@@ -14,5 +14,6 @@ extension View {
             .padding(.vertical, AnalyticsWell.verticalPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: AnalyticsWell.cornerRadius))
+            .neumorphicMetrics(.well)
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 private enum Constants {
     static let sideSpacing: CGFloat = 12
     static let titleSpacing: CGFloat = 2
-    static let smallestTitleScale: CGFloat = 0.8
+    static let smallestTitleScale: CGFloat = 0.6
     static let smallestSubtitleScale: CGFloat = 0.5
 }
 
@@ -45,13 +45,13 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
     private var titles: some View {
         VStack(alignment: .leading, spacing: Constants.titleSpacing) {
             Text(title)
-                .font(.title2.weight(.bold))
+                .font(.title.weight(.bold))
                 .foregroundColor(.titleText)
                 .minimumScaleFactor(Constants.smallestTitleScale)
                 .accessibilityLabel(VoiceOver.readingHashtags(in: title))
                 .accessibilityAddTraits(.isHeader)
             Text(subtitle)
-                .font(.subheadline)
+                .font(.subheadline.weight(.medium))
                 .foregroundColor(.secondaryText)
                 .minimumScaleFactor(Constants.smallestSubtitleScale)
         }

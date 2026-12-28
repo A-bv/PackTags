@@ -6,7 +6,7 @@ extension DynamicTypeSize {
 
 struct RoundActionIcon: View {
     private enum Constants {
-        static let diameter: CGFloat = 36
+        static let diameter: CGFloat = 44
     }
 
     let systemName: String
@@ -31,7 +31,7 @@ struct RoundActionCaption: View {
     var body: some View {
         Text(text)
             .font(.footnote)
-            .fontWeight(isHighlighted ? .semibold : .regular)
+            .fontWeight(isHighlighted ? .semibold : .medium)
             .foregroundColor(isHighlighted ? .brandAccentForeground : .secondaryText)
             .multilineTextAlignment(.center)
     }

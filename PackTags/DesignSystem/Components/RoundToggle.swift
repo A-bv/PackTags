@@ -26,7 +26,7 @@ struct RoundToggle: View {
                 RoundActionIcon(systemName: systemName, isEnabled: isOn)
             }
             .toggleStyle(NeumorphicToggleStyle())
-            .neumorphicMetrics(.roundActionButton)
+            .neumorphicMetrics(isOn ? .chosenRoundActionButton : .roundActionButton)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spokenName ?? caption)
             .accessibilityValue(VoiceOver.state(isOn: isOn))

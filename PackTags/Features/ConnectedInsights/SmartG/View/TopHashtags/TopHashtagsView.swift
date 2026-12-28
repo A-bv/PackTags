@@ -5,8 +5,6 @@ private enum Constants {
     static let sectionSpacing: CGFloat = 12
     static let wellCornerRadius = ScreenLayout.cornerRadius
     static let wellPadding: CGFloat = 16
-    static let wellDepth: CGFloat = 8
-    static let wellShadowRadius: CGFloat = 9
     static let tagSpacing: CGFloat = 12
     static let roomyRowSpacing: CGFloat = 22
     static let rowSpacing: CGFloat = 8
@@ -68,7 +66,7 @@ private extension TopHashtagsView {
 
     var header: some View {
         Text(title)
-            .font(.subheadline.weight(.semibold))
+            .font(.sectionTitle)
             .foregroundColor(.titleText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -104,10 +102,8 @@ private extension TopHashtagsView {
             wellSize = size
         }
         .padding(Constants.wellPadding)
-        .neumorphicInnerShadow(
-            in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius),
-            depth: Constants.wellDepth,
-            radius: Constants.wellShadowRadius)
+        .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius))
+        .neumorphicMetrics(.well)
     }
 
     func cloud(_ density: CloudDensity) -> some View {

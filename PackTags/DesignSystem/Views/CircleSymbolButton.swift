@@ -3,7 +3,7 @@ import NeumorphicSwiftUI
 
 struct CircleSymbolButton: View {
     private enum Constants {
-        static let labelDiameter: CGFloat = 28
+        static let labelDiameter: CGFloat = 34
     }
 
     let systemName: String

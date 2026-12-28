@@ -48,6 +48,7 @@ struct SettingsView: View {
                     bottom: Constants.rowPadding,
                     trailing: ScreenLayout.margin))
                 .listRowBackground(Color.bgFillColor)
+                .listRowSeparator(.hidden)
             } header: {
                 title(of: section)
             }
@@ -61,7 +62,7 @@ struct SettingsView: View {
 
     private func title(of section: SettingsSectionModel) -> some View {
         Text(section.title)
-            .font(.subheadline.weight(.semibold))
+            .font(.sectionTitle)
             .foregroundColor(.titleText)
             .textCase(nil)
             .padding(.bottom, Constants.titlePadding)

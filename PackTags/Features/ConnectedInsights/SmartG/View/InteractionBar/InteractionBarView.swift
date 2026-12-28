@@ -60,6 +60,7 @@ private extension InteractionBarView {
         .padding(.vertical, Constants.textFieldVerticalPadding)
         .frame(maxWidth: .infinity)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.textFieldCornerRadius))
+        .neumorphicMetrics(.well)
     }
 
     var showsRecentSearches: Bool {
@@ -80,7 +81,7 @@ private extension InteractionBarView {
 
     var weeklyQuota: some View {
         Text(smartGViewModel.recentSearches.weeklyQuotaText)
-            .font(.caption)
+            .font(.footnote.weight(.medium))
             .foregroundColor(.secondaryText)
             .padding(.leading, Constants.quotaInset)
     }

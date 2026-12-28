@@ -20,8 +20,8 @@ struct AnalyticsView: View {
         static let smallestSectionGap: CGFloat = 24
         static let largestSectionGap: CGFloat = 32
         static let bottomMargin: CGFloat = 16
-        static let barGradientColors: [Color] = [.brandAccentLight, .brandAccentDeep]
-        static let avatarDiameter: CGFloat = 40
+        static let barGradientColors: [Color] = [.auroraBlue, .auroraViolet]
+        static let avatarDiameter: CGFloat = 44
         static let infoLineSpacing: CGFloat = 4
         static let infoSymbolSpacing: CGFloat = 6
         static let separatorHeight: CGFloat = 32
@@ -144,14 +144,14 @@ private extension AnalyticsView {
             }
             VStack(alignment: .leading, spacing: Constants.headerVerticalSpacing) {
                 Text(Strings.analyticsTitle)
-                    .font(.title2)
+                    .font(.title)
                     .foregroundColor(.titleText)
                     .fontWeight(.bold)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($spokenElement, equals: .title)
 
                 Text(viewModel.profileSubtitle)
-                    .font(.subheadline)
+                    .font(.subheadline.weight(.medium))
                     .foregroundColor(.secondaryText)
                     .lineLimit(hasVeryLargeText ? nil : 1)
                     .minimumScaleFactor(Constants.smallestTextScale)
@@ -247,7 +247,7 @@ private extension AnalyticsView {
 
     func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.subheadline.weight(.semibold))
+            .font(.sectionTitle)
             .foregroundColor(.titleText)
             .accessibilityAddTraits(.isHeader)
     }
@@ -378,7 +378,7 @@ private extension AnalyticsView {
     var averageLegend: some View {
         VStack(spacing: Constants.averageLegendSpacing) {
             Text(viewModel.gaugeAverageText)
-                .font(.subheadline.weight(.semibold))
+                .font(.headline)
                 .monospacedDigit()
                 .foregroundColor(.titleText)
             HStack(spacing: Constants.averageSwatchSpacing) {
@@ -401,7 +401,7 @@ private extension AnalyticsView {
             Text(verbatim: "0")
                 .hidden()
                 .overlay { shownMetricSymbols.fixedSize() }
-                .font(.subheadline.weight(.semibold))
+                .font(.headline)
             Text(viewModel.metricLabel(viewModel.metric))
                 .font(.footnote)
                 .foregroundColor(.secondaryText)

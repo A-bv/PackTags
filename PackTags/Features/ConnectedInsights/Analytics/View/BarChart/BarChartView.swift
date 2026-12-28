@@ -8,7 +8,7 @@ struct BarChartView: View {
         static let labelsTopSpacing: CGFloat = 8
         static let averageLineDash: [CGFloat] = [4, 3]
         static let averageLineOpacity: CGFloat = 0.6
-        static let unselectedBarOpacity: CGFloat = 0.35
+        static let unselectedBarOpacity: CGFloat = 0.14
         static let barOutlineOpacity: CGFloat = 0.75
         static let barOutlineWidth: CGFloat = 1
         static let averageLabelSpacing: CGFloat = 4
@@ -92,8 +92,8 @@ private extension BarChartView {
     func bar(for post: BarChartPostModel) -> some View {
         let isSelected = selectedPostId == post.id
         let fill: AnyShapeStyle = isSelected
-            ? AnyShapeStyle(LinearGradient(colors.first ?? .brandAccentLight, colors.last ?? .brandAccentDeep))
-            : AnyShapeStyle(Color.brandAccent.opacity(Constants.unselectedBarOpacity))
+            ? AnyShapeStyle(LinearGradient(colors.first ?? .auroraBlue, colors.last ?? .auroraViolet))
+            : AnyShapeStyle(Color.brandAccentForeground.opacity(Constants.unselectedBarOpacity))
         let shape = RoundedRectangle(cornerRadius: Constants.barWidth / 2)
         return shape
             .fill(fill)
@@ -169,7 +169,7 @@ struct HorizontalLine: Shape {
     return BarChartView(
         posts: data,
         selectedPostId: 0,
-        colors: [.brandAccentLight, .brandAccentDeep],
+        colors: [.auroraBlue, .auroraViolet],
         averageBarHeight: BarChartPostModel.barHeight(rate: 40, maxRate: 60),
         onSlide: { _ in })
     .padding()

@@ -8,20 +8,20 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
     }
     
     private enum Constants {
-        static let minimumRowHeight = CGFloat(96)
-        static let horizontalPadding = CGFloat(30)
+        static let minimumRowHeight = CGFloat(108)
+        static let horizontalPadding = CGFloat(26)
         static let verticalPadding = CGFloat(10)
         static let copyButtonSpacing = CGFloat(10)
-        static let countFontSize = CGFloat(13)
-        static let countTopSpacing = CGFloat(5)
+        static let countFontSize = CGFloat(15)
+        static let countTopSpacing = CGFloat(3)
         
         static let copyButtonShadowRadius = CGFloat(7)
         static let copyButtonFontSize = CGFloat(17)
-        static let copyButtonHeight = CGFloat(44)
-        static let copyButtonWidth = CGFloat(80)
+        static let copyButtonHeight = CGFloat(46)
+        static let copyButtonWidth = CGFloat(88)
         static let copyButtonCornerRadius = copyButtonHeight/2
         
-        static let cellLabelFontSize = CGFloat(19)
+        static let cellLabelFontSize = CGFloat(20)
         static let smallestTagScale = CGFloat(0.7)
     }
     
@@ -56,7 +56,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
     
     private let countLabel: UILabel = {
         let label = UILabel()
-        label.font = .rounded(size: Constants.countFontSize, weight: .medium, scalingLike: .footnote)
+        label.font = .rounded(size: Constants.countFontSize, weight: .medium, scalingLike: .subheadline)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryText
         return label
@@ -74,7 +74,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         btn.setTitleColor(.brandAccentForeground, for: .normal)
         btn.setTitle(Strings.copyLabel, for: .normal)
         btn.translatesAutoresizingMaskIntoConstraints = false
-        btn.titleLabel?.font = .rounded(size: Constants.copyButtonFontSize, weight: .semibold, scalingLike: .headline)
+        btn.titleLabel?.font = .rounded(size: Constants.copyButtonFontSize, weight: .bold, scalingLike: .headline)
         btn.titleLabel?.adjustsFontForContentSizeCategory = true
         btn.setContentCompressionResistancePriority(.required, for: .horizontal)
         btn.setContentHuggingPriority(.required, for: .horizontal)

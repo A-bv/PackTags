@@ -11,25 +11,28 @@ struct HeroGaugeView: View {
     let direction: GaugeComparisonDirection?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 42
 
     private enum Constants {
         static let diameter: CGFloat = 184
-        static let ringLineWidth: CGFloat = 12
-        static let ringInsetFromWellEdge: CGFloat = 14
+        static let ringLineWidth: CGFloat = 15
+        static let ringInsetFromEdge: CGFloat = 15
         static let ringStartRotationDegrees: Double = -90
         static let fullTurnDegrees: Double = 360
-        static let ringRadius = diameter / 2 - ringInsetFromWellEdge
+        static let ringRadius = diameter / 2 - ringInsetFromEdge
         static let averageCutWidth: CGFloat = 3
         static let averageCutLength: CGFloat = ringLineWidth + 2
         static let valueToLabelSpacing: CGFloat = 2
         static let smallestTitleScale: CGFloat = 0.8
         static let smallestValueScale: CGFloat = 0.4
         static let titleInsetFromRing: CGFloat = 8
-        static let widthInsideRing = diameter - 2 * (ringInsetFromWellEdge + ringLineWidth + titleInsetFromRing)
+        static let widthInsideRing = diameter - 2 * (ringInsetFromEdge + ringLineWidth + titleInsetFromRing)
+        static let widestChangeInsideRing: CGFloat = 72
+        static let smallestChangeScale: CGFloat = 0.6
         static let changeSymbolSpacing: CGFloat = 2
-        static let gradientStart = Color.brandAccentLight
-        static let gradientEnd = Color.brandAccentDeep
-        static let trackColor = Color.brandAccent.opacity(0.12)
+        static let gradientStart = Color.brandAccentDeep
+        static let gradientEnd = Color.brandAccentLight
+        static let trackColor = Color.brandAccentForeground.opacity(0.14)
     }
 
     var body: some View {
@@ -56,6 +59,9 @@ private extension HeroGaugeView {
                         .lineLimit(1)
                         .minimumScaleFactor(Constants.smallestTitleScale)
                     changeLabel
+                        .lineLimit(1)
+                        .minimumScaleFactor(Constants.smallestChangeScale)
+                        .frame(maxWidth: Constants.widestChangeInsideRing)
                 }
             }
         }
@@ -63,8 +69,10 @@ private extension HeroGaugeView {
 
     func ring(@ViewBuilder center: () -> some View) -> some View {
         ZStack {
-            Color.clear
-                .neumorphicInnerShadow(in: Circle())
+            Circle()
+                .fill(Color.bgFillColor)
+                .neumorphicShadow()
+                .neumorphicMetrics(.gauge)
             ringCutAtTheAverage
             center()
                 .frame(maxWidth: Constants.widthInsideRing)
@@ -85,7 +93,7 @@ private extension HeroGaugeView {
     var trackRing: some View {
         Circle()
             .stroke(Constants.trackColor, lineWidth: Constants.ringLineWidth)
-            .padding(Constants.ringInsetFromWellEdge)
+            .padding(Constants.ringInsetFromEdge)
     }
 
     var progressRing: some View {
@@ -94,7 +102,7 @@ private extension HeroGaugeView {
             .stroke(
                 LinearGradient(Constants.gradientStart, Constants.gradientEnd),
                 style: StrokeStyle(lineWidth: Constants.ringLineWidth, lineCap: .round))
-            .padding(Constants.ringInsetFromWellEdge)
+            .padding(Constants.ringInsetFromEdge)
             .rotationEffect(.degrees(Constants.ringStartRotationDegrees))
     }
 
@@ -107,8 +115,7 @@ private extension HeroGaugeView {
 
     var valueLabel: some View {
         Text(valueText)
-            .font(.largeTitle)
-            .fontWeight(.bold)
+            .font(.system(size: valueSize, weight: .heavy))
             .monospacedDigit()
             .foregroundColor(.titleText)
             .lineLimit(1)
@@ -117,7 +124,7 @@ private extension HeroGaugeView {
 
     var titleLabel: some View {
         Text(title)
-            .font(.footnote)
+            .font(.footnote.weight(.medium))
             .foregroundColor(.secondaryText)
             .multilineTextAlignment(.center)
     }
@@ -127,7 +134,7 @@ private extension HeroGaugeView {
             if let changeSymbolName { Image(systemName: changeSymbolName) }
             Text(changeText)
         }
-        .font(.footnote.weight(.semibold))
+        .font(.footnote.weight(.bold))
         .monospacedDigit()
         .foregroundColor(.titleText)
     }

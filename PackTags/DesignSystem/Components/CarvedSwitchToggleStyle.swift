@@ -45,12 +45,14 @@ private struct CarvedSwitch: View {
 
     private var knob: some View {
         Circle()
-            .fill(Color.bgFillColor)
+            .fill(isOn ? .white : Color.bgFillColor)
             .shadow(color: .black.opacity(Constants.knobShadowOpacity), radius: Constants.knobShadowRadius, y: 1)
             .overlay {
-                Circle()
-                    .fill(isOn ? Color.brandAccentForeground : .secondaryText)
-                    .frame(width: Constants.markDiameter, height: Constants.markDiameter)
+                if !isOn {
+                    Circle()
+                        .fill(Color.secondaryText)
+                        .frame(width: Constants.markDiameter, height: Constants.markDiameter)
+                }
             }
             .padding(Constants.knobMargin)
             .aspectRatio(1, contentMode: .fit)

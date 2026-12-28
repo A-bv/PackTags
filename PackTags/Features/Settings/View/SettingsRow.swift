@@ -17,7 +17,7 @@ struct SettingsRowLabel: View {
                 InsetSymbol(systemName: systemImageName)
             }
             Text(title)
-                .font(.body)
+                .font(.body.weight(.medium))
                 .foregroundColor(.titleText)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -82,7 +82,7 @@ struct SettingsStepperRow: View {
             HStack(spacing: Constants.valueSpacing) {
                 stepButton("minus", by: -1)
                 Text(value, format: .number)
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.bold))
                     .monospacedDigit()
                     .foregroundColor(.titleText)
                     .contentTransition(.numericText(value: Double(value)))
