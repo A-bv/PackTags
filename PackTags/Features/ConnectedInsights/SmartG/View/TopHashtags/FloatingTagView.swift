@@ -36,7 +36,7 @@ struct FloatingTagView: View {
                 .foregroundColor(textColor)
                 .padding(.horizontal, Constants.horizontalPadding)
                 .padding(.vertical, isCompact ? Constants.compactVerticalPadding : Constants.verticalPadding)
-                .background(shape.fill(fillColor))
+                .background(shape.fill(fill))
                 .overlay(shape.strokeBorder(lightEdgeColor, lineWidth: Constants.lightEdgeWidth))
                 .overlay(alignment: .topTrailing) { selectedBadge }
                 .shadow(
@@ -64,8 +64,10 @@ private extension FloatingTagView {
         hashtag.isSelected ? .white : .brandAccentForeground
     }
 
-    var fillColor: Color {
-        hashtag.isSelected ? .brandAccent : Color.brandAccent.opacity(unselectedFillOpacity)
+    var fill: AnyShapeStyle {
+        hashtag.isSelected
+            ? AnyShapeStyle(LinearGradient.aurora)
+            : AnyShapeStyle(Color.brandAccent.opacity(unselectedFillOpacity))
     }
 
     var unselectedFillOpacity: CGFloat {

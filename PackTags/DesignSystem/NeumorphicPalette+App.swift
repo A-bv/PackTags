@@ -12,4 +12,14 @@ extension NeumorphicPalette {
             baseStroke: .brandAccentDeep,
             background: .bgFillColor)
     }
+
+    static var aurora: NeumorphicPalette {
+        NeumorphicPalette(
+            gradientStart: .auroraBlue,
+            gradientEnd: .auroraViolet,
+            lowerShadow: .lowerShadow,
+            upperShadow: .upperShadow,
+            highlightStroke: .brandAccent,
+            baseStroke: .brandAccentDeep)
+    }
 }

@@ -20,11 +20,12 @@ struct CopyHashtagsButton: View {
     var body: some View {
         VStack(spacing: RoundActionCaption.spacingBelowTheButton) {
             Button(action: copyAndConfirm) {
-                RoundActionIcon(systemName: visibleSymbol, isEnabled: canCopy || showsCopiedConfirmation)
+                RoundActionIcon(systemName: visibleSymbol, isEnabled: isActive, color: .white)
             }
             .buttonStyle(RoundActionButtonStyle())
             .neumorphicMetrics(.roundActionButton)
-            .disabled(!canCopy && !showsCopiedConfirmation)
+            .neumorphicTheme(isActive ? .aurora : .app)
+            .disabled(!isActive)
             .accessibilityLabel(visibleTitle)
             captionKeepingOneSize
                 .accessibilityHidden(true)
@@ -40,6 +41,10 @@ private extension CopyHashtagsButton {
             }
             RoundActionCaption(text: visibleTitle)
         }
+    }
+
+    var isActive: Bool {
+        canCopy || showsCopiedConfirmation
     }
 
     var visibleTitle: String {

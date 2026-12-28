@@ -39,7 +39,7 @@ private struct CarvedSwitch: View {
 
     private var groove: some View {
         Capsule()
-            .fill(isOn ? Color.brandAccent : .clear)
+            .fill(isOn ? AnyShapeStyle(LinearGradient.aurora) : AnyShapeStyle(.clear))
             .neumorphicInnerShadow(in: Capsule(), depth: Constants.depth, radius: Constants.shadowRadius)
     }
 

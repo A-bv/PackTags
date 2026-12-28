@@ -26,7 +26,7 @@ struct AccentPillButton: View {
                 .fixedSize()
                 .padding(.horizontal, Constants.horizontalPadding)
                 .frame(minHeight: Constants.height)
-                .background(Capsule().fill(isEnabled ? Color.brandAccent : Color.brandAccent.opacity(0.12)))
+                .background(Capsule().fill(fill))
                 .shadow(
                     color: isEnabled ? .brandAccent.opacity(Constants.glowOpacity) : .clear,
                     radius: Constants.glowRadius,
@@ -35,6 +35,10 @@ struct AccentPillButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressedInStyle(scale: Constants.pressedScale))
+    }
+
+    private var fill: AnyShapeStyle {
+        isEnabled ? AnyShapeStyle(LinearGradient.aurora) : AnyShapeStyle(Color.brandAccent.opacity(0.12))
     }
 
     private struct PressedInStyle: ButtonStyle {
