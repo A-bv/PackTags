@@ -83,7 +83,7 @@ private extension PostBarsView {
         figures.enumerated().reduce(Text("")) { text, element in
             let (index, figure) = element
             let separator = index == 0 ? Text("") : Text(Strings.figureSeparator).foregroundColor(.secondaryText)
-            let value = Text(figure.value).fontWeight(.semibold).monospacedDigit().foregroundColor(Color(UIColor.label))
+            let value = Text(figure.value).fontWeight(.semibold).monospacedDigit().foregroundColor(.titleText)
             let word = Text(" \(figure.word)").foregroundColor(.secondaryText)
             return text + separator + value + word
         }

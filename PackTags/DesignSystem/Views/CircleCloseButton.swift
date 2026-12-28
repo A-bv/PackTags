@@ -6,7 +6,7 @@ struct CircleCloseButton: View {
 
     var body: some View {
         CircleSymbolButton(
-            systemName: "xmark", color: .secondary, accessibilityLabel: accessibilityLabel, action: action)
+            systemName: "xmark", color: .brandAccentForeground, accessibilityLabel: accessibilityLabel, action: action)
     }
 }
 

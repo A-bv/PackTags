@@ -44,7 +44,7 @@ private extension InteractionBarView {
                 Strings.enterHashtagPlaceholder,
                 text: $smartGViewModel.hashtagEntry,
                 prompt: Text(Strings.enterHashtagPlaceholder).foregroundColor(.secondaryText))
-                .foregroundColor(Color(UIColor.label))
+                .foregroundColor(.titleText)
                 .textInputAutocapitalization(.never)
                 .disableAutocorrection(true)
                 .submitLabel(.search)

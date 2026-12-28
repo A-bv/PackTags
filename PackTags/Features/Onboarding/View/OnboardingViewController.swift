@@ -13,7 +13,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
     private let pageControl: UIPageControl = {
         let pageControl = UIPageControl()
         pageControl.pageIndicatorTintColor = UIColor(white: 0.667, alpha: 1)
-        pageControl.currentPageIndicatorTintColor = .systemPurple
+        pageControl.currentPageIndicatorTintColor = .brandAccentForeground
         pageControl.translatesAutoresizingMaskIntoConstraints = false
         return pageControl
     }()
@@ -71,7 +71,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .colorOnBoardBg
+        view.backgroundColor = .colorBkgd
 
         setupViewHierarchy()
         setupConstraints()

@@ -110,7 +110,7 @@ private extension HeroGaugeView {
             .font(.largeTitle)
             .fontWeight(.bold)
             .monospacedDigit()
-            .foregroundColor(Color(UIColor.label))
+            .foregroundColor(.titleText)
             .lineLimit(1)
             .minimumScaleFactor(Constants.smallestValueScale)
     }
@@ -129,7 +129,7 @@ private extension HeroGaugeView {
         }
         .font(.footnote.weight(.semibold))
         .monospacedDigit()
-        .foregroundColor(Color(UIColor.label))
+        .foregroundColor(.titleText)
     }
 
     var changeSymbolName: String? {

@@ -20,11 +20,11 @@ struct FormulaView: View {
     private func text(for part: FormulaPart) -> Text {
         switch part.kind {
         case .term:
-            return Text(part.text).foregroundColor(Color(UIColor.label))
+            return Text(part.text).foregroundColor(.titleText)
         case .operation:
             return Text(part.text).foregroundColor(.secondaryText)
         case .icon(let systemImageName):
-            return Text(Image(systemName: systemImageName)).foregroundColor(Color(UIColor.label))
+            return Text(Image(systemName: systemImageName)).foregroundColor(.titleText)
         }
     }
 }

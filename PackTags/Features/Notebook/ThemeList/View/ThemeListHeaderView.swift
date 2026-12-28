@@ -40,7 +40,7 @@ struct ThemeListHeaderView: View {
                     .accessibilityHidden(true)
                 Text(Strings.appName)
                     .font(.title3.weight(.bold))
-                    .foregroundColor(.primary)
+                    .foregroundColor(.titleText)
                     .accessibilityAddTraits(.isHeader)
             }
             if !putsTheTrayBelowTheTitle {

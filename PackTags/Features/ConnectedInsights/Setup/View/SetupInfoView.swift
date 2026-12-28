@@ -78,7 +78,7 @@ struct SetupInfoView: View {
                 .frame(maxWidth: .infinity, minHeight: Constants.smallestTapTarget)
                 .contentShape(Rectangle())
         }
-        .tint(Color(uiColor: .customPurple))
+        .tint(.brandAccentForeground)
         .padding(.horizontal)
         .padding(.vertical, Constants.iconTitleSpacing)
         .background(.bar)
@@ -100,7 +100,7 @@ struct SetupInfoView: View {
                     HStack(alignment: .firstTextBaseline, spacing: Constants.bulletTextSpacing) {
                         Image(systemName: "circle.fill")
                             .font(.system(size: Constants.bulletSize))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.secondaryText)
                             .accessibilityHidden(true)
                         Text(step)
                             .font(.body)

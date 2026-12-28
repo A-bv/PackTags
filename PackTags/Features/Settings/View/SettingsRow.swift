@@ -18,7 +18,7 @@ struct SettingsRowLabel: View {
             }
             Text(title)
                 .font(.body)
-                .foregroundColor(Color(UIColor.label))
+                .foregroundColor(.titleText)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -84,7 +84,7 @@ struct SettingsStepperRow: View {
                 Text(value, format: .number)
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundColor(Color(UIColor.label))
+                    .foregroundColor(.titleText)
                     .contentTransition(.numericText(value: Double(value)))
                     .frame(minWidth: Constants.narrowestValue)
                 stepButton("plus", by: 1)

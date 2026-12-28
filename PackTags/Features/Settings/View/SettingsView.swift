@@ -62,7 +62,7 @@ struct SettingsView: View {
     private func title(of section: SettingsSectionModel) -> some View {
         Text(section.title)
             .font(.subheadline.weight(.semibold))
-            .foregroundColor(Color(UIColor.label))
+            .foregroundColor(.titleText)
             .textCase(nil)
             .padding(.bottom, Constants.titlePadding)
             .listRowInsets(EdgeInsets(top: 0, leading: ScreenLayout.margin, bottom: 0, trailing: ScreenLayout.margin))

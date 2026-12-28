@@ -15,7 +15,7 @@ struct RoundActionIcon: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.title3.weight(.semibold))
-            .foregroundColor(isEnabled ? .brandAccentForeground : .secondary)
+            .foregroundColor(isEnabled ? .brandAccentForeground : .secondaryText)
             .frame(width: Constants.diameter, height: Constants.diameter)
             .dynamicTypeSize(...DynamicTypeSize.largestForASymbolInACircle)
     }

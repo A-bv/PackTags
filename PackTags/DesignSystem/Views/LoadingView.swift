@@ -9,7 +9,7 @@ struct LoadingView: View {
     @Binding var loading: Bool
     private enum Constants {
         static let loadingIndicatorFrame: CGFloat = 70
-        static let indicatorColor: Color = .brandPurple
+        static let indicatorColor: Color = .brandAccentForeground
     }
 
     var body: some View {

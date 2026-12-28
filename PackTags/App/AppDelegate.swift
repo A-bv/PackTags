@@ -45,7 +45,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // MARK: - Style
     private func setupAppearance() {
-        let color = UIColor.customPurple
+        let color = UIColor.brandAccentForeground
         UITextView.appearance().tintColor = color
         UITextField.appearance().tintColor = color
         UISearchBar.appearance().tintColor = color

@@ -46,7 +46,7 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
         VStack(alignment: .leading, spacing: Constants.titleSpacing) {
             Text(title)
                 .font(.title2.weight(.bold))
-                .foregroundColor(Color(UIColor.label))
+                .foregroundColor(.titleText)
                 .minimumScaleFactor(Constants.smallestTitleScale)
                 .accessibilityLabel(VoiceOver.readingHashtags(in: title))
                 .accessibilityAddTraits(.isHeader)

@@ -145,7 +145,7 @@ private extension AnalyticsView {
             VStack(alignment: .leading, spacing: Constants.headerVerticalSpacing) {
                 Text(Strings.analyticsTitle)
                     .font(.title2)
-                    .foregroundColor(Color(UIColor.label))
+                    .foregroundColor(.titleText)
                     .fontWeight(.bold)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($spokenElement, equals: .title)
@@ -248,7 +248,7 @@ private extension AnalyticsView {
     func sectionTitle(_ title: String) -> some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
-            .foregroundColor(Color(UIColor.label))
+            .foregroundColor(.titleText)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -271,7 +271,7 @@ private extension AnalyticsView {
     }
 
     var metricsAndRatesSeparator: some View {
-        Color.secondary.opacity(Constants.separatorOpacity)
+        Color.secondaryText.opacity(Constants.separatorOpacity)
             .frame(width: 1, height: Constants.separatorHeight)
             .padding(.top, Constants.separatorTopPadding)
     }
@@ -380,11 +380,11 @@ private extension AnalyticsView {
             Text(viewModel.gaugeAverageText)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .foregroundColor(Color(UIColor.label))
+                .foregroundColor(.titleText)
             HStack(spacing: Constants.averageSwatchSpacing) {
                 HorizontalLine()
                     .stroke(style: StrokeStyle(lineWidth: 1, dash: Constants.averageSwatchDash))
-                    .foregroundColor(Color.secondary.opacity(Constants.averageSwatchOpacity))
+                    .foregroundColor(Color.secondaryText.opacity(Constants.averageSwatchOpacity))
                     .frame(width: Constants.averageSwatchWidth, height: 1)
                 Text(Strings.avg)
                     .font(.footnote)

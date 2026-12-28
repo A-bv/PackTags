@@ -69,7 +69,7 @@ private extension TopHashtagsView {
     var header: some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
-            .foregroundColor(Color(UIColor.label))
+            .foregroundColor(.titleText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }

@@ -38,7 +38,7 @@ final class ThemeEditorViewController: UIViewController {
         textView.configuration = configuration
         textView.font = .rounded(size: Constants.textFontSize, scalingLike: .body)
         textView.adjustsFontForContentSizeCategory = true
-        textView.textColor = .label
+        textView.textColor = .titleText
         textView.backgroundColor = .clear
         textView.layer.cornerRadius = ScreenLayout.cornerRadius
         textView.layer.cornerCurve = .continuous

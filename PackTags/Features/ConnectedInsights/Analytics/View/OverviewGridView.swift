@@ -45,7 +45,7 @@ struct OverviewGridView: View {
                 .font(.title2)
                 .fontWeight(.bold)
                 .monospacedDigit()
-                .foregroundColor(Color(UIColor.label))
+                .foregroundColor(.titleText)
         }
         .analyticsWell()
     }

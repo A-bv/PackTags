@@ -154,7 +154,7 @@ struct FacebookLoginView: View {
             Text(viewModel.isTrackingAuthorized ? Strings.trackingOn : Strings.trackingOff)
         } icon: {
             Image(systemName: viewModel.isTrackingAuthorized ? "checkmark.circle" : "exclamationmark.triangle.fill")
-                .foregroundStyle(viewModel.isTrackingAuthorized ? Color.secondary : Color.orange)
+                .foregroundStyle(viewModel.isTrackingAuthorized ? Color.secondaryText : Color.orange)
                 .accessibilityHidden(true)
         }
         .font(.footnote)

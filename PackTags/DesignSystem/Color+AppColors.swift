@@ -2,8 +2,6 @@ import UIKit
 import SwiftUI
 
 extension Color {
-    static let brandPurple = Color(UIColor.customPurple)
-
     // MARK: - Neumorphic gradient
     static let mphStart = Color("Color-BkgdGrad1")
     static let mphEnd = Color("Color-BkgdGrad2")
@@ -12,5 +10,4 @@ extension Color {
     // MARK: - Fill background
     static let bgFillColor = Color(UIColor.colorBkgd)
     static let statsFillColor = bgFillColor
-    static let secondaryText = Color(UIColor.secondaryText)
 }

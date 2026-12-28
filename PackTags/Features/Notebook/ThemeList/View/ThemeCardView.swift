@@ -35,7 +35,7 @@ struct ThemeCardView: View {
             VStack(alignment: .leading, spacing: ThemeCardConstants.textSpacing) {
                 Text(name)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundColor(Color(UIColor.label))
+                    .foregroundColor(.titleText)
                     .lineLimit(1)
                     .accessibilityLabel(VoiceOver.readingHashtags(in: name))
                 Text(detail)

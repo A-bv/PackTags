@@ -10,7 +10,7 @@ struct FailureView: View {
         VStack(spacing: 16) {
             Text(message)
                 .multilineTextAlignment(.center)
-                .foregroundColor(Color(UIColor.label))
+                .foregroundColor(.titleText)
             Button {
                 Task { await onRecover() }
             } label: {

@@ -110,7 +110,7 @@ private extension BarChartView {
         HStack(spacing: Constants.averageLabelSpacing) {
             HorizontalLine()
                 .stroke(style: StrokeStyle(lineWidth: 1, dash: Constants.averageLineDash))
-                .foregroundColor(Color.secondary.opacity(Constants.averageLineOpacity))
+                .foregroundColor(Color.secondaryText.opacity(Constants.averageLineOpacity))
                 .frame(height: 1)
             if showsTheAverageLabel {
                 Text(Strings.avg)

@@ -49,7 +49,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         label.adjustsFontForContentSizeCategory = true
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = Constants.smallestTagScale
-        label.textColor = .label
+        label.textColor = .titleText
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -71,7 +71,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
                 y: 0,
                 width: Constants.copyButtonWidth,
                 height: Constants.copyButtonHeight))
-        btn.setTitleColor(.customTextColor, for: .normal)
+        btn.setTitleColor(.brandAccentForeground, for: .normal)
         btn.setTitle(Strings.copyLabel, for: .normal)
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.titleLabel?.font = .rounded(size: Constants.copyButtonFontSize, weight: .semibold, scalingLike: .headline)
