@@ -28,7 +28,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
     private let nextButton: UIButton = {
         let button = UIButton(type: .system)
         button.tintColor = .brandAccentForeground
-        button.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        button.titleLabel?.font = .rounded(size: Constants.buttonFontSize, scalingLike: .body)
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
@@ -52,6 +52,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         static let illustrationShareOfSlideHeight = CGFloat(0.5)
         static let titleFontSize: CGFloat = 20
         static let subtitleFontSize: CGFloat = 18
+        static let buttonFontSize: CGFloat = 17
         static let touchHeight: CGFloat = 44
     }
 
@@ -175,11 +176,11 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         ])
     }
 
-    private func makeLabel(text: String, font: UIFont, textStyle: UIFont.TextStyle) -> UILabel {
+    private func makeLabel(text: String, font: UIFont) -> UILabel {
         let label = UILabel()
         label.textAlignment = .center
         label.numberOfLines = 0
-        label.font = UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
+        label.font = font
         label.adjustsFontForContentSizeCategory = true
         label.text = text
         return label
@@ -190,9 +191,9 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         illustration.contentMode = .scaleAspectFit
         illustrations.append(illustration)
         let title = makeLabel(
-            text: page.title, font: .boldSystemFont(ofSize: Constants.titleFontSize), textStyle: .title2)
+            text: page.title, font: .rounded(size: Constants.titleFontSize, weight: .bold, scalingLike: .title2))
         let subtitle = makeLabel(
-            text: page.caption, font: .systemFont(ofSize: Constants.subtitleFontSize), textStyle: .body)
+            text: page.caption, font: .rounded(size: Constants.subtitleFontSize, scalingLike: .body))
 
         let column = UIStackView(arrangedSubviews: [illustration, title, subtitle])
         column.axis = .vertical

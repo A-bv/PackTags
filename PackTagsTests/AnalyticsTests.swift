@@ -1,6 +1,5 @@
 import Testing
 import SwiftUI
-import NeumorphicSwiftUI
 @testable import PackTags
 import ConnectedInsights
 
@@ -800,7 +799,7 @@ private func makeProfile(
     private func show(_ view: some View) throws -> UIWindow {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: view.neumorphicTheme(.app))
+        window.rootViewController = UIHostingController(rootView: view.packTagsStyle())
         window.isHidden = false
         window.layoutIfNeeded()
         return window

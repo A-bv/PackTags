@@ -58,7 +58,7 @@ final class FacebookLoginCoordinator {
         from presenter: UIViewController,
         completion: (() -> Void)? = nil
     ) -> UIViewController {
-        let host = UIHostingController(rootView: view.neumorphicTheme(.app))
+        let host = UIHostingController(rootView: view.packTagsStyle())
         host.view.backgroundColor = .clear
         host.modalPresentationStyle = .overFullScreen
         host.modalTransitionStyle = .coverVertical

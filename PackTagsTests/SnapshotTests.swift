@@ -1,7 +1,6 @@
 import XCTest
 import SwiftUI
 import SnapshotTesting
-import NeumorphicSwiftUI
 @testable import PackTags
 
 @MainActor
@@ -23,7 +22,7 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     private func render<V: View>(_ view: V, style: UIUserInterfaceStyle) -> UIImage {
-        let host = UIHostingController(rootView: view.neumorphicTheme(.app))
+        let host = UIHostingController(rootView: view.packTagsStyle())
         host.safeAreaRegions = []
         host.overrideUserInterfaceStyle = style
         host.view.backgroundColor = .systemBackground

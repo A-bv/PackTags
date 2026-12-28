@@ -23,5 +23,5 @@ struct RaisedEmblem: View {
     RaisedEmblem(imageName: "logo")
         .padding()
         .background(Color.bgFillColor)
-        .neumorphicTheme(.app)
+        .packTagsStyle()
 }

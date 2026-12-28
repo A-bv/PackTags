@@ -2,7 +2,6 @@ import UIKit
 import SwiftUI
 import SafariServices
 import MessageUI
-import NeumorphicSwiftUI
 
 final class SettingsViewController: UIViewController {
     private enum Strings {
@@ -33,7 +32,7 @@ final class SettingsViewController: UIViewController {
 
     private func showSettings() {
         let settings = SettingsView(viewModel: viewModel, onClose: { [weak self] in self?.dismiss(animated: true) })
-        let host = UIHostingController(rootView: settings.neumorphicTheme(.app))
+        let host = UIHostingController(rootView: settings.packTagsStyle())
         host.view.backgroundColor = .clear
         addChild(host)
         view.addSubview(host.view)

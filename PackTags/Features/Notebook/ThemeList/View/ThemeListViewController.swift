@@ -1,6 +1,5 @@
 import UIKit
 import SwiftUI
-import NeumorphicSwiftUI
 
 final class ThemeListViewController: UIViewController {
 
@@ -93,7 +92,7 @@ final class ThemeListViewController: UIViewController {
             onSettings: { [weak self] in self?.viewModel.openSettings() },
             onSmartHashtags: { [weak self] in self?.viewModel.openSmartG() },
             onAnalytics: { [weak self] in self?.viewModel.openAnalytics() })
-        let host = UIHostingController(rootView: headerView.neumorphicTheme(.app))
+        let host = UIHostingController(rootView: headerView.packTagsStyle())
         host.sizingOptions = .intrinsicContentSize
         host.view.backgroundColor = .colorBkgd
         host.view.translatesAutoresizingMaskIntoConstraints = false
@@ -187,10 +186,10 @@ final class ThemeListViewController: UIViewController {
                 name: row.name ?? "",
                 detail: row.hashtagCountText,
                 thumbnail: self.decodedThumbnail(for: row))
-            cell.contentConfiguration = UIHostingConfiguration { card.neumorphicTheme(.app) }.margins(.all, 0)
+            cell.contentConfiguration = UIHostingConfiguration { card.packTagsStyle() }.margins(.all, 0)
         }
         let newThemeCard = UICollectionView.CellRegistration<UICollectionViewCell, Item> { cell, _, _ in
-            cell.contentConfiguration = UIHostingConfiguration { NewThemeCardView().neumorphicTheme(.app) }.margins(.all, 0)
+            cell.contentConfiguration = UIHostingConfiguration { NewThemeCardView().packTagsStyle() }.margins(.all, 0)
         }
         let dataSource = UICollectionViewDiffableDataSource<Int, Item>(collectionView: collectionView) { collectionView, indexPath, item in
             switch item {

@@ -49,5 +49,5 @@ struct RoundActionTrayButton: View {
     }
     .padding()
     .background(Color.bgFillColor)
-    .neumorphicTheme(.app)
+    .packTagsStyle()
 }

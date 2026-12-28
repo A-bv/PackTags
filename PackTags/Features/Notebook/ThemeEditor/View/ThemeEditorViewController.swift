@@ -6,6 +6,7 @@ import NeumorphicSwiftUI
 final class ThemeEditorViewController: UIViewController {
     private enum Constants {
         static let gapAroundTheText: CGFloat = 8
+        static let textFontSize: CGFloat = 17
         static let textInset = UIEdgeInsets(top: 14, left: 10, bottom: 14, right: 10)
         static let narrowTextInset = UIEdgeInsets(top: 12, left: 2, bottom: 12, right: 2)
         static let narrowMargin: CGFloat = 10
@@ -35,7 +36,7 @@ final class ThemeEditorViewController: UIViewController {
             selectedTagTextColor: .systemBackground)
         configuration.accessibility.selectButtonLabel = "Select hashtags".localized()
         textView.configuration = configuration
-        textView.font = .preferredFont(forTextStyle: .body)
+        textView.font = .rounded(size: Constants.textFontSize, scalingLike: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.textColor = .label
         textView.backgroundColor = .clear
@@ -178,7 +179,7 @@ final class ThemeEditorViewController: UIViewController {
     }
 
     private func addHosted(_ content: some View, constraints: (UIView) -> [NSLayoutConstraint]) -> UIView {
-        let host = UIHostingController(rootView: content.neumorphicTheme(.app))
+        let host = UIHostingController(rootView: content.packTagsStyle())
         host.sizingOptions = .intrinsicContentSize
         host.safeAreaRegions = []
         host.view.backgroundColor = .clear

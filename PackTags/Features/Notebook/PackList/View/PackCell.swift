@@ -45,8 +45,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
 
     private let cellLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFontMetrics(forTextStyle: .headline).scaledFont(
-            for: UIFont.boldSystemFont(ofSize: Constants.cellLabelFontSize))
+        label.font = .rounded(size: Constants.cellLabelFontSize, weight: .bold, scalingLike: .headline)
         label.adjustsFontForContentSizeCategory = true
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = Constants.smallestTagScale
@@ -57,8 +56,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
     
     private let countLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(
-            for: .systemFont(ofSize: Constants.countFontSize, weight: .medium))
+        label.font = .rounded(size: Constants.countFontSize, weight: .medium, scalingLike: .footnote)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryText
         return label
@@ -67,7 +65,6 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
     var buttonTapCallback: () -> Void = { }
         
     private let copyButton: UIButton = {
-        let fontSize = Constants.copyButtonFontSize
         let btn = UIButton(
             frame: CGRect(
                 x: 0,
@@ -77,8 +74,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         btn.setTitleColor(.customTextColor, for: .normal)
         btn.setTitle(Strings.copyLabel, for: .normal)
         btn.translatesAutoresizingMaskIntoConstraints = false
-        btn.titleLabel?.font = UIFontMetrics(forTextStyle: .headline).scaledFont(
-            for: .systemFont(ofSize: fontSize, weight: .semibold))
+        btn.titleLabel?.font = .rounded(size: Constants.copyButtonFontSize, weight: .semibold, scalingLike: .headline)
         btn.titleLabel?.adjustsFontForContentSizeCategory = true
         btn.setContentCompressionResistancePriority(.required, for: .horizontal)
         btn.setContentHuggingPriority(.required, for: .horizontal)
