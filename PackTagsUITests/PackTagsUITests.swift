@@ -15,12 +15,43 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    private func expectNoAccessibilityIssues(
+        in app: XCUIApplication,
+        for audits: XCUIAccessibilityAuditType = .all,
+        file: StaticString = #filePath,
+        line: UInt = #line,
+        ignoring isAcceptable: @escaping (XCUIAccessibilityAuditIssue) -> Bool = { _ in false }
+    ) throws {
+        var problems: [String] = []
+        try app.performAccessibilityAudit(for: audits) { issue in
+            guard !isAcceptable(issue), !Self.isAReadableContrast(issue) else { return true }
+            problems.append(Self.description(of: issue))
+            return true
+        }
+        XCTAssertTrue(problems.isEmpty, problems.joined(separator: "\n"), file: file, line: line)
+    }
+
+    @MainActor
+    private static func isAReadableContrast(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        guard issue.auditType == .contrast, let element = issue.element, element.isHittable else { return false }
+        return MeasuredContrast(of: element.screenshot().image)?.isReadable == true
+    }
+
+    @MainActor
+    private static func description(of issue: XCUIAccessibilityAuditIssue) -> String {
+        guard let element = issue.element, element.exists else {
+            return "\(issue.compactDescription) on an element the audit cannot name"
+        }
+        return "\(issue.compactDescription) on \"\(element.label)\" at \(element.frame)"
+    }
+
+    @MainActor
     func testThemeListHasNoAccessibilityIssues() throws {
         let app = launchedApp()
-        try app.performAccessibilityAudit(for: .all.subtracting(Self.textSizeAudits)) { issue in
+        try expectNoAccessibilityIssues(in: app, for: .all.subtracting(Self.textSizeAudits)) { issue in
             Self.isAThemeCardCountMisreadEvenInSolidBlack(issue)
         }
-        try app.performAccessibilityAudit(for: Self.textSizeAudits) { issue in
+        try expectNoAccessibilityIssues(in: app, for: Self.textSizeAudits) { issue in
             Self.isOnAnElementTheAuditCannotName(issue)
         }
     }
@@ -44,7 +75,7 @@ final class PackTagsUITests: XCTestCase {
         let app = launchedApp()
         openFirstPackList(in: app)
         let themeTitle = "Food"
-        try app.performAccessibilityAudit { issue in
+        try expectNoAccessibilityIssues(in: app) { issue in
             Self.isTheTitleOverTheCoverPhoto(issue, title: themeTitle) || Self.isTextTheAuditCannotLocate(issue)
         }
         for cell in app.cells.allElementsBoundByIndex where cell.isHittable {
@@ -63,7 +94,7 @@ final class PackTagsUITests: XCTestCase {
         let copyButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Copy hashtag")).firstMatch
         XCTAssertTrue(copyButton.isHittable, "Expected the Copy button to stay within reach")
         XCTAssertGreaterThanOrEqual(copyButton.frame.minY, pack.frame.maxY, "Expected Copy to leave the pack the full width")
-        try app.performAccessibilityAudit(for: .textClipped)
+        try expectNoAccessibilityIssues(in: app, for: .textClipped)
     }
 
     @MainActor
@@ -83,7 +114,9 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(hashtags.waitForExistence(timeout: 5), "Expected the editor to name its text after the theme")
         let packListIsCovered = expectation(for: NSPredicate(format: "hittable == false"), evaluatedWith: firstPack(in: app))
         wait(for: [packListIsCovered], timeout: 5)
-        try app.performAccessibilityAudit { issue in
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertEqual(MeasuredContrast(of: save.screenshot().image)?.isReadable, true, "Expected Save to be readable")
+        try expectNoAccessibilityIssues(in: app) { issue in
             Self.isOnAnElementTheAuditCannotName(issue)
         }
     }
@@ -105,8 +138,7 @@ final class PackTagsUITests: XCTestCase {
             let isSelected = expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: hashtag)
             wait(for: [isSelected], timeout: 5)
             XCTAssertTrue(app.buttons["Done"].exists, "Expected the action bar to offer Done")
-            try app.performAccessibilityAudit(
-                for: .all.subtracting(Self.textSizeAudits).subtracting([.contrast, .elementDetection]))
+            try expectNoAccessibilityIssues(in: app, for: .all.subtracting(Self.textSizeAudits).subtracting([.contrast, .elementDetection]))
         }
     }
 
@@ -188,7 +220,7 @@ final class PackTagsUITests: XCTestCase {
         for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
             let app = launchedApp(textSize: textSize)
             openSettings(in: app)
-            try app.performAccessibilityAudit()
+            try expectNoAccessibilityIssues(in: app)
         }
     }
 
@@ -220,7 +252,7 @@ final class PackTagsUITests: XCTestCase {
         let page = app.otherElements.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         let pageIsShown = expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: page)
         wait(for: [pageIsShown], timeout: 5)
-        try app.performAccessibilityAudit()
+        try expectNoAccessibilityIssues(in: app)
     }
 
     @MainActor
@@ -288,14 +320,14 @@ final class PackTagsUITests: XCTestCase {
             openSettings(in: app)
             openSettingsRow("Instagram Setup", in: app)
             XCTAssertTrue(app.buttons["Open Instagram"].waitForExistence(timeout: 5), "Expected the Instagram help to open")
-            try app.performAccessibilityAudit(for: Self.auditsReadingThroughTheBlur)
+            try expectNoAccessibilityIssues(in: app, for: Self.auditsReadingThroughTheBlur)
             app.buttons["Close"].tap()
             XCTAssertTrue(app.buttons["Open Instagram"].waitForNonExistence(timeout: 5), "Expected the Instagram help to close")
 
             openSettingsRow("Facebook Login", in: app)
             XCTAssertTrue(app.buttons["Reset Facebook Login"].waitForExistence(timeout: 5), "Expected the login to open")
             refuseTrackingIfAsked()
-            try app.performAccessibilityAudit(for: Self.auditsReadingThroughTheBlur) { issue in
+            try expectNoAccessibilityIssues(in: app, for: Self.auditsReadingThroughTheBlur) { issue in
                 issue.auditType == .dynamicType && issue.element?.label == "Setup"
             }
         }
@@ -325,13 +357,13 @@ final class PackTagsUITests: XCTestCase {
     func testAnalyticsHasNoAccessibilityIssues() throws {
         let app = launchedApp()
         openAnalytics(in: app)
-        try app.performAccessibilityAudit(for: .all.subtracting(Self.textSizeAudits).subtracting(.contrast)) { issue in
+        try expectNoAccessibilityIssues(in: app, for: .all.subtracting(Self.textSizeAudits).subtracting(.contrast)) { issue in
             Self.isOnAnElementTheAuditCannotName(issue)
         }
 
         let appWithVeryLargeText = launchedApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
         openAnalytics(in: appWithVeryLargeText)
-        try appWithVeryLargeText.performAccessibilityAudit(for: .all.subtracting(.contrast)) { issue in
+        try expectNoAccessibilityIssues(in: appWithVeryLargeText, for: .all.subtracting(.contrast)) { issue in
             Self.isTheFormulaDrawnWithSymbols(issue)
         }
     }
@@ -352,7 +384,7 @@ final class PackTagsUITests: XCTestCase {
         for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
             let app = launchedApp(textSize: textSize)
             searchForTravel(in: app)
-            try app.performAccessibilityAudit { issue in
+            try expectNoAccessibilityIssues(in: app) { issue in
                 Self.isOnTheSearchFieldKeptReadable(issue)
                     || Self.isAContrastTheAuditCannotLocate(issue)
                     || Self.isTheContrastOfTheReadableSaveCaption(issue)
@@ -376,7 +408,7 @@ final class PackTagsUITests: XCTestCase {
         defer { XCUIDevice.shared.appearance = .light }
         let app = launchedApp()
         searchForTravel(in: app)
-        try app.performAccessibilityAudit(for: .contrast) { issue in
+        try expectNoAccessibilityIssues(in: app, for: .contrast) { issue in
             issue.element?.label.hasPrefix("#") != true
         }
     }

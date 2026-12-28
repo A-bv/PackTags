@@ -114,6 +114,7 @@
 		02FE9ECA28DF5BF000193A15 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 02FE9EC928DF5BF000193A15 /* FacebookCore */; };
 		02FE9ECC28DF5BF000193A15 /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 02FE9ECB28DF5BF000193A15 /* FacebookLogin */; };
 		44A43042F207A59B6A1FF707 /* PackTagsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDC02E307B9C389341623AFF /* PackTagsUITests.swift */; };
+		FF7C564351C84927AC0535B4 /* MeasuredContrast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A288CDF324AB4217B45715BD /* MeasuredContrast.swift */; };
 		5A0000000000000000000003 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000002 /* SnapshotTesting */; };
 		5A0000000000000000000012 /* SnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000011 /* SnapshotTests.swift */; };
 		5A0000000000000000000022 /* AppSettingsProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000021 /* AppSettingsProtocol.swift */; };
@@ -409,6 +410,7 @@
 		AB0000000000000000CA0003 /* MetricsReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsReporter.swift; sourceTree = "<group>"; };
 		BDC8A1BB48E16160D6E56763 /* PackTagsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PackTagsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CDC02E307B9C389341623AFF /* PackTagsUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PackTagsUITests.swift; sourceTree = "<group>"; };
+		A288CDF324AB4217B45715BD /* MeasuredContrast.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MeasuredContrast.swift; sourceTree = "<group>"; };
 		D7C6F55EE9E6B6634104B935 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
@@ -905,6 +907,7 @@
 			isa = PBXGroup;
 			children = (
 				CDC02E307B9C389341623AFF /* PackTagsUITests.swift */,
+				A288CDF324AB4217B45715BD /* MeasuredContrast.swift */,
 			);
 			name = PackTagsUITests;
 			path = PackTagsUITests;
@@ -1458,6 +1461,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				44A43042F207A59B6A1FF707 /* PackTagsUITests.swift in Sources */,
+				FF7C564351C84927AC0535B4 /* MeasuredContrast.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
