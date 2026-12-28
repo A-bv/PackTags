@@ -15,6 +15,8 @@
   <a href="docs/screenshots/editor.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png"><img src="docs/screenshots/editor.png" width="160" alt="The hashtag editor in selection mode, with a few hashtags highlighted"></picture></a>
   <a href="docs/screenshots/analytics.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/analytics-dark.png"><img src="docs/screenshots/analytics.png" width="160" alt="Analytics: the latest post's engagement in a ring beside the average, the metric buttons, and a bar for each post"></picture></a>
   <a href="docs/screenshots/smart-hashtags.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/smart-hashtags-dark.png"><img src="docs/screenshots/smart-hashtags.png" width="160" alt="Smart Hashtags: the hashtags used most in the top posts of a search, ready to pick and copy"></picture></a>
+  <br>
+  <sub><a href="docs/DESIGN.md">Design: mockups and color study</a></sub>
 </p>
 
 ## About
