@@ -16,10 +16,17 @@ struct ThemeCardView: View {
     let detail: String
     let thumbnail: UIImage?
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     static func captionHeight(compatibleWith traits: UITraitCollection) -> CGFloat {
         let nameLine = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits).lineHeight
         let detailLine = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight
-        return ThemeCardConstants.imageToTextSpacing + nameLine + ThemeCardConstants.textSpacing + detailLine
+        let detail = detailLine * CGFloat(detailLineLimit(hasVeryLargeText: traits.preferredContentSizeCategory.isAccessibilityCategory))
+        return ThemeCardConstants.imageToTextSpacing + nameLine + ThemeCardConstants.textSpacing + detail
+    }
+
+    private static func detailLineLimit(hasVeryLargeText: Bool) -> Int {
+        hasVeryLargeText ? 2 : 1
     }
 
     var body: some View {
@@ -34,7 +41,7 @@ struct ThemeCardView: View {
                 Text(detail)
                     .font(.footnote)
                     .foregroundColor(.secondaryText)
-                    .lineLimit(1)
+                    .lineLimit(Self.detailLineLimit(hasVeryLargeText: dynamicTypeSize.isAccessibilitySize))
             }
             .fixedSize(horizontal: false, vertical: true)
         }
