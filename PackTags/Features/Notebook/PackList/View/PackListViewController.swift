@@ -134,8 +134,7 @@ extension PackListViewController {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard packs.indices.contains(indexPath.row) else { return }
-        presentThemeVC(showingPack: packs[indexPath.row])
+        openPack(at: indexPath.row)
     }
 }
 
@@ -144,16 +143,25 @@ extension PackListViewController {
     private func configureCell(indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeue(PackCell.self, for: indexPath)
 
-        cell.configure(with: viewModel.packRow(at: indexPath.row))
+        guard let row = viewModel.packRow(at: indexPath.row) else { return cell }
 
-        cell.buttonTapCallback = { [weak self] in
-            self?.viewModel.copyPack(at: indexPath.row)
-            self?.goInsta()
-        }
-
-        cell.roundTopCornersOfTheRow(radius: indexPath.row == 0 ? Constants.firstRowCornerRadius : 0)
-
+        cell.show(
+            PackRowView(
+                row: row,
+                topCornerRadius: indexPath.row == 0 ? Constants.firstRowCornerRadius : 0,
+                onOpen: { [weak self] in self?.openPack(at: indexPath.row) },
+                onCopy: { [weak self] in self?.copyPack(at: indexPath.row) }))
         return cell
+    }
+
+    private func openPack(at index: Int) {
+        guard packs.indices.contains(index) else { return }
+        presentThemeVC(showingPack: packs[index])
+    }
+
+    private func copyPack(at index: Int) {
+        viewModel.copyPack(at: index)
+        goInsta()
     }
 
     private func addSCellSwipeAccessory(indexPath: IndexPath) -> UISwipeActionsConfiguration? {

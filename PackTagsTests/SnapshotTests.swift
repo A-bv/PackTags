@@ -63,6 +63,17 @@ final class ViewSnapshotTests: XCTestCase {
             .background(Color.bgFillColor))
     }
 
+    func testPackRowHidesThePictureBehindIt() {
+        assertLightAndDark(
+            PackRowView(
+                row: PackListViewModel.PackRow(firstTag: "#travel", count: "30 hashtags"),
+                topCornerRadius: 22,
+                onOpen: {},
+                onCopy: {})
+            .frame(width: 390)
+            .background(Color.blue))
+    }
+
     func testSelectedHashtagStandsOutFromUnselectedOne() {
         assertLightAndDark(
             HStack(spacing: 24) {

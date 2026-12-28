@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		020584D1284D6F8100020FB8 /* UIView+RoundedCorners.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020584D0284D6F8100020FB8 /* UIView+RoundedCorners.swift */; };
 		020621572666DBCC0072C404 /* BarChartPostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 020621562666DBCC0072C404 /* BarChartPostModel.swift */; };
 		AB00000000000000000300B2 /* PostFigure.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000300B1 /* PostFigure.swift */; };
 		0207BB852FD3736C0007F3D3 /* CoordinatorProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0207BB842FD3736C0007F3D3 /* CoordinatorProtocol.swift */; };
@@ -36,6 +35,7 @@
 		02211DD02FD7074D002FDB14 /* ConnectedInsights in Frameworks */ = {isa = PBXBuildFile; productRef = 02211DCF2FD7074D002FDB14 /* ConnectedInsights */; };
 		02211DD62FD75F76002FDB14 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02211DD52FD75F76002FDB14 /* TextRecognizer.swift */; };
 		0226F19C259EAB93006E086C /* PackCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19B259EAB93006E086C /* PackCell.swift */; };
+		9E51A5CA279944A1A3434351 /* PackRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CA798C428BA4EC6B7E86A47 /* PackRowView.swift */; };
 		0226F19E259EABB4006E086C /* PackListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0226F19D259EABB4006E086C /* PackListViewController.swift */; };
 		AB0000000000000000031602 /* FormatTip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031601 /* FormatTip.swift */; };
 		AB0000000000000000031502 /* TopPostsSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031501 /* TopPostsSummary.swift */; };
@@ -221,7 +221,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		020584D0284D6F8100020FB8 /* UIView+RoundedCorners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+RoundedCorners.swift"; sourceTree = "<group>"; };
 		020621562666DBCC0072C404 /* BarChartPostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartPostModel.swift; sourceTree = "<group>"; };
 		AB00000000000000000300B1 /* PostFigure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostFigure.swift; sourceTree = "<group>"; };
 		0207BB842FD3736C0007F3D3 /* CoordinatorProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoordinatorProtocol.swift; sourceTree = "<group>"; };
@@ -250,6 +249,7 @@
 		021EB81B28846FEE00463B42 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		02211DD52FD75F76002FDB14 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
 		0226F19B259EAB93006E086C /* PackCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackCell.swift; sourceTree = "<group>"; };
+		6CA798C428BA4EC6B7E86A47 /* PackRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackRowView.swift; sourceTree = "<group>"; };
 		0226F19D259EABB4006E086C /* PackListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListViewController.swift; sourceTree = "<group>"; };
 		AB0000000000000000031601 /* FormatTip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTip.swift; sourceTree = "<group>"; };
 		AB0000000000000000031501 /* TopPostsSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPostsSummary.swift; sourceTree = "<group>"; };
@@ -688,6 +688,7 @@
 			children = (
 				0226F19D259EABB4006E086C /* PackListViewController.swift */,
 				0226F19B259EAB93006E086C /* PackCell.swift */,
+				6CA798C428BA4EC6B7E86A47 /* PackRowView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -974,7 +975,6 @@
 				ABCDEF00000000000000DB01 /* NeumorphicPalette+App.swift */,
 				AB0000000000000000031801 /* NeumorphicMetrics+App.swift */,
 				02491C682680883700F98E17 /* UIColor+AppColors.swift */,
-				020584D0284D6F8100020FB8 /* UIView+RoundedCorners.swift */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -1306,6 +1306,7 @@
 				5A0000000000000000000052 /* ReviewPromptStoreProtocol.swift in Sources */,
 				02FB550A24FFA2AA00174E34 /* AppDelegate.swift in Sources */,
 				0226F19C259EAB93006E086C /* PackCell.swift in Sources */,
+				9E51A5CA279944A1A3434351 /* PackRowView.swift in Sources */,
 				021D7620275A99D500F54054 /* TransformedProfileModel.swift in Sources */,
 				021D76172759A00D00F54054 /* SmartGView.swift in Sources */,
 				AB0000000000000000032402 /* SmartGLayout.swift in Sources */,
@@ -1358,7 +1359,6 @@
 				AB0000000000000000005102 /* SettingsNavigation.swift in Sources */,
 				02FDEDCD290304E200B9BCFD /* SmartTags.xcdatamodeld in Sources */,
 				02491C5926779A4900F98E17 /* SetupInfoView.swift in Sources */,
-				020584D1284D6F8100020FB8 /* UIView+RoundedCorners.swift in Sources */,
 				0207BBB12FD564090007F3D3 /* PackListViewModel.swift in Sources */,
 				0207BB922FD4ABDA0007F3D3 /* ThemeRepositoryProtocol.swift in Sources */,
 				0207BBA22FD4AC010007F3D3 /* HashtagRepositoryProtocol.swift in Sources */,
