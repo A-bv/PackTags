@@ -12,4 +12,8 @@ extension NeumorphicMetrics {
     static var trayBump: NeumorphicMetrics {
         NeumorphicMetrics(cornerRadius: 22, shadowRadius: 3, strokeWidth: 0, depth: 2)
     }
+
+    static var smallRoundButton: NeumorphicMetrics {
+        NeumorphicMetrics(cornerRadius: 20, shadowRadius: 3, strokeWidth: 0, depth: 3)
+    }
 }

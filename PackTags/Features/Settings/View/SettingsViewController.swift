@@ -1,6 +1,8 @@
 import UIKit
+import SwiftUI
 import SafariServices
 import MessageUI
+import NeumorphicSwiftUI
 
 final class SettingsViewController: UIViewController {
     private enum Strings {
@@ -13,8 +15,6 @@ final class SettingsViewController: UIViewController {
 
     private let viewModel: SettingsViewModel
 
-    private let tableView = UITableView(frame: .zero, style: .grouped)
-
     init(viewModel: SettingsViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
@@ -26,32 +26,30 @@ final class SettingsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationController?.navigationBar.putShadow(false)
-        tableView.backgroundColor = .colorBkgd
         title = Strings.settingsTitle
-        tableView.register(SettingsCell.self)
-        tableView.register(SettingsSwitchCell.self)
-        tableView.register(SettingsStepperCell.self)
-        tableView.dataSource = self
-        tableView.delegate = self
+        view.backgroundColor = .colorBkgd
+        useThePageColorForTheNavigationBar()
         viewModel.onViewEvent = { [weak self] event in self?.handle(event) }
-        view.addSubview(tableView)
-        tableView.frame = view.bounds
-        hideTheNotebookSettingsFromVoiceOver()
+        showSettings()
     }
 
-    private func hideTheNotebookSettingsFromVoiceOver() {
-        updateWhetherTheNotebookSettingsAreShown()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(updateWhetherTheNotebookSettingsAreShown),
-            name: UIAccessibility.voiceOverStatusDidChangeNotification,
-            object: nil)
+    private func showSettings() {
+        let host = UIHostingController(rootView: SettingsView(viewModel: viewModel).neumorphicTheme(.app))
+        host.view.backgroundColor = .clear
+        addChild(host)
+        view.addSubview(host.view)
+        host.view.frame = view.bounds
+        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        host.didMove(toParent: self)
     }
 
-    @objc private func updateWhetherTheNotebookSettingsAreShown() {
-        viewModel.hidesNotebookSettings = UIAccessibility.isVoiceOverRunning
-        tableView.reloadData()
+    private func useThePageColorForTheNavigationBar() {
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = .colorBkgd
+        appearance.shadowColor = .clear
+        navigationItem.standardAppearance = appearance
+        navigationItem.scrollEdgeAppearance = appearance
     }
 
     private func handle(_ event: SettingsViewModel.ViewEvent) {
@@ -125,49 +123,6 @@ private extension SettingsViewController {
             title: Strings.contactUs,
             message: Strings.mailRecipient,
             actions: [UIAlertAction(title: Strings.ok, style: .default)])
-    }
-}
-
-// MARK: - UITableViewDataSource, UITableViewDelegate
-
-extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
-    func numberOfSections(in tableView: UITableView) -> Int {
-        viewModel.sections.count
-    }
-
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        viewModel.sections[section].options.count
-    }
-
-    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        viewModel.sections[section].title
-    }
-
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        switch viewModel.sections[indexPath.section].options[indexPath.row] {
-        case .staticCell(let option):
-            let cell = tableView.dequeue(SettingsCell.self, for: indexPath)
-            cell.configure(with: option)
-            cell.backgroundColor = .systemBackground
-            return cell
-        case .switchCell(let option):
-            let cell = tableView.dequeue(SettingsSwitchCell.self, for: indexPath)
-            cell.configure(with: option)
-            cell.backgroundColor = .systemBackground
-            return cell
-        case .stepperCell(let option):
-            let cell = tableView.dequeue(SettingsStepperCell.self, for: indexPath)
-            cell.configure(with: option)
-            cell.backgroundColor = .systemBackground
-            return cell
-        }
-    }
-
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        tableView.deselectRow(at: indexPath, animated: true)
-        if case .staticCell(let model) = viewModel.sections[indexPath.section].options[indexPath.row] {
-            model.handler()
-        }
     }
 }
 

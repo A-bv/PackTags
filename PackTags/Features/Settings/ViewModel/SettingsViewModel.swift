@@ -51,9 +51,6 @@ final class SettingsViewModel {
     }
 
     var onViewEvent: ((ViewEvent) -> Void)?
-    var hidesNotebookSettings = false
-
-    var sections: [SettingsSectionModel] { buildSections() }
 
     private let settings: any AppSettingsProtocol
     private let navigation: SettingsNavigation
@@ -73,22 +70,25 @@ final class SettingsViewModel {
 
     // MARK: - Catalog
 
-    private func buildSections() -> [SettingsSectionModel] {
+    func sections(hidingTheNotebook hidesNotebookSettings: Bool = false) -> [SettingsSectionModel] {
         let actions = makeActions()
         let notebookSections = hidesNotebookSettings ? [] : [hashtagsSection()]
-        return [accountSection(actions)]
+        return [accountSection(actions, hidingTheNotebook: hidesNotebookSettings)]
             + notebookSections
             + [helpSection(actions), aboutSection(actions), legalSection(actions)]
     }
 
-    private func accountSection(_ actions: SettingsActions) -> SettingsSectionModel {
+    private func accountSection(
+        _ actions: SettingsActions,
+        hidingTheNotebook hidesNotebookSettings: Bool
+    ) -> SettingsSectionModel {
         let instagram = SettingsOptionType.staticCell(model: SettingsOptionModel(
             title: Strings.instagram,
-            iconBackgroundColor: .systemRed,
+            systemImageName: "camera",
             handler: actions.editInstagramUsername))
         let facebookLogin = SettingsOptionType.staticCell(model: SettingsOptionModel(
             title: Strings.facebookLogin,
-            iconBackgroundColor: .systemOrange,
+            systemImageName: "link",
             handler: actions.openFacebookSetup))
         return SettingsSectionModel(
             title: Strings.account,
@@ -100,18 +100,18 @@ final class SettingsViewModel {
         return SettingsSectionModel(title: Strings.hashtags, options: [
             .stepperCell(model: SettingsStepperOptionModel(
                 title: Strings.quantityPerPack,
-                iconBackgroundColor: .systemPink,
+                systemImageName: "number",
                 value: settings.tagsPerPack,
                 range: Constants.quantitiesPerPack,
                 onChange: { settings.tagsPerPack = $0 })),
             .switchCell(model: SettingsSwitchOptionModel(
                 title: Strings.saveAndShuffle,
-                iconBackgroundColor: .systemYellow,
+                systemImageName: "shuffle",
                 isOn: settings.saveAndShuffle,
                 onToggle: { settings.saveAndShuffle = $0 })),
             .switchCell(model: SettingsSwitchOptionModel(
                 title: Strings.keepPackOrder,
-                iconBackgroundColor: .systemRed,
+                systemImageName: "list.number",
                 isOn: settings.keepPacksOrder,
                 onToggle: { settings.keepPacksOrder = $0 }))
         ])
@@ -121,15 +121,15 @@ final class SettingsViewModel {
         return SettingsSectionModel(title: Strings.help, options: [
             .staticCell(model: SettingsOptionModel(
                 title: Strings.onBoard,
-                iconBackgroundColor: .systemTeal,
+                systemImageName: "sparkles.rectangle.stack",
                 handler: actions.replayOnboarding)),
             .staticCell(model: SettingsOptionModel(
                 title: Strings.tricksAndTips,
-                iconBackgroundColor: .systemBlue,
+                systemImageName: "lightbulb",
                 handler: { actions.openWebPage(Links.tricksAndTips) })),
             .staticCell(model: SettingsOptionModel(
                 title: Strings.instaSetup,
-                iconBackgroundColor: .systemPurple,
+                systemImageName: "checklist",
                 handler: actions.openSetupInfo))
         ])
     }
@@ -138,19 +138,19 @@ final class SettingsViewModel {
         return SettingsSectionModel(title: Strings.aboutUs, options: [
             .staticCell(model: SettingsOptionModel(
                 title: Strings.ourInstagram,
-                iconBackgroundColor: .systemPink,
+                systemImageName: "heart",
                 handler: actions.openOurInstagram)),
             .staticCell(model: SettingsOptionModel(
                 title: Strings.share,
-                iconBackgroundColor: .systemGreen,
+                systemImageName: "square.and.arrow.up",
                 handler: actions.shareApp)),
             .staticCell(model: SettingsOptionModel(
                 title: Strings.rateAndReview,
-                iconBackgroundColor: .systemYellow,
+                systemImageName: "star",
                 handler: actions.rateApp)),
             .staticCell(model: SettingsOptionModel(
                 title: Strings.contactUs,
-                iconBackgroundColor: .systemOrange,
+                systemImageName: "envelope",
                 handler: actions.contactSupport))
         ])
     }
@@ -159,15 +159,15 @@ final class SettingsViewModel {
         return SettingsSectionModel(title: Strings.legal, options: [
             .staticCell(model: SettingsOptionModel(
                 title: Strings.privacy,
-                iconBackgroundColor: .systemPurple,
+                systemImageName: "hand.raised",
                 handler: { actions.openWebPage(Links.privacyPolicy) })),
             .staticCell(model: SettingsOptionModel(
                 title: Strings.termsAndConditions,
-                iconBackgroundColor: .systemYellow,
+                systemImageName: "doc.text",
                 handler: { actions.openWebPage(Links.termsAndConditions) })),
             .staticCell(model: SettingsOptionModel(
                 title: Strings.disclaimer,
-                iconBackgroundColor: .systemRed,
+                systemImageName: "exclamationmark.bubble",
                 handler: { actions.openWebPage(Links.disclaimer) }))
         ])
     }

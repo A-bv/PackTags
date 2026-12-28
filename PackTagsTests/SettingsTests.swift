@@ -59,7 +59,7 @@ import CoreData
     }
 
     @Test func catalog_hasFiveSections() {
-        #expect(makeSUT().sections.count == 5)
+        #expect(makeSUT().sections().count == 5)
     }
 
     @Test func firstAccountRow_emitsEditInstagram() {
@@ -67,7 +67,7 @@ import CoreData
         var event: SettingsViewModel.ViewEvent?
         sut.onViewEvent = { event = $0 }
 
-        guard case .staticCell(let option) = sut.sections[0].options[0] else {
+        guard case .staticCell(let option) = sut.sections()[0].options[0] else {
             Issue.record("expected a static cell")
             return
         }
@@ -81,13 +81,13 @@ import CoreData
 
     @Test func switchRow_keepsItsNewStateWhenShownAgain() {
         let sut = makeSUT()
-        guard case .switchCell(let option) = sut.sections[1].options[1] else {
+        guard case .switchCell(let option) = sut.sections()[1].options[1] else {
             Issue.record("expected a switch cell")
             return
         }
         option.onToggle(true)
 
-        guard case .switchCell(let shownAgain) = sut.sections[1].options[1] else { return }
+        guard case .switchCell(let shownAgain) = sut.sections()[1].options[1] else { return }
         #expect(shownAgain.isOn)
     }
 
@@ -96,7 +96,7 @@ import CoreData
         var openedCount = 0
         sut.onViewEvent = { if case .openWebPage = $0 { openedCount += 1 } }
 
-        for option in sut.sections[4].options {
+        for option in sut.sections()[4].options {
             if case .staticCell(let model) = option { model.handler() }
         }
 
@@ -128,7 +128,7 @@ import CoreData
     }
 
     private func staticHandler(_ vm: SettingsViewModel, section: Int, row: Int) -> (() -> Void)? {
-        guard case .staticCell(let model) = vm.sections[section].options[row] else { return nil }
+        guard case .staticCell(let model) = vm.sections()[section].options[row] else { return nil }
         return model.handler
     }
 
@@ -136,7 +136,7 @@ import CoreData
         let settings = FakeSettings()
         settings.tagsPerPack = 10
         let vm = SettingsViewModel(settings: settings, navigation: navigation())
-        guard case .stepperCell(let quantity) = vm.sections[1].options[0] else {
+        guard case .stepperCell(let quantity) = vm.sections()[1].options[0] else {
             Issue.record("expected a stepper cell")
             return
         }
@@ -150,13 +150,13 @@ import CoreData
 
     @Test func sections_leaveOutTheNotebookSettings_whenTheyAreHidden() {
         let vm = SettingsViewModel(settings: FakeSettings(), navigation: navigation())
-        let everySection = vm.sections.map(\.title)
+        let everySection = vm.sections().map(\.title)
 
-        vm.hidesNotebookSettings = true
+        let withoutTheNotebook = vm.sections(hidingTheNotebook: true)
 
-        #expect(vm.sections.map(\.title) == everySection.filter { $0 != "Hashtags".localized() })
-        #expect(vm.sections[0].options.count == 1)
-        guard case .staticCell(let model) = vm.sections[0].options[0] else {
+        #expect(withoutTheNotebook.map(\.title) == everySection.filter { $0 != "Hashtags".localized() })
+        #expect(withoutTheNotebook[0].options.count == 1)
+        guard case .staticCell(let model) = withoutTheNotebook[0].options[0] else {
             Issue.record("expected the Facebook login row")
             return
         }
@@ -242,5 +242,21 @@ import CoreData
         sut.didDismiss()
 
         #expect(finished)
+    }
+}
+
+@Suite struct SettingsStepperOptionModelTests {
+
+    private let model = SettingsStepperOptionModel(
+        title: "Quantity", systemImageName: "number", value: 29, range: 5...30, onChange: { _ in })
+
+    @Test func step_changesTheValueWithinTheRange() {
+        #expect(model.value(29, steppedBy: 1) == 30)
+        #expect(model.value(6, steppedBy: -1) == 5)
+    }
+
+    @Test func step_isRefusedPastEitherEnd() {
+        #expect(model.value(30, steppedBy: 1) == nil)
+        #expect(model.value(5, steppedBy: -1) == nil)
     }
 }

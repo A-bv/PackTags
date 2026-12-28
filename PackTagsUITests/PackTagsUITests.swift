@@ -225,12 +225,22 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testVoiceOverReadsASettingsRowAsAButtonUnlessItHasASwitch() throws {
+        let app = launchedApp()
+        openSettings(in: app)
+
+        XCTAssertEqual(app.buttons.matching(identifier: "Facebook Login").count, 1, "Expected one button for the whole row")
+        XCTAssertEqual(app.switches.count, 2, "Expected a switch only on Save & Shuffle and Keep Packs Order")
+    }
+
+    @MainActor
     private func openSettings(in app: XCUIApplication) {
         let settings = app.buttons["Settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Expected the Settings button")
         settings.tap()
         XCTAssertTrue(settings.waitForNonExistence(timeout: 5), "Expected the theme list to leave the screen")
-        XCTAssertTrue(app.cells["Quantity Per Pack"].waitForExistence(timeout: 5), "Expected the settings to open")
+        let quantity = app.descendants(matching: .any)["Quantity Per Pack"].firstMatch
+        XCTAssertTrue(quantity.waitForExistence(timeout: 5), "Expected the settings to open")
     }
 
     @MainActor
@@ -337,7 +347,7 @@ final class PackTagsUITests: XCTestCase {
 
     @MainActor
     private func openSettingsRow(_ title: String, in app: XCUIApplication) {
-        let row = app.cells[title].firstMatch
+        let row = app.buttons[title].firstMatch
         for _ in 0..<6 where !row.isHittable {
             app.swipeUp(velocity: .slow)
         }

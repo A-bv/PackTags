@@ -1,8 +1,6 @@
-import UIKit
-
 struct SettingsSwitchOptionModel {
     let title: String
-    let iconBackgroundColor: UIColor
+    let systemImageName: String
     var isOn: Bool
     let onToggle: (Bool) -> Void
 }
