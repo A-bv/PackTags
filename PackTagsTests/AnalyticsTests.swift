@@ -499,24 +499,23 @@ private func makeProfile(
         #expect(sut.selectedPostId == 0)
     }
 
-    @Test func overviewItems_areLabelledPerPost_forMultiplePosts() async throws {
+    @Test func reactions_areHidden_whenThePostSelectorShowsThem() async throws {
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.overviewItems.count == 2)
-        #expect(sut.overviewItems.map(\.label) == ["Likes", "Comments"])
-        #expect(sut.averagesTitle == "Average per post")
-        #expect(sut.overviewItems[0].value == sut.overviewSectionData[0].value)
+        #expect(!sut.showsReactions)
     }
 
-    @Test func overviewItems_useRawTitles_forASinglePost() async throws {
+    @Test func reactions_areShown_forASinglePost() async throws {
         let sut = makeSUT(profile: try makeProfile(followers: 100, medias: [
             (likes: 5, comments: 1, reach: 50, impressions: 80, engagement: 6)
         ]))
         await sut.load()
 
-        #expect(sut.averagesTitle == "Reactions")
-        #expect(sut.overviewItems[0].label == sut.overviewSectionData[0].title)
+        #expect(sut.showsReactions)
+        #expect(sut.reactionsTitle == "Reactions")
+        #expect(sut.overviewItems.map(\.label) == ["Likes", "Comments"])
+        #expect(sut.overviewItems.map(\.spokenLabel) == ["Likes: 5", "Comments: 1"])
     }
 
     @Test func profileSubtitle_showsHandleAndFollowers() async throws {
@@ -731,15 +730,6 @@ private func makeProfile(
             "Selected post: 2 of 3",
             "Selected post: 3 of 3, the latest"
         ])
-    }
-
-    @Test func overviewItems_speakTheirAveragePerPost() async throws {
-        let sut = makeSUT(profile: try twoPostProfile())
-        await sut.load()
-
-        #expect(sut.overviewItems.map(\.spokenLabel) == [
-            "Likes, average per post: \(sut.overviewSectionData[0].value)",
-            "Comments, average per post: \(sut.overviewSectionData[1].value)"])
     }
 
     @Test func bars_carryTheirRateText_andTheAverageLineHeight() async throws {

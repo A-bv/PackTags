@@ -17,8 +17,8 @@ struct AnalyticsView: View {
     private enum Constants {
         static let headerVerticalSpacing: CGFloat = 2
         static let headerAvatarSpacing: CGFloat = 12
-        static let smallestSectionGap: CGFloat = 24
-        static let largestSectionGap: CGFloat = 32
+        static let smallestSectionGap: CGFloat = 20
+        static let largestSectionGap: CGFloat = 44
         static let bottomMargin: CGFloat = 16
         static let barGradientColors: [Color] = [.auroraBlue, .auroraViolet]
         static let avatarDiameter: CGFloat = 44
@@ -216,9 +216,10 @@ private extension AnalyticsView {
                 sectionGap
                 postSelection
             }
-            sectionGap
-            titledSection(viewModel.averagesTitle) { OverviewGridView(items: viewModel.overviewItems) }
-                .accessibilityHidden(isChoosingPost)
+            if viewModel.showsReactions {
+                sectionGap
+                titledSection(viewModel.reactionsTitle) { OverviewGridView(items: viewModel.overviewItems) }
+            }
         }
         .padding(.horizontal, ScreenLayout.margin)
         .padding(.bottom, Constants.bottomMargin)

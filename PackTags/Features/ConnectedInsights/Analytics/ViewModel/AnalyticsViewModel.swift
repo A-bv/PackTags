@@ -25,10 +25,8 @@ final class AnalyticsViewModel {
         static let postSelection = "Post selection".localized()
         static let postResult = "Post result".localized()
         static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
-        static let averagePerPost = "Average per post".localized()
         static let reactions = "Reactions".localized()
         static let spokenPostSelector = "Post selector".localized()
-        static let spokenAveragePerPost = "%@, average per post: %@".localized()
         static let spokenTitledValue = "%@: %@".localized()
     }
 
@@ -183,9 +181,9 @@ extension AnalyticsViewModel {
 
     var resultTitle: String { Strings.postResult }
 
-    var averagesTitle: String {
-        hasASinglePost ? Strings.reactions : Strings.averagePerPost
-    }
+    var showsReactions: Bool { hasASinglePost }
+
+    var reactionsTitle: String { Strings.reactions }
 }
 
 // MARK: - Selection & mode changes
@@ -288,10 +286,7 @@ extension AnalyticsViewModel {
                 label: cell.title,
                 value: cell.value,
                 systemImageName: cell.systemImageName,
-                spokenLabel: String(
-                    format: hasASinglePost ? Strings.spokenTitledValue : Strings.spokenAveragePerPost,
-                    spokenTitle,
-                    cell.value))
+                spokenLabel: String(format: Strings.spokenTitledValue, spokenTitle, cell.value))
         }
     }
 }

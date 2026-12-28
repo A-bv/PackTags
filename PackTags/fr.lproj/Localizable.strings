@@ -99,7 +99,6 @@
 "saves" = "enregistrements";
 "shares" = "partages";
 "Post result" = "Résultat du post";
-"Average per post" = "Moyenne par post";
 "Reactions" = "Réactions";
 "Avg" = "Moy.";
 "Oldest" = "Plus ancien";
@@ -269,7 +268,6 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "%@ of your latest post: %@." = "%@ de votre dernier post : %@.";
 "%@ of post %d of %d: %@." = "%@ du post %d sur %d : %@.";
 "That is %@, which is %@ over your last %d posts." = "C'est %@, qui est de %@ sur vos %d derniers posts.";
-"%@, average per post: %@" = "%@, moyenne par post : %@";
 "%@: %@" = "%@ : %@";
 "Post selection" = "Sélection du post";
 "Information: %@" = "Information : %@";
