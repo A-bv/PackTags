@@ -13,9 +13,9 @@ struct HeroGaugeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private enum Constants {
-        static let diameter: CGFloat = 160
-        static let ringLineWidth: CGFloat = 10
-        static let ringInsetFromWellEdge: CGFloat = 12
+        static let diameter: CGFloat = 184
+        static let ringLineWidth: CGFloat = 12
+        static let ringInsetFromWellEdge: CGFloat = 14
         static let ringStartRotationDegrees: Double = -90
         static let fullTurnDegrees: Double = 360
         static let ringRadius = diameter / 2 - ringInsetFromWellEdge

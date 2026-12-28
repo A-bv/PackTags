@@ -2,7 +2,7 @@ import SwiftUI
 
 struct BarChartView: View {
     private enum Constants {
-        static let barWidth: CGFloat = 16
+        static let barWidth: CGFloat = 20
         static let barSpacing: CGFloat = 6
         static let areaHeight: CGFloat = BarChartPostModel.maxBarHeight + BarChartPostModel.baselineBarHeight
         static let labelsTopSpacing: CGFloat = 8

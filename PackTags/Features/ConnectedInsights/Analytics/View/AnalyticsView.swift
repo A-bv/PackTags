@@ -16,14 +16,11 @@ struct AnalyticsView: View {
 
     private enum Constants {
         static let headerVerticalSpacing: CGFloat = 2
-        static let headerVerticalPadding: CGFloat = 8
-        static let screenMargin: CGFloat = 20
-        static let spacingInsideASection: CGFloat = 12
-        static let smallestSectionGap: CGFloat = 20
-        static let largestSectionGap: CGFloat = 56
+        static let headerAvatarSpacing: CGFloat = 12
+        static let smallestSectionGap: CGFloat = 24
+        static let largestSectionGap: CGFloat = 32
         static let bottomMargin: CGFloat = 16
         static let barGradientColors: [Color] = [.brandAccentLight, .brandAccentDeep]
-        static let headerAvatarSpacing: CGFloat = 12
         static let avatarDiameter: CGFloat = 40
         static let infoLineSpacing: CGFloat = 4
         static let infoSymbolSpacing: CGFloat = 6
@@ -31,7 +28,6 @@ struct AnalyticsView: View {
         static let separatorTopPadding: CGFloat = 12
         static let separatorOpacity: CGFloat = 0.4
         static let infoSymbol = "info.circle"
-        static let fewestInfoMessageLines = 2
         static let smallestTextScale: CGFloat = 0.8
         static let averageLegendSpacing: CGFloat = 2
         static let averageSwatchSpacing: CGFloat = 4
@@ -48,6 +44,7 @@ struct AnalyticsView: View {
     @State private var monitor: NetworkMonitor
     @State private var isChoosingPost = false
     @State private var ratesToggleCount = 0
+    @ScaledMetric(relativeTo: .subheadline) private var infoHeight: CGFloat = 60
     @AccessibilityFocusState private var spokenElement: SpokenElement?
 
     private enum SpokenElement {
@@ -167,8 +164,8 @@ private extension AnalyticsView {
                 .accessibilityElement(children: .contain)
                 .accessibilityHidden(isChoosingPost)
         }
-        .padding(.horizontal, Constants.screenMargin)
-        .padding(.vertical, Constants.headerVerticalPadding)
+        .padding(.horizontal, ScreenLayout.margin)
+        .padding(.vertical, ScreenLayout.headerPadding)
     }
 
     var profileAvatar: some View {
@@ -223,13 +220,13 @@ private extension AnalyticsView {
             titledSection(viewModel.averagesTitle) { OverviewGridView(items: viewModel.overviewItems) }
                 .accessibilityHidden(isChoosingPost)
         }
-        .padding(.horizontal, Constants.screenMargin)
+        .padding(.horizontal, ScreenLayout.margin)
         .padding(.bottom, Constants.bottomMargin)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
     func titledSection(_ title: String, spokenTitle: String? = nil, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: Constants.spacingInsideASection) {
+        VStack(alignment: .leading, spacing: ScreenLayout.gapInsideASection) {
             sectionTitle(title)
                 .accessibilityLabel(spokenTitle ?? title)
             content()
@@ -239,7 +236,7 @@ private extension AnalyticsView {
     }
 
     var postSelection: some View {
-        VStack(alignment: .leading, spacing: Constants.spacingInsideASection) {
+        VStack(alignment: .leading, spacing: ScreenLayout.gapInsideASection) {
             sectionTitle(viewModel.postSelectionTitle)
                 .accessibilityElement(children: .contain)
                 .accessibilityHidden(isChoosingPost)
@@ -290,7 +287,7 @@ private extension AnalyticsView {
 
     var togglesLayout: AnyLayout {
         hasVeryLargeText
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.spacingInsideASection))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: ScreenLayout.gapInsideASection))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
     }
 
@@ -306,11 +303,10 @@ private extension AnalyticsView {
                 Text(viewModel.info.message)
                     .font(.subheadline)
                     .foregroundColor(.secondaryText)
-                    .lineLimit(Constants.fewestInfoMessageLines...)
             }
         }
         .minimumScaleFactor(Constants.smallestTextScale)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: infoHeight, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(viewModel.spokenInfo)
     }
@@ -350,7 +346,7 @@ private extension AnalyticsView {
     @ViewBuilder
     var gaugeBesideTheAverage: some View {
         if hasVeryLargeText {
-            VStack(spacing: Constants.spacingInsideASection) {
+            VStack(spacing: ScreenLayout.gapInsideASection) {
                 selectedPostGauge
                 averageLegend
                 shownMetric

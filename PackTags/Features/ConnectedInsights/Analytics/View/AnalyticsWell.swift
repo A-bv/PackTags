@@ -2,9 +2,9 @@ import SwiftUI
 import NeumorphicSwiftUI
 
 enum AnalyticsWell {
-    static let cornerRadius: CGFloat = 16
-    static let horizontalPadding: CGFloat = 12
-    static let verticalPadding: CGFloat = 10
+    static let cornerRadius = ScreenLayout.cornerRadius
+    static let horizontalPadding: CGFloat = 16
+    static let verticalPadding: CGFloat = 14
 }
 
 extension View {

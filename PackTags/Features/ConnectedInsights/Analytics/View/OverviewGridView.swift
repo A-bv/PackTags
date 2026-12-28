@@ -7,7 +7,7 @@ struct OverviewGridView: View {
         static let columnsCount: Int = 2
         static let columnsCountWithVeryLargeText: Int = 1
         static let columnsSpacing: CGFloat = 12
-        static let rowSpacing: CGFloat = 2
+        static let rowSpacing: CGFloat = 4
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -38,11 +38,11 @@ struct OverviewGridView: View {
                 if !dynamicTypeSize.isAccessibilitySize {
                     Image(systemName: item.systemImageName)
                         .font(.footnote)
-                        .foregroundColor(.secondaryText)
+                        .foregroundColor(.brandAccentForeground)
                 }
             }
             Text(item.value)
-                .font(.title3)
+                .font(.title2)
                 .fontWeight(.bold)
                 .monospacedDigit()
                 .foregroundColor(Color(UIColor.label))
