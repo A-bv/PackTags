@@ -3,7 +3,7 @@ import NeumorphicSwiftUI
 
 struct SmartGView: View {
     private enum Constants {
-        static let sectionSpacing: CGFloat = 20
+        static let sectionSpacing: CGFloat = 16
         static let actionButtonSpacing: CGFloat = 48
         static let saveConfirmationDuration: Duration = .seconds(2)
     }

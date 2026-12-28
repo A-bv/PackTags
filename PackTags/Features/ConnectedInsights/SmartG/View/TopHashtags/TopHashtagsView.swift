@@ -4,11 +4,12 @@ import NeumorphicSwiftUI
 private enum Constants {
     static let sectionSpacing: CGFloat = 12
     static let wellCornerRadius = ScreenLayout.cornerRadius
-    static let wellPadding: CGFloat = 16
+    static let wellSidePadding: CGFloat = 16
+    static let wellTopAndBottomPadding: CGFloat = 10
     static let tagSpacing: CGFloat = 12
     static let roomyRowSpacing: CGFloat = 22
     static let rowSpacing: CGFloat = 8
-    static let compactRowSpacing: CGFloat = 4
+    static let compactRowSpacing: CGFloat = 2
     static let shortestDragDistance: CGFloat = 8
     static let wellSpace = "cloudWell"
 }
@@ -101,7 +102,8 @@ private extension TopHashtagsView {
         } action: { size in
             wellSize = size
         }
-        .padding(Constants.wellPadding)
+        .padding(.horizontal, Constants.wellSidePadding)
+        .padding(.vertical, Constants.wellTopAndBottomPadding)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius))
         .neumorphicMetrics(.well)
     }

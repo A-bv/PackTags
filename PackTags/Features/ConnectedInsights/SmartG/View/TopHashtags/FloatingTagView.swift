@@ -9,6 +9,8 @@ struct FloatingTagView: View {
         static let smallestTextScale: CGFloat = 0.4
         static let cornerRadius: CGFloat = 15
         static let unselectedFillOpacity: CGFloat = 0.14
+        static let lightEdgeOpacity: CGFloat = 0.35
+        static let lightEdgeWidth: CGFloat = 1
         static let selectedBadgeOverhang: CGFloat = 7
         static let shadowOpacity: CGFloat = 0.28
         static let shadowRadius: CGFloat = 5
@@ -32,6 +34,7 @@ struct FloatingTagView: View {
                 .padding(.horizontal, Constants.horizontalPadding)
                 .padding(.vertical, isCompact ? Constants.compactVerticalPadding : Constants.verticalPadding)
                 .background(shape.fill(fill))
+                .overlay(shape.strokeBorder(lightEdge, lineWidth: Constants.lightEdgeWidth))
                 .overlay(alignment: .topTrailing) { selectedBadge }
                 .shadow(
                     color: shadowColor,
@@ -60,8 +63,12 @@ private extension FloatingTagView {
 
     var fill: AnyShapeStyle {
         hashtag.isSelected
-            ? AnyShapeStyle(LinearGradient.aurora)
+            ? AnyShapeStyle(LinearGradient.seeThroughAurora)
             : AnyShapeStyle(Color.brandAccentForeground.opacity(Constants.unselectedFillOpacity))
+    }
+
+    var lightEdge: LinearGradient {
+        LinearGradient(.white.opacity(hashtag.isSelected ? Constants.lightEdgeOpacity : 0), .clear)
     }
 
     var shadowColor: Color {

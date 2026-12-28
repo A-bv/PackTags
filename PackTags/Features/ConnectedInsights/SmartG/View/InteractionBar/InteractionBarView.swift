@@ -8,10 +8,12 @@ struct InteractionBarView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     private enum Constants {
-        static let textFieldCornerRadius = ScreenLayout.cornerRadius
+        static let clearButtonDiameter: CGFloat = 44
+        static let clearButtonOverhang: CGFloat = -10
+        static let smallestFieldHeight: CGFloat = 54
         static let textFieldIconSpacing: CGFloat = 8
         static let textFieldHorizontalPadding: CGFloat = 16
-        static let textFieldVerticalPadding: CGFloat = 14
+        static let textFieldVerticalPadding: CGFloat = 4
         static let largestSizeKeepingPlaceholderReadable = DynamicTypeSize.accessibility2
         static let quotaInset: CGFloat = 4
         static let quotaSpacing: CGFloat = 8
@@ -19,6 +21,7 @@ struct InteractionBarView: View {
 
     private enum Strings {
         static let enterHashtagPlaceholder = "Enter a hashtag".localized()
+        static let clear = "Clear the hashtag".localized()
     }
 
     var body: some View {
@@ -53,14 +56,29 @@ private extension InteractionBarView {
                     search()
                 }
                 .accessibilityAddTraits(.isHeader)
+            if !smartGViewModel.hashtagEntry.isEmpty {
+                clearButton
+            }
         }
         .font(.headline)
         .dynamicTypeSize(...Constants.largestSizeKeepingPlaceholderReadable)
         .padding(.horizontal, Constants.textFieldHorizontalPadding)
         .padding(.vertical, Constants.textFieldVerticalPadding)
-        .frame(maxWidth: .infinity)
-        .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.textFieldCornerRadius))
+        .frame(maxWidth: .infinity, minHeight: Constants.smallestFieldHeight)
+        .neumorphicInnerShadow(in: Capsule())
         .neumorphicMetrics(.well)
+    }
+
+    var clearButton: some View {
+        Button(action: clear) {
+            Image(systemName: "xmark.circle.fill")
+                .foregroundColor(.secondaryText)
+                .frame(width: Constants.clearButtonDiameter, height: Constants.clearButtonDiameter)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, Constants.clearButtonOverhang)
+        .accessibilityLabel(Strings.clear)
     }
 
     var showsRecentSearches: Bool {
@@ -103,6 +121,11 @@ private extension InteractionBarView {
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         showKeyBoard = false
         Task { await smartGViewModel.searchAgain(row.title) }
+    }
+
+    func clear() {
+        smartGViewModel.clearEntry()
+        showKeyBoard = true
     }
 
     func search() {

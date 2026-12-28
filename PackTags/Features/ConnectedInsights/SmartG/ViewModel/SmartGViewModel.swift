@@ -96,6 +96,10 @@ final class SmartGViewModel {
         themes = themeRepository.fetchAll()
     }
 
+    func clearEntry() {
+        hashtagEntry = ""
+    }
+
     @discardableResult
     func submitSearch() async -> SearchSubmission {
         let entryAsTyped = hashtagEntry.trimmingCharacters(in: .whitespacesAndNewlines)

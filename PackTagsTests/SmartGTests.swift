@@ -429,6 +429,15 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         #expect(sut.failure == .other)
     }
 
+    @Test func clearEntry_emptiesTheField() {
+        let sut = makeSUT(failingWithGraphError: "")
+        sut.hashtagEntry = "travel"
+
+        sut.clearEntry()
+
+        #expect(sut.hashtagEntry.isEmpty)
+    }
+
     @Test func submitSearch_startsOncePerDistinctHashtag() async {
         let sut = SmartGViewModel(
             gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
