@@ -57,7 +57,7 @@ MVVM-C stands for **Model** (the data), **View** (what the user sees), **ViewMod
 | --- | --- | --- | --- |
 | Views | [TapTagKit](https://github.com/A-bv/TapTagKit) | hashtags the user can tap | Custom |
 | Views | [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit) | a list over a cover picture | Custom |
-| Design system | [NeumorphicUIKit](https://github.com/A-bv/NeumorphicUIKit), [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI) | raised and pressed shapes | Custom |
+| Design system | [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI) | raised and pressed shapes | Custom |
 | Services | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights) | the calls to Instagram, without the Facebook SDK | Custom |
 | App | [MetricKit](https://developer.apple.com/documentation/metrickit) | performance reports | Apple |
 | Coordinators | [StoreKit](https://developer.apple.com/documentation/storekit) | the review prompt | Apple |

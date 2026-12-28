@@ -102,7 +102,7 @@
   <text class="nm" x="194" y="724">Design system</text>
   <text class="ds" x="194" y="744">Provides the styles and pieces that screens reuse.</text>
   <rect class="pill p-kb" x="194" y="753.5" width="50.5" height="16" rx="8"/><text class="k kb" x="201" y="765" textLength="36.5">FILES</text><text class="tn" x="252.5" y="765">DesignSystem/**/Name.swift</text>
-  <rect class="pill p-kp" x="194" y="773.5" width="64.7" height="16" rx="8"/><text class="k kp" x="201" y="785" textLength="50.7">LIBRARY</text><text class="tn" x="266.7" y="785">custom packages</text>
+  <rect class="pill p-kp" x="194" y="773.5" width="64.7" height="16" rx="8"/><text class="k kp" x="201" y="785" textLength="50.7">LIBRARY</text><text class="tn" x="266.7" y="785">custom package</text>
   <rect class="card" x="178" y="882" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c6" x="178" y="885" width="4" height="90" rx="2"/>
   <text class="nm" x="194" y="904">ViewModel</text>
