@@ -103,8 +103,8 @@ MVVM-C stands for **Model** (the data), **View** (what the user sees), **ViewMod
 
 The app is a hybrid: some screens are made with UIKit, others with SwiftUI.
 
-- **How:** `UIHostingController` shows the SwiftUI screens inside UIKit.
-- **Updates:** a SwiftUI screen redraws when the data in its `@Observable` ViewModel changes. A UIKit screen updates itself, e.g. when its ViewModel calls it back.
+- **How:** `UIHostingController` shows the SwiftUI screens inside UIKit. `UIHostingConfiguration` does the same for the cells of a list or a grid.
+- **Updates:** a SwiftUI screen redraws when its data changes. That data is usually in an `@Observable` ViewModel. A UIKit screen updates itself, e.g. when its ViewModel calls it back.
 
 ### Concurrency
 
