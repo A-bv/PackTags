@@ -147,7 +147,7 @@ final class PackTagsUITests: XCTestCase {
         let app = launchedApp()
         openFirstPackList(in: app)
         firstPack(in: app).swipeLeft()
-        XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 5), "Expected the swipe to offer Delete")
+        XCTAssertTrue(app.buttons["Delete pack"].waitForExistence(timeout: 5), "Expected the swipe to offer to delete the pack")
     }
 
     @MainActor

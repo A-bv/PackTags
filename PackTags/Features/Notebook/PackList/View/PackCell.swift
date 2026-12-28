@@ -4,6 +4,7 @@ import NeumorphicUIKit
 final class PackCell: UITableViewCell, ReusableCellProtocol {
     private enum Strings {
         static let copyLabel = "Copy".localized()
+        static let opensInTheEditor = "Opens the pack in the editor".localized()
     }
     
     private enum Constants {
@@ -38,6 +39,7 @@ final class PackCell: UITableViewCell, ReusableCellProtocol {
         stack.spacing = Constants.countTopSpacing
         stack.isAccessibilityElement = true
         stack.accessibilityTraits = .button
+        stack.accessibilityHint = Strings.opensInTheEditor
         return stack
     }()
 

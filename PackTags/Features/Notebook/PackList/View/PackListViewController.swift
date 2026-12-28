@@ -10,7 +10,7 @@ final class PackListViewController: CoverImageTableViewController {
         // swiftlint:disable:next line_length
         static let stopRedirectionAlertMessage = "PackTags will stop redirecting you to this account, each time the copy button is tapped.".localized()
         static let undoRedirection = "Tap the button again to undo.".localized()
-        static let delete = "Delete".localized()
+        static let deletePack = "Delete pack".localized()
         static let editTheme = "Edit theme".localized()
         static let instagramRedirect = "Instagram redirect".localized()
         static let ok = "Ok".localized()
@@ -158,7 +158,7 @@ extension PackListViewController {
     private func addSCellSwipeAccessory(indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         guard packs.indices.contains(indexPath.row) else { return nil }
         let swipedPack = packs[indexPath.row]
-        let delete = UIContextualAction(style: .destructive, title: Strings.delete) { [weak self] _, _, completion in
+        let delete = UIContextualAction(style: .destructive, title: Strings.deletePack) { [weak self] _, _, completion in
             completion(self?.deletePack(swipedPack) ?? false)
         }
         let swipeActions = UISwipeActionsConfiguration(actions: [delete])

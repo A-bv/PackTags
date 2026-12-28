@@ -38,6 +38,8 @@
 
 //PackCell
 "Copy" = "Copier";
+"Delete pack" = "Supprimer le pack";
+"Opens the pack in the editor" = "Ouvre le pack dans l'éditeur";
 
 //TVC
 "Rename" = "Renommer";
