@@ -35,13 +35,11 @@ Analytics and Smart Hashtags use Instagram's official API.
 
 ## Architecture
 
-The app follows MVVM-C.
-
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Services. Coordinators build the Views and check the login with the Services. Views reuse the Design system and send actions to their ViewModel. The ViewModel asks its Coordinator to navigate, applies the Domain rules, reads and saves through the Repository, and logs in and fetches data through the Services. The Repository reads and writes the Local store. The Services call the Web API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="MVVM-C architecture diagram: when the app starts, the App starts the Coordinators, opens the Local store and creates the Services. Coordinators build the Views and check the login with the Services. Views reuse the Design system and send actions to their ViewModel. The ViewModel asks its Coordinator to navigate, applies the Domain rules, reads and saves through the Repository, and logs in and fetches data through the Services. The Repository reads and writes the Local store. The Services call the Web API over HTTPS.">
     </picture>
   </a>
   <br>
@@ -99,11 +97,12 @@ MVVM-C stands for **Model** (the data), **View** (what the user sees), **ViewMod
 
 ## Technical choices
 
-### Screens
+### UIKit and SwiftUI
 
-- **UIKit and SwiftUI:** the app is a hybrid. `UIHostingController` shows the SwiftUI screens inside UIKit.
-- **Observation (iOS 17):** Apple's latest way to update SwiftUI screens. A screen redraws when the data in its `@Observable` ViewModel changes.
-- **Closures:** the older way, in UIKit. The ViewModel calls the screen back.
+The app is a hybrid: some screens are made with UIKit, others with SwiftUI.
+
+- **How:** `UIHostingController` shows the SwiftUI screens inside UIKit.
+- **Updates:** a SwiftUI screen redraws when the data in its `@Observable` ViewModel changes. A UIKit screen updates itself, e.g. when its ViewModel calls it back.
 
 ### Concurrency
 
