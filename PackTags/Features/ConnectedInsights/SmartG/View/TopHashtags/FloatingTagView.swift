@@ -1,13 +1,50 @@
 import SwiftUI
 
+enum TagSize: CaseIterable {
+    case full
+    case large
+    case medium
+    case small
+
+    var textScale: CGFloat {
+        switch self {
+        case .full: return 1
+        case .large: return 0.9
+        case .medium: return 0.8
+        case .small: return 0.66
+        }
+    }
+
+    var horizontalPadding: CGFloat {
+        switch self {
+        case .full, .large: return 14
+        case .medium: return 12
+        case .small: return 11
+        }
+    }
+
+    var verticalPadding: CGFloat {
+        switch self {
+        case .full: return 11
+        case .large: return 9
+        case .medium: return 7
+        case .small: return 6
+        }
+    }
+
+    var cornerRadius: CGFloat {
+        switch self {
+        case .full: return 15
+        case .large: return 13
+        case .medium: return 11
+        case .small: return 9
+        }
+    }
+}
+
 struct FloatingTagView: View {
     private enum Constants {
-        static let horizontalPadding: CGFloat = 14
-        static let verticalPadding: CGFloat = 11
-        static let compactVerticalPadding: CGFloat = 5
-        static let compactFontScale: CGFloat = 0.66
         static let smallestTextScale: CGFloat = 0.4
-        static let cornerRadius: CGFloat = 15
         static let unselectedFillOpacity: CGFloat = 0.14
         static let lightEdgeOpacity: CGFloat = 0.35
         static let lightEdgeWidth: CGFloat = 1
@@ -21,7 +58,7 @@ struct FloatingTagView: View {
     @ScaledMetric(relativeTo: .headline) private var mostUsedFontSize: CGFloat = 27
 
     let hashtag: CloudHashtag
-    var isCompact = false
+    var size = TagSize.full
     let onTap: () -> Void
 
     var body: some View {
@@ -31,8 +68,8 @@ struct FloatingTagView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(Constants.smallestTextScale)
                 .foregroundColor(textColor)
-                .padding(.horizontal, Constants.horizontalPadding)
-                .padding(.vertical, isCompact ? Constants.compactVerticalPadding : Constants.verticalPadding)
+                .padding(.horizontal, size.horizontalPadding)
+                .padding(.vertical, size.verticalPadding)
                 .background(shape.fill(fill))
                 .overlay(shape.strokeBorder(lightEdge, lineWidth: Constants.lightEdgeWidth))
                 .overlay(alignment: .topTrailing) { selectedBadge }
@@ -49,12 +86,12 @@ struct FloatingTagView: View {
 
 private extension FloatingTagView {
     var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Constants.cornerRadius)
+        RoundedRectangle(cornerRadius: size.cornerRadius)
     }
 
     var fontSizedByUse: Font {
         let fullSize = leastUsedFontSize + (mostUsedFontSize - leastUsedFontSize) * hashtag.prominence
-        return .system(size: isCompact ? fullSize * Constants.compactFontScale : fullSize, weight: .bold)
+        return .system(size: fullSize * size.textScale, weight: .bold)
     }
 
     var textColor: Color {

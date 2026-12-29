@@ -45,19 +45,21 @@ struct TagCloudLayout: Layout {
     }
 
     var spacing: CGFloat = 12
-    var rowSpacing: CGFloat = 12
-    var maxRowWidthShare: CGFloat = 0.78
+    var rowSpacing: ClosedRange<CGFloat> = 12...12
+    var maxRowWidthShare: CGFloat = 0.92
     var maxVerticalOffset: CGFloat = 6
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = sizes(of: subviews)
         let width = proposal.width ?? sizes.reduce(0) { $0 + $1.width }
-        let height = restingFrames(sizes: sizes, seeds: seeds(of: subviews), width: width).map(\.maxY).max() ?? 0
-        return CGSize(width: width, height: height)
+        let rows = Self.rows(for: sizes, maxWidth: width * maxRowWidthShare, spacing: spacing)
+        let bandsHeight = Self.bandsHeight(of: rows, maxVerticalOffset: maxVerticalOffset)
+        let gap = Self.gapFilling(proposal.height, around: bandsHeight, rowCount: rows.count, within: rowSpacing)
+        return CGSize(width: width, height: bandsHeight + gap * CGFloat(max(0, rows.count - 1)))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let frames = restingFrames(sizes: sizes(of: subviews), seeds: seeds(of: subviews), width: bounds.width)
+        let frames = restingFrames(sizes: sizes(of: subviews), seeds: seeds(of: subviews), width: bounds.width, height: bounds.height)
         for (index, frame) in frames.enumerated() {
             subviews[index].place(
                 at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
@@ -65,9 +67,9 @@ struct TagCloudLayout: Layout {
         }
     }
 
-    func restingFrames(sizes: [CGSize], seeds: [TagSeed], width: CGFloat) -> [CGRect] {
+    func restingFrames(sizes: [CGSize], seeds: [TagSeed], width: CGFloat, height: CGFloat?) -> [CGRect] {
         Self.frames(
-            for: sizes, seeds: seeds, width: width, spacing: spacing, rowSpacing: rowSpacing,
+            for: sizes, seeds: seeds, width: width, height: height, spacing: spacing, rowSpacing: rowSpacing,
             maxRowWidthShare: maxRowWidthShare, maxVerticalOffset: maxVerticalOffset)
     }
 
@@ -85,13 +87,16 @@ extension TagCloudLayout {
 
     // swiftlint:disable:next function_parameter_count
     static func frames(
-        for sizes: [CGSize], seeds: [TagSeed], width: CGFloat, spacing: CGFloat,
-        rowSpacing: CGFloat, maxRowWidthShare: CGFloat, maxVerticalOffset: CGFloat
+        for sizes: [CGSize], seeds: [TagSeed], width: CGFloat, height: CGFloat? = nil, spacing: CGFloat,
+        rowSpacing: ClosedRange<CGFloat>, maxRowWidthShare: CGFloat, maxVerticalOffset: CGFloat
     ) -> [CGRect] {
         let fittedSizes = sizes.map { CGSize(width: min($0.width, width), height: $0.height) }
         var frames = [CGRect](repeating: .zero, count: sizes.count)
         var bandTop: CGFloat = 0
-        for row in rows(for: fittedSizes, maxWidth: width * maxRowWidthShare, spacing: spacing) {
+        let rows = rows(for: fittedSizes, maxWidth: width * maxRowWidthShare, spacing: spacing)
+        let bandsHeight = bandsHeight(of: rows, maxVerticalOffset: maxVerticalOffset)
+        let gapBetweenRows = gapFilling(height, around: bandsHeight, rowCount: rows.count, within: rowSpacing)
+        for row in rows {
             let bandHeight = row.height + 2 * maxVerticalOffset
             let gaps = gapsSharingFreeSpace(in: row, seeds: seeds, width: width, spacing: spacing)
             var x = gaps[0]
@@ -102,9 +107,21 @@ extension TagCloudLayout {
                 frames[index] = CGRect(origin: CGPoint(x: x, y: y), size: size)
                 x += size.width + gaps[position + 1]
             }
-            bandTop += bandHeight + rowSpacing
+            bandTop += bandHeight + gapBetweenRows
         }
         return frames
+    }
+
+    private static func bandsHeight(of rows: [Row], maxVerticalOffset: CGFloat) -> CGFloat {
+        rows.reduce(0) { $0 + $1.height + 2 * maxVerticalOffset }
+    }
+
+    static func gapFilling(
+        _ height: CGFloat?, around bandsHeight: CGFloat, rowCount: Int, within limits: ClosedRange<CGFloat>
+    ) -> CGFloat {
+        guard let height, rowCount > 1 else { return limits.lowerBound }
+        let gap = (height - bandsHeight) / CGFloat(rowCount - 1)
+        return min(max(gap, limits.lowerBound), limits.upperBound)
     }
 
     static func rows(for sizes: [CGSize], maxWidth: CGFloat, spacing: CGFloat) -> [Row] {

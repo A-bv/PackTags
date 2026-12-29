@@ -10,11 +10,11 @@ import CoreGraphics
                             "#beach", "#mountains", "#sunset", "#trip", "#vacation"]
     private let widths: [CGFloat] = [120, 150, 110, 140, 100, 90, 130, 95, 70, 115]
 
-    private func frames(width: CGFloat = 340, sizes: [CGSize]? = nil) -> [CGRect] {
+    private func frames(width: CGFloat = 340, height: CGFloat? = nil, sizes: [CGSize]? = nil) -> [CGRect] {
         let sizes = sizes ?? widths.map { CGSize(width: $0, height: 36) }
         return TagCloudLayout.frames(
-            for: sizes, seeds: hashtags.prefix(sizes.count).map(TagSeed.init(hashtag:)), width: width,
-            spacing: 12, rowSpacing: 12, maxRowWidthShare: 0.78, maxVerticalOffset: 6)
+            for: sizes, seeds: hashtags.prefix(sizes.count).map(TagSeed.init(hashtag:)), width: width, height: height,
+            spacing: 12, rowSpacing: 2...28, maxRowWidthShare: 0.92, maxVerticalOffset: 6)
     }
 
     @Test func frames_neverOverlap() {
@@ -40,6 +40,26 @@ import CoreGraphics
         let frame = frames(width: 300, sizes: [CGSize(width: 500, height: 36)])[0]
 
         #expect(frame.minX == 0 && frame.width == 300)
+    }
+
+    @Test func frames_spreadOverTheHeightAvailable() {
+        let lowestTag = { (frames: [CGRect]) in frames.map(\.maxY).max() ?? 0 }
+
+        #expect(lowestTag(frames(height: 350)) > lowestTag(frames()))
+        #expect(lowestTag(frames(height: 350)) <= 350)
+    }
+
+    @Test func gapFilling_staysWithinItsLimits() {
+        let gap = { TagCloudLayout.gapFilling($0, around: 100, rowCount: 3, within: 2...28) }
+
+        #expect(gap(nil) == 2)
+        #expect(gap(90) == 2)
+        #expect(gap(120) == 10)
+        #expect(gap(900) == 28)
+    }
+
+    @Test func gapFilling_ignoresTheHeightForASingleRow() {
+        #expect(TagCloudLayout.gapFilling(900, around: 40, rowCount: 1, within: 2...28) == 2)
     }
 
     @Test func rows_wrapBeforeTheRowFillsTheWidth() {

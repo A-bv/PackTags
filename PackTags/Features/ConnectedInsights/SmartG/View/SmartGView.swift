@@ -4,6 +4,7 @@ import NeumorphicSwiftUI
 struct SmartGView: View {
     private enum Constants {
         static let sectionSpacing: CGFloat = 16
+        static let largestSectionSpacing: CGFloat = 36
         static let actionButtonSpacing: CGFloat = 48
         static let saveConfirmationDuration: Duration = .seconds(2)
     }
@@ -82,21 +83,29 @@ struct SmartGView: View {
     }
 
     private var hashtagPool: some View {
-        VStack(spacing: Constants.sectionSpacing) {
+        VStack(spacing: 0) {
             TopHashtagsView(
                 hashtags: smartGViewModel.cloudHashtags,
                 title: smartGViewModel.poolTitle,
                 spokenSummary: smartGViewModel.spokenPool,
                 onToggle: toggle,
                 placeholder: { poolPlaceholder })
-            VStack(spacing: Constants.sectionSpacing) {
+            VStack(spacing: 0) {
+                sectionGap
                 formatTipLine
+                sectionGap
                 actionButtons
             }
             .accessibilityElement(children: .contain)
         }
         .padding(.bottom, SmartGLayout.bottomMargin)
+        .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea(.keyboard)
+    }
+
+    private var sectionGap: some View {
+        Spacer(minLength: Constants.sectionSpacing)
+            .frame(maxHeight: Constants.largestSectionSpacing)
     }
 
     @ViewBuilder

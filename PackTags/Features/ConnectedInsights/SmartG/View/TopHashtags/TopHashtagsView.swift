@@ -5,27 +5,12 @@ private enum Constants {
     static let sectionSpacing: CGFloat = 12
     static let wellCornerRadius = ScreenLayout.cornerRadius
     static let wellSidePadding: CGFloat = 16
-    static let wellTopAndBottomPadding: CGFloat = 10
+    static let wellTopAndBottomPadding: CGFloat = 16
     static let tagSpacing: CGFloat = 12
-    static let roomyRowSpacing: CGFloat = 22
-    static let rowSpacing: CGFloat = 8
-    static let compactRowSpacing: CGFloat = 2
+    static let rowSpacing: ClosedRange<CGFloat> = 2...28
+    static let largestTagShift: CGFloat = 4
     static let shortestDragDistance: CGFloat = 8
     static let wellSpace = "cloudWell"
-}
-
-private enum CloudDensity {
-    case roomy
-    case regular
-    case compact
-
-    var rowSpacing: CGFloat {
-        switch self {
-        case .roomy: return Constants.roomyRowSpacing
-        case .regular: return Constants.rowSpacing
-        case .compact: return Constants.compactRowSpacing
-        }
-    }
 }
 
 struct TopHashtagsView<Placeholder: View>: View {
@@ -37,11 +22,11 @@ struct TopHashtagsView<Placeholder: View>: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
+    @ScaledMetric(relativeTo: .headline) private var largestWellHeight: CGFloat = 324
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
     @State private var cloudFrame: CGRect = .zero
     @State private var wellSize: CGSize = .zero
-    @State private var shownDensity = CloudDensity.regular
 
     var body: some View {
         if isVoiceOverOn, let spokenSummary {
@@ -73,10 +58,8 @@ private extension TopHashtagsView {
             .accessibilityAddTraits(.isHeader)
     }
 
-    func cloudLayout(_ density: CloudDensity) -> TagCloudLayout {
-        TagCloudLayout(
-            spacing: Constants.tagSpacing,
-            rowSpacing: density.rowSpacing)
+    var cloudLayout: TagCloudLayout {
+        TagCloudLayout(spacing: Constants.tagSpacing, rowSpacing: Constants.rowSpacing, maxVerticalOffset: Constants.largestTagShift)
     }
 
     var cloudWell: some View {
@@ -88,10 +71,10 @@ private extension TopHashtagsView {
                 }
             } else {
                 ViewThatFits(in: .vertical) {
-                    cloud(.roomy)
-                    cloud(.regular)
-                    cloud(.compact)
-                    ScrollView { cloud(.compact) }
+                    ForEach(TagSize.allCases, id: \.self) { size in
+                        cloud(size)
+                    }
+                    ScrollView { cloud(.small) }
                 }
             }
         }
@@ -106,13 +89,13 @@ private extension TopHashtagsView {
         .padding(.vertical, Constants.wellTopAndBottomPadding)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius))
         .neumorphicMetrics(.well)
+        .frame(maxHeight: dynamicTypeSize.isAccessibilitySize ? .infinity : largestWellHeight)
     }
 
-    func cloud(_ density: CloudDensity) -> some View {
-        let layout = cloudLayout(density)
-        return layout {
+    func cloud(_ size: TagSize) -> some View {
+        cloudLayout {
             ForEach(hashtags, id: \.name) { hashtag in
-                FloatingTagView(hashtag: hashtag, isCompact: density == .compact, onTap: { onToggle(hashtag) })
+                FloatingTagView(hashtag: hashtag, size: size, onTap: { onToggle(hashtag) })
                     .onGeometryChange(for: CGSize.self) { proxy in
                         proxy.size
                     } action: { size in
@@ -128,7 +111,6 @@ private extension TopHashtagsView {
             proxy.frame(in: .named(Constants.wellSpace))
         } action: { frame in
             cloudFrame = frame
-            shownDensity = density
         }
         .onChange(of: hashtags.map(\.name)) { drag = TagCloudDrag() }
     }
@@ -150,8 +132,8 @@ private extension TopHashtagsView {
         let names = hashtags.map(\.name)
         let sizes = names.compactMap { tagSizes[$0] }
         guard sizes.count == names.count else { return [:] }
-        let frames = cloudLayout(shownDensity).restingFrames(
-            sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudFrame.width)
+        let frames = cloudLayout.restingFrames(
+            sizes: sizes, seeds: names.map(TagSeed.init(hashtag:)), width: cloudFrame.width, height: cloudFrame.height)
         return Dictionary(uniqueKeysWithValues: zip(names, frames))
     }
 
