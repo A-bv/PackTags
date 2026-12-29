@@ -7,7 +7,7 @@ struct AnalyticsView: View {
         static let analyticsTitle = "Analytics".localized()
         static let closeAnalytics = "Close analytics".localized()
         static let rates = "Rates".localized()
-        static let avg = "Avg".localized()
+        static let average = "Average".localized()
     }
 
     private enum Symbols {
@@ -36,6 +36,8 @@ struct AnalyticsView: View {
         static let averageSwatchOpacity: CGFloat = 0.6
         static let shownSymbolSpacing: CGFloat = 4
         static let gaugeClearance: CGFloat = 8
+        static let gaugeShareOfTheScreen: CGFloat = 0.46
+        static let usualScreenWidth: CGFloat = 402
     }
 
     @State var viewModel: AnalyticsViewModel
@@ -44,6 +46,7 @@ struct AnalyticsView: View {
     @State private var monitor: NetworkMonitor
     @State private var isChoosingPost = false
     @State private var ratesToggleCount = 0
+    @State private var screenWidth = Constants.usualScreenWidth
     @ScaledMetric(relativeTo: .subheadline) private var infoHeight: CGFloat = 60
     @AccessibilityFocusState private var spokenElement: SpokenElement?
 
@@ -68,6 +71,7 @@ struct AnalyticsView: View {
                     .frame(maxHeight: .infinity)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
         .task {
             await viewModel.load()
             spokenElement = .title
@@ -372,7 +376,8 @@ private extension AnalyticsView {
             title: viewModel.gaugeTitle,
             changeText: viewModel.gaugeChangeText,
             spokenSummary: viewModel.spokenResult,
-            direction: viewModel.gaugeDirection)
+            direction: viewModel.gaugeDirection,
+            diameter: screenWidth * Constants.gaugeShareOfTheScreen)
         .accessibilityFocused($spokenElement, equals: .result)
     }
 
@@ -387,7 +392,7 @@ private extension AnalyticsView {
                     .stroke(style: StrokeStyle(lineWidth: 1, dash: Constants.averageSwatchDash))
                     .foregroundColor(Color.secondaryText.opacity(Constants.averageSwatchOpacity))
                     .frame(width: Constants.averageSwatchWidth, height: 1)
-                Text(Strings.avg)
+                Text(Strings.average)
                     .font(.footnote)
                     .foregroundColor(.secondaryText)
             }

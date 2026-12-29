@@ -9,24 +9,25 @@ struct HeroGaugeView: View {
     let changeText: String
     let spokenSummary: String
     let direction: GaugeComparisonDirection?
+    let diameter: CGFloat
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 42
 
     private enum Constants {
-        static let diameter: CGFloat = 184
+        static let designedDiameter: CGFloat = 184
         static let ringLineWidth: CGFloat = 15
         static let ringInsetFromEdge: CGFloat = 15
         static let ringStartRotationDegrees: Double = -90
         static let fullTurnDegrees: Double = 360
-        static let ringRadius = diameter / 2 - ringInsetFromEdge
+        static let ringRadius = designedDiameter / 2 - ringInsetFromEdge
         static let averageCutWidth: CGFloat = 3
         static let averageCutLength: CGFloat = ringLineWidth + 2
         static let valueToLabelSpacing: CGFloat = 2
         static let smallestTitleScale: CGFloat = 0.8
         static let smallestValueScale: CGFloat = 0.4
         static let titleInsetFromRing: CGFloat = 8
-        static let widthInsideRing = diameter - 2 * (ringInsetFromEdge + ringLineWidth + titleInsetFromRing)
+        static let widthInsideRing = designedDiameter - 2 * (ringInsetFromEdge + ringLineWidth + titleInsetFromRing)
         static let widestChangeInsideRing: CGFloat = 72
         static let smallestChangeScale: CGFloat = 0.6
         static let changeSymbolSpacing: CGFloat = 2
@@ -43,6 +44,10 @@ struct HeroGaugeView: View {
 }
 
 private extension HeroGaugeView {
+    func scaled(_ designedLength: CGFloat) -> CGFloat {
+        designedLength * diameter / Constants.designedDiameter
+    }
+
     @ViewBuilder
     var gauge: some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -61,7 +66,7 @@ private extension HeroGaugeView {
                     changeLabel
                         .lineLimit(1)
                         .minimumScaleFactor(Constants.smallestChangeScale)
-                        .frame(maxWidth: Constants.widestChangeInsideRing)
+                        .frame(maxWidth: scaled(Constants.widestChangeInsideRing))
                 }
             }
         }
@@ -75,9 +80,9 @@ private extension HeroGaugeView {
                 .neumorphicMetrics(.gauge)
             ringCutAtTheAverage
             center()
-                .frame(maxWidth: Constants.widthInsideRing)
+                .frame(maxWidth: scaled(Constants.widthInsideRing))
         }
-        .frame(width: Constants.diameter, height: Constants.diameter)
+        .frame(width: diameter, height: diameter)
     }
 
     var ringCutAtTheAverage: some View {
@@ -92,8 +97,8 @@ private extension HeroGaugeView {
 
     var trackRing: some View {
         Circle()
-            .stroke(Constants.trackColor, lineWidth: Constants.ringLineWidth)
-            .padding(Constants.ringInsetFromEdge)
+            .stroke(Constants.trackColor, lineWidth: scaled(Constants.ringLineWidth))
+            .padding(scaled(Constants.ringInsetFromEdge))
     }
 
     var progressRing: some View {
@@ -101,21 +106,21 @@ private extension HeroGaugeView {
             .trim(from: 0, to: fillFraction)
             .stroke(
                 LinearGradient(Constants.gradientStart, Constants.gradientEnd),
-                style: StrokeStyle(lineWidth: Constants.ringLineWidth, lineCap: .round))
-            .padding(Constants.ringInsetFromEdge)
+                style: StrokeStyle(lineWidth: scaled(Constants.ringLineWidth), lineCap: .round))
+            .padding(scaled(Constants.ringInsetFromEdge))
             .rotationEffect(.degrees(Constants.ringStartRotationDegrees))
     }
 
     var averageCut: some View {
         Rectangle()
-            .frame(width: Constants.averageCutWidth, height: Constants.averageCutLength)
-            .offset(y: -Constants.ringRadius)
+            .frame(width: Constants.averageCutWidth, height: scaled(Constants.averageCutLength))
+            .offset(y: -scaled(Constants.ringRadius))
             .rotationEffect(.degrees(Constants.fullTurnDegrees * averageFraction))
     }
 
     var valueLabel: some View {
         Text(valueText)
-            .font(.system(size: valueSize, weight: .heavy))
+            .font(.system(size: scaled(valueSize), weight: .heavy))
             .monospacedDigit()
             .foregroundColor(.titleText)
             .lineLimit(1)
@@ -159,6 +164,7 @@ private extension HeroGaugeView {
             title: "Latest post",
             changeText: "6%",
             spokenSummary: "Metric: Engagement. Selected post: Latest post. Value for Engagement: 468, 6% below your average",
-            direction: .below)
+            direction: .below,
+            diameter: 184)
     }
 }
