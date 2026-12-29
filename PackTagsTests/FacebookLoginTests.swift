@@ -145,6 +145,17 @@ import ConnectedInsights
         #expect(session.resetCount == 1)
     }
 
+    @Test func validateSetup_sessionExpired_onAnyLoginErrorFromMeta() async {
+        let missingPermission = InstagramGraphServiceError.graphHTTPError(
+            statusCode: 403, body: #"{"error":{"type":"OAuthException","code":10}}"#)
+        let (sut, _, session, _) = makeSUT(token: FacebookToken(tokenString: "token-123"), setupError: missingPermission)
+
+        await sut.validateSetup()
+
+        #expect(sut.result == .sessionExpired)
+        #expect(session.resetCount == 1)
+    }
+
     @Test func validateSetup_fails_withoutResetting_onNonAuthError() async {
         let (sut, _, session, _) = makeSUT(
             token: FacebookToken(tokenString: "token-123"),

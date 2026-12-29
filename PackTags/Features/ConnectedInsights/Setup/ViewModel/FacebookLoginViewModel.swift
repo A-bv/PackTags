@@ -132,7 +132,6 @@ final class FacebookLoginViewModel {
 
     static func isRecoverableAuthFailure(_ error: Error) -> Bool {
         if InsightsFailure(error) == .sessionExpired { return true }
-        guard case let InstagramGraphServiceError.graphHTTPError(_, body) = error else { return false }
-        return body.contains("OAuthException")
+        return (error as? InstagramGraphServiceError)?.metaError?.type == "OAuthException"
     }
 }

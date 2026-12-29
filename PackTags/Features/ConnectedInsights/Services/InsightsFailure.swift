@@ -13,10 +13,7 @@ enum InsightsFailure: Equatable {
         static let retry = "Retry".localized()
     }
 
-    private enum GraphErrorCode {
-        static let unknownHashtag = 24
-        static let invalidToken = 190
-    }
+    private static let unknownHashtagCode = 24
 
     init(_ error: Error) {
         if Self.isConnectionFailure(error) {
@@ -41,7 +38,7 @@ enum InsightsFailure: Equatable {
     }
 
     static func isUnknownHashtag(_ error: Error) -> Bool {
-        graphErrorCode(of: error) == GraphErrorCode.unknownHashtag
+        (error as? InstagramGraphServiceError)?.metaError?.code == unknownHashtagCode
     }
 
     static func happenedBeforeTheSearch(_ error: Error) -> Bool {
@@ -65,20 +62,8 @@ enum InsightsFailure: Equatable {
 
     private static func isExpiredSession(_ error: Error) -> Bool {
         if error is ConnectedInsightsError { return true }
-        if case let InstagramGraphServiceError.missingCredentials(hasToken, _) = error { return !hasToken }
-        return graphErrorCode(of: error) == GraphErrorCode.invalidToken
+        guard let error = error as? InstagramGraphServiceError else { return false }
+        if case let .missingCredentials(hasToken, _) = error { return !hasToken }
+        return error.isExpiredToken
     }
-
-    private static func graphErrorCode(of error: Error) -> Int? {
-        guard case let InstagramGraphServiceError.graphHTTPError(_, body) = error else { return nil }
-        return try? JSONDecoder().decode(GraphErrorResponse.self, from: Data(body.utf8)).error.code
-    }
-}
-
-private struct GraphErrorResponse: Decodable {
-    struct Details: Decodable {
-        let code: Int
-    }
-
-    let error: Details
 }
