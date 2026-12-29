@@ -2,9 +2,10 @@ import SwiftUI
 import NeumorphicSwiftUI
 
 struct RowButtonStyle: ButtonStyle {
+    static let shadowRoom: CGFloat = 5
+
     private enum Constants {
         static let symbolPadding: CGFloat = 5
-        static let shadowRoom: CGFloat = 5
     }
 
     func makeBody(configuration: Configuration) -> some View {
@@ -13,7 +14,7 @@ struct RowButtonStyle: ButtonStyle {
             SmallRoundSymbol(systemName: "chevron.right")
                 .padding(Constants.symbolPadding)
                 .background { roundSurface(isPressed: configuration.isPressed) }
-                .padding(Constants.shadowRoom)
+                .padding(Self.shadowRoom)
                 .neumorphicMetrics(.smallRoundButton)
                 .accessibilityHidden(true)
         }

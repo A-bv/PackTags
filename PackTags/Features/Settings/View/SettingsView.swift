@@ -6,7 +6,7 @@ struct SettingsView: View {
         static let rowHeight: CGFloat = 60
         static let rowPadding: CGFloat = 8
         static let titlePadding: CGFloat = 4
-        static let topMargin: CGFloat = 12
+        static let topMargin: CGFloat = 20
     }
 
     private enum Strings {

@@ -7,6 +7,7 @@ struct CarvedSwitchToggleStyle: ToggleStyle {
             HStack {
                 configuration.label
                 CarvedSwitch(isOn: configuration.isOn)
+                    .padding(.trailing, RowButtonStyle.shadowRoom)
             }
             .contentShape(Rectangle())
         }
