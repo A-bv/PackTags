@@ -12,7 +12,7 @@ final class ThemeListViewController: UIViewController {
     }
 
     private enum Strings {
-        static let deleteConfirmationMessage = "Delete this theme?\n\nThis action is irreversible.".localized()
+        static let deleteConfirmation = "Delete this theme for good?".localized()
         static let yes = "Yes".localized()
         static let cancel = "Cancel".localized()
         static let delete = "Delete".localized()
@@ -279,8 +279,7 @@ final class ThemeListViewController: UIViewController {
         let cancelAction = UIAlertAction(title: Strings.cancel, style: .cancel)
         AlertPresenter.show(
             from: self,
-            title: "",
-            message: Strings.deleteConfirmationMessage,
+            title: Strings.deleteConfirmation,
             actions: [deleteAction, cancelAction],
             preferred: cancelAction)
     }

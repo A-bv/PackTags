@@ -16,21 +16,12 @@
 ";
 
 //Alerts
-"troubleShootingAlertMessage" = "
-            
-Login again and edit your settings:
-            
-• A Creator or Business Instagram account is needed.
-            
-• Select only the Facebook page that is linked to your Instagram account.
-
-Tap \"Setup\" for more information.";
+"troubleShootingAlertMessage" = "Log in again with a Creator or Business account, and select only its Facebook page. Tap \"Setup\" for help.";
 
 /* Connected Insights: App Tracking */
 "App tracking on" = "App tracking on";
 "App tracking off" = "App tracking off";
 "Manage" = "Manage";
-"Why tracking?" = "Why tracking?";
 "Enable Tracking" = "Enable Tracking";
 "Setup" = "Setup";
 "Meta features are only available to Creator or Business Instagram accounts connected to a Facebook page." = "Meta features are only available to Creator or Business Instagram accounts connected to a Facebook page.";
@@ -38,7 +29,8 @@ Tap \"Setup\" for more information.";
 "Meta features need app tracking. Turn on Allow Tracking in Settings." = "Meta features need app tracking. Turn on Allow Tracking in Settings.";
 "Get Started" = "Get Started";
 "Next" = "Next";
-"trackingInfoMessage" = "Meta requires it for these features. Change this anytime in Settings → Apps → PackTags.";
+"Why tracking?" = "Why tracking?";
+"trackingInfoMessage" = "Meta requires tracking. Change it anytime in Settings → Apps → PackTags.";
 "spokenFacebookLoginGuide" = "Before you log in, open the Setup button to check that your account is ready. Also make sure app tracking is on. You can turn it off after you log in.\n\nThen press the Facebook Login button, and press Continue in the warning. Meta's page opens. Swipe right until you hear “Continue as” to log in, or “Cancel” to go back.";
 
 /* Analytics: VoiceOver */

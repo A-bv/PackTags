@@ -24,17 +24,13 @@
 "Disclaimer" = "Clause de non-responsabilité";
 
 //TTVC
-"Delete this theme?\n\nThis action is irreversible." = "Supprimer ce thème?\n\nCette action est irréversible.";
 "Yes" = "Oui";
 "Cancel" = "Annuler";
 
 //PackTVC
 
 
-"Username" = "Nom d'utilisateur";
 "Enter Username" = "Entrez votre nom d'utilisateur";
-"PackTags will redirect you to this account each, time the copy button is tapped." = "PackTags vous redirigera vers ce compte à chaque fois que vous appuierez sur le bouton de copie.";
-"PackTags will stop redirecting you to this account, each time the copy button is tapped." = "PackTags cessera de vous rediriger vers ce compte à chaque fois que vous appuierez sur le bouton de copie.";
 "Tap the button again to undo." = "Appuyez à nouveau sur le bouton pour annuler.";
 
 //PackCell
@@ -69,8 +65,6 @@
 "Open Instagram" = "Ouvrir Instagram";
  
 // FB LoginVC
-"Connected!" = "Connecté!";
-"You can now access analytics and generate hashtags." = "Vous pouvez désormais accéder aux analyses et générer des hashtags.";
 
 //AnViewModel
 "Likes" = "J'aime";
@@ -143,18 +137,13 @@
 
 //Editor
 "Discard changes?" = "Abandonner les modifications ?";
-"Your changes won't be saved." = "Vos modifications ne seront pas enregistrées.";
 "Discard" = "Abandonner";
 "Keep editing" = "Continuer l'édition";
 
 //Data store failure
 "Couldn't save" = "Échec de l'enregistrement";
 "Your changes weren't saved. Please try again." = "Vos modifications n'ont pas été enregistrées. Veuillez réessayer.";
-"Couldn't open your data" = "Impossible d'ouvrir vos données";
-"Your saved packs couldn't be loaded. You can reset the app's data to recover, which permanently removes saved packs, or close this and try again later." = "Vos packs enregistrés n'ont pas pu être chargés. Vous pouvez réinitialiser les données de l'app pour récupérer, ce qui supprime définitivement les packs enregistrés, ou fermer et réessayer plus tard.";
 "Reset data" = "Réinitialiser les données";
-"Data reset" = "Données réinitialisées";
-"You can create themes again." = "Vous pouvez de nouveau créer des thèmes.";
 
 //Accessibility
 "Search" = "Rechercher";
@@ -206,23 +195,12 @@
 
 //Alerts
 "Done" = "Terminé";
-"Edit Your Setup" = "Modifiez votre configuration";
-"troubleShootingAlertMessage" = "
-            
-Connectez-vous à nouveau et modifiez vos paramètres :
-            
-• Un compte Instagram Créateur ou Entreprise est nécessaire.
-            
-• Sélectionnez uniquement la page Facebook qui est liée à votre compte Instagram.
-            
-Appuyez sur \"Configuration\" pour plus d'informations.";
-"Discover PackTags and its features with \"Tricks & Tips\" in settings." = "Découvrez PackTags et ses fonctionnalités avec \"Trucs et astuces\" dans paramètres.";
+"troubleShootingAlertMessage" = "Reconnectez-vous avec un compte Créateur ou Entreprise, et sélectionnez uniquement sa page Facebook. Appuyez sur \"Configuration\" pour en savoir plus.";
 "View later" = "Plus tard";
 "Let's go!" = "C'est parti!";
 
 "Edit Username" = "Modifiez votre nom d'utilisateur";
 
-"Edit Name" = "Renommer";
 "Enter Name" = "Entrer nom";
 "Enter New Name" = "Entrer nouveau nom";
 "New Theme" = "Nouveau thème";
@@ -234,7 +212,6 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "App tracking setting" = "Réglage du suivi de l'app";
 "menu" = "menu";
 "spokenFacebookLoginGuide" = "Avant de vous connecter, ouvrez le bouton Configuration pour vérifier que votre compte est prêt. Assurez-vous aussi que le suivi est activé. Vous pourrez le désactiver après la connexion.\n\nAppuyez ensuite sur le bouton Connexion à Facebook, puis sur Continuer dans l'avertissement. La page de Meta s'ouvre. Balayez vers la droite jusqu'à entendre « Continuer en tant que » pour vous connecter, ou « Annuler » pour revenir.";
-"Why tracking?" = "Pourquoi le suivi ?";
 "Enable Tracking" = "Activer le suivi";
 "Reset Facebook Login" = "Réinitialiser la connexion Facebook";
 "Meta features are only available to Creator or Business Instagram accounts connected to a Facebook page." = "Les fonctionnalités Meta sont réservées aux comptes Instagram Créateur ou Entreprise connectés à une page Facebook.";
@@ -242,7 +219,8 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "Meta features need app tracking. Turn on Allow Tracking in Settings." = "Les fonctionnalités Meta nécessitent le suivi de l'app. Activez « Autoriser le suivi » dans Réglages.";
 "Get Started" = "Commencer";
 "Next" = "Suivant";
-"trackingInfoMessage" = "Meta l'exige pour ces fonctionnalités. Modifiez ce choix à tout moment dans Réglages → Apps → PackTags.";
+"Why tracking?" = "Pourquoi le suivi ?";
+"trackingInfoMessage" = "Meta exige le suivi. Modifiez ce choix à tout moment dans Réglages → Apps → PackTags.";
 "Creator or Business account:" = "Compte Créateur ou Entreprise :";
 "1 hashtag" = "1 hashtag";
 "%d hashtags" = "%d hashtags";
@@ -282,3 +260,14 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "Save" = "Enregistrer";
 "Clear the hashtag" = "Effacer le hashtag";
 "Back" = "Retour";
+
+/* Pop-ups */
+"Delete this theme for good?" = "Supprimer définitivement ce thème ?";
+"Discover PackTags with \"Tricks & Tips\" in Settings" = "Découvrez PackTags avec « Trucs et astuces » dans les réglages";
+"Couldn't load your packs. Try again later. Resetting the data deletes them for good." = "Impossible de charger vos packs. Réessayez plus tard. Réinitialiser les données les supprime définitivement.";
+"Data reset. You can create themes again." = "Données réinitialisées. Vous pouvez de nouveau créer des thèmes.";
+"Rename %@" = "Renommer %@";
+"Instagram username" = "Nom d'utilisateur Instagram";
+"Copying a pack will now open %@" = "Copier un pack ouvrira désormais %@";
+"Copying a pack will no longer open %@" = "Copier un pack n'ouvrira plus %@";
+"Connected! You can now use Analytics and Smart Hashtags." = "Connecté ! Vous pouvez maintenant utiliser les analyses et les Smart Hashtags.";

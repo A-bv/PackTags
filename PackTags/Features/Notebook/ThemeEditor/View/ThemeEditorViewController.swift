@@ -345,7 +345,7 @@ extension ThemeEditorViewController {
             guard let self else { return }
             self.newCoverImage = image.resized(to: Constants.coverImageSize)
             self.hasPickedACover = true
-            AlertPresenter.showMessage(from: self, title: "", message: Strings.imageSelected)
+            AlertPresenter.showMessage(from: self, title: Strings.imageSelected)
         }
     }
 
@@ -357,7 +357,7 @@ extension ThemeEditorViewController {
                 let text = await TextRecognizer.recognizeText(image: image)
                 self.spinner.stopAnimating()
                 guard !text.isEmpty else {
-                    AlertPresenter.showMessage(from: self, title: "", message: Strings.noTextRecognized)
+                    AlertPresenter.showMessage(from: self, title: Strings.noTextRecognized)
                     return
                 }
                 self.replaceText(with: self.viewModel.contentByPrepending(
@@ -377,7 +377,6 @@ extension ThemeEditorViewController {
         AlertPresenter.showTextInputAlert(
             from: self,
             title: alert.title,
-            message: alert.message,
             placeholder: alert.placeholder
         ) { [weak self] inputName in
             self?.viewModel.themeTitle = inputName

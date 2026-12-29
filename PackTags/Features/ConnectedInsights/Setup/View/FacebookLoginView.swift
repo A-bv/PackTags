@@ -11,12 +11,10 @@ struct FacebookLoginView: View {
         static let spokenGuide = "spokenFacebookLoginGuide".localized()
         static let setupHelp = "Setup".localized()
         static let reset = "Reset Facebook Login".localized()
-        static let wrongSetupTitle = "Edit Your Setup".localized()
         static let troubleshooting = "troubleShootingAlertMessage".localized()
         static let enableTracking = "Enable Tracking".localized()
         static let ok = "OK"
-        static let connectedTitle = "Connected!".localized()
-        static let connectedMessage = "You can now access analytics and generate hashtags.".localized()
+        static let connected = "Connected! You can now use Analytics and Smart Hashtags.".localized()
         static let trackingInfoTitle = "Why tracking?".localized()
         static let trackingInfoMessage = "trackingInfoMessage".localized()
         static let close = "Close".localized()
@@ -100,7 +98,7 @@ struct FacebookLoginView: View {
                     break
                 }
             }
-            .alert(Strings.wrongSetupTitle, isPresented: $showWrongSetup) {
+            .alert(wrongSetupMessage, isPresented: $showWrongSetup) {
                 if !viewModel.isTrackingAuthorized {
                     Button(Strings.enableTracking) {
                         viewModel.clearResult()
@@ -108,18 +106,12 @@ struct FacebookLoginView: View {
                     }
                 }
                 Button(Strings.ok, role: .cancel) { viewModel.clearResult() }
-            } message: {
-                Text(wrongSetupMessage)
             }
-            .alert(Strings.trackingInfoTitle, isPresented: $showTrackingInfo) {
+            .alert(Strings.trackingInfoMessage, isPresented: $showTrackingInfo) {
                 Button(Strings.ok, role: .cancel) {}
-            } message: {
-                Text(Strings.trackingInfoMessage)
             }
-            .alert(Strings.connectedTitle, isPresented: $showConnected) {
+            .alert(Strings.connected, isPresented: $showConnected) {
                 Button(Strings.ok) { viewModel.confirmConnected() }
-            } message: {
-                Text(Strings.connectedMessage)
             }
         }
     }

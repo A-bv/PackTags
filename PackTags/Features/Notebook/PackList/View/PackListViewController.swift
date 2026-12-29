@@ -3,12 +3,10 @@ import TableViewControllerCoverKit
 
 final class PackListViewController: CoverImageTableViewController {
     private enum Strings {
-        static let instagram = "Instagram".localized()
-        static let username = "Username".localized()
+        static let instagramUsername = "Instagram username".localized()
         static let enterUsername = "Enter Username".localized()
-        static let redirectionAlertMessage = "PackTags will redirect you to this account each, time the copy button is tapped.".localized()
-        // swiftlint:disable:next line_length
-        static let stopRedirectionAlertMessage = "PackTags will stop redirecting you to this account, each time the copy button is tapped.".localized()
+        static let redirectionStarts = "Copying a pack will now open %@".localized()
+        static let redirectionStops = "Copying a pack will no longer open %@".localized()
         static let undoRedirection = "Tap the button again to undo.".localized()
         static let deletePack = "Delete pack".localized()
         static let editTheme = "Edit theme".localized()
@@ -291,17 +289,16 @@ extension PackListViewController {
         case .promptForUsername:
             promptForInstagramUsername()
         case .enabled(let username):
-            showRedirectMessageWithEdit(title: username, message: Strings.redirectionAlertMessage)
+            showRedirectMessageWithEdit(title: String(format: Strings.redirectionStarts, username))
         case .disabled(let username):
-            AlertPresenter.showMessage(from: self, title: username, message: Strings.stopRedirectionAlertMessage)
+            AlertPresenter.showMessage(from: self, title: String(format: Strings.redirectionStops, username))
         }
     }
 
     private func promptForInstagramUsername() {
         AlertPresenter.showTextInputAlert(
             from: self,
-            title: Strings.instagram,
-            message: Strings.username,
+            title: Strings.instagramUsername,
             placeholder: Strings.enterUsername,
             text: viewModel.instagramUsername,
             contentType: .username
@@ -309,17 +306,16 @@ extension PackListViewController {
             guard let self else { return }
             let name = self.viewModel.saveInstagramUsername(inputName)
             self.showRedirectMessageWithEdit(
-                title: name,
-                message: Strings.redirectionAlertMessage + "\n\n" + Strings.undoRedirection)
+                title: String(format: Strings.redirectionStarts, name) + "\n\n" + Strings.undoRedirection)
         }
     }
 
-    private func showRedirectMessageWithEdit(title: String, message: String) {
+    private func showRedirectMessageWithEdit(title: String) {
         let ok = UIAlertAction(title: Strings.ok, style: .default)
         let edit = UIAlertAction(title: Strings.edit, style: .default) { [weak self] _ in
             self?.promptForInstagramUsername()
         }
-        AlertPresenter.show(from: self, title: title, message: message, actions: [edit, ok], preferred: ok)
+        AlertPresenter.show(from: self, title: title, actions: [edit, ok], preferred: ok)
     }
 
 }

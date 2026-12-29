@@ -10,23 +10,17 @@ enum AlertPresenter {
     private enum Strings {
         static let cancel = "Cancel".localized()
         static let done = "Done".localized()
-        static let discoverPacktagsWithTricksAndTips = "Discover PackTags and its features with \"Tricks & Tips\" in settings.".localized()
+        static let tips = "Discover PackTags with \"Tricks & Tips\" in Settings".localized()
         static let viewLater = "View later".localized()
         static let letsGo = "Let's go!".localized()
-        static let tricksAndTips = "Tricks & Tips".localized()
         static let ok = "Ok".localized()
-        static let saveErrorTitle = "Couldn't save".localized()
-        static let saveErrorMessage = "Your changes weren't saved. Please try again.".localized()
-        static let discardTitle = "Discard changes?".localized()
-        static let discardMessage = "Your changes won't be saved.".localized()
+        static let saveError = "Your changes weren't saved. Please try again.".localized()
+        static let discardChanges = "Discard changes?".localized()
         static let discard = "Discard".localized()
         static let keepEditing = "Keep editing".localized()
-        static let storeErrorTitle = "Couldn't open your data".localized()
-        // swiftlint:disable:next line_length
-        static let storeErrorMessage = "Your saved packs couldn't be loaded. You can reset the app's data to recover, which permanently removes saved packs, or close this and try again later.".localized()
+        static let storeError = "Couldn't load your packs. Try again later. Resetting the data deletes them for good.".localized()
         static let resetData = "Reset data".localized()
-        static let storeResetTitle = "Data reset".localized()
-        static let storeResetMessage = "You can create themes again.".localized()
+        static let storeReset = "Data reset. You can create themes again.".localized()
     }
 
     private static let hintColor = UIColor.label.withAlphaComponent(0.6)
@@ -34,11 +28,10 @@ enum AlertPresenter {
     static func show(
         from presenter: UIViewController,
         title: String,
-        message: String,
         actions: [UIAlertAction],
         preferred: UIAlertAction? = nil
     ) {
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
         actions.forEach(alert.addAction)
         alert.preferredAction = preferred
         presenter.present(alert, animated: true)
@@ -47,13 +40,12 @@ enum AlertPresenter {
     static func showTextInputAlert(
         from presenter: UIViewController,
         title: String,
-        message: String,
         placeholder: String,
         text: String = "",
         contentType: UITextContentType? = nil,
         completion: @escaping (String) -> Void
     ) {
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
 
         let save = UIAlertAction(title: Strings.done, style: .default) { _ in
             completion(alert.textFields?.first?.text ?? "")
@@ -84,8 +76,7 @@ enum AlertPresenter {
         }
         show(
             from: presenter,
-            title: Strings.tricksAndTips,
-            message: "\n" + Strings.discoverPacktagsWithTricksAndTips,
+            title: Strings.tips,
             actions: [viewLater, letsGo],
             preferred: letsGo)
     }
@@ -95,24 +86,21 @@ enum AlertPresenter {
         let cancel = UIAlertAction(title: Strings.cancel, style: .cancel)
         show(
             from: presenter,
-            title: Strings.storeErrorTitle,
-            message: Strings.storeErrorMessage,
+            title: Strings.storeError,
             actions: [cancel, reset])
     }
 
     static func showStoreResetConfirmation(from presenter: UIViewController) {
         show(
             from: presenter,
-            title: Strings.storeResetTitle,
-            message: Strings.storeResetMessage,
+            title: Strings.storeReset,
             actions: [UIAlertAction(title: Strings.ok, style: .default)])
     }
 
     static func showDiscardChanges(from presenter: UIViewController, onDiscard: @escaping () -> Void) {
         show(
             from: presenter,
-            title: Strings.discardTitle,
-            message: Strings.discardMessage,
+            title: Strings.discardChanges,
             actions: [
                 UIAlertAction(title: Strings.keepEditing, style: .cancel),
                 UIAlertAction(title: Strings.discard, style: .default) { _ in onDiscard() }
@@ -122,15 +110,13 @@ enum AlertPresenter {
     static func showSaveError(from presenter: UIViewController) {
         showMessage(
             from: presenter.presentedViewController ?? presenter,
-            title: Strings.saveErrorTitle,
-            message: Strings.saveErrorMessage)
+            title: Strings.saveError)
     }
 
-    static func showMessage(from presenter: UIViewController, title: String, message: String) {
+    static func showMessage(from presenter: UIViewController, title: String) {
         show(
             from: presenter,
             title: title,
-            message: message,
             actions: [UIAlertAction(title: Strings.ok, style: .default)])
     }
 }

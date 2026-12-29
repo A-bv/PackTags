@@ -372,7 +372,7 @@ private func makeTheme(named name: String? = nil) -> Theme {
     @Test func theHintOfATextPopUp_canBeReadOverItsGrayField() throws {
         let presenter = SpyNavigationController()
         AlertPresenter.showTextInputAlert(
-            from: presenter, title: "Food", message: "Edit Name", placeholder: "Enter New Name") { _ in }
+            from: presenter, title: "Rename Food", placeholder: "Enter New Name") { _ in }
 
         let alert = try #require(presenter.presentedVC as? UIAlertController)
         let hint = try #require(alert.textFields?.first?.attributedPlaceholder)
@@ -393,6 +393,25 @@ private func makeTheme(named name: String? = nil) -> Theme {
 
         #expect(discardPopUp.actions.map(\.style) == [.cancel, .default])
         #expect(resetPopUp.actions.map(\.style) == [.cancel, .default])
+    }
+
+    @Test func popUps_sayEverythingInTheirTitle_becauseTheGrayMessageOfIOSIsTooPale() throws {
+        let presenter = SpyNavigationController()
+        let popUps: [() -> Void] = [
+            { AlertPresenter.showDiscardChanges(from: presenter) {} },
+            { AlertPresenter.showStoreLoadError(from: presenter) {} },
+            { AlertPresenter.showStoreResetConfirmation(from: presenter) },
+            { AlertPresenter.showFirstTimeTipsAlert(from: presenter) },
+            { AlertPresenter.showMessage(from: presenter, title: "No text found") },
+            { AlertPresenter.showTextInputAlert(from: presenter, title: "Name", placeholder: "Enter Name") { _ in } }
+        ]
+
+        for present in popUps {
+            present()
+            let popUp = try #require(presenter.presentedVC as? UIAlertController)
+            #expect(popUp.title?.isEmpty == false)
+            #expect(popUp.message == nil)
+        }
     }
 
     private func contrast(of color: UIColor, overGray background: CGFloat, in style: UIUserInterfaceStyle) -> CGFloat {

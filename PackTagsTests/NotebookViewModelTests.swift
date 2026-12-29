@@ -753,7 +753,6 @@ import CoreData
         let alert = sut.nameAlert
 
         #expect(alert.title == "New Theme".localized())
-        #expect(alert.message.isEmpty)
         #expect(alert.placeholder == "Enter Name".localized())
     }
 
@@ -763,8 +762,7 @@ import CoreData
 
         let alert = sut.nameAlert
 
-        #expect(alert.title == "Travel")
-        #expect(alert.message == "Edit Name".localized())
+        #expect(alert.title == String(format: "Rename %@".localized(), "Travel"))
         #expect(alert.placeholder == "Enter New Name".localized())
     }
 

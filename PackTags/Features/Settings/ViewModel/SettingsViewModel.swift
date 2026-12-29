@@ -2,7 +2,7 @@ import UIKit
 
 final class SettingsViewModel {
     enum ViewEvent {
-        case editInstagram(message: String, placeholder: String)
+        case editInstagram(title: String, placeholder: String)
         case shareApp(url: URL)
         case rateApp(writeReviewURL: URL)
         case openWebPage(url: URL)
@@ -25,7 +25,7 @@ final class SettingsViewModel {
     }
 
     private enum Strings {
-        static let username = "Username".localized()
+        static let instagramUsername = "Instagram username".localized()
         static let enterUsername = "Enter Username".localized()
         static let editUsername = "Edit Username".localized()
         static let account = "Account".localized()
@@ -198,9 +198,9 @@ final class SettingsViewModel {
 
     private func requestEditInstagram() {
         let username = instagramUsername
-        let message = username.isEmpty ? Strings.username : username
+        let title = username.isEmpty ? Strings.instagramUsername : Strings.instagram + "\n" + username
         let placeholder = username.isEmpty ? Strings.enterUsername : Strings.editUsername
-        onViewEvent?(.editInstagram(message: message, placeholder: placeholder))
+        onViewEvent?(.editInstagram(title: title, placeholder: placeholder))
     }
 
     private static func writeReviewURL() -> URL? {

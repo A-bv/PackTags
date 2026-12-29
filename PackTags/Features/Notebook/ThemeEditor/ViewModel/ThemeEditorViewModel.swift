@@ -64,7 +64,6 @@ final class ThemeEditorViewModel {
 
     struct NameAlert: Equatable {
         let title: String
-        let message: String
         let placeholder: String
     }
 
@@ -72,12 +71,10 @@ final class ThemeEditorViewModel {
         if themeTitle.isEmpty {
             return NameAlert(
                 title: "New Theme".localized(),
-                message: "",
                 placeholder: "Enter Name".localized())
         }
         return NameAlert(
-            title: themeTitle,
-            message: "Edit Name".localized(),
+            title: String(format: "Rename %@".localized(), themeTitle),
             placeholder: "Enter New Name".localized())
     }
 

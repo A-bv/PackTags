@@ -5,7 +5,6 @@ import MessageUI
 
 final class SettingsViewController: UIViewController {
     private enum Strings {
-        static let instagram = "Instagram".localized()
         static let mailRecipient = "packtagsapp@gmail.com"
         static let contactUs = "Contact Us".localized()
         static let ok = "Ok".localized()
@@ -52,8 +51,8 @@ final class SettingsViewController: UIViewController {
 
     private func handle(_ event: SettingsViewModel.ViewEvent) {
         switch event {
-        case let .editInstagram(message, placeholder):
-            presentInstagramAlert(message: message, placeholder: placeholder)
+        case let .editInstagram(title, placeholder):
+            presentInstagramAlert(title: title, placeholder: placeholder)
         case let .shareApp(url):
             presentShareSheet(for: url)
         case let .rateApp(writeReviewURL):
@@ -78,11 +77,10 @@ final class SettingsViewController: UIViewController {
 // MARK: - Presentation
 
 private extension SettingsViewController {
-    func presentInstagramAlert(message: String, placeholder: String) {
+    func presentInstagramAlert(title: String, placeholder: String) {
         AlertPresenter.showTextInputAlert(
             from: self,
-            title: Strings.instagram,
-            message: message,
+            title: title,
             placeholder: placeholder,
             contentType: .username
         ) { [weak self] inputName in
@@ -118,8 +116,7 @@ private extension SettingsViewController {
         }
         AlertPresenter.show(
             from: self,
-            title: Strings.contactUs,
-            message: Strings.mailRecipient,
+            title: Strings.contactUs + "\n" + Strings.mailRecipient,
             actions: [UIAlertAction(title: Strings.ok, style: .default)])
     }
 }
