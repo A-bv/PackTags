@@ -95,6 +95,12 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         }
     }
 
+    override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        let pageBeforeTurning = viewModel.currentPage
+        coordinator.animate { [weak self] _ in self?.stay(onPage: pageBeforeTurning) }
+    }
+
     // MARK: - Setup
 
     private func setupViewHierarchy() {
@@ -266,6 +272,11 @@ extension OnboardingViewController {
     private func scroll(to page: Int) {
         let slides = !UIAccessibility.isReduceMotionEnabled
         scrollView.setContentOffset(CGPoint(x: offset(of: page), y: 0), animated: slides)
+    }
+
+    private func stay(onPage page: Int) {
+        view.layoutIfNeeded()
+        scrollView.contentOffset = CGPoint(x: offset(of: page), y: 0)
     }
 
     private var isBetweenPages: Bool {

@@ -28,6 +28,7 @@ struct ThemeEditorHeaderView: View {
     private enum Constants {
         static let toolSpacingWithVeryLargeText: CGFloat = 20
         static let toolsVerticalPadding: CGFloat = 4
+        static let toolSpacingInASingleRow: CGFloat = 10
         static let actionSpacing: CGFloat = 8
         static let smallestCaptionScale: CGFloat = 0.7
         static let largestSaveTextSize = DynamicTypeSize.accessibility2
@@ -40,27 +41,59 @@ struct ThemeEditorHeaderView: View {
     let tools: ThemeEditorTools
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private var leavesRoomForTheText: Bool {
         dynamicTypeSize.isAccessibilitySize && viewModel.isKeyboardOpen
     }
 
+    private var isOnItsSide: Bool {
+        verticalSizeClass == .compact
+    }
+
+    private var showsTools: Bool {
+        !(leavesRoomForTheText && viewModel.isSearching)
+    }
+
     var body: some View {
-        VStack(spacing: Constants.toolsVerticalPadding) {
-            ScreenHeader(
-                title: viewModel.screenTitle,
-                subtitle: viewModel.hashtagCountText,
-                showsTitles: !leavesRoomForTheText
-            ) {
-                CircleCloseButton(accessibilityLabel: Strings.cancel, action: onCancel)
-            } trailing: {
-                actions
-            }
-            if !(leavesRoomForTheText && viewModel.isSearching) {
-                toolbar
+        Group {
+            if isOnItsSide {
+                ViewThatFits(in: .horizontal) {
+                    singleRow
+                    titlesAboveTheTools
+                }
+            } else {
+                titlesAboveTheTools
             }
         }
         .background(Color.bgFillColor)
+    }
+
+    private var singleRow: some View {
+        header(showsTitles: !viewModel.isKeyboardOpen) {
+            if showsTools {
+                HStack(alignment: .top, spacing: Constants.toolSpacingInASingleRow) { toolButtons }
+                    .fixedSize()
+            }
+            actions
+        }
+    }
+
+    private var titlesAboveTheTools: some View {
+        VStack(spacing: Constants.toolsVerticalPadding) {
+            header(showsTitles: !leavesRoomForTheText) { actions }
+            if showsTools { toolbar }
+        }
+    }
+
+    private func header(showsTitles: Bool, @ViewBuilder trailing: @escaping () -> some View) -> some View {
+        ScreenHeader(
+            title: viewModel.screenTitle,
+            subtitle: viewModel.hashtagCountText,
+            showsTitles: showsTitles,
+            staysInOneRow: isOnItsSide,
+            leading: { CircleCloseButton(accessibilityLabel: Strings.cancel, action: onCancel) },
+            trailing: trailing)
     }
 
     private var actions: some View {

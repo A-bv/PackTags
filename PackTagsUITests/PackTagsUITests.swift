@@ -520,6 +520,85 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testTurningTheIPhoneKeepsTheIntroductionPage() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchedApp(arguments: ["-isNewUser", "NO"])
+        app.buttons["Next"].tap()
+        app.buttons["Next"].tap()
+        let lastPageButton = app.buttons["Get Started"]
+        XCTAssertTrue(lastPageButton.waitForExistence(timeout: 5), "Expected the last page")
+
+        turn(app, to: .landscapeLeft)
+        XCTAssertTrue(lastPageButton.isHittable, "Expected to stay on the last page")
+
+        turn(app, to: .portrait)
+        XCTAssertTrue(lastPageButton.isHittable, "Expected to stay on the last page")
+    }
+
+    @MainActor
+    func testTurningTheIPhoneKeepsTheTypedTextAndTheChosenHashtag() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchedApp()
+        openFirstPackList(in: app)
+        firstPack(in: app).tap()
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "Expected the editor to open")
+        editor.tap()
+        editor.typeText("turned")
+
+        turn(app, to: .landscapeRight)
+        XCTAssertTrue((editor.value as? String)?.contains("turned") == true, "Expected to keep the typed text")
+        XCTAssertTrue(app.buttons["Save"].isHittable, "Expected to save with the keyboard open")
+        XCTAssertTrue(app.buttons["Cancel"].isHittable, "Expected to close with the keyboard open")
+
+        app.buttons["Select hashtags"].tap()
+        let hashtag = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'hashtag ' AND NOT label CONTAINS ','")).firstMatch
+        XCTAssertTrue(hashtag.waitForExistence(timeout: 5), "Expected each hashtag to be a button")
+        hashtag.tap()
+        turn(app, to: .portrait)
+        XCTAssertTrue(hashtag.isSelected, "Expected to keep the chosen hashtag")
+    }
+
+    @MainActor
+    func testTheEditorKeepsTheThemeNameAndItsToolsWithVeryLargeTextOnItsSide() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchedApp(textSize: "UICTContentSizeCategoryAccessibilityL")
+        openFirstPackList(in: app)
+        firstPack(in: app).tap()
+        XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 5), "Expected the editor to open")
+
+        turn(app, to: .landscapeLeft)
+        let namesOnScreen = app.staticTexts.matching(identifier: "Food").allElementsBoundByIndex.filter(\.isHittable)
+        XCTAssertFalse(namesOnScreen.isEmpty, "Expected to see which theme is open")
+        XCTAssertTrue(app.staticTexts["180 hashtags"].firstMatch.isHittable, "Expected to see the hashtag count")
+        for tool in ["Select hashtags", "Shuffle hashtags", "Text Recognition", "Edit picture", "Rename"] {
+            XCTAssertTrue(app.buttons[tool].isHittable, "Expected to reach \(tool) without scrolling")
+        }
+    }
+
+    @MainActor
+    func testSmartHashtagsCanAllBeReachedWithTheIPhoneOnItsSide() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launchedApp()
+        searchForTravel(in: app)
+        turn(app, to: .landscapeLeft)
+
+        XCTAssertTrue(app.buttons["hashtag travel, 10 posts"].isHittable, "Expected the hashtags to show")
+        let copy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Copy '")).firstMatch
+        for _ in 0..<3 where !copy.isHittable { app.swipeUp() }
+        XCTAssertTrue(copy.isHittable, "Expected to scroll to the copy button")
+    }
+
+    @MainActor
+    private func turn(_ app: XCUIApplication, to orientation: UIDeviceOrientation) {
+        XCUIDevice.shared.orientation = orientation
+        let hasTurned = NSPredicate { _, _ in
+            MainActor.assumeIsolated { (app.frame.width > app.frame.height) == orientation.isLandscape }
+        }
+        wait(for: [expectation(for: hasTurned, evaluatedWith: nil)], timeout: 5)
+    }
+
+    @MainActor
     func testColdLaunchPerformance() throws {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             let app = XCUIApplication()

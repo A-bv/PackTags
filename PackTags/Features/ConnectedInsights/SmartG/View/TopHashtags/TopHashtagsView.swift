@@ -17,10 +17,10 @@ struct TopHashtagsView<Placeholder: View>: View {
     let hashtags: [CloudHashtag]
     let title: String
     let spokenSummary: String?
+    let scrollsWithTheScreen: Bool
     let onToggle: (CloudHashtag) -> Void
     @ViewBuilder let placeholder: () -> Placeholder
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .headline) private var largestWellHeight: CGFloat = 324
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
@@ -78,7 +78,7 @@ private extension TopHashtagsView {
         .padding(.vertical, Constants.wellTopAndBottomPadding)
         .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: Constants.wellCornerRadius))
         .neumorphicMetrics(.well)
-        .frame(maxHeight: dynamicTypeSize.isAccessibilitySize ? .infinity : largestWellHeight)
+        .frame(maxHeight: scrollsWithTheScreen ? .infinity : largestWellHeight)
     }
 
     func cloud(_ size: TagSize) -> some View {
@@ -105,7 +105,7 @@ private extension TopHashtagsView {
     }
 
     var canDragTags: Bool {
-        !dynamicTypeSize.isAccessibilitySize
+        !scrollsWithTheScreen
     }
 
     func dragGesture(for hashtag: CloudHashtag) -> some Gesture {
@@ -141,6 +141,7 @@ private extension TopHashtagsView {
             .map { CloudHashtag(name: $0, isSelected: false, prominence: 0.5, accessibilityLabel: $0) },
         title: "Hashtags of the 10 top posts for #travel",
         spokenSummary: "Hashtags of the 10 top posts for hashtag travel",
+        scrollsWithTheScreen: false,
         onToggle: { _ in },
         placeholder: { SmartGExplainerView() })
     .padding(.vertical)

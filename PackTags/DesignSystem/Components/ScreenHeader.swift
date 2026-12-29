@@ -11,6 +11,7 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
     let title: String
     let subtitle: String
     var showsTitles = true
+    var staysInOneRow = false
     @ViewBuilder let leading: () -> Leading
     @ViewBuilder let trailing: () -> Trailing
 
@@ -22,9 +23,13 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
             .padding(.vertical, ScreenLayout.headerPadding)
     }
 
+    private var stacksTheTitles: Bool {
+        dynamicTypeSize.isAccessibilitySize && !staysInOneRow
+    }
+
     @ViewBuilder
     private var content: some View {
-        if dynamicTypeSize.isAccessibilitySize {
+        if stacksTheTitles {
             VStack(alignment: .leading, spacing: ScreenLayout.headerPadding) {
                 HStack {
                     leading()
@@ -35,8 +40,13 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
             }
         } else {
             HStack(spacing: Constants.sideSpacing) {
-                leading()
-                titles
+                if showsTitles {
+                    leading()
+                    titles
+                } else {
+                    leading()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 trailing()
             }
         }
@@ -55,7 +65,7 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
                 .foregroundColor(.secondaryText)
                 .minimumScaleFactor(Constants.smallestSubtitleScale)
         }
-        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+        .lineLimit(stacksTheTitles ? nil : 1)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

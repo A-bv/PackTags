@@ -10,6 +10,7 @@ struct SmartGView: View {
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State var smartGViewModel: SmartGViewModel
     @State private var monitor: NetworkMonitor
 
@@ -46,9 +47,13 @@ struct SmartGView: View {
         VoiceOver.announce(text)
     }
 
+    private var isTooTallForTheScreen: Bool {
+        dynamicTypeSize.isAccessibilitySize || verticalSizeClass == .compact
+    }
+
     @ViewBuilder
     private var searchScreen: some View {
-        if dynamicTypeSize.isAccessibilitySize {
+        if isTooTallForTheScreen {
             ScrollView { searchSections }
         } else {
             searchSections
@@ -87,6 +92,7 @@ struct SmartGView: View {
                 hashtags: smartGViewModel.cloudHashtags,
                 title: smartGViewModel.poolTitle,
                 spokenSummary: smartGViewModel.spokenPool,
+                scrollsWithTheScreen: isTooTallForTheScreen,
                 onToggle: toggle,
                 placeholder: { poolPlaceholder })
             VStack(spacing: 0) {
