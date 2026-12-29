@@ -278,11 +278,11 @@ final class PackTagsUITests: XCTestCase {
     func testIntroductionCanBeReadAndLeftAtEveryTextSize() throws {
         for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
             let app = launchedApp(textSize: textSize, arguments: ["-isNewUser", "NO"])
-            try auditIntroductionPage(titled: "WELCOME", in: app)
+            try auditIntroductionPage(titled: "Welcome", in: app)
             app.pageIndicators.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-            try auditIntroductionPage(titled: "UNIQUE", in: app)
+            try auditIntroductionPage(titled: "Unique", in: app)
             app.buttons["Next"].doubleTap()
-            try auditIntroductionPage(titled: "ANALYTICS", in: app)
+            try auditIntroductionPage(titled: "Analytics", in: app)
             app.buttons["Get Started"].tap()
             XCTAssertTrue(app.buttons["Get Started"].waitForNonExistence(timeout: 5), "Expected the introduction to close")
         }

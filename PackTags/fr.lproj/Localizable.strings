@@ -195,9 +195,8 @@
 "Image selected! Save to update." = "Image sélectionnée ! Enregistrez pour mettre à jour.";
 
 //OnBoardingVc
-"WELCOME TO PACKTAGS" = "BIENVENUE SUR PACKTAGS";
-"UNIQUE PACKS" = "DES PACKS UNIQUES";
-"ANALYTICS" = "ANALYSES";
+"Welcome to PackTags" = "Bienvenue sur PackTags";
+"Unique packs" = "Des packs uniques";
 "The smart notebook for your hashtags" = "Le carnet intelligent pour vos hashtags";
 "Automatically removes duplicates or invalid hashtags" = "Supprime automatiquement les doublons ou les hashtags invalides";
 "Tracks your results for the best strategy" = "Suit vos résultats pour la meilleure stratégie";

@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
@@ -12,7 +13,7 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
     private let pageControl: UIPageControl = {
         let pageControl = UIPageControl()
-        pageControl.pageIndicatorTintColor = UIColor(white: 0.667, alpha: 1)
+        pageControl.pageIndicatorTintColor = .secondaryText.withAlphaComponent(0.7)
         pageControl.currentPageIndicatorTintColor = .brandAccentForeground
         pageControl.translatesAutoresizingMaskIntoConstraints = false
         return pageControl
@@ -25,16 +26,13 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         return row
     }()
 
-    private let nextButton: UIButton = {
-        let button = UIButton(type: .system)
-        button.tintColor = .brandAccentForeground
-        button.titleLabel?.font = .rounded(size: Constants.buttonFontSize, scalingLike: .body)
-        button.titleLabel?.adjustsFontForContentSizeCategory = true
+    private lazy var nextButton: UIView & UIContentView = {
+        let button = nextButtonContent.makeContentView()
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
 
-    private var illustrations: [UIImageView] = []
+    private var illustrations: [UIView & UIContentView] = []
     private var slideColumns: [UIStackView] = []
 
     // MARK: - Dependencies & callbacks
@@ -47,12 +45,12 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         static let titleToSubtitleSpacing = CGFloat(10)
         static let illustrationToTitleSpacing = CGFloat(30)
         static let labelsHorizontalPadding = CGFloat(16)
-        static let largestIllustrationSide = CGFloat(300)
-        static let illustrationShareOfSlideWidth = CGFloat(0.8)
+        static let widestIllustration = CGFloat(340)
+        static let illustrationShareOfSlideWidth = CGFloat(0.9)
+        static let illustrationHeightShareOfItsWidth = CGFloat(0.8)
         static let illustrationShareOfSlideHeight = CGFloat(0.5)
-        static let titleFontSize: CGFloat = 20
-        static let subtitleFontSize: CGFloat = 18
-        static let buttonFontSize: CGFloat = 17
+        static let titleFontSize: CGFloat = 28
+        static let subtitleFontSize: CGFloat = 17
         static let touchHeight: CGFloat = 44
     }
 
@@ -75,7 +73,6 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
 
         setupViewHierarchy()
         setupConstraints()
-        setupNextButton()
         setupScrollView()
         setupSlides()
         setupPageControl()
@@ -84,6 +81,11 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (screen: OnboardingViewController, _) in
             screen.showIllustrationsUnlessTextIsVeryLarge()
         }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        playThePicture(ofPage: viewModel.currentPage)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -136,9 +138,12 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         }
     }
 
-    private func setupNextButton() {
-        nextButton.setTitle(viewModel.buttonTitle, for: .normal)
-        nextButton.addTarget(self, action: #selector(didTapNext), for: .touchUpInside)
+    private var nextButtonContent: some UIContentConfiguration {
+        UIHostingConfiguration {
+            AccentPillButton(title: viewModel.buttonTitle) { [weak self] in self?.didTapNext() }
+                .packTagsStyle()
+        }
+        .margins(.all, 0)
     }
 
     private func setupPageControl() {
@@ -163,37 +168,42 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         scrollView.showsVerticalScrollIndicator = false
     }
 
-    private func sizeIllustration(_ imageView: UIImageView, in slide: UIScrollView) {
-        let fitsTheWidth = imageView.widthAnchor.constraint(
+    private func sizeIllustration(_ illustration: UIView, in slide: UIScrollView) {
+        let fitsTheWidth = illustration.widthAnchor.constraint(
             equalTo: slide.frameLayoutGuide.widthAnchor, multiplier: Constants.illustrationShareOfSlideWidth)
         fitsTheWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([
-            imageView.heightAnchor.constraint(equalTo: imageView.widthAnchor),
-            imageView.widthAnchor.constraint(lessThanOrEqualToConstant: Constants.largestIllustrationSide),
-            imageView.heightAnchor.constraint(
+            illustration.heightAnchor.constraint(
+                equalTo: illustration.widthAnchor, multiplier: Constants.illustrationHeightShareOfItsWidth),
+            illustration.widthAnchor.constraint(lessThanOrEqualToConstant: Constants.widestIllustration),
+            illustration.heightAnchor.constraint(
                 lessThanOrEqualTo: slide.frameLayoutGuide.heightAnchor, multiplier: Constants.illustrationShareOfSlideHeight),
             fitsTheWidth
         ])
     }
 
-    private func makeLabel(text: String, font: UIFont) -> UILabel {
+    private func makeLabel(text: String, font: UIFont, color: UIColor) -> UILabel {
         let label = UILabel()
         label.textAlignment = .center
         label.numberOfLines = 0
         label.font = font
+        label.textColor = color
         label.adjustsFontForContentSizeCategory = true
         label.text = text
         return label
     }
 
     private func makeSlide(_ page: OnboardingViewModel.Page) -> UIScrollView {
-        let illustration = UIImageView(image: UIImage(named: page.illustration))
-        illustration.contentMode = .scaleAspectFit
+        let illustration = picture(of: page, isShown: false).makeContentView()
         illustrations.append(illustration)
         let title = makeLabel(
-            text: page.title, font: .rounded(size: Constants.titleFontSize, weight: .bold, scalingLike: .title2))
+            text: page.title,
+            font: .rounded(size: Constants.titleFontSize, weight: .bold, scalingLike: .title1),
+            color: .titleText)
         let subtitle = makeLabel(
-            text: page.caption, font: .rounded(size: Constants.subtitleFontSize, scalingLike: .body))
+            text: page.caption,
+            font: .rounded(size: Constants.subtitleFontSize, weight: .medium, scalingLike: .body),
+            color: .secondaryText)
 
         let column = UIStackView(arrangedSubviews: [illustration, title, subtitle])
         column.axis = .vertical
@@ -208,6 +218,15 @@ final class OnboardingViewController: UIViewController, UIScrollViewDelegate {
         center(column, in: slide)
         sizeIllustration(illustration, in: slide)
         return slide
+    }
+
+    private func picture(of page: OnboardingViewModel.Page, isShown: Bool) -> some UIContentConfiguration {
+        UIHostingConfiguration { OnboardingPicture(layers: page.pictureLayers, isShown: isShown) }
+            .margins(.all, 0)
+    }
+
+    private func playThePicture(ofPage page: Int) {
+        illustrations[page].configuration = picture(of: viewModel.pages[page], isShown: true)
     }
 
     private func center(_ column: UIView, in slide: UIScrollView) {
@@ -235,8 +254,9 @@ extension OnboardingViewController {
         guard page != viewModel.currentPage, viewModel.pages.indices.contains(page) else { return }
         viewModel.currentPage = page
         pageControl.currentPage = page
-        nextButton.setTitle(viewModel.buttonTitle, for: .normal)
+        nextButton.configuration = nextButtonContent
         readOnly(page: page)
+        playThePicture(ofPage: page)
     }
 
     private func offset(of page: Int) -> CGFloat {
@@ -256,7 +276,7 @@ extension OnboardingViewController {
         scroll(to: pageControl.currentPage)
     }
 
-    @objc private func didTapNext() {
+    private func didTapNext() {
         guard !isBetweenPages else { return }
         guard let nextPage = viewModel.nextPage else {
             viewModel.markAsSeen()

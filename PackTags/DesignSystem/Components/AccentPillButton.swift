@@ -5,7 +5,6 @@ struct AccentPillButton: View {
         static let horizontalPadding: CGFloat = 18
         static let height: CGFloat = 40
         static let touchHeight: CGFloat = 44
-        static let largestTextSize = DynamicTypeSize.accessibility2
         static let glowOpacity: CGFloat = 0.35
         static let glowRadius: CGFloat = 6
         static let glowDrop: CGFloat = 4
@@ -22,7 +21,6 @@ struct AccentPillButton: View {
             Text(title)
                 .font(.callout.weight(.bold))
                 .foregroundColor(isEnabled ? .white : .secondaryText)
-                .dynamicTypeSize(...Constants.largestTextSize)
                 .fixedSize()
                 .padding(.horizontal, Constants.horizontalPadding)
                 .frame(minHeight: Constants.height)

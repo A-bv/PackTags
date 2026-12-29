@@ -1,10 +1,11 @@
+import DeveloperToolsSupport
 import Foundation
 
 final class OnboardingViewModel {
     struct Page {
         let title: String
         let caption: String
-        let illustration: String
+        let pictureLayers: [ImageResource]
     }
 
     private enum Strings {
@@ -14,17 +15,17 @@ final class OnboardingViewModel {
 
     let pages = [
         Page(
-            title: "WELCOME TO PACKTAGS".localized(),
+            title: "Welcome to PackTags".localized(),
             caption: "The smart notebook for your hashtags".localized(),
-            illustration: "intro1"),
+            pictureLayers: [.hashtagGround, .hashtagSign, .hashtagPerson]),
         Page(
-            title: "UNIQUE PACKS".localized(),
+            title: "Unique packs".localized(),
             caption: "Automatically removes duplicates or invalid hashtags".localized(),
-            illustration: "intro4"),
+            pictureLayers: [.packsClosedBox, .packsOpenBox, .packsPerson]),
         Page(
-            title: "ANALYTICS".localized(),
+            title: "Analytics".localized(),
             caption: "Tracks your results for the best strategy".localized(),
-            illustration: "intro5")
+            pictureLayers: [.resultsBackdrop, .resultsBars, .resultsTrend, .resultsPerson])
     ]
 
     var currentPage = 0

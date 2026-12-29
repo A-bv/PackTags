@@ -30,6 +30,7 @@ struct ThemeEditorHeaderView: View {
         static let toolsVerticalPadding: CGFloat = 4
         static let actionSpacing: CGFloat = 8
         static let smallestCaptionScale: CGFloat = 0.7
+        static let largestSaveTextSize = DynamicTypeSize.accessibility2
     }
 
     let viewModel: ThemeEditorViewModel
@@ -72,6 +73,7 @@ struct ThemeEditorHeaderView: View {
                     action: onSearch)
             }
             AccentPillButton(title: Strings.save, action: onSave)
+                .dynamicTypeSize(...Constants.largestSaveTextSize)
                 .disabled(!viewModel.canSave)
         }
     }
