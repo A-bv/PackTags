@@ -117,7 +117,7 @@ The app is a hybrid: some screens are made with UIKit, others with SwiftUI.
 
 An object receives what it needs, instead of creating it.
 
-- **How:** the **App** layer creates the shared services and repositories. The **Coordinators** pass them to the **ViewModels**.
+- **How:** the **App** layer creates the shared services and repositories. The **Coordinators** pass them to the **ViewModels**. They also create the services that only one **ViewModel** uses, e.g. the login service.
 - **Why:** the screens share the same data. Thanks to protocols, tests can replace a real service with a fake one.
 
 ## Tests
