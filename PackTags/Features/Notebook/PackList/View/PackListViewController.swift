@@ -100,7 +100,7 @@ extension PackListViewController: UIGestureRecognizerDelegate {
             RoundBarButton(systemName: "camera", accessibilityLabel: Strings.instagramRedirect) { [weak self] in
                 self?.statusAutoDirectToInstagram()
             },
-            RoundBarButton(systemName: "pencil", accessibilityLabel: Strings.editTheme) { [weak self] in
+            RoundBarButton(systemName: "square.and.pencil", accessibilityLabel: Strings.editTheme) { [weak self] in
                 self?.presentThemeVC(showingPack: nil)
             }
         ]
