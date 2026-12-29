@@ -383,11 +383,15 @@ import CoreData
         #expect(sut.packRow(at: 9) == nil)
     }
 
-    @Test func packRow_whenThePackIsEmpty_saysItHasNoHashtags() throws {
-        let (sut, _) = try makeSUT(content: "")
+    @Test func aThemeWithoutHashtags_hasNoPackWhenItIsReopened() throws {
+        let (sut, _) = try makeSUT(content: "#sea")
         sut.loadPacks()
-        #expect(sut.packRow(at: 0)?.firstTag == nil)
-        #expect(sut.packRow(at: 0)?.count == "0 hashtags".localized())
+
+        try sut.deletePack(at: 0)
+        sut.loadPacks()
+
+        #expect(sut.packs.isEmpty)
+        #expect(sut.packRow(at: 0) == nil)
     }
 
     @Test func postCopyAction_respectsKeepPacksOrderAndRedirectSettings() throws {

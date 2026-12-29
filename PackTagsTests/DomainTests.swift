@@ -105,6 +105,10 @@ import Foundation
         #expect(packs == ["#a #b", "#c"])
     }
 
+    @Test func packs_ofAnEmptyText_areNone() {
+        #expect(TagPackFormatter.packs(from: "", tagsPerPack: 2).isEmpty)
+    }
+
     @Test func format_joinsPacksWithBlankLine() {
         let formatted = TagPackFormatter.format("#a #b #c", tagsPerPack: 2)
         #expect(formatted == "#a #b\n\n#c")

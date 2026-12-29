@@ -3,7 +3,6 @@ import Foundation
 final class PackListViewModel {
     private enum Strings {
         static let oneHashtag = "1 hashtag".localized()
-        static let zeroHashtags = "0 hashtags".localized()
         static let hashtagCount = "%d hashtags".localized()
     }
 
@@ -50,12 +49,7 @@ final class PackListViewModel {
         guard packs.indices.contains(index) else { return nil }
         let tags = packs[index].components(separatedBy: " ").filter { !$0.isEmpty }
 
-        let count: String
-        switch tags.count {
-        case 0: count = Strings.zeroHashtags
-        case 1: count = Strings.oneHashtag
-        default: count = String(format: Strings.hashtagCount, tags.count)
-        }
+        let count = tags.count == 1 ? Strings.oneHashtag : String(format: Strings.hashtagCount, tags.count)
         return PackRow(firstTag: tags.first, count: count)
     }
 

@@ -2,7 +2,7 @@ import Foundation
 
 enum TagPackFormatter {
     static func packs(from text: String, tagsPerPack: Int) -> [String] {
-        chunked(text.components(separatedBy: " "), into: tagsPerPack)
+        chunked(text.components(separatedBy: " ").filter { !$0.isEmpty }, into: tagsPerPack)
             .map { $0.joined(separator: " ") }
     }
 
