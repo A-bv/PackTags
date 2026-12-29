@@ -773,6 +773,30 @@ private func makeProfile(
         #expect(viewModel.selectedPostId == 1)
     }
 
+    @Test func aFarPost_canBeChosenDirectly_andThePostsCoverTheirBars() async throws {
+        try turnOnAccessibility()
+        let post = (likes: 1, comments: 1, reach: 1, impressions: 1, engagement: 1)
+        let profile = try makeProfile(medias: [post, post, post])
+        let viewModel = AnalyticsViewModel(gateway: AnalyticsViewModelTests.StubGateway(profile: profile))
+        let window = try show(AnalyticsView(viewModel: viewModel))
+        #expect(await reads(in: window, isTheWholePage))
+        let selector = try element("Post selector", in: window)
+        let chart = selector.accessibilityFrame
+
+        #expect(selector.accessibilityActivate())
+        #expect(await reads(in: window) { $0.contains("Selected post: 1 of 3, the oldest") })
+        let oldest = try element("Selected post: 1 of 3, the oldest", in: window)
+        let newest = try element("Selected post: 3 of 3, the latest", in: window)
+        let roomBeforeTheBars = oldest.accessibilityFrame.minX - chart.minX
+        let roomForTheAverageLabel = chart.maxX - newest.accessibilityFrame.maxX
+        #expect(roomBeforeTheBars > 0)
+        #expect(roomForTheAverageLabel > roomBeforeTheBars)
+
+        #expect(oldest.accessibilityActivate())
+        #expect(await reads(in: window, isTheWholePage))
+        #expect(viewModel.selectedPostId == 2)
+    }
+
     private func isTheWholePage(_ labels: [String]) -> Bool {
         labels.starts(with: [
             "Analytics", "packtags", "Close analytics", "Post result"

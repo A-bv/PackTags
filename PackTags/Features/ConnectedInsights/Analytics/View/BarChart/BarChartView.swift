@@ -64,6 +64,7 @@ private extension BarChartView {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .contentShape(Rectangle())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barsRowWidth = $0 }
+        .anchorPreference(key: BarsRowBounds.self, value: .bounds) { $0 }
         .onTapGesture(coordinateSpace: .local) { location in slide(to: location) }
         .simultaneousGesture(slideAcrossTheBars)
     }
@@ -145,6 +146,14 @@ private extension BarChartView {
         }
         .font(.footnote)
         .foregroundColor(.secondaryText)
+    }
+}
+
+struct BarsRowBounds: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }
 

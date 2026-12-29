@@ -5,6 +5,7 @@ struct SpokenPostSelector: View {
     let selectedPost: String
     let postIdsOldestToLatest: [Int]
     let selectedPostId: Int
+    let barsFrame: CGRect
     let spokenPosition: (Int) -> String
     @Binding var isChoosing: Bool
     let isBesideTheSelectedPost: (Int) -> Bool
@@ -42,6 +43,9 @@ struct SpokenPostSelector: View {
                     .accessibilityFocused($focusedPostId, equals: id)
             }
         }
+        .frame(width: barsFrame.width)
+        .padding(.leading, barsFrame.minX)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .task { [selectedPostId] in
             await VoiceOver.waitForTheNewElements()
             focusedPostId = selectedPostId
@@ -69,7 +73,7 @@ struct SpokenPostSelector: View {
     }
 
     private func confirm(_ id: Int) {
-        if isBesideTheSelectedPost(id) { onSelect(id) }
+        onSelect(id)
         isChoosing = false
         Task { await moveToTheResultThenClose() }
     }

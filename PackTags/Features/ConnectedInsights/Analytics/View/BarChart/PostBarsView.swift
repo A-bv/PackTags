@@ -44,22 +44,29 @@ struct PostBarsView: View {
         }
         .analyticsWell()
         .accessibilityHidden(true)
-        .overlay {
-            SpokenPostSelector(
-                name: spokenSelector,
-                selectedPost: spokenSelectedPost,
-                postIdsOldestToLatest: posts.map(\.id).reversed(),
-                selectedPostId: selectedPostId,
-                spokenPosition: spokenPosition,
-                isChoosing: $isChoosingPost,
-                isBesideTheSelectedPost: isBesideTheSelectedPost,
-                onSelect: onSelect,
-                onConfirm: onConfirm)
+        .overlayPreferenceValue(BarsRowBounds.self) { barsRow in
+            GeometryReader { well in
+                postSelector(over: barsRow.map { well[$0] } ?? .zero)
+            }
         }
     }
 }
 
 private extension PostBarsView {
+    func postSelector(over barsFrame: CGRect) -> some View {
+        SpokenPostSelector(
+            name: spokenSelector,
+            selectedPost: spokenSelectedPost,
+            postIdsOldestToLatest: posts.map(\.id).reversed(),
+            selectedPostId: selectedPostId,
+            barsFrame: barsFrame,
+            spokenPosition: spokenPosition,
+            isChoosing: $isChoosingPost,
+            isBesideTheSelectedPost: isBesideTheSelectedPost,
+            onSelect: onSelect,
+            onConfirm: onConfirm)
+    }
+
     var figuresAndHint: some View {
         figuresLayout {
             figuresText
