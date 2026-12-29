@@ -118,6 +118,9 @@ struct ThemeEditorHeaderView: View {
             .neumorphicMetrics(.roundActionButton)
             .accessibilityLabel(spokenName)
             .accessibilityInputLabels([caption, spokenName])
+            .accessibilityShowsLargeContentViewer {
+                Label(caption, systemImage: systemName)
+            }
             if !leavesRoomForTheText {
                 RoundActionCaption(text: caption)
                     .lineLimit(1)
