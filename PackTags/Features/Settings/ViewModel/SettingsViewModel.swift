@@ -70,29 +70,28 @@ final class SettingsViewModel {
 
     // MARK: - Catalog
 
-    func sections(hidingTheNotebook hidesNotebookSettings: Bool = false) -> [SettingsSectionModel] {
+    func sections() -> [SettingsSectionModel] {
         let actions = makeActions()
-        let notebookSections = hidesNotebookSettings ? [] : [hashtagsSection()]
-        return [accountSection(actions, hidingTheNotebook: hidesNotebookSettings)]
-            + notebookSections
-            + [helpSection(actions), aboutSection(actions), legalSection(actions)]
+        return [
+            accountSection(actions),
+            hashtagsSection(),
+            helpSection(actions),
+            aboutSection(actions),
+            legalSection(actions)
+        ]
     }
 
-    private func accountSection(
-        _ actions: SettingsActions,
-        hidingTheNotebook hidesNotebookSettings: Bool
-    ) -> SettingsSectionModel {
-        let instagram = SettingsOptionType.staticCell(model: SettingsOptionModel(
-            title: Strings.instagram,
-            systemImageName: "camera",
-            handler: actions.editInstagramUsername))
-        let facebookLogin = SettingsOptionType.staticCell(model: SettingsOptionModel(
-            title: Strings.facebookLogin,
-            systemImageName: "link",
-            handler: actions.openFacebookSetup))
-        return SettingsSectionModel(
-            title: Strings.account,
-            options: hidesNotebookSettings ? [facebookLogin] : [instagram, facebookLogin])
+    private func accountSection(_ actions: SettingsActions) -> SettingsSectionModel {
+        SettingsSectionModel(title: Strings.account, options: [
+            .staticCell(model: SettingsOptionModel(
+                title: Strings.instagram,
+                systemImageName: "camera",
+                handler: actions.editInstagramUsername)),
+            .staticCell(model: SettingsOptionModel(
+                title: Strings.facebookLogin,
+                systemImageName: "link",
+                handler: actions.openFacebookSetup))
+        ])
     }
 
     private func hashtagsSection() -> SettingsSectionModel {

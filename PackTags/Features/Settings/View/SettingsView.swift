@@ -18,8 +18,6 @@ struct SettingsView: View {
     let viewModel: SettingsViewModel
     let onClose: () -> Void
 
-    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
-
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -37,7 +35,7 @@ struct SettingsView: View {
     }
 
     private var sections: some View {
-        List(viewModel.sections(hidingTheNotebook: isVoiceOverOn), id: \.title) { section in
+        List(viewModel.sections(), id: \.title) { section in
             Section {
                 ForEach(section.options, id: \.title) { option in
                     row(for: option)

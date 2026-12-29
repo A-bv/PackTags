@@ -57,6 +57,16 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testVoiceOverReadsAThemeAsOneButtonWithItsNameAndCount() throws {
+        let app = launchedApp()
+        let theme = app.buttons["Food, 180 hashtags"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 5), "Expected one button for the whole theme")
+
+        theme.tap()
+        XCTAssertTrue(firstPack(in: app).waitForExistence(timeout: 5), "Expected the theme to open on its packs")
+    }
+
+    @MainActor
     func testThemeCardTextGrowsWithTheTextSize() throws {
         let defaultHeight = themeCardTitleHeight(in: launchedApp())
         let largestHeight = themeCardTitleHeight(in: launchedApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL"))
