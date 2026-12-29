@@ -30,7 +30,6 @@ final class PackListViewController: CoverImageTableViewController {
 
     private weak var systemSwipeBackDelegate: UIGestureRecognizerDelegate?
     private var instagramRedirectTask: Task<Void, Never>?
-    private var hasCoverImage = false
     private var arePhotoButtonsShown = false
     private var shownRowHeights: [Int: CGFloat] = [:]
 
@@ -80,17 +79,20 @@ final class PackListViewController: CoverImageTableViewController {
         barBackgroundColor = .colorBkgd
         barTitleFont = .roundedWithFixedSize(Constants.titleFontSize, weight: .bold)
         showCoverImage()
-        arePhotoButtonsShown = hasCoverImage
+        arePhotoButtonsShown = isCoverBehindBar
         showBarButtons(animated: false)
     }
 
     private func showCoverImage() {
-        let coverImage = coverImage
-        hasCoverImage = coverImage != nil
         guard let coverImage else { return }
         setCoverImage(coverImage)
     }
 
+    override func coverBehindBarDidChange() {
+        guard isCoverBehindBar != arePhotoButtonsShown else { return }
+        arePhotoButtonsShown = isCoverBehindBar
+        showBarButtons(animated: true)
+    }
 }
 
 // MARK: - Bar buttons
@@ -122,24 +124,6 @@ extension PackListViewController: UIGestureRecognizerDelegate {
         }
     }
 
-    private func matchTheBarButtonsToWhatIsBehindThem() {
-        let isPhotoBehind = hasCoverImage && isPhotoBehindTheBar
-        guard isPhotoBehind != arePhotoButtonsShown else { return }
-        arePhotoButtonsShown = isPhotoBehind
-        showBarButtons(animated: true)
-    }
-
-    private var isPhotoBehindTheBar: Bool {
-        let topOfTheRows = -tableView.contentOffset.y
-        return topOfTheRows > view.safeAreaInsets.top
-    }
-
-    override func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        super.scrollViewDidScroll(scrollView)
-        guard viewIfLoaded?.window != nil else { return }
-        matchTheBarButtonsToWhatIsBehindThem()
-    }
-
     private func goBack() {
         navigationController?.popViewController(animated: true)
     }
@@ -169,7 +153,6 @@ extension PackListViewController {
         tableView.reloadData()
         navigationItem.title = viewModel.title
         showCoverImage()
-        matchTheBarButtonsToWhatIsBehindThem()
     }
 }
 

@@ -297,6 +297,40 @@ import CoreData
         return (viewModel, settings)
     }
 
+    @Test(arguments: [false, true])
+    func theBarButtons_followTheCover(opensWithACover: Bool) throws {
+        let cover = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 300)).jpegData(withCompressionQuality: 1) { _ in }
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let hashtags = (1...60).map { "#tag\($0)" }.joined(separator: " ")
+        let theme = try repository.add(name: nil, content: hashtags, image: opensWithACover ? cover : nil, thumbnail: nil)
+        var closeTheEditor: ((_ saved: Bool) -> Void)?
+        let sut = PackListViewController(style: .plain, viewModel: PackListViewModel(
+            theme: theme,
+            repository: repository,
+            settings: FakeSettings(),
+            clipboard: FakeClipboard(),
+            navigation: PackListNavigation(editTheme: { _, _, onClose in closeTheEditor = onClose })))
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UINavigationController(rootViewController: sut)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        var hasGlassButtons: Bool { sut.navigationItem.leftBarButtonItem == nil }
+        #expect(hasGlassButtons == opensWithACover)
+
+        sut.tableView(sut.tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
+        try repository.update(theme, newCoverImage: cover)
+        closeTheEditor?(true)
+        #expect(hasGlassButtons, "expected the glass buttons over the new cover")
+
+        sut.tableView.contentOffset.y = 300
+        #expect(!hasGlassButtons, "expected the round buttons on the solid bar")
+
+        sut.tableView.contentOffset.y = -sut.tableView.adjustedContentInset.top
+        #expect(hasGlassButtons, "expected the glass buttons back over the cover")
+    }
+
     @Test func theThemeTitle_hasTheRoundedLettersOfTheApp() throws {
         let (viewModel, _) = try makeSUT()
         let sut = PackListViewController(style: .plain, viewModel: viewModel)
