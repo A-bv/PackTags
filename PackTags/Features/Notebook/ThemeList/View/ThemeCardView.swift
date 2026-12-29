@@ -11,10 +11,17 @@ private enum ThemeCardConstants {
     static let dashLineWidth: CGFloat = 1.5
 }
 
+struct ThemeAction {
+    let title: String
+    let symbol: String
+    let perform: () -> Void
+}
+
 struct ThemeCardView: View {
     let name: String
     let detail: String
     let thumbnail: UIImage?
+    var actions: [ThemeAction] = []
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -43,6 +50,11 @@ struct ThemeCardView: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+        .accessibilityActions {
+            ForEach(actions, id: \.title) { action in
+                Button(action.title, action: action.perform)
+            }
+        }
     }
 
     private var picture: some View {

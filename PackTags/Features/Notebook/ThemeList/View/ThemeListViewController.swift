@@ -71,7 +71,7 @@ final class ThemeListViewController: UIViewController {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
         thumbnails.removeAll()
-        reloadAllCards()
+        applySnapshot()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -174,7 +174,8 @@ final class ThemeListViewController: UIViewController {
             let card = ThemeCardView(
                 name: row.name ?? "",
                 detail: row.hashtagCountText,
-                thumbnail: self.decodedThumbnail(for: row))
+                thumbnail: self.decodedThumbnail(for: row),
+                actions: self.actions(for: id))
             cell.contentConfiguration = UIHostingConfiguration { card.packTagsStyle() }.margins(.all, 0)
         }
         let newThemeCard = UICollectionView.CellRegistration<UICollectionViewCell, Item> { cell, _, _ in
@@ -197,12 +198,12 @@ final class ThemeListViewController: UIViewController {
                 if case .theme(let id) = item { return id }
                 return nil
             }
-            self?.applyOrder(orderedIDs)
+            guard let self, self.applyOrder(orderedIDs) else { return }
+            self.refreshCards()
         }
         return dataSource
     }
 
-    @discardableResult
     private func applyOrder(_ orderedIDs: [ThemeID]) -> Bool {
         do {
             try viewModel.applyOrder(orderedIDs)
@@ -221,14 +222,14 @@ final class ThemeListViewController: UIViewController {
     }
 
     private func applySnapshot(animated: Bool = false) {
+        refreshCards()
         var snapshot = NSDiffableDataSourceSnapshot<Int, Item>()
         snapshot.appendSections([0])
         snapshot.appendItems(viewModel.themeIDs.map(Item.theme) + [.newTheme])
         dataSource.apply(snapshot, animatingDifferences: animated)
     }
 
-    private func reloadAllCards() {
-        applySnapshot()
+    private func refreshCards() {
         var snapshot = dataSource.snapshot()
         snapshot.reconfigureItems(snapshot.itemIdentifiers)
         dataSource.apply(snapshot, animatingDifferences: false)
@@ -256,14 +257,33 @@ final class ThemeListViewController: UIViewController {
         dataSource.apply(snapshot, animatingDifferences: false)
     }
 
-    private func themeIndex(at indexPath: IndexPath) -> Int? {
+    private func themeID(at indexPath: IndexPath) -> ThemeID? {
         guard case .theme(let id) = dataSource.itemIdentifier(for: indexPath) else { return nil }
-        return viewModel.themeIDs.firstIndex(of: id)
+        return id
+    }
+
+    // MARK: - Actions of a theme
+
+    func actions(for id: ThemeID) -> [ThemeAction] {
+        viewModel.availableMoves(for: id).map { moveAction($0, of: id) } + [deleteAction(of: id)]
+    }
+
+    private func moveAction(_ move: ThemeListViewModel.Move, of id: ThemeID) -> ThemeAction {
+        let (title, symbol) = switch move {
+        case .earlier: (Strings.moveEarlier, "arrow.left")
+        case .later: (Strings.moveLater, "arrow.right")
+        }
+        return ThemeAction(title: title, symbol: symbol) { [weak self] in self?.moveTheme(id, move) }
+    }
+
+    private func deleteAction(of id: ThemeID) -> ThemeAction {
+        ThemeAction(title: Strings.delete, symbol: "trash") { [weak self] in self?.presentDeletionSafeAlert(for: id) }
     }
 
     // MARK: - Deleting
 
-    private func deleteTheme(at index: Int) {
+    private func deleteTheme(_ id: ThemeID) {
+        guard let index = viewModel.themeIDs.firstIndex(of: id) else { return }
         do {
             try viewModel.deleteTheme(at: index)
             applySnapshot()
@@ -272,9 +292,9 @@ final class ThemeListViewController: UIViewController {
         }
     }
 
-    private func presentDeletionSafeAlert(forThemeAt index: Int) {
+    private func presentDeletionSafeAlert(for id: ThemeID) {
         let deleteAction = UIAlertAction(title: Strings.yes, style: .default) { [weak self] _ in
-            self?.deleteTheme(at: index)
+            self?.deleteTheme(id)
         }
         let cancelAction = UIAlertAction(title: Strings.cancel, style: .cancel)
         AlertPresenter.show(
@@ -290,7 +310,7 @@ final class ThemeListViewController: UIViewController {
 extension ThemeListViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard navigationController?.topViewController === self else { return }
-        if let index = themeIndex(at: indexPath) {
+        if let id = themeID(at: indexPath), let index = viewModel.themeIDs.firstIndex(of: id) {
             viewModel.selectTheme(at: index)
         } else {
             viewModel.createTheme()
@@ -302,26 +322,13 @@ extension ThemeListViewController: UICollectionViewDelegate {
         contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
-        guard let indexPath = indexPaths.first, let index = themeIndex(at: indexPath) else { return nil }
-        let id = viewModel.themeIDs[index]
+        guard let indexPath = indexPaths.first, let id = themeID(at: indexPath) else { return nil }
         return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
-            guard let self else { return nil }
-            let moves = self.viewModel.availableMoves(for: id).map { self.menuAction(for: $0, of: id) }
-            let delete = UIAction(title: Strings.delete, image: UIImage(systemName: "trash")) { [weak self] _ in
-                self?.presentDeletionSafeAlert(forThemeAt: index)
-            }
-            return UIMenu(children: moves + [delete])
+            let actions = self?.actions(for: id) ?? []
+            return UIMenu(children: actions.map { action in
+                UIAction(title: action.title, image: UIImage(systemName: action.symbol)) { _ in action.perform() }
+            })
         })
-    }
-
-    private func menuAction(for move: ThemeListViewModel.Move, of id: ThemeID) -> UIAction {
-        let (title, symbol) = switch move {
-        case .earlier: (Strings.moveEarlier, "arrow.left")
-        case .later: (Strings.moveLater, "arrow.right")
-        }
-        return UIAction(title: title, image: UIImage(systemName: symbol)) { [weak self] _ in
-            self?.moveTheme(id, move)
-        }
     }
 }
 
@@ -333,7 +340,7 @@ extension ThemeListViewController: UICollectionViewDragDelegate, UICollectionVie
         itemsForBeginning session: UIDragSession,
         at indexPath: IndexPath
     ) -> [UIDragItem] {
-        guard themeIndex(at: indexPath) != nil else { return [] }
+        guard themeID(at: indexPath) != nil else { return [] }
         return [UIDragItem(itemProvider: NSItemProvider())]
     }
 

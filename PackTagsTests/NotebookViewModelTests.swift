@@ -241,6 +241,21 @@ import CoreData
         #expect(sut.spokenPosition(of: moved) == String(format: "Position %1$d of %2$d".localized(), position, 3))
     }
 
+    @Test func aTheme_offersTheMovesThatFitItsPlace_thenDelete() throws {
+        let (sut, repository) = makeSUT()
+        try seedThemes(["A", "B", "C"], in: repository)
+        let themeList = ThemeListViewController(viewModel: sut)
+        themeList.loadViewIfNeeded()
+        let first = sut.themeIDs[0]
+        let (earlier, later, delete) = ("Move earlier".localized(), "Move later".localized(), "Delete".localized())
+        #expect(themeList.actions(for: first).map(\.title) == [later, delete])
+
+        themeList.actions(for: first)[0].perform()
+
+        #expect(names(sut) == ["B", "A", "C"])
+        #expect(themeList.actions(for: first).map(\.title) == [earlier, later, delete])
+    }
+
     @Test func themeRow_countsTheHashtagsOfTheTheme() throws {
         let (sut, repository) = makeSUT()
         try repository.add(name: "One", content: "#travel", image: nil, thumbnail: nil)
