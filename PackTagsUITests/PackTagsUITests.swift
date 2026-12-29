@@ -67,6 +67,25 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testAThemeMovesWithItsMenu() throws {
+        let app = launchedApp()
+        let third = app.cells.element(boundBy: 2).buttons.firstMatch
+        let fourth = app.cells.element(boundBy: 3).buttons.firstMatch
+        XCTAssertTrue(fourth.waitForExistence(timeout: 5), "Expected four seeded themes")
+        let (thirdName, fourthName) = (third.label, fourth.label)
+
+        third.press(forDuration: 1)
+        let moveLater = app.buttons["Move later"]
+        XCTAssertTrue(moveLater.waitForExistence(timeout: 5), "Expected the menu to offer Move later")
+        XCTAssertTrue(app.buttons["Move earlier"].exists, "Expected the menu to offer Move earlier")
+        moveLater.tap()
+
+        let hasMoved = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in third.label == fourthName && fourth.label == thirdName }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [hasMoved], timeout: 5), .completed, "Expected the two themes to change places")
+    }
+
+    @MainActor
     func testThemeCardTextGrowsWithTheTextSize() throws {
         let defaultHeight = themeCardTitleHeight(in: launchedApp())
         let largestHeight = themeCardTitleHeight(in: launchedApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL"))

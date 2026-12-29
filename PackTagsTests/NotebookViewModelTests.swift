@@ -210,6 +210,37 @@ import CoreData
         #expect(names(sut) == ["A", "B"])
     }
 
+    @Test func availableMoves_leaveOutEarlierForTheFirstThemeAndLaterForTheLast() throws {
+        let (sut, repository) = makeSUT()
+        try seedThemes(["A", "B", "C"], in: repository)
+        sut.loadThemes()
+
+        #expect(sut.themeIDs.map(sut.availableMoves) == [[.later], [.earlier, .later], [.earlier]])
+    }
+
+    @Test func availableMoves_ofTheOnlyTheme_areNone() throws {
+        let (sut, repository) = makeSUT()
+        try seedThemes(["A"], in: repository)
+        sut.loadThemes()
+
+        #expect(sut.availableMoves(for: sut.themeIDs[0]).isEmpty)
+    }
+
+    @Test(arguments: [(ThemeListViewModel.Move.earlier, ["B", "A", "C"], 1), (.later, ["A", "C", "B"], 3)])
+    func movingATheme_swapsItWithItsNeighborAndSaysItsNewPosition(
+        move: ThemeListViewModel.Move, expected: [String], position: Int
+    ) throws {
+        let (sut, repository) = makeSUT()
+        try seedThemes(["A", "B", "C"], in: repository)
+        sut.loadThemes()
+        let moved = sut.themeIDs[1]
+
+        try sut.applyOrder(sut.order(moving: moved, move))
+
+        #expect(repository.fetchAll().compactMap(\.name) == expected)
+        #expect(sut.spokenPosition(of: moved) == String(format: "Position %1$d of %2$d".localized(), position, 3))
+    }
+
     @Test func themeRow_countsTheHashtagsOfTheTheme() throws {
         let (sut, repository) = makeSUT()
         try repository.add(name: "One", content: "#travel", image: nil, thumbnail: nil)

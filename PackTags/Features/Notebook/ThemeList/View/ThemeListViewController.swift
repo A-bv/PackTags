@@ -16,6 +16,8 @@ final class ThemeListViewController: UIViewController {
         static let yes = "Yes".localized()
         static let cancel = "Cancel".localized()
         static let delete = "Delete".localized()
+        static let moveEarlier = "Move earlier".localized()
+        static let moveLater = "Move later".localized()
     }
 
     private enum Item: Hashable {
@@ -200,20 +202,29 @@ final class ThemeListViewController: UIViewController {
         return dataSource
     }
 
-    private func applyOrder(_ orderedIDs: [ThemeID]) {
+    @discardableResult
+    private func applyOrder(_ orderedIDs: [ThemeID]) -> Bool {
         do {
             try viewModel.applyOrder(orderedIDs)
+            return true
         } catch {
             applySnapshot()
             AlertPresenter.showSaveError(from: self)
+            return false
         }
     }
 
-    private func applySnapshot() {
+    private func moveTheme(_ id: ThemeID, _ move: ThemeListViewModel.Move) {
+        guard applyOrder(viewModel.order(moving: id, move)) else { return }
+        applySnapshot(animated: !UIAccessibility.isReduceMotionEnabled)
+        if let position = viewModel.spokenPosition(of: id) { VoiceOver.announce(position) }
+    }
+
+    private func applySnapshot(animated: Bool = false) {
         var snapshot = NSDiffableDataSourceSnapshot<Int, Item>()
         snapshot.appendSections([0])
         snapshot.appendItems(viewModel.themeIDs.map(Item.theme) + [.newTheme])
-        dataSource.apply(snapshot, animatingDifferences: false)
+        dataSource.apply(snapshot, animatingDifferences: animated)
     }
 
     private func reloadAllCards() {
@@ -275,7 +286,7 @@ final class ThemeListViewController: UIViewController {
     }
 }
 
-// MARK: - Selecting and the delete menu
+// MARK: - Selecting and the menu of a theme
 
 extension ThemeListViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -293,12 +304,25 @@ extension ThemeListViewController: UICollectionViewDelegate {
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
         guard let indexPath = indexPaths.first, let index = themeIndex(at: indexPath) else { return nil }
+        let id = viewModel.themeIDs[index]
         return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
-            let delete = UIAction(title: Strings.delete, image: UIImage(systemName: "trash")) { _ in
+            guard let self else { return nil }
+            let moves = self.viewModel.availableMoves(for: id).map { self.menuAction(for: $0, of: id) }
+            let delete = UIAction(title: Strings.delete, image: UIImage(systemName: "trash")) { [weak self] _ in
                 self?.presentDeletionSafeAlert(forThemeAt: index)
             }
-            return UIMenu(children: [delete])
+            return UIMenu(children: moves + [delete])
         })
+    }
+
+    private func menuAction(for move: ThemeListViewModel.Move, of id: ThemeID) -> UIAction {
+        let (title, symbol) = switch move {
+        case .earlier: (Strings.moveEarlier, "arrow.left")
+        case .later: (Strings.moveLater, "arrow.right")
+        }
+        return UIAction(title: title, image: UIImage(systemName: symbol)) { [weak self] _ in
+            self?.moveTheme(id, move)
+        }
     }
 }
 

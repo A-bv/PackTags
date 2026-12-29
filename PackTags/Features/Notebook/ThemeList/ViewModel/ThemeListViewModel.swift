@@ -17,6 +17,11 @@ final class ThemeListViewModel {
         let captionHeight: CGFloat
     }
 
+    enum Move: Int, CaseIterable {
+        case earlier = -1
+        case later = 1
+    }
+
     private enum Constants {
         static let rowsPerScreen: CGFloat = 3
         static let smallestPictureHeightToWidth: CGFloat = 0.5
@@ -25,6 +30,7 @@ final class ThemeListViewModel {
     private enum Strings {
         static let oneHashtag = "1 hashtag".localized()
         static let hashtagCount = "%d hashtags".localized()
+        static let position = "Position %1$d of %2$d".localized()
     }
 
     private let repository: any ThemeRepositoryProtocol
@@ -115,6 +121,25 @@ final class ThemeListViewModel {
         try repository.reorder(reordered)
         themes = reordered
     }
+
+    // MARK: - Moving without dragging
+
+    func availableMoves(for id: ThemeID) -> [Move] {
+        Move.allCases.filter { order(moving: id, $0) != themeIDs }
+    }
+
+    func order(moving id: ThemeID, _ move: Move) -> [ThemeID] {
+        var ids = themeIDs
+        guard let index = ids.firstIndex(of: id), ids.indices.contains(index + move.rawValue) else { return ids }
+        ids.swapAt(index, index + move.rawValue)
+        return ids
+    }
+
+    func spokenPosition(of id: ThemeID) -> String? {
+        themeIDs.firstIndex(of: id).map { String(format: Strings.position, $0 + 1, themeCount) }
+    }
+
+    // MARK: - Deleting
 
     func deleteTheme(at index: Int) throws {
         guard themes.indices.contains(index) else { return }

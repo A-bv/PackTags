@@ -248,6 +248,9 @@ Appuyez sur \"Configuration\" pour plus d'informations.";
 "%d hashtags" = "%d hashtags";
 "New theme" = "Nouveau thème";
 "Delete" = "Supprimer";
+"Move earlier" = "Déplacer avant";
+"Move later" = "Déplacer après";
+"Position %1$d of %2$d" = "Position %1$d sur %2$d";
 
 "On" = "Activé";
 "Off" = "Non activé";
