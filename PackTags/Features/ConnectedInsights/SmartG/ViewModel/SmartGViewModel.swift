@@ -267,7 +267,7 @@ extension SmartGViewModel {
                 name: hashtag.name,
                 isSelected: selectedHashtagNames.contains(hashtag.name),
                 prominence: Double(hashtag.postCount) / Double(mostUsedPostCount),
-                accessibilityLabel: "\(hashtag.name), \(postCountText(hashtag.postCount))")
+                accessibilityLabel: VoiceOver.readingHashtags(in: "\(hashtag.name), \(postCountText(hashtag.postCount))"))
         }
     }
 

@@ -21,7 +21,6 @@ struct TopHashtagsView<Placeholder: View>: View {
     @ViewBuilder let placeholder: () -> Placeholder
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
     @ScaledMetric(relativeTo: .headline) private var largestWellHeight: CGFloat = 324
     @State private var drag = TagCloudDrag()
     @State private var tagSizes: [String: CGSize] = [:]
@@ -29,32 +28,22 @@ struct TopHashtagsView<Placeholder: View>: View {
     @State private var wellSize: CGSize = .zero
 
     var body: some View {
-        if isVoiceOverOn, let spokenSummary {
-            pool
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spokenSummary)
-                .accessibilityAddTraits(.isHeader)
-        } else {
-            pool
-                .accessibilityElement(children: .contain)
-        }
-    }
-}
-
-private extension TopHashtagsView {
-    var pool: some View {
         VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
             header
             cloudWell
         }
         .padding(.horizontal, SmartGLayout.screenMargin)
+        .accessibilityElement(children: .contain)
     }
+}
 
+private extension TopHashtagsView {
     var header: some View {
         Text(title)
             .font(.sectionTitle)
             .foregroundColor(.titleText)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(spokenSummary ?? title)
             .accessibilityAddTraits(.isHeader)
     }
 

@@ -343,7 +343,7 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(hashtagField.waitForExistence(timeout: 5), "Expected the hashtag search field")
         hashtagField.tap()
         hashtagField.typeText("travel\n")
-        let poolTags = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#' AND label CONTAINS ','"))
+        let poolTags = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'hashtag ' AND label CONTAINS ','"))
         let selectedTags = poolTags.matching(NSPredicate(format: "selected == true"))
         XCTAssertTrue(poolTags.firstMatch.waitForExistence(timeout: 5), "Expected the pool of sample hashtags")
         XCTAssertGreaterThan(selectedTags.count, 0, "Expected the most used hashtags to be preselected")
@@ -431,6 +431,37 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testVoiceOverChoosesASmartHashtagAndHearsTheNewSummary() throws {
+        let app = launchedApp()
+        searchForTravel(in: app)
+        let travel = app.buttons["hashtag travel, 10 posts"]
+        let summary = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Hashtags of the 10 top posts'")).firstMatch
+        XCTAssertTrue(travel.isSelected, "Expected the most used hashtag to start chosen")
+        XCTAssertTrue(summary.label.contains(". hashtag travel"), "Expected the title to read the chosen hashtags")
+
+        travel.tap()
+
+        let isLeftOut = expectation(for: NSPredicate(format: "selected == false"), evaluatedWith: travel)
+        wait(for: [isLeftOut], timeout: 5)
+        XCTAssertFalse(summary.label.contains(". hashtag travel"), "Expected the title to stop reading it")
+    }
+
+    @MainActor
+    func testVoiceOverSavesTheChosenHashtagsInATheme() throws {
+        let app = launchedApp()
+        searchForTravel(in: app)
+        app.buttons["Add to a theme"].tap()
+        let newTheme = app.buttons["New theme hashtag travel"]
+        XCTAssertTrue(newTheme.waitForExistence(timeout: 5), "Expected the menu to offer a new theme")
+        newTheme.tap()
+        app.buttons["Close"].firstMatch.tap()
+
+        let savedTheme = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'hashtag travel, '")).firstMatch
+        for _ in 0..<6 where !savedTheme.exists { app.swipeUp() }
+        XCTAssertTrue(savedTheme.exists, "Expected the new theme in the notebook")
+    }
+
+    @MainActor
     func testSmartHashtagsHasNoAccessibilityIssues() throws {
         for textSize in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
             let app = launchedApp(textSize: textSize)
@@ -451,7 +482,7 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(hashtagField.waitForExistence(timeout: 5), "Expected the hashtag search field")
         hashtagField.tap()
         hashtagField.typeText("travel\n")
-        XCTAssertTrue(app.buttons["#travel, 10 posts"].waitForExistence(timeout: 5), "Expected the sample hashtags")
+        XCTAssertTrue(app.buttons["hashtag travel, 10 posts"].waitForExistence(timeout: 5), "Expected the sample hashtags")
     }
 
     @MainActor
@@ -461,7 +492,7 @@ final class PackTagsUITests: XCTestCase {
         let app = launchedApp()
         searchForTravel(in: app)
         try expectNoAccessibilityIssues(in: app, for: .contrast) { issue in
-            issue.element?.label.hasPrefix("#") != true
+            issue.element?.label.hasPrefix("hashtag ") != true
         }
     }
 

@@ -10,7 +10,6 @@ struct SmartGView: View {
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
     @State var smartGViewModel: SmartGViewModel
     @State private var monitor: NetworkMonitor
 
@@ -141,9 +140,7 @@ struct SmartGView: View {
                 titlesInEveryState: smartGViewModel.copyButtonTitlesInEveryState,
                 canCopy: smartGViewModel.canCopyHashtags,
                 onCopy: copyHashtags)
-            if !isVoiceOverOn {
-                saveToThemeMenu
-            }
+            saveToThemeMenu
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, SmartGLayout.screenMargin)

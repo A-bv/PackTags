@@ -151,7 +151,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
         await sut.search("#travel")
 
         #expect(sut.cloudHashtags.map(\.name) == ["#a", "#b", "#c"])
-        #expect(sut.cloudHashtags.first?.accessibilityLabel == "#a, 6 posts")
+        #expect(sut.cloudHashtags.first?.accessibilityLabel == "hashtag a, 6 posts")
         #expect(sut.cloudHashtags.map(\.prominence) == [1, 0.5, 1.0 / 6])
     }
 

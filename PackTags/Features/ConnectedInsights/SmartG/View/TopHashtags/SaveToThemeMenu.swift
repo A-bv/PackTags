@@ -17,9 +17,11 @@ struct SaveToThemeMenu: View {
         VStack(spacing: RoundActionCaption.spacingBelowTheButton) {
             Menu {
                 Button(newThemeTitle, systemImage: "plus", action: onSaveInNewTheme)
+                    .accessibilityLabel(VoiceOver.readingHashtags(in: newThemeTitle))
                 Divider()
                 ForEach(themes) { theme in
                     Button(title(theme)) { onSave(theme) }
+                        .accessibilityLabel(VoiceOver.readingHashtags(in: title(theme)))
                 }
             } label: {
                 RoundActionIcon(systemName: "rectangle.stack", isEnabled: canSave)
