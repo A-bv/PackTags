@@ -297,6 +297,15 @@ import CoreData
         return (viewModel, settings)
     }
 
+    @Test func theThemeTitle_hasTheRoundedLettersOfTheApp() throws {
+        let (viewModel, _) = try makeSUT()
+        let sut = PackListViewController(style: .plain, viewModel: viewModel)
+
+        sut.loadViewIfNeeded()
+
+        #expect(sut.barTitleFont == .roundedWithFixedSize(21, weight: .bold))
+    }
+
     @Test func copyPack_putsThatPackOnTheClipboard() throws {
         let clipboard = FakeClipboard()
         let (sut, _) = try makeSUT(clipboard: clipboard)

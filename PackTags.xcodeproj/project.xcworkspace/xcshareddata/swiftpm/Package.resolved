@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/A-bv/TableViewControllerCoverKit",
       "state" : {
-        "revision" : "84e0d0deac46fb25cea45ea052666bb82cf0add3",
-        "version" : "10.1.0"
+        "revision" : "7614e9d87523977bb1e649f460d7e1a2c8c6e53c",
+        "version" : "10.2.0"
       }
     },
     {

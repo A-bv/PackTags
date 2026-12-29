@@ -23,6 +23,7 @@ final class PackListViewController: CoverImageTableViewController {
         static let afterReorder: TimeInterval = 0.5
         static let defaultRowHeight: CGFloat = 108
         static let firstRowCornerRadius: CGFloat = 22
+        static let titleFontSize: CGFloat = 21
     }
 
     private let viewModel: PackListViewModel
@@ -77,6 +78,7 @@ final class PackListViewController: CoverImageTableViewController {
 
         viewModel.loadPacks()
         barBackgroundColor = .colorBkgd
+        barTitleFont = .roundedWithFixedSize(Constants.titleFontSize, weight: .bold)
         showCoverImage()
         arePhotoButtonsShown = hasCoverImage
         showBarButtons(animated: false)
