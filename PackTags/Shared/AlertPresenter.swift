@@ -54,6 +54,7 @@ enum AlertPresenter {
 
         alert.addAction(UIAlertAction(title: Strings.cancel, style: .cancel))
         alert.addAction(save)
+        alert.preferredAction = save
         alert.addTextField { textField in
             textField.attributedPlaceholder = NSAttributedString(
                 string: placeholder,
@@ -87,7 +88,8 @@ enum AlertPresenter {
         show(
             from: presenter,
             title: Strings.storeError,
-            actions: [cancel, reset])
+            actions: [cancel, reset],
+            preferred: cancel)
     }
 
     static func showStoreResetConfirmation(from presenter: UIViewController) {
@@ -98,13 +100,13 @@ enum AlertPresenter {
     }
 
     static func showDiscardChanges(from presenter: UIViewController, onDiscard: @escaping () -> Void) {
+        let keepEditing = UIAlertAction(title: Strings.keepEditing, style: .cancel)
+        let discard = UIAlertAction(title: Strings.discard, style: .default) { _ in onDiscard() }
         show(
             from: presenter,
             title: Strings.discardChanges,
-            actions: [
-                UIAlertAction(title: Strings.keepEditing, style: .cancel),
-                UIAlertAction(title: Strings.discard, style: .default) { _ in onDiscard() }
-            ])
+            actions: [keepEditing, discard],
+            preferred: keepEditing)
     }
 
     static func showSaveError(from presenter: UIViewController) {

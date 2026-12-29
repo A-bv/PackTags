@@ -414,6 +414,31 @@ private func makeTheme(named name: String? = nil) -> Theme {
         }
     }
 
+    @Test func popUpsWithTwoChoices_highlightTheSafeOrExpectedOne() throws {
+        let presenter = SpyNavigationController()
+        let popUps: [(present: () -> Void, highlighted: String)] = [
+            ({ AlertPresenter.showDiscardChanges(from: presenter) {} }, "Keep editing"),
+            ({ AlertPresenter.showStoreLoadError(from: presenter) {} }, "Cancel"),
+            ({ AlertPresenter.showFirstTimeTipsAlert(from: presenter) }, "Let's go!"),
+            ({ AlertPresenter.showTextInputAlert(from: presenter, title: "Name", placeholder: "Enter Name") { _ in } }, "Done")
+        ]
+
+        for popUp in popUps {
+            popUp.present()
+            let alert = try #require(presenter.presentedVC as? UIAlertController)
+            #expect(alert.preferredAction?.title == popUp.highlighted.localized())
+        }
+    }
+
+    @Test func aPopUpWithOneButton_highlightsNothing() throws {
+        let presenter = SpyNavigationController()
+
+        AlertPresenter.showMessage(from: presenter, title: "No text found")
+
+        let alert = try #require(presenter.presentedVC as? UIAlertController)
+        #expect(alert.preferredAction == nil)
+    }
+
     private func contrast(of color: UIColor, overGray background: CGFloat, in style: UIUserInterfaceStyle) -> CGFloat {
         var white: CGFloat = 0
         var alpha: CGFloat = 0

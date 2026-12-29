@@ -104,6 +104,7 @@ struct FacebookLoginView: View {
                         viewModel.clearResult()
                         Task { await viewModel.handleTrackingTap() }
                     }
+                    .keyboardShortcut(.defaultAction)
                 }
                 Button(Strings.ok, role: .cancel) { viewModel.clearResult() }
             }

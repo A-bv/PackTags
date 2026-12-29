@@ -47,8 +47,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         UITextView.appearance().tintColor = color
         UITextField.appearance().tintColor = color
         UISearchBar.appearance().tintColor = color
-        UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = color
         UITableView.appearance().tintColor = color
+        UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = popUpButtonColor
+        UITextField.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = color
+    }
+
+    private var popUpButtonColor: UIColor {
+        if #available(iOS 26, *) { return .brandAccent }
+        return .brandAccentForeground
     }
 
     // MARK: - UISceneSession Lifecycle
