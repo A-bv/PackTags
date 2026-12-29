@@ -383,6 +383,18 @@ private func makeTheme(named name: String? = nil) -> Theme {
         #expect(contrast(of: color, overGray: 0.21, in: .dark) >= 4.5)
     }
 
+    @Test func thePopUpsThatDelete_avoidThePaleRedOfIOS() throws {
+        let presenter = SpyNavigationController()
+
+        AlertPresenter.showDiscardChanges(from: presenter) {}
+        let discardPopUp = try #require(presenter.presentedVC as? UIAlertController)
+        AlertPresenter.showStoreLoadError(from: presenter) {}
+        let resetPopUp = try #require(presenter.presentedVC as? UIAlertController)
+
+        #expect(discardPopUp.actions.map(\.style) == [.cancel, .default])
+        #expect(resetPopUp.actions.map(\.style) == [.cancel, .default])
+    }
+
     private func contrast(of color: UIColor, overGray background: CGFloat, in style: UIUserInterfaceStyle) -> CGFloat {
         var white: CGFloat = 0
         var alpha: CGFloat = 0

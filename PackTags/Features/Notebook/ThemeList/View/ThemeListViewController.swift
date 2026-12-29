@@ -294,7 +294,7 @@ extension ThemeListViewController: UICollectionViewDelegate {
     ) -> UIContextMenuConfiguration? {
         guard let indexPath = indexPaths.first, let index = themeIndex(at: indexPath) else { return nil }
         return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
-            let delete = UIAction(title: Strings.delete, image: UIImage(systemName: "trash"), attributes: .destructive) { _ in
+            let delete = UIAction(title: Strings.delete, image: UIImage(systemName: "trash")) { _ in
                 self?.presentDeletionSafeAlert(forThemeAt: index)
             }
             return UIMenu(children: [delete])

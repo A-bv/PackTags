@@ -91,7 +91,7 @@ enum AlertPresenter {
     }
 
     static func showStoreLoadError(from presenter: UIViewController, onReset: @escaping () -> Void) {
-        let reset = UIAlertAction(title: Strings.resetData, style: .destructive) { _ in onReset() }
+        let reset = UIAlertAction(title: Strings.resetData, style: .default) { _ in onReset() }
         let cancel = UIAlertAction(title: Strings.cancel, style: .cancel)
         show(
             from: presenter,
@@ -115,7 +115,7 @@ enum AlertPresenter {
             message: Strings.discardMessage,
             actions: [
                 UIAlertAction(title: Strings.keepEditing, style: .cancel),
-                UIAlertAction(title: Strings.discard, style: .destructive) { _ in onDiscard() }
+                UIAlertAction(title: Strings.discard, style: .default) { _ in onDiscard() }
             ])
     }
 
