@@ -239,6 +239,7 @@ extension PackListViewController {
         let delete = UIContextualAction(style: .destructive, title: Strings.deletePack) { [weak self] _, _, completion in
             completion(self?.deletePack(swipedPack) ?? false)
         }
+        delete.backgroundColor = .deleteRed
         let swipeActions = UISwipeActionsConfiguration(actions: [delete])
         swipeActions.performsFirstActionWithFullSwipe = false
         return swipeActions
