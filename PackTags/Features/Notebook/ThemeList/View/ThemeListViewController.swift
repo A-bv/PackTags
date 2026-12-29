@@ -4,7 +4,6 @@ import SwiftUI
 final class ThemeListViewController: UIViewController {
 
     private enum Constants {
-        static let columns = 2
         static let horizontalMargin: CGFloat = 20
         static let columnSpacing: CGFloat = 16
         static let rowSpacing: CGFloat = 20
@@ -138,13 +137,15 @@ final class ThemeListViewController: UIViewController {
 
     private func makeLayout() -> UICollectionViewLayout {
         UICollectionViewCompositionalLayout { _, environment in
-            Self.cardsSection(cardHeight: Self.cardHeight(in: environment))
+            let columns = ThemeListViewModel.columns(
+                hasVeryLargeText: environment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory)
+            return Self.cardsSection(columns: columns, cardHeight: Self.cardHeight(columns: columns, in: environment))
         }
     }
 
-    private static func cardHeight(in environment: any NSCollectionLayoutEnvironment) -> CGFloat {
+    private static func cardHeight(columns: Int, in environment: any NSCollectionLayoutEnvironment) -> CGFloat {
         let container = environment.container.contentSize
-        let columns = CGFloat(Constants.columns)
+        let columns = CGFloat(columns)
         let cardsWidth = container.width - 2 * Constants.horizontalMargin - (columns - 1) * Constants.columnSpacing
         return ThemeListViewModel.cardHeight(in: ThemeListViewModel.CardGrid(
             height: container.height,
@@ -154,9 +155,9 @@ final class ThemeListViewController: UIViewController {
             captionHeight: ThemeCardView.captionHeight(compatibleWith: environment.traitCollection)))
     }
 
-    private static func cardsSection(cardHeight: CGFloat) -> NSCollectionLayoutSection {
+    private static func cardsSection(columns: Int, cardHeight: CGFloat) -> NSCollectionLayoutSection {
         let itemSize = NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(1 / CGFloat(Constants.columns)),
+            widthDimension: .fractionalWidth(1 / CGFloat(columns)),
             heightDimension: .fractionalHeight(1))
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
         let groupSize = NSCollectionLayoutSize(
@@ -165,7 +166,7 @@ final class ThemeListViewController: UIViewController {
         let group = NSCollectionLayoutGroup.horizontal(
             layoutSize: groupSize,
             repeatingSubitem: item,
-            count: Constants.columns)
+            count: columns)
         group.interItemSpacing = .fixed(Constants.columnSpacing)
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = Constants.rowSpacing

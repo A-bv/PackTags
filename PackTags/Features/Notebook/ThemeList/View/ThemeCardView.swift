@@ -21,12 +21,7 @@ struct ThemeCardView: View {
     static func captionHeight(compatibleWith traits: UITraitCollection) -> CGFloat {
         let nameLine = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits).lineHeight
         let detailLine = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight
-        let detail = detailLine * CGFloat(detailLineLimit(hasVeryLargeText: traits.preferredContentSizeCategory.isAccessibilityCategory))
-        return ThemeCardConstants.imageToTextSpacing + nameLine + ThemeCardConstants.textSpacing + detail
-    }
-
-    private static func detailLineLimit(hasVeryLargeText: Bool) -> Int {
-        hasVeryLargeText ? 2 : 1
+        return ThemeCardConstants.imageToTextSpacing + nameLine + ThemeCardConstants.textSpacing + detailLine
     }
 
     var body: some View {
@@ -36,12 +31,12 @@ struct ThemeCardView: View {
                 Text(name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.titleText)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .accessibilityLabel(VoiceOver.readingHashtags(in: name))
                 Text(detail)
                     .font(.footnote)
                     .foregroundColor(.secondaryText)
-                    .lineLimit(Self.detailLineLimit(hasVeryLargeText: dynamicTypeSize.isAccessibilitySize))
+                    .lineLimit(1)
             }
             .fixedSize(horizontal: false, vertical: true)
         }

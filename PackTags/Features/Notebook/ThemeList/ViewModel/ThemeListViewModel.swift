@@ -59,6 +59,10 @@ final class ThemeListViewModel {
         themes.firstIndex { $0.id == id }.flatMap(themeRow(at:))
     }
 
+    static func columns(hasVeryLargeText: Bool) -> Int {
+        hasVeryLargeText ? 1 : 2
+    }
+
     static func cardHeight(in grid: CardGrid) -> CGFloat {
         let rowsAndGaps = grid.height - grid.topMargin - grid.rowSpacing * Constants.rowsPerScreen
         let fittingRows = rowsAndGaps / Constants.rowsPerScreen

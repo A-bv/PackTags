@@ -34,6 +34,11 @@ import CoreData
             openSmartG: openSmartG)
     }
 
+    @Test func themes_takeTheWholeWidthWithVeryLargeText() {
+        #expect(ThemeListViewModel.columns(hasVeryLargeText: true) == 1)
+        #expect(ThemeListViewModel.columns(hasVeryLargeText: false) == 2)
+    }
+
     @Test func cardHeight_fitsThreeRowsInTheVisibleGrid() {
         let grid = ThemeListViewModel.CardGrid(
             height: 680, topMargin: 20, rowSpacing: 20, columnWidth: 160, captionHeight: 40)
