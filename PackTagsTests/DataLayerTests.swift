@@ -26,6 +26,25 @@ import CoreData
         try body(url)
     }
 
+    @Test func theReadyMadeThemes_openWithTheirCoversAndNoHashtagTwice() throws {
+        let readyMade = try #require(Bundle.main.resourceURL?.appendingPathComponent("SeedData"))
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.copyItem(at: readyMade, to: copy)
+        defer { try? FileManager.default.removeItem(at: copy) }
+
+        let persistence = PersistenceController(storeURL: copy.appendingPathComponent("PackTags.sqlite"))
+        let repo = CoreDataThemeRepository(context: persistence.viewContext)
+        let themes = repo.fetchAll()
+
+        #expect(themes.count == 11)
+        for theme in themes {
+            let hashtags = (theme.content ?? "").lowercased().split(separator: " ")
+            #expect(hashtags.count >= 180, "\(theme.name ?? "")")
+            #expect(Set(hashtags).count == hashtags.count, "\(theme.name ?? "")")
+            #expect(repo.coverImage(of: theme).flatMap(UIImage.init(data:)) != nil, "\(theme.name ?? "")")
+        }
+    }
+
     private let unreadableStore = Data(repeating: 0x41, count: 8192)
 
     @Test func resetStore_wipesTheDataAndCanSaveAgainAtOnce() throws {
