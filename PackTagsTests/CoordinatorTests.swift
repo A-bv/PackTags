@@ -364,3 +364,34 @@ private func makeTheme(named name: String? = nil) -> Theme {
         #expect(settings.setupInfoShown)
     }
 }
+
+// MARK: - AlertPresenter
+
+@Suite @MainActor struct AlertPresenterTests {
+
+    @Test func theHintOfATextPopUp_canBeReadOverItsGrayField() throws {
+        let presenter = SpyNavigationController()
+        AlertPresenter.showTextInputAlert(
+            from: presenter, title: "Food", message: "Edit Name", placeholder: "Enter New Name") { _ in }
+
+        let alert = try #require(presenter.presentedVC as? UIAlertController)
+        let hint = try #require(alert.textFields?.first?.attributedPlaceholder)
+        let color = try #require(hint.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor)
+
+        #expect(hint.string == "Enter New Name")
+        #expect(contrast(of: color, overGray: 0.77, in: .light) >= 4.5)
+        #expect(contrast(of: color, overGray: 0.21, in: .dark) >= 4.5)
+    }
+
+    private func contrast(of color: UIColor, overGray background: CGFloat, in style: UIUserInterfaceStyle) -> CGFloat {
+        var white: CGFloat = 0
+        var alpha: CGFloat = 0
+        color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getWhite(&white, alpha: &alpha)
+        let luminances = [white * alpha + background * (1 - alpha), background].map(luminance(ofGray:)).sorted()
+        return (luminances[1] + 0.05) / (luminances[0] + 0.05)
+    }
+
+    private func luminance(ofGray gray: CGFloat) -> CGFloat {
+        gray <= 0.04045 ? gray / 12.92 : pow((gray + 0.055) / 1.055, 2.4)
+    }
+}

@@ -29,6 +29,8 @@ enum AlertPresenter {
         static let storeResetMessage = "You can create themes again.".localized()
     }
 
+    private static let hintColor = UIColor.label.withAlphaComponent(0.6)
+
     static func show(
         from presenter: UIViewController,
         title: String,
@@ -61,7 +63,9 @@ enum AlertPresenter {
         alert.addAction(UIAlertAction(title: Strings.cancel, style: .cancel))
         alert.addAction(save)
         alert.addTextField { textField in
-            textField.placeholder = placeholder
+            textField.attributedPlaceholder = NSAttributedString(
+                string: placeholder,
+                attributes: [.foregroundColor: hintColor])
             textField.text = text
             textField.textContentType = contentType
             textField.addAction(UIAction { _ in
