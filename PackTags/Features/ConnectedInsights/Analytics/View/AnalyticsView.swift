@@ -23,11 +23,9 @@ struct AnalyticsView: View {
         static let barGradientColors: [Color] = [.auroraBlue, .auroraViolet]
         static let avatarDiameter: CGFloat = 44
         static let infoLineSpacing: CGFloat = 4
-        static let infoSymbolSpacing: CGFloat = 6
         static let separatorHeight: CGFloat = 32
         static let separatorTopPadding: CGFloat = 12
         static let separatorOpacity: CGFloat = 0.4
-        static let infoSymbol = "info.circle"
         static let smallestTextScale: CGFloat = 0.8
         static let averageLegendSpacing: CGFloat = 2
         static let averageSwatchSpacing: CGFloat = 4
@@ -47,7 +45,7 @@ struct AnalyticsView: View {
     @State private var isChoosingPost = false
     @State private var ratesToggleCount = 0
     @State private var screenWidth = Constants.usualScreenWidth
-    @ScaledMetric(relativeTo: .subheadline) private var infoHeight: CGFloat = 60
+    @ScaledMetric(relativeTo: .subheadline) private var infoHeight: CGFloat = 42
     @AccessibilityFocusState private var spokenElement: SpokenElement?
 
     private enum SpokenElement {
@@ -212,8 +210,6 @@ private extension AnalyticsView {
             sectionGap
             titledSection(viewModel.metricSelectionTitle, spokenTitle: viewModel.spokenMetricSelectionTitle) {
                 metricsAndRates
-                infoLines
-                    .analyticsWell()
             }
             .accessibilityHidden(isChoosingPost)
             if viewModel.performanceChart == .gaugeWithPostBars {
@@ -224,6 +220,9 @@ private extension AnalyticsView {
                 sectionGap
                 titledSection(viewModel.reactionsTitle) { OverviewGridView(items: viewModel.overviewItems) }
             }
+            sectionGap
+            titledSection(viewModel.infoTitle) { infoLines.analyticsWell() }
+                .accessibilityHidden(isChoosingPost)
         }
         .padding(.horizontal, ScreenLayout.margin)
         .padding(.bottom, Constants.bottomMargin)
@@ -254,6 +253,8 @@ private extension AnalyticsView {
         Text(title)
             .font(.sectionTitle)
             .foregroundColor(.titleText)
+            .lineLimit(hasVeryLargeText ? nil : 1)
+            .minimumScaleFactor(Constants.smallestTextScale)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -297,18 +298,13 @@ private extension AnalyticsView {
     }
 
     var infoLines: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Constants.infoSymbolSpacing) {
-            Image(systemName: Constants.infoSymbol)
+        VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
+            FormulaView(parts: viewModel.info.formulaParts)
+                .lineLimit(hasVeryLargeText ? nil : 1)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(viewModel.info.message)
                 .font(.subheadline)
                 .foregroundColor(.secondaryText)
-            VStack(alignment: .leading, spacing: Constants.infoLineSpacing) {
-                FormulaView(parts: viewModel.info.formulaParts)
-                    .lineLimit(hasVeryLargeText ? nil : 1)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(viewModel.info.message)
-                    .font(.subheadline)
-                    .foregroundColor(.secondaryText)
-            }
         }
         .minimumScaleFactor(Constants.smallestTextScale)
         .frame(maxWidth: .infinity, minHeight: infoHeight, alignment: .leading)

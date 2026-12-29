@@ -26,6 +26,7 @@ final class AnalyticsViewModel {
         static let postResult = "Post result".localized()
         static let loadError = "Couldn't load analytics.\nCheck your connection and try again.".localized()
         static let reactions = "Reactions".localized()
+        static let information = "Information: %@".localized()
         static let spokenPostSelector = "Post selector".localized()
         static let spokenTitledValue = "%@: %@".localized()
     }
@@ -184,6 +185,8 @@ extension AnalyticsViewModel {
     var showsReactions: Bool { hasASinglePost }
 
     var reactionsTitle: String { Strings.reactions }
+
+    var infoTitle: String { String(format: Strings.information, info.title) }
 }
 
 // MARK: - Selection & mode changes

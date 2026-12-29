@@ -655,6 +655,7 @@ private func makeProfile(
 
         #expect(sut.metricSelectionTitle == "Metric selection")
         #expect(sut.postSelectionTitle == "Post selection")
+        #expect(sut.infoTitle == "Information: Engagement")
         #expect(sut.resultTitle == "Post result")
     }
 
@@ -662,10 +663,11 @@ private func makeProfile(
         let sut = makeSUT(profile: try twoPostProfile())
         await sut.load()
 
-        #expect(sut.spokenInfo == "Information: Engagement equals likes + comments + saves + shares. Purpose: Spot the posts that get the most reactions.")
+        #expect(sut.spokenInfo == "Engagement equals likes + comments + saves + shares. Purpose: Spot the posts that get the most reactions.")
 
         sut.showValues(false)
-        #expect(sut.spokenInfo == "Information: Engagement rate equals Engagement ÷ followers × 100. Purpose: The engagement rate tells if your followers react.")
+        #expect(sut.infoTitle == "Information: Engagement rate")
+        #expect(sut.spokenInfo == "Engagement rate equals Engagement ÷ followers × 100. Purpose: The engagement rate tells if your followers react.")
     }
 
     @Test func spokenMetricSelectionTitle_namesTheCurrentMetric() async throws {

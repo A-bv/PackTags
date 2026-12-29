@@ -13,7 +13,6 @@ struct AnalyticsSpeech {
         static let latestPostResult = "%@ of your latest post: %@.".localized()
         static let postResult = "%@ of post %d of %d: %@.".localized()
         static let comparison = "That is %@, which is %@ over your last %d posts.".localized()
-        static let information = "Information: %@".localized()
         static let equals = "%@ equals %@".localized()
         static let purpose = "Purpose: %@".localized()
     }
@@ -38,7 +37,7 @@ struct AnalyticsSpeech {
     var information: String {
         let formula = String(format: Strings.equals, wording.title, wording.spokenFormula)
         let purpose = String(format: Strings.purpose, wording.message)
-        return String(format: Strings.information, "\(formula). \(purpose)")
+        return "\(formula). \(purpose)"
     }
 
     var resultWithComparison: String {
