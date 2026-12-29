@@ -21,9 +21,9 @@
 
 ## About
 
-PackTags started with an observation: mixing hashtags in a certain way seemed to make posts perform better. At first it was done by hand, then with a small script. The app came after.
+PackTags started with an observation: mixing hashtags in a certain way seemed to make posts perform better. At first everything was done manually in a notebook, so it became a small automated script on a laptop. The app came after so it could be used from anywhere.
 
-The first version, started in 2020, used storyboards and ran on the iPhone 5. SwiftUI was added later. In 2026 the app was rebuilt with coordinators and Swift 6.
+The app saw many changes, its first version was UIKit draft, used with storyboards and ran on the iPhone 5. But as progress went further, it evolved with newer advances. It became an hybrid app by adopted SwiftUI and later on, the app was rebuilt with coordinators, using latest tech such as Swift 6, following latest app development best practices.
 
 The app is also on [Instagram](https://instagram.com/packtags.app).
 
