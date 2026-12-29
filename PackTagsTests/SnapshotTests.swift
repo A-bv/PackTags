@@ -84,6 +84,18 @@ final class ViewSnapshotTests: XCTestCase {
             .background(Color.bgFillColor))
     }
 
+    func testTwelvePostsFitTheSmallestIPhone() {
+        let widthInsideTheSmallestIPhone: CGFloat = 335
+        let posts = (0..<12).map { BarChartPostModel(id: $0, post: "", rate: 10, rateText: "10", barHeight: 40) }
+        let chart = BarChartView(posts: posts, selectedPostId: 0, colors: [], averageBarHeight: 40, onSlide: { _ in })
+            .analyticsWell()
+
+        let size = UIHostingController(rootView: chart)
+            .sizeThatFits(in: CGSize(width: widthInsideTheSmallestIPhone, height: 1_000))
+
+        XCTAssertLessThanOrEqual(size.width, widthInsideTheSmallestIPhone)
+    }
+
     private func hashtag(_ name: String, isSelected: Bool) -> CloudHashtag {
         CloudHashtag(name: name, isSelected: isSelected, prominence: 0.5, accessibilityLabel: name)
     }

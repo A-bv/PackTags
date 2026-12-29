@@ -2,15 +2,14 @@ import SwiftUI
 
 struct BarChartView: View {
     private enum Constants {
-        static let barWidth: CGFloat = 20
+        static let widestBar: CGFloat = 20
         static let barSpacing: CGFloat = 6
         static let areaHeight: CGFloat = BarChartPostModel.maxBarHeight + BarChartPostModel.baselineBarHeight
         static let labelsTopSpacing: CGFloat = 8
         static let averageLineDash: [CGFloat] = [4, 3]
         static let averageLineOpacity: CGFloat = 0.6
         static let unselectedBarOpacity: CGFloat = 0.14
-        static let barOutlineOpacity: CGFloat = 0.75
-        static let barOutlineWidth: CGFloat = 1
+        static let barOutlineWidth: CGFloat = 1.5
         static let averageLabelSpacing: CGFloat = 4
         static let slideStartDistance: CGFloat = 8
     }
@@ -95,11 +94,11 @@ private extension BarChartView {
         let fill: AnyShapeStyle = isSelected
             ? AnyShapeStyle(LinearGradient(colors.first ?? .auroraBlue, colors.last ?? .auroraViolet))
             : AnyShapeStyle(Color.brandAccentForeground.opacity(Constants.unselectedBarOpacity))
-        let shape = RoundedRectangle(cornerRadius: Constants.barWidth / 2)
-        return shape
+        return Capsule()
             .fill(fill)
-            .strokeBorder(Color.brandAccentForeground.opacity(Constants.barOutlineOpacity), lineWidth: Constants.barOutlineWidth)
-            .frame(width: Constants.barWidth, height: post.barHeight)
+            .strokeBorder(Color.brandAccentForeground.opacity(isSelected ? 0 : 1), lineWidth: Constants.barOutlineWidth)
+            .frame(maxWidth: Constants.widestBar)
+            .frame(height: post.barHeight)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 

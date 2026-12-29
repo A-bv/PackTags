@@ -51,7 +51,13 @@ struct DemoConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
                 media(likes: 380, comments: 22, reach: 4800, views: 4300, interactions: 410, caption: "#travel"),
                 media(likes: 620, comments: 58, reach: 7300, views: 11200, interactions: 702, caption: "#food"),
                 media(likes: 290, comments: 15, reach: 3900, views: 5100, interactions: 312, caption: "#design"),
-                media(likes: 475, comments: 37, reach: 5600, views: 6800, interactions: 523, caption: "#city")
+                media(likes: 475, comments: 37, reach: 5600, views: 6800, interactions: 523, caption: "#city"),
+                media(likes: 490, comments: 40, reach: 5900, views: 8200, interactions: 540, caption: "#beach"),
+                media(likes: 360, comments: 24, reach: 4600, views: 5900, interactions: 395, caption: "#nature"),
+                media(likes: 555, comments: 51, reach: 6700, views: 9800, interactions: 612, caption: "#hiking"),
+                media(likes: 320, comments: 18, reach: 4300, views: 5200, interactions: 350, caption: "#books"),
+                media(likes: 440, comments: 33, reach: 5300, views: 6600, interactions: 498, caption: "#music"),
+                media(likes: 530, comments: 41, reach: 6100, views: 7700, interactions: 592, caption: "#island")
             ]]
         ]
     }
