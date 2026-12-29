@@ -44,6 +44,19 @@ enum InsightsFailure: Equatable {
         graphErrorCode(of: error) == GraphErrorCode.unknownHashtag
     }
 
+    static func happenedBeforeTheSearch(_ error: Error) -> Bool {
+        if case let InstagramGraphServiceError.networkError(cause) = error { return isOffline(cause) }
+        if case InstagramGraphServiceError.missingCredentials = error { return true }
+        return isExpiredSession(error)
+    }
+
+    private static func isOffline(_ error: Error) -> Bool {
+        let offlineCodes: [URLError.Code] = [
+            .notConnectedToInternet, .dataNotAllowed, .cannotFindHost, .dnsLookupFailed, .cannotConnectToHost
+        ]
+        return (error as? URLError).map { offlineCodes.contains($0.code) } ?? false
+    }
+
     private static func isConnectionFailure(_ error: Error) -> Bool {
         if error is TimedOutError { return true }
         if case InstagramGraphServiceError.networkError = error { return true }

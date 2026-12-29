@@ -454,7 +454,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
     @Test func submitSearch_recordsANewEntryAsTyped_exactlyOnce() async {
         let store = SpyHashtagRepository()
         let sut = SmartGViewModel(
-            gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+            gateway: EmptyHashtagGateway(), hashtagRepository: store, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
@@ -477,7 +477,7 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
 
     @Test func submitSearch_ignoresABlankEntry_insteadOfSavingAnEmptyHashtag() async {
         let store = SpyHashtagRepository()
-        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: store, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: store, clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
 
@@ -487,12 +487,41 @@ private func makeThemeRepository() -> CoreDataThemeRepository {
     }
 
     @Test func submitSearch_showsTheSearchAmongTheRecentSearches() async {
-        let sut = SmartGViewModel(gateway: UnavailableConnectedInsightsGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+        let sut = SmartGViewModel(gateway: EmptyHashtagGateway(), hashtagRepository: SpyHashtagRepository(), clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
 
         sut.hashtagEntry = "#sea"
         await sut.submitSearch()
 
         #expect(sut.recentSearches.rows.map(\.title) == ["#sea"])
+        #expect(sut.recentSearches.weeklyQuotaText == "29 searches left this week")
+    }
+
+    @Test(arguments: [
+        InstagramGraphServiceError.networkError(URLError(.notConnectedToInternet)),
+        InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: #"{"error":{"code":190}}"#)
+    ])
+    func aSearchThatNeverHappened_usesNoWeeklySearch(error: InstagramGraphServiceError) async {
+        let sut = SmartGViewModel(
+            gateway: ThrowingGateway(error: error), hashtagRepository: SpyHashtagRepository(),
+            clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+
+        await sut.search("#sea")
+
+        #expect(sut.recentSearches.rows.isEmpty)
+        #expect(sut.recentSearches.weeklyQuotaText == "30 searches left this week")
+    }
+
+    @Test(arguments: [
+        InstagramGraphServiceError.networkError(URLError(.timedOut)),
+        InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: #"{"error":{"code":24}}"#)
+    ])
+    func aFailedSearchInstagramMayHaveCounted_usesAWeeklySearch(error: InstagramGraphServiceError) async {
+        let sut = SmartGViewModel(
+            gateway: ThrowingGateway(error: error), hashtagRepository: SpyHashtagRepository(),
+            clipboard: FakeClipboard(), themeRepository: makeThemeRepository())
+
+        await sut.search("#sea")
+
         #expect(sut.recentSearches.weeklyQuotaText == "29 searches left this week")
     }
 

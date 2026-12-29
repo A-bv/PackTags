@@ -68,7 +68,7 @@ final class SmartGViewModel {
     }
 
     private var searchedHashtag = ""
-    private var lastSearchedHashtag = ""
+    private var lastEntryAsTyped = ""
     private var searchGeneration = 0
 
     init(
@@ -103,18 +103,16 @@ final class SmartGViewModel {
     @discardableResult
     func submitSearch() async -> SearchSubmission {
         let entryAsTyped = hashtagEntry.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hashtag = entryAsTyped.filter { $0 != "#" }
+        let hashtag = Self.hashtag(in: entryAsTyped)
         guard !hashtag.isEmpty, hashtag != searchedHashtag else { return .ignored }
 
         searchedHashtag = hashtag
-        hashtagRepository.recordSearch(entryAsTyped)
-        recentSearches.load()
-        await runSearch(hashtag: hashtag)
+        await runSearch(entryAsTyped: entryAsTyped)
         return .started
     }
 
     func retry() async {
-        await runSearch(hashtag: lastSearchedHashtag)
+        await runSearch(entryAsTyped: lastEntryAsTyped)
     }
 
     func recoverFromFailure() async {
@@ -305,16 +303,16 @@ extension SmartGViewModel {
 // MARK: - Searching
 
 extension SmartGViewModel {
-    private func runSearch(hashtag: String) async {
+    private func runSearch(entryAsTyped: String) async {
         searchGeneration += 1
         let generation = searchGeneration
-        lastSearchedHashtag = hashtag
+        lastEntryAsTyped = entryAsTyped
         loading = true
         failure = nil
 
         do {
             try await withThrowingTimeout(seconds: searchTimeout) { [self] in
-                try await loadPostsOnMainActor(hashtag: hashtag, generation: generation)
+                try await loadPostsOnMainActor(entryAsTyped: entryAsTyped, generation: generation)
             }
         } catch is CancellationError {
             guard isLatestSearch(generation) else { return }
@@ -328,20 +326,41 @@ extension SmartGViewModel {
         loading = false
     }
 
+    private static func hashtag(in entry: String) -> String {
+        entry.filter { $0 != "#" }
+    }
+
     private func isLatestSearch(_ generation: Int) -> Bool {
         generation == searchGeneration
     }
 
-    private func loadPostsOnMainActor(hashtag: String, generation: Int) async throws {
+    private func loadPostsOnMainActor(entryAsTyped: String, generation: Int) async throws {
         let interval = AppLogger.signposter.beginInterval("HashtagSearch")
         defer { AppLogger.signposter.endInterval("HashtagSearch", interval) }
 
-        let posts = try await gateway.searchHashtag(searchedHashtag: hashtag)
+        let hashtag = Self.hashtag(in: entryAsTyped)
+        let posts = try await searchCountingTowardsTheQuota(hashtag, entryAsTyped: entryAsTyped)
         try Task.checkCancellation()
         guard isLatestSearch(generation) else { return }
         apply(posts)
         resultsHashtag = hashtag
         hasSearched = true
+    }
+
+    private func searchCountingTowardsTheQuota(_ hashtag: String, entryAsTyped: String) async throws -> [InstagramPost] {
+        do {
+            let posts = try await gateway.searchHashtag(searchedHashtag: hashtag)
+            recordSearch(entryAsTyped)
+            return posts
+        } catch {
+            if !InsightsFailure.happenedBeforeTheSearch(error) { recordSearch(entryAsTyped) }
+            throw error
+        }
+    }
+
+    private func recordSearch(_ entryAsTyped: String) {
+        hashtagRepository.recordSearch(entryAsTyped)
+        recentSearches.load()
     }
 
     private func apply(_ posts: [InstagramPost]) {
