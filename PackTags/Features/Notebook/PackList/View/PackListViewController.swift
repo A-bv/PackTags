@@ -29,6 +29,7 @@ final class PackListViewController: CoverImageTableViewController {
 
     private weak var systemSwipeBackDelegate: UIGestureRecognizerDelegate?
     private var instagramRedirectTask: Task<Void, Never>?
+    private var hasCoverImage = false
     private var arePhotoButtonsShown = false
     private var shownRowHeights: [Int: CGFloat] = [:]
 
@@ -77,11 +78,13 @@ final class PackListViewController: CoverImageTableViewController {
         viewModel.loadPacks()
         barBackgroundColor = .colorBkgd
         showCoverImage()
-        arePhotoButtonsShown = coverImage != nil
+        arePhotoButtonsShown = hasCoverImage
         showBarButtons(animated: false)
     }
 
     private func showCoverImage() {
+        let coverImage = coverImage
+        hasCoverImage = coverImage != nil
         guard let coverImage else { return }
         setCoverImage(coverImage)
     }
@@ -118,7 +121,7 @@ extension PackListViewController: UIGestureRecognizerDelegate {
     }
 
     private func matchTheBarButtonsToWhatIsBehindThem() {
-        let isPhotoBehind = coverImage != nil && isPhotoBehindTheBar
+        let isPhotoBehind = hasCoverImage && isPhotoBehindTheBar
         guard isPhotoBehind != arePhotoButtonsShown else { return }
         arePhotoButtonsShown = isPhotoBehind
         showBarButtons(animated: true)
