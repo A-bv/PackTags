@@ -176,7 +176,7 @@ private extension AnalyticsView {
             .fontWeight(.bold)
             .foregroundColor(.brandAccentForeground)
             .frame(width: Constants.avatarDiameter, height: Constants.avatarDiameter)
-            .background { RaisedCircle().neumorphicMetrics(.circleButton) }
+            .background { Circle().fill(LinearGradient(.mphStart, .mphEnd)).neumorphicShadow().neumorphicMetrics(.circleButton) }
             .accessibilityHidden(true)
     }
 

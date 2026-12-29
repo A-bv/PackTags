@@ -74,7 +74,9 @@ private extension HeroGaugeView {
 
     func ring(@ViewBuilder center: () -> some View) -> some View {
         ZStack {
-            RaisedCircle()
+            Circle()
+                .fill(LinearGradient(.mphStart, .mphEnd))
+                .neumorphicShadow()
                 .neumorphicMetrics(.gauge)
             ringCutAtTheAverage
             center()

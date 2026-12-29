@@ -88,7 +88,6 @@
 		AB0000000000000000030D02 /* RoundActionLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030D01 /* RoundActionLabel.swift */; };
 		AB0000000000000000EE1102 /* RoundActionTray.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1101 /* RoundActionTray.swift */; };
 		AB0000000000000000EE1202 /* RaisedEmblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000EE1201 /* RaisedEmblem.swift */; };
-		C4DB98D862BF43A1A74036A7 /* RaisedCircle.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF78D8FCCFAE4EA09D03698C /* RaisedCircle.swift */; };
 		AB0000000000000000030E02 /* RoundToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030E01 /* RoundToggle.swift */; };
 		8CB4903BF2D14ED4B345661A /* ChosenRoundToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 982A55CA8BAD47EDB5AB93C7 /* ChosenRoundToggleStyle.swift */; };
 		38BE2B73C9C745D9B935EE09 /* AccentPillButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34F9C3F34694543985A0D43 /* AccentPillButton.swift */; };
@@ -305,7 +304,6 @@
 		AB0000000000000000030D01 /* RoundActionLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundActionLabel.swift; sourceTree = "<group>"; };
 		AB0000000000000000EE1101 /* RoundActionTray.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundActionTray.swift; sourceTree = "<group>"; };
 		AB0000000000000000EE1201 /* RaisedEmblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedEmblem.swift; sourceTree = "<group>"; };
-		DF78D8FCCFAE4EA09D03698C /* RaisedCircle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaisedCircle.swift; sourceTree = "<group>"; };
 		AB0000000000000000030E01 /* RoundToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundToggle.swift; sourceTree = "<group>"; };
 		982A55CA8BAD47EDB5AB93C7 /* ChosenRoundToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChosenRoundToggleStyle.swift; sourceTree = "<group>"; };
 		F34F9C3F34694543985A0D43 /* AccentPillButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentPillButton.swift; sourceTree = "<group>"; };
@@ -992,7 +990,6 @@
 				AB0000000000000000030D01 /* RoundActionLabel.swift */,
 				AB0000000000000000EE1101 /* RoundActionTray.swift */,
 				AB0000000000000000EE1201 /* RaisedEmblem.swift */,
-				DF78D8FCCFAE4EA09D03698C /* RaisedCircle.swift */,
 				AB0000000000000000030E01 /* RoundToggle.swift */,
 				982A55CA8BAD47EDB5AB93C7 /* ChosenRoundToggleStyle.swift */,
 				F34F9C3F34694543985A0D43 /* AccentPillButton.swift */,
@@ -1302,7 +1299,6 @@
 				AB0000000000000000030D02 /* RoundActionLabel.swift in Sources */,
 				AB0000000000000000EE1102 /* RoundActionTray.swift in Sources */,
 				AB0000000000000000EE1202 /* RaisedEmblem.swift in Sources */,
-				C4DB98D862BF43A1A74036A7 /* RaisedCircle.swift in Sources */,
 				AB0000000000000000030E02 /* RoundToggle.swift in Sources */,
 				8CB4903BF2D14ED4B345661A /* ChosenRoundToggleStyle.swift in Sources */,
 				38BE2B73C9C745D9B935EE09 /* AccentPillButton.swift in Sources */,
@@ -1870,7 +1866,7 @@
 			repositoryURL = "https://github.com/A-bv/NeumorphicSwiftUI";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 3.5.0;
+				minimumVersion = 3.8.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
