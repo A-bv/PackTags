@@ -42,7 +42,6 @@
 		AB0000000000000000031102 /* RecentSearchRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031101 /* RecentSearchRow.swift */; };
 		AB0000000000000000031002 /* CloudHashtag.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031001 /* CloudHashtag.swift */; };
 		AB0000000000000000032302 /* TagCloudDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000032301 /* TagCloudDrag.swift */; };
-		0234E7BB287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0234E7BA287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift */; };
 		0E9B749FE6AE46B3ACBFA7EA /* UIBarButtonItem+Round.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C63E42F54E45AE97B9D29C /* UIBarButtonItem+Round.swift */; };
 		02385E082A64430E0050FFDE /* ExternalLinkOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */; };
 		023D2B972A4D085E006E2D35 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023D2B962A4D085E006E2D35 /* LoadingView.swift */; };
@@ -260,7 +259,6 @@
 		AB0000000000000000031101 /* RecentSearchRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentSearchRow.swift; sourceTree = "<group>"; };
 		AB0000000000000000031001 /* CloudHashtag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudHashtag.swift; sourceTree = "<group>"; };
 		AB0000000000000000032301 /* TagCloudDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudDrag.swift; sourceTree = "<group>"; };
-		0234E7BA287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarForwardingNavigationController.swift; sourceTree = "<group>"; };
 		70C63E42F54E45AE97B9D29C /* UIBarButtonItem+Round.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIBarButtonItem+Round.swift"; sourceTree = "<group>"; };
 		02385E072A64430E0050FFDE /* ExternalLinkOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLinkOpener.swift; sourceTree = "<group>"; };
 		023D2B962A4D085E006E2D35 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
@@ -624,7 +622,6 @@
 		0281B98F287A344C00344D3E /* NavigationBar */ = {
 			isa = PBXGroup;
 			children = (
-				0234E7BA287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift */,
 				70C63E42F54E45AE97B9D29C /* UIBarButtonItem+Round.swift */,
 			);
 			path = NavigationBar;
@@ -1380,7 +1377,6 @@
 				02FBAFE525A93C6100E32D73 /* AnalyticsView.swift in Sources */,
 				0207BBB62FD56F320007F3D3 /* ConnectedInsightsCoordinator.swift in Sources */,
 				AB0000000000000000000918 /* FacebookLoginCoordinator.swift in Sources */,
-				0234E7BB287ADE8E00D7A2AF /* StatusBarForwardingNavigationController.swift in Sources */,
 				0E9B749FE6AE46B3ACBFA7EA /* UIBarButtonItem+Round.swift in Sources */,
 				02D709D92A59940E0009F7C3 /* RecentSearchesView.swift in Sources */,
 				44469F20937D4B639FA80969 /* ThemeEditorHeaderView.swift in Sources */,

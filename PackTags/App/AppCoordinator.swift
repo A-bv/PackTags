@@ -10,7 +10,7 @@ final class AppCoordinator: CoordinatorProtocol {
 
     init(window: UIWindow) {
         self.window = window
-        self.navigationController = StatusBarForwardingNavigationController()
+        self.navigationController = UINavigationController()
         let persistence = PersistenceController()
         let smartTagsPersistence = PersistenceController(modelName: "SmartTags", rebuildsAnUnreadableStore: true)
         let appSettings = UserDefaultsAppSettings()
