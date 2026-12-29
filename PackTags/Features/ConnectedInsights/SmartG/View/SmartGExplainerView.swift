@@ -18,7 +18,7 @@ struct SmartGExplainerView: View {
         VStack(alignment: .leading, spacing: Constants.stepSpacing) {
             step(Strings.searchStep, systemImage: "magnifyingglass")
             step(Strings.readStep, systemImage: "textformat.size")
-            step(Strings.copyStep, systemImage: "doc.on.doc")
+            step(Strings.copyStep, systemImage: "square.on.square")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

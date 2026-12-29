@@ -39,7 +39,7 @@ struct ThemeListHeaderView: View {
                 RaisedEmblem(imageName: "logo")
                     .accessibilityHidden(true)
                 Text(Strings.appName)
-                    .font(.title3.weight(.bold))
+                    .font(.title2.weight(.bold))
                     .foregroundColor(.titleText)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -49,7 +49,7 @@ struct ThemeListHeaderView: View {
             RoundActionTray {
                 RoundActionTrayButton(systemName: "number", label: Strings.smartHashtags, action: onSmartHashtags)
                 RoundActionTrayButton(systemName: "chart.line.uptrend.xyaxis", label: Strings.analytics, action: onAnalytics)
-                RoundActionTrayButton(systemName: "gearshape.fill", label: Strings.settings, action: onSettings)
+                RoundActionTrayButton(systemName: "gearshape", label: Strings.settings, action: onSettings)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

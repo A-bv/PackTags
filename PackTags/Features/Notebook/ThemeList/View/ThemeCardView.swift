@@ -2,9 +2,9 @@ import SwiftUI
 import NeumorphicSwiftUI
 
 private enum ThemeCardConstants {
-    static let cornerRadius: CGFloat = 16
+    static let cornerRadius: CGFloat = 24
     static let imageInset: CGFloat = 5
-    static let imageCornerRadius: CGFloat = 12
+    static let imageCornerRadius: CGFloat = 19
     static let textSpacing: CGFloat = 2
     static let imageToTextSpacing: CGFloat = 8
     static let dash: [CGFloat] = [6, 5]
@@ -19,7 +19,7 @@ struct ThemeCardView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     static func captionHeight(compatibleWith traits: UITraitCollection) -> CGFloat {
-        let nameLine = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits).lineHeight
+        let nameLine = UIFont.preferredFont(forTextStyle: .callout, compatibleWith: traits).lineHeight
         let detailLine = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight
         return ThemeCardConstants.imageToTextSpacing + nameLine + ThemeCardConstants.textSpacing + detailLine
     }
@@ -29,7 +29,7 @@ struct ThemeCardView: View {
             picture
             VStack(alignment: .leading, spacing: ThemeCardConstants.textSpacing) {
                 Text(name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.callout.weight(.bold))
                     .foregroundColor(.titleText)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .accessibilityLabel(VoiceOver.readingHashtags(in: name))
@@ -47,8 +47,9 @@ struct ThemeCardView: View {
 
     private var picture: some View {
         RoundedRectangle(cornerRadius: ThemeCardConstants.cornerRadius)
-            .fill(Color.statsFillColor)
+            .fill(LinearGradient(.mphStart, .mphEnd))
             .neumorphicShadow()
+            .neumorphicMetrics(.themeCard)
             .frame(maxHeight: .infinity)
             .overlay {
                 thumbnailImage
@@ -91,7 +92,7 @@ struct NewThemeCardView: View {
                 }
             VStack(alignment: .leading, spacing: ThemeCardConstants.textSpacing) {
                 Text(Strings.newTheme)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.callout.weight(.bold))
                     .foregroundColor(.brandAccentForeground)
                     .lineLimit(1)
                 Text(Strings.holdToDelete)

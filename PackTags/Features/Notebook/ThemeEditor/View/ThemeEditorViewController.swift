@@ -6,6 +6,7 @@ import NeumorphicSwiftUI
 final class ThemeEditorViewController: UIViewController {
     private enum Constants {
         static let gapAroundTheText: CGFloat = 8
+        static let gapAboveTheText: CGFloat = 14
         static let textFontSize: CGFloat = 17
         static let textInset = UIEdgeInsets(top: 14, left: 10, bottom: 14, right: 10)
         static let narrowTextInset = UIEdgeInsets(top: 12, left: 2, bottom: 12, right: 2)
@@ -139,9 +140,11 @@ final class ThemeEditorViewController: UIViewController {
 
     private func addTheTextInItsWell(below header: UIView) {
         let well = addHosted(
-            Color.clear.neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: ScreenLayout.cornerRadius)),
+            Color.clear
+                .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: ScreenLayout.cornerRadius))
+                .neumorphicMetrics(.well),
             constraints: { well in [
-                well.topAnchor.constraint(equalTo: header.bottomAnchor, constant: Constants.gapAroundTheText),
+                well.topAnchor.constraint(equalTo: header.bottomAnchor, constant: Constants.gapAboveTheText),
                 well.bottomAnchor.constraint(
                     lessThanOrEqualTo: self.view.safeAreaLayoutGuide.bottomAnchor, constant: -Constants.gapAroundTheText)
             ] })

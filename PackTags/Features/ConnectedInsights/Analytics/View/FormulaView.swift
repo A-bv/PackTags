@@ -14,7 +14,6 @@ struct FormulaView: View {
             return formula + separator + text(for: part)
         }
         .font(.subheadline.weight(.semibold))
-        .imageScale(.small)
     }
 
     private func text(for part: FormulaPart) -> Text {
@@ -24,13 +23,13 @@ struct FormulaView: View {
         case .operation:
             return Text(part.text).foregroundColor(.secondaryText)
         case .icon(let systemImageName):
-            return Text(Image(systemName: systemImageName)).foregroundColor(.titleText)
+            return Text(Image(systemName: systemImageName)).foregroundColor(.brandAccentForeground)
         }
     }
 }
 
 #Preview {
-    FormulaView(parts: FormulaPart.icons(adding: [("likes", "suit.heart.fill"), ("comments", "text.bubble.fill")]))
+    FormulaView(parts: FormulaPart.icons(adding: [("likes", "heart"), ("comments", "bubble")]))
         .padding()
         .background(Color.bgFillColor)
 }

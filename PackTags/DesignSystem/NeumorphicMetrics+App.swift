@@ -9,16 +9,16 @@ extension NeumorphicMetrics {
         NeumorphicMetrics(cornerRadius: 28, shadowRadius: 6, strokeWidth: 0, depth: 5)
     }
 
-    static var chosenRoundActionButton: NeumorphicMetrics {
-        NeumorphicMetrics(cornerRadius: 28, shadowRadius: 6, strokeWidth: 2.5, depth: 5)
-    }
-
     static var well: NeumorphicMetrics {
-        NeumorphicMetrics(shadowRadius: 7, depth: 7)
+        NeumorphicMetrics(shadowRadius: 5, depth: 6)
     }
 
     static var gauge: NeumorphicMetrics {
         NeumorphicMetrics(shadowRadius: 8, depth: 7)
+    }
+
+    static var themeCard: NeumorphicMetrics {
+        NeumorphicMetrics(shadowRadius: 6, depth: 6)
     }
 
     static var trayBump: NeumorphicMetrics {

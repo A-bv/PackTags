@@ -53,7 +53,7 @@ private extension CopyHashtagsButton {
 
     var visibleSymbol: String {
         if showsCopiedConfirmation { return "checkmark" }
-        return canCopy ? "doc.on.doc" : "hand.tap"
+        return canCopy ? "square.on.square" : "hand.tap"
     }
 
     func copyAndConfirm() {

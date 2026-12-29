@@ -22,7 +22,7 @@ struct SaveToThemeMenu: View {
                     Button(title(theme)) { onSave(theme) }
                 }
             } label: {
-                RoundActionIcon(systemName: "rectangle.stack.badge.plus", isEnabled: canSave)
+                RoundActionIcon(systemName: "rectangle.stack", isEnabled: canSave)
             }
             .menuStyle(.button)
             .buttonStyle(RoundActionButtonStyle())

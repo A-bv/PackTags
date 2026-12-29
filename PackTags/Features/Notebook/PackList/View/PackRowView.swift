@@ -54,7 +54,7 @@ struct PackRowView: View {
         VStack(alignment: .leading, spacing: Constants.textSpacing) {
             if let firstTag = row.firstTag {
                 Text(firstTag)
-                    .font(.headline.bold())
+                    .font(.title3.bold())
                     .foregroundStyle(Color.titleText)
                     .lineLimit(isTextVeryLarge ? nil : Constants.mostTagLines)
             }

@@ -46,12 +46,10 @@ struct FloatingTagView: View {
     private enum Constants {
         static let smallestTextScale: CGFloat = 0.4
         static let unselectedFillOpacity: CGFloat = 0.14
-        static let lightEdgeOpacity: CGFloat = 0.35
-        static let lightEdgeWidth: CGFloat = 1
         static let selectedBadgeOverhang: CGFloat = 7
-        static let shadowOpacity: CGFloat = 0.28
-        static let shadowRadius: CGFloat = 5
-        static let shadowDrop: CGFloat = 4
+        static let shadowOpacity: CGFloat = 0.27
+        static let shadowRadius: CGFloat = 6
+        static let shadowDrop: CGFloat = 5
     }
 
     @ScaledMetric(relativeTo: .headline) private var leastUsedFontSize: CGFloat = 17
@@ -71,7 +69,6 @@ struct FloatingTagView: View {
                 .padding(.horizontal, size.horizontalPadding)
                 .padding(.vertical, size.verticalPadding)
                 .background(shape.fill(fill))
-                .overlay(shape.strokeBorder(lightEdge, lineWidth: Constants.lightEdgeWidth))
                 .overlay(alignment: .topTrailing) { selectedBadge }
                 .shadow(
                     color: shadowColor,
@@ -104,12 +101,8 @@ private extension FloatingTagView {
             : AnyShapeStyle(Color.brandAccentForeground.opacity(Constants.unselectedFillOpacity))
     }
 
-    var lightEdge: LinearGradient {
-        LinearGradient(.white.opacity(hashtag.isSelected ? Constants.lightEdgeOpacity : 0), .clear)
-    }
-
     var shadowColor: Color {
-        hashtag.isSelected ? .brandAccent.opacity(Constants.shadowOpacity) : .clear
+        hashtag.isSelected ? .black.opacity(Constants.shadowOpacity) : .clear
     }
 
     @ViewBuilder var selectedBadge: some View {
@@ -117,7 +110,7 @@ private extension FloatingTagView {
             Image(systemName: "checkmark.circle.fill")
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.brandAccent, Color.white)
-                .font(.subheadline.weight(.bold))
+                .font(.body.weight(.bold))
                 .dynamicTypeSize(...DynamicTypeSize.largestForASymbolInACircle)
                 .offset(x: Constants.selectedBadgeOverhang, y: -Constants.selectedBadgeOverhang)
         }

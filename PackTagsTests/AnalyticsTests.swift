@@ -538,7 +538,7 @@ private func makeProfile(
     @Test func metricSymbolName_givesEachMetricItsOwnIcon() throws {
         let sut = makeSUT(profile: try twoPostProfile())
 
-        #expect(AnalyticsMetric.allCases.map(sut.metricSymbolName) == ["suit.heart.fill", "person.2.fill", "eye.fill"])
+        #expect(AnalyticsMetric.allCases.map(sut.metricSymbolName) == ["suit.heart.fill", "person.2", "eye"])
     }
 
     @Test func spokenRatesToggle_namesTheRateOfTheMetric_onOrOff() async throws {
@@ -558,10 +558,10 @@ private func makeProfile(
         #expect(sut.info.title == "Engagement")
         #expect(sut.info.formulaParts.map(\.text) == ["likes", "+", "comments", "+", "saves", "+", "shares"])
         #expect(sut.info.formulaParts.map(\.kind) == [
-            .icon(systemImageName: "suit.heart.fill"), .operation,
-            .icon(systemImageName: "text.bubble.fill"), .operation,
-            .icon(systemImageName: "bookmark.fill"), .operation,
-            .icon(systemImageName: "paperplane.fill")])
+            .icon(systemImageName: "heart"), .operation,
+            .icon(systemImageName: "bubble"), .operation,
+            .icon(systemImageName: "bookmark"), .operation,
+            .icon(systemImageName: "paperplane")])
         #expect(sut.info.message == "Spot the posts that get the most reactions.")
 
         sut.showValues(false)

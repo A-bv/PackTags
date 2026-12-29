@@ -1,12 +1,13 @@
 import Foundation
 
 enum AnalyticsSymbols {
-    static let likes = "suit.heart.fill"
-    static let comments = "text.bubble.fill"
-    static let saves = "bookmark.fill"
-    static let shares = "paperplane.fill"
-    static let reach = "person.2.fill"
-    static let views = "eye.fill"
+    static let engagement = "suit.heart.fill"
+    static let likes = "heart"
+    static let comments = "bubble"
+    static let saves = "bookmark"
+    static let shares = "paperplane"
+    static let reach = "person.2"
+    static let views = "eye"
 }
 
 struct AnalyticsMetricWording {
@@ -44,7 +45,7 @@ struct AnalyticsMetricWording {
 
     static func symbolName(of metric: AnalyticsMetric) -> String {
         switch metric {
-        case .engagement: return AnalyticsSymbols.likes
+        case .engagement: return AnalyticsSymbols.engagement
         case .reach: return AnalyticsSymbols.reach
         case .views: return AnalyticsSymbols.views
         }

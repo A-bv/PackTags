@@ -20,7 +20,7 @@ struct AccentPillButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.callout.weight(.bold))
                 .foregroundColor(isEnabled ? .white : .secondaryText)
                 .dynamicTypeSize(...Constants.largestTextSize)
                 .fixedSize()

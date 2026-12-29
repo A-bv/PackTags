@@ -15,7 +15,7 @@ struct RaisedEmblem: View {
             .scaledToFit()
             .frame(width: Constants.imageDiameter, height: Constants.imageDiameter)
             .padding(Constants.inset)
-            .background(Circle().fill(Color.statsFillColor).neumorphicShadow())
+            .background { RaisedCircle().neumorphicMetrics(.circleButton) }
     }
 }
 
