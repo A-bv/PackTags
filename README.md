@@ -129,9 +129,9 @@ An object receives what it needs, instead of creating it.
 
 ## Accessibility
 
-**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 27, 2026, four still open.
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 29, 2026, three still open.
 
-**To reach 3/3:** let the app rotate, keep the top of a theme's page visible while scrolling, let VoiceOver read the notebook and choose single hashtags, then listen to the app with VoiceOver.
+**To reach 3/3:** let the app rotate, keep the names of the editor's buttons with larger text, let VoiceOver read the notebook and choose single hashtags, then listen to the app with VoiceOver.
 
 ## Privacy
 
