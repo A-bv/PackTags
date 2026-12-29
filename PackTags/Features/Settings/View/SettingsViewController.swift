@@ -30,8 +30,17 @@ final class SettingsViewController: UIViewController {
         showSettings()
     }
 
+    override func accessibilityPerformEscape() -> Bool {
+        close()
+        return true
+    }
+
+    private func close() {
+        dismiss(animated: true)
+    }
+
     private func showSettings() {
-        let settings = SettingsView(viewModel: viewModel, onClose: { [weak self] in self?.dismiss(animated: true) })
+        let settings = SettingsView(viewModel: viewModel, onClose: { [weak self] in self?.close() })
         let host = UIHostingController(rootView: settings.packTagsStyle())
         host.view.backgroundColor = .clear
         addChild(host)

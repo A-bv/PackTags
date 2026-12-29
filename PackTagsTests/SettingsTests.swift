@@ -1,5 +1,6 @@
 import Testing
 import UIKit
+import SwiftUI
 import CoreData
 @testable import PackTags
 
@@ -258,5 +259,40 @@ import CoreData
     @Test func step_isRefusedPastEitherEnd() {
         #expect(model.value(30, steppedBy: 1) == nil)
         #expect(model.value(5, steppedBy: -1) == nil)
+    }
+}
+
+// MARK: - VoiceOver's two-finger Z
+
+@Suite @MainActor struct CloseWithTheVoiceOverGestureTests {
+
+    @Test func theGesture_closesTheSettings() async throws {
+        let viewModel = SettingsViewModel(
+            settings: UserDefaultsAppSettings(defaults: UserDefaults(suiteName: "CloseWithTheVoiceOverGestureTests")!),
+            navigation: SettingsNavigation(replayOnboarding: {}, openFacebookSetup: {}, openSetupInfo: {}))
+
+        try await expectTheGestureToClose(SettingsViewController(viewModel: viewModel))
+    }
+
+    @Test func theGesture_closesAnalyticsAndSmartHashtags() async throws {
+        try await expectTheGestureToClose(SheetHostingController(rootView: Text("Analytics")))
+    }
+
+    private func expectTheGestureToClose(_ sheet: UIViewController) async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let screenBehind = UIViewController()
+        window.rootViewController = screenBehind
+        window.isHidden = false
+        sheet.modalPresentationStyle = .overFullScreen
+        await withCheckedContinuation { opened in
+            screenBehind.present(sheet, animated: false) { opened.resume() }
+        }
+        try #require(screenBehind.presentedViewController === sheet)
+
+        #expect(sheet.accessibilityPerformEscape())
+
+        await waitUntil { screenBehind.presentedViewController == nil }
+        window.isHidden = true
     }
 }

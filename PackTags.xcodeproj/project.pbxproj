@@ -50,6 +50,7 @@
 		E8FBE1F988A54064B06AEFD4 /* FailureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */; };
 		AB0000000000000000030502 /* CircleCloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000030501 /* CircleCloseButton.swift */; };
 		875323A3113D46B9BDF04E3C /* CircleSymbolButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E7485CB07D4D289A3C2EBF /* CircleSymbolButton.swift */; };
+		3CB7B9FBC4454DFBB9CFC650 /* SheetHostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E1BEFCF47C41E58C5D2656 /* SheetHostingController.swift */; };
 		02491C5926779A4900F98E17 /* SetupInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02491C5826779A4900F98E17 /* SetupInfoView.swift */; };
 		025479DF26C7EEA000E28724 /* SeedData in Resources */ = {isa = PBXBuildFile; fileRef = 025479DE26C7EEA000E28724 /* SeedData */; };
 		026472AC2693AFB3008BCFE5 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 026472AB2693AFB3008BCFE5 /* NetworkMonitor.swift */; };
@@ -264,6 +265,7 @@
 		E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailureView.swift; sourceTree = "<group>"; };
 		AB0000000000000000030501 /* CircleCloseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleCloseButton.swift; sourceTree = "<group>"; };
 		D9E7485CB07D4D289A3C2EBF /* CircleSymbolButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleSymbolButton.swift; sourceTree = "<group>"; };
+		06E1BEFCF47C41E58C5D2656 /* SheetHostingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHostingController.swift; sourceTree = "<group>"; };
 		02491C5826779A4900F98E17 /* SetupInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupInfoView.swift; sourceTree = "<group>"; };
 		025479DE26C7EEA000E28724 /* SeedData */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SeedData; sourceTree = "<group>"; };
 		026472AB2693AFB3008BCFE5 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
@@ -1031,6 +1033,7 @@
 				E0F416ABE97A4C46BDA49CB0 /* FailureView.swift */,
 				AB0000000000000000030501 /* CircleCloseButton.swift */,
 				D9E7485CB07D4D289A3C2EBF /* CircleSymbolButton.swift */,
+				06E1BEFCF47C41E58C5D2656 /* SheetHostingController.swift */,
 				AB0000000000000000010241 /* RotatingDotsIndicatorView.swift */,
 				AB0000000000000000010251 /* RotatingDotsIndicatorItemView.swift */,
 				AB0000000000000000010261 /* VisualEffectBlurView.swift */,
@@ -1278,6 +1281,7 @@
 				E8FBE1F988A54064B06AEFD4 /* FailureView.swift in Sources */,
 				AB0000000000000000030502 /* CircleCloseButton.swift in Sources */,
 				875323A3113D46B9BDF04E3C /* CircleSymbolButton.swift in Sources */,
+				3CB7B9FBC4454DFBB9CFC650 /* SheetHostingController.swift in Sources */,
 				02F89B2B29743FE4008F363D /* SmartGHeaderView.swift in Sources */,
 				AB0000000000000000031702 /* FormatTipView.swift in Sources */,
 				0207BB872FD3736C0007F3D3 /* AppCoordinator.swift in Sources */,
