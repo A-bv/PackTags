@@ -37,9 +37,14 @@ final class ViewSnapshotTests: XCTestCase {
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
 
         let renderer = UIGraphicsImageRenderer(bounds: host.view.bounds)
-        return renderer.image { _ in
+        let picture = renderer.image { _ in
             host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: true)
         }
+        return withTheColorsOfASavedPicture(picture)
+    }
+
+    private func withTheColorsOfASavedPicture(_ picture: UIImage) -> UIImage {
+        picture.pngData().flatMap { UIImage(data: $0, scale: picture.scale) } ?? picture
     }
 
     func testSmartGHeader() {
