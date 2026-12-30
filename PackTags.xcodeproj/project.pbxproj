@@ -92,6 +92,7 @@
 		8CB4903BF2D14ED4B345661A /* ChosenRoundToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 982A55CA8BAD47EDB5AB93C7 /* ChosenRoundToggleStyle.swift */; };
 		38BE2B73C9C745D9B935EE09 /* AccentPillButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34F9C3F34694543985A0D43 /* AccentPillButton.swift */; };
 		820F23BFAD134348A3D58A96 /* ScreenHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BDD6F4A439447988E398DF /* ScreenHeader.swift */; };
+		AB00000000000000000F1001 /* WholeLinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1002 /* WholeLinesView.swift */; };
 		F4497D5F40644CD6A7D08A95 /* CarvedSwitchToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FB4AAACA814151B1BAF5EF /* CarvedSwitchToggleStyle.swift */; };
 		4C35B4D22A4448C7A536F0E0 /* RowButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46DA07FBF4444040A4D16845 /* RowButtonStyle.swift */; };
 		A9B78223D3134717ABC4A2B7 /* SmallRoundSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B3F1CBF5EA419BBA27CE04 /* SmallRoundSymbol.swift */; };
@@ -308,6 +309,7 @@
 		982A55CA8BAD47EDB5AB93C7 /* ChosenRoundToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChosenRoundToggleStyle.swift; sourceTree = "<group>"; };
 		F34F9C3F34694543985A0D43 /* AccentPillButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccentPillButton.swift; sourceTree = "<group>"; };
 		C6BDD6F4A439447988E398DF /* ScreenHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenHeader.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1002 /* WholeLinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholeLinesView.swift; sourceTree = "<group>"; };
 		F9FB4AAACA814151B1BAF5EF /* CarvedSwitchToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarvedSwitchToggleStyle.swift; sourceTree = "<group>"; };
 		46DA07FBF4444040A4D16845 /* RowButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowButtonStyle.swift; sourceTree = "<group>"; };
 		07B3F1CBF5EA419BBA27CE04 /* SmallRoundSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmallRoundSymbol.swift; sourceTree = "<group>"; };
@@ -994,6 +996,7 @@
 				982A55CA8BAD47EDB5AB93C7 /* ChosenRoundToggleStyle.swift */,
 				F34F9C3F34694543985A0D43 /* AccentPillButton.swift */,
 				C6BDD6F4A439447988E398DF /* ScreenHeader.swift */,
+				AB00000000000000000F1002 /* WholeLinesView.swift */,
 				F9FB4AAACA814151B1BAF5EF /* CarvedSwitchToggleStyle.swift */,
 				46DA07FBF4444040A4D16845 /* RowButtonStyle.swift */,
 				07B3F1CBF5EA419BBA27CE04 /* SmallRoundSymbol.swift */,
@@ -1303,6 +1306,7 @@
 				8CB4903BF2D14ED4B345661A /* ChosenRoundToggleStyle.swift in Sources */,
 				38BE2B73C9C745D9B935EE09 /* AccentPillButton.swift in Sources */,
 				820F23BFAD134348A3D58A96 /* ScreenHeader.swift in Sources */,
+				AB00000000000000000F1001 /* WholeLinesView.swift in Sources */,
 				F4497D5F40644CD6A7D08A95 /* CarvedSwitchToggleStyle.swift in Sources */,
 				4C35B4D22A4448C7A536F0E0 /* RowButtonStyle.swift in Sources */,
 				A9B78223D3134717ABC4A2B7 /* SmallRoundSymbol.swift in Sources */,

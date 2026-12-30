@@ -6,9 +6,13 @@ import NeumorphicSwiftUI
 final class ThemeEditorViewController: UIViewController {
     private enum Constants {
         static let gapAroundTheText: CGFloat = 8
+        static let roomForTheSelectionBar: CGFloat = 90
+        static let partOfTheBarThatGrows: CGFloat = 43
         static let textFontSize: CGFloat = 17
-        static let textInset = UIEdgeInsets(top: 14, left: 10, bottom: 14, right: 10)
-        static let narrowTextInset = UIEdgeInsets(top: 12, left: 2, bottom: 12, right: 2)
+        static let textCornerRadius: CGFloat = 12
+        static let textInset = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
+        static let narrowTextInset = UIEdgeInsets(top: 0, left: 2, bottom: 0, right: 2)
+        static let marginAboveAndBelowTheText: CGFloat = 14
         static let narrowMargin: CGFloat = 10
         static let coverImageSize = CGSize(width: 600, height: 600)
         static let thumbnailSize = CGSize(width: 135.333, height: 135.333)
@@ -41,7 +45,7 @@ final class ThemeEditorViewController: UIViewController {
         textView.adjustsFontForContentSizeCategory = true
         textView.textColor = .titleText
         textView.backgroundColor = .clear
-        textView.layer.cornerRadius = ScreenLayout.cornerRadius
+        textView.layer.cornerRadius = Constants.textCornerRadius
         textView.layer.cornerCurve = .continuous
         textView.clipsToBounds = true
         textView.tintColor = .brandAccentForeground
@@ -51,10 +55,10 @@ final class ThemeEditorViewController: UIViewController {
         textView.spellCheckingType = .no
         textView.keyboardType = .twitter
         textView.smartQuotesType = .no
-        textView.translatesAutoresizingMaskIntoConstraints = false
         return textView
     }()
 
+    private lazy var textArea = WholeLinesView(textView: themeTextView, background: makeWell())
     private let spinner = UIActivityIndicatorView()
 
     // MARK: - State
@@ -62,6 +66,7 @@ final class ThemeEditorViewController: UIViewController {
     private var newCoverImage: UIImage?
     private var hasPickedACover = false
     private var gapAboveTheKeyboard: NSLayoutConstraint?
+    private var gapAboveTheBottom: NSLayoutConstraint?
     private var sideMargins: [NSLayoutConstraint] = []
 
     var packToHighlight: String?
@@ -88,6 +93,7 @@ final class ThemeEditorViewController: UIViewController {
 
         addTheTextInItsWell(below: addHeader())
         themeTextView.tagDelegate = self
+        themeTextView.delegate = self
         themeTextView.accessibilityLabel = Strings.hashtags
         setupSpinner()
         followTheKeyboard()
@@ -138,40 +144,49 @@ final class ThemeEditorViewController: UIViewController {
         return header
     }
 
-    private func addTheTextInItsWell(below header: UIView) {
+    private func makeWell() -> UIView {
         let well = addHosted(
             Color.clear
                 .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: ScreenLayout.cornerRadius))
                 .neumorphicMetrics(.well)
                 .accessibilityHidden(true),
-            constraints: { well in [
-                well.topAnchor.constraint(equalTo: header.bottomAnchor),
-                well.bottomAnchor.constraint(
-                    lessThanOrEqualTo: self.view.safeAreaLayoutGuide.bottomAnchor, constant: -Constants.gapAroundTheText)
-            ] })
-        let gapAboveTheKeyboard = well.bottomAnchor.constraint(
+            constraints: { _ in [] })
+        well.isUserInteractionEnabled = false
+        return well
+    }
+
+    private func addTheTextInItsWell(below header: UIView) {
+        textArea.verticalMargin = Constants.marginAboveAndBelowTheText
+        textArea.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(textArea)
+        textArea.topAnchor.constraint(equalTo: header.bottomAnchor).isActive = true
+        gapAboveTheBottom = textArea.bottomAnchor.constraint(
+            lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constants.gapAroundTheText)
+        gapAboveTheBottom?.isActive = true
+        keepRoomForTheSelectionBar()
+        let gapAboveTheKeyboard = textArea.bottomAnchor.constraint(
             equalTo: view.bottomAnchor, constant: -Constants.gapAroundTheText)
         gapAboveTheKeyboard.priority = .defaultHigh
         gapAboveTheKeyboard.isActive = true
         self.gapAboveTheKeyboard = gapAboveTheKeyboard
         sideMargins = [
-            well.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            view.trailingAnchor.constraint(equalTo: well.trailingAnchor)
+            textArea.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: textArea.trailingAnchor)
         ]
         NSLayoutConstraint.activate(sideMargins)
         fitTheMarginsToTheTextSize()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (editor: Self, _) in
             editor.fitTheMarginsToTheTextSize()
+            editor.keepRoomForTheSelectionBar()
         }
-        well.setContentHuggingPriority(.defaultLow, for: .vertical)
-        well.isUserInteractionEnabled = false
-        view.addSubview(themeTextView)
-        NSLayoutConstraint.activate([
-            themeTextView.topAnchor.constraint(equalTo: well.topAnchor),
-            themeTextView.leadingAnchor.constraint(equalTo: well.leadingAnchor),
-            themeTextView.trailingAnchor.constraint(equalTo: well.trailingAnchor),
-            themeTextView.bottomAnchor.constraint(equalTo: well.bottomAnchor)
-        ])
+    }
+
+    private func keepRoomForTheSelectionBar() {
+        let hasVeryLargeText = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let growth = UIFontMetrics(forTextStyle: .body).scaledValue(
+            for: Constants.partOfTheBarThatGrows, compatibleWith: traitCollection) - Constants.partOfTheBarThatGrows
+        let room = hasVeryLargeText ? Constants.gapAroundTheText : Constants.roomForTheSelectionBar + max(0, growth)
+        gapAboveTheBottom?.constant = -max(themeTextView.actionBarHeight, room)
     }
 
     private func fitTheMarginsToTheTextSize() {
@@ -180,6 +195,7 @@ final class ThemeEditorViewController: UIViewController {
         for margin in sideMargins {
             margin.constant = hasVeryLargeText ? Constants.narrowMargin : ScreenLayout.margin
         }
+        textArea.keepsLinesWhole = !hasVeryLargeText
     }
 
     private func addHosted(_ content: some View, constraints: (UIView) -> [NSLayoutConstraint]) -> UIView {
@@ -273,8 +289,23 @@ extension ThemeEditorViewController: TapTextViewDelegate {
         viewModel.isSelectingHashtags = false
     }
 
+    func tapTextView(_ textView: TapTextView, didChangeActionBarHeight height: CGFloat) {
+        keepRoomForTheSelectionBar()
+    }
+
     func tapTextViewDidChangeText(_ textView: TapTextView) {
         viewModel.countHashtags(in: textView.text ?? "")
+    }
+}
+
+// MARK: - Scrolling by whole lines
+
+extension ThemeEditorViewController: UITextViewDelegate {
+    func scrollViewWillEndDragging(
+        _ scrollView: UIScrollView, withVelocity velocity: CGPoint,
+        targetContentOffset: UnsafeMutablePointer<CGPoint>
+    ) {
+        targetContentOffset.pointee.y = textArea.offset(nearest: targetContentOffset.pointee.y)
     }
 }
 
@@ -324,6 +355,7 @@ extension ThemeEditorViewController {
         guard themeTextView.isFirstResponder else { return }
         view.layoutIfNeeded()
         themeTextView.scrollRangeToVisible(themeTextView.selectedRange)
+        textArea.alignTheText()
     }
 
     @objc private func keyboardWillHide() {
@@ -418,5 +450,6 @@ extension ThemeEditorViewController {
     private func scrollToStart(of highlight: NSRange) {
         themeTextView.scrollRangeToVisible(highlight)
         themeTextView.scrollRangeToVisible(NSRange(location: highlight.location, length: 1))
+        textArea.alignTheText()
     }
 }

@@ -47,7 +47,7 @@ struct ThemeEditorHeaderView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private var leavesRoomForTheText: Bool {
-        dynamicTypeSize.isAccessibilitySize && viewModel.isKeyboardOpen
+        dynamicTypeSize.isAccessibilitySize && (viewModel.isKeyboardOpen || viewModel.isSelectingHashtags)
     }
 
     private var isOnItsSide: Bool {

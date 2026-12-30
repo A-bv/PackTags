@@ -158,6 +158,8 @@ final class PackTagsUITests: XCTestCase {
             firstPack(in: app).tap()
             XCTAssertTrue(app.textViews["Hashtags"].waitForExistence(timeout: 5), "Expected the editor to open on the pack")
             XCTAssertTrue(app.descendants(matching: .any)["All your hashtags"].firstMatch.exists, "Expected a heading above the text")
+            let text = app.textViews.firstMatch
+            let endBeforeSelecting = text.frame.maxY
             app.buttons["Select hashtags"].tap()
 
             let hashtag = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'hashtag ' AND NOT label CONTAINS ','")).firstMatch
@@ -170,6 +172,10 @@ final class PackTagsUITests: XCTestCase {
             XCTAssertTrue(app.buttons["Done"].exists, "Expected the action bar to offer Done")
             let title = app.descendants(matching: .any)["Food, 180 hashtags"].firstMatch
             XCTAssertTrue(title.exists, "Expected VoiceOver to reach the top section with any text size")
+            if textSize == "UICTContentSizeCategoryL" {
+                XCTAssertEqual(text.frame.maxY, endBeforeSelecting, accuracy: 1, "Expected the text to stay still when the bar appears")
+            }
+            XCTAssertLessThan(text.frame.maxY, app.buttons["Done"].frame.minY, "Expected the text to end above the action bar")
             try expectNoAccessibilityIssues(in: app, for: .all.subtracting(Self.textSizeAudits).subtracting([.contrast, .elementDetection]))
         }
     }

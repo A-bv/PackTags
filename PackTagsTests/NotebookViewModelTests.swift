@@ -693,6 +693,16 @@ import CoreData
         #expect(!sut.offersSearch)
     }
 
+    @Test func hashtags_areNeverCutByTheBorder() {
+        let lines = WholeLines(lineHeight: 20)
+
+        #expect(lines.height(fitting: 95) == 80)
+        #expect(lines.height(fitting: 5) == 20)
+        #expect(lines.offset(nearest: 47) == 40)
+        #expect(lines.offset(nearest: -8) == 0)
+        #expect(WholeLines(lineHeight: 0).height(fitting: 95) == 95)
+    }
+
     @Test func canSave_requiresATitle() {
         let sut = makeSUT()
         #expect(!sut.canSave)
