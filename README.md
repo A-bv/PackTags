@@ -129,7 +129,7 @@ An object receives what it needs, instead of creating it.
 
 ## Accessibility
 
-**Grade: 3/3.** Every WCAG 2.1 AA criterion met, self-assessed on December 29, 2026.
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed, self-assessed on December 30, 2026. Missing for 3/3: VoiceOver can't reach search in the edit screen, left out to keep typing simple.
 
 ## Privacy
 
