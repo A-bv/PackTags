@@ -50,6 +50,7 @@ final class ThemeEditorViewController: UIViewController {
             selectedTagTextColor: .systemBackground)
         configuration.accessibility.selectButtonLabel = "Select hashtags".localized()
         configuration.accessibility.language = Constants.hashtagLanguage
+        configuration.highlightsCancelInConfirmation = true
         textView.configuration = configuration
         textView.font = .rounded(size: Constants.textFontSize, scalingLike: .body)
         textView.adjustsFontForContentSizeCategory = true
