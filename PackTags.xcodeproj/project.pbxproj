@@ -141,11 +141,23 @@
 		44469F20937D4B639FA80969 /* ThemeEditorHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */; };
 		AB00000000000000000F1003 /* ThemeEditorKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1004 /* ThemeEditorKeyboard.swift */; };
 		AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000909 /* ThemeImagePicker.swift */; };
-		AB0000000000000000000912 /* SmartGTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000911 /* SmartGTests.swift */; };
+		AB00000000000000000F1100 /* AnalyticsFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1200 /* AnalyticsFakes.swift */; };
+		AB00000000000000000F1101 /* AnalyticsFiguresTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1201 /* AnalyticsFiguresTests.swift */; };
+		AB00000000000000000F1102 /* AnalyticsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1202 /* AnalyticsViewModelTests.swift */; };
+		AB00000000000000000F1103 /* AnalyticsViewModelTests+Selection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1203 /* AnalyticsViewModelTests+Selection.swift */; };
+		AB00000000000000000F1104 /* AnalyticsViewModelTests+Texts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1204 /* AnalyticsViewModelTests+Texts.swift */; };
+		AB00000000000000000F1105 /* PackListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1205 /* PackListViewModelTests.swift */; };
+		AB00000000000000000F1106 /* RecentSearchesViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1206 /* RecentSearchesViewModelTests.swift */; };
+		AB00000000000000000F1107 /* SaveToThemeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1207 /* SaveToThemeViewModelTests.swift */; };
+		AB00000000000000000F1108 /* SharedFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1208 /* SharedFakes.swift */; };
+		AB00000000000000000F1109 /* SmartGFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1209 /* SmartGFakes.swift */; };
+		AB00000000000000000F110A /* SmartGViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F120A /* SmartGViewModelTests.swift */; };
+		AB00000000000000000F110B /* SmartGViewModelTests+Results.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F120B /* SmartGViewModelTests+Results.swift */; };
+		AB00000000000000000F110C /* SpokenPostSelectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F120C /* SpokenPostSelectorTests.swift */; };
+		AB00000000000000000F110D /* ThemeEditorViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F120D /* ThemeEditorViewModelTests.swift */; };
+		AB00000000000000000F110E /* ThemeListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F120E /* ThemeListViewModelTests.swift */; };
 		AB0000000000000000000D52 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D51 /* SettingsTests.swift */; };
-		AB0000000000000000000D42 /* NotebookViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D41 /* NotebookViewModelTests.swift */; };
 		AB0000000000000000000D32 /* FacebookLoginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D31 /* FacebookLoginTests.swift */; };
-		AB0000000000000000000D22 /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D21 /* AnalyticsTests.swift */; };
 		AB0000000000000000000D12 /* TagCloudTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D11 /* TagCloudTests.swift */; };
 		AB0000000000000000000D02 /* InstagramPostFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D01 /* InstagramPostFixtures.swift */; };
 		3C1A5E71071F4AB5B600E031 /* WaitUntil.swift in Sources */ = {isa = PBXBuildFile; fileRef = E803AA8DAC0F4DE7BF4BFEC3 /* WaitUntil.swift */; };
@@ -358,11 +370,23 @@
 		14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorHeaderView.swift; sourceTree = "<group>"; };
 		AB00000000000000000F1004 /* ThemeEditorKeyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorKeyboard.swift; sourceTree = "<group>"; };
 		AB0000000000000000000909 /* ThemeImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePicker.swift; sourceTree = "<group>"; };
-		AB0000000000000000000911 /* SmartGTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1200 /* AnalyticsFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsFakes.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1201 /* AnalyticsFiguresTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsFiguresTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1202 /* AnalyticsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsViewModelTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1203 /* AnalyticsViewModelTests+Selection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsViewModelTests+Selection.swift"; sourceTree = "<group>"; };
+		AB00000000000000000F1204 /* AnalyticsViewModelTests+Texts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsViewModelTests+Texts.swift"; sourceTree = "<group>"; };
+		AB00000000000000000F1205 /* PackListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackListViewModelTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1206 /* RecentSearchesViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentSearchesViewModelTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1207 /* SaveToThemeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveToThemeViewModelTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1208 /* SharedFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedFakes.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1209 /* SmartGFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGFakes.swift; sourceTree = "<group>"; };
+		AB00000000000000000F120A /* SmartGViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGViewModelTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F120B /* SmartGViewModelTests+Results.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartGViewModelTests+Results.swift"; sourceTree = "<group>"; };
+		AB00000000000000000F120C /* SpokenPostSelectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenPostSelectorTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F120D /* ThemeEditorViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorViewModelTests.swift; sourceTree = "<group>"; };
+		AB00000000000000000F120E /* ThemeListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeListViewModelTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D51 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
-		AB0000000000000000000D41 /* NotebookViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookViewModelTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D31 /* FacebookLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookLoginTests.swift; sourceTree = "<group>"; };
-		AB0000000000000000000D21 /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D11 /* TagCloudTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagCloudTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D01 /* InstagramPostFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstagramPostFixtures.swift; sourceTree = "<group>"; };
 		E803AA8DAC0F4DE7BF4BFEC3 /* WaitUntil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitUntil.swift; sourceTree = "<group>"; };
@@ -887,11 +911,23 @@
 				02FB552524FFA2AC00174E34 /* Info.plist */,
 				0207BB8A2FD45A0C0007F3D3 /* CoordinatorTests.swift */,
 				AB00000000000000000000D1 /* DataLayerTests.swift */,
-				AB0000000000000000000911 /* SmartGTests.swift */,
+				AB00000000000000000F1200 /* AnalyticsFakes.swift */,
+				AB00000000000000000F1201 /* AnalyticsFiguresTests.swift */,
+				AB00000000000000000F1202 /* AnalyticsViewModelTests.swift */,
+				AB00000000000000000F1203 /* AnalyticsViewModelTests+Selection.swift */,
+				AB00000000000000000F1204 /* AnalyticsViewModelTests+Texts.swift */,
+				AB00000000000000000F1205 /* PackListViewModelTests.swift */,
+				AB00000000000000000F1206 /* RecentSearchesViewModelTests.swift */,
+				AB00000000000000000F1207 /* SaveToThemeViewModelTests.swift */,
+				AB00000000000000000F1208 /* SharedFakes.swift */,
+				AB00000000000000000F1209 /* SmartGFakes.swift */,
+				AB00000000000000000F120A /* SmartGViewModelTests.swift */,
+				AB00000000000000000F120B /* SmartGViewModelTests+Results.swift */,
+				AB00000000000000000F120C /* SpokenPostSelectorTests.swift */,
+				AB00000000000000000F120D /* ThemeEditorViewModelTests.swift */,
+				AB00000000000000000F120E /* ThemeListViewModelTests.swift */,
 				AB0000000000000000000D51 /* SettingsTests.swift */,
-				AB0000000000000000000D41 /* NotebookViewModelTests.swift */,
 				AB0000000000000000000D31 /* FacebookLoginTests.swift */,
-				AB0000000000000000000D21 /* AnalyticsTests.swift */,
 				AB0000000000000000000D11 /* TagCloudTests.swift */,
 				AB0000000000000000000D01 /* InstagramPostFixtures.swift */,
 				E803AA8DAC0F4DE7BF4BFEC3 /* WaitUntil.swift */,
@@ -1464,11 +1500,23 @@
 			files = (
 				0207BB8B2FD45A0C0007F3D3 /* CoordinatorTests.swift in Sources */,
 				AB00000000000000000000D2 /* DataLayerTests.swift in Sources */,
-				AB0000000000000000000912 /* SmartGTests.swift in Sources */,
+				AB00000000000000000F1100 /* AnalyticsFakes.swift in Sources */,
+				AB00000000000000000F1101 /* AnalyticsFiguresTests.swift in Sources */,
+				AB00000000000000000F1102 /* AnalyticsViewModelTests.swift in Sources */,
+				AB00000000000000000F1103 /* AnalyticsViewModelTests+Selection.swift in Sources */,
+				AB00000000000000000F1104 /* AnalyticsViewModelTests+Texts.swift in Sources */,
+				AB00000000000000000F1105 /* PackListViewModelTests.swift in Sources */,
+				AB00000000000000000F1106 /* RecentSearchesViewModelTests.swift in Sources */,
+				AB00000000000000000F1107 /* SaveToThemeViewModelTests.swift in Sources */,
+				AB00000000000000000F1108 /* SharedFakes.swift in Sources */,
+				AB00000000000000000F1109 /* SmartGFakes.swift in Sources */,
+				AB00000000000000000F110A /* SmartGViewModelTests.swift in Sources */,
+				AB00000000000000000F110B /* SmartGViewModelTests+Results.swift in Sources */,
+				AB00000000000000000F110C /* SpokenPostSelectorTests.swift in Sources */,
+				AB00000000000000000F110D /* ThemeEditorViewModelTests.swift in Sources */,
+				AB00000000000000000F110E /* ThemeListViewModelTests.swift in Sources */,
 				AB0000000000000000000D52 /* SettingsTests.swift in Sources */,
-				AB0000000000000000000D42 /* NotebookViewModelTests.swift in Sources */,
 				AB0000000000000000000D32 /* FacebookLoginTests.swift in Sources */,
-				AB0000000000000000000D22 /* AnalyticsTests.swift in Sources */,
 				AB0000000000000000000D12 /* TagCloudTests.swift in Sources */,
 				AB0000000000000000000D02 /* InstagramPostFixtures.swift in Sources */,
 				3C1A5E71071F4AB5B600E031 /* WaitUntil.swift in Sources */,
