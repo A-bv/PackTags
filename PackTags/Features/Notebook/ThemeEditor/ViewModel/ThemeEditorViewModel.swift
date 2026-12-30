@@ -12,7 +12,6 @@ final class ThemeEditorViewModel {
     var isSelectingHashtags = false
     var isKeyboardOpen = false
     var isSearching = false
-    var offersSearch: Bool { isKeyboardOpen && !isSearching }
     private(set) var hashtagCount = 0
     var tagsPerPack: Int { settings.tagsPerPack }
     var isNewTheme: Bool { theme == nil }

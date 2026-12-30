@@ -22,7 +22,6 @@ struct ThemeEditorHeaderView: View {
         static let cover = "Cover".localized()
         static let editPicture = "Edit picture".localized()
         static let rename = "Rename".localized()
-        static let search = "Search".localized()
         static let editMenu = "Edit menu".localized()
         static let allYourHashtags = "All your hashtags".localized()
     }
@@ -32,7 +31,6 @@ struct ThemeEditorHeaderView: View {
         static let toolsVerticalPadding: CGFloat = 4
         static let gapAboveTheText: CGFloat = 14
         static let toolSpacingInASingleRow: CGFloat = 10
-        static let actionSpacing: CGFloat = 8
         static let smallestCaptionScale: CGFloat = 0.7
         static let largestSaveTextSize = DynamicTypeSize.accessibility2
     }
@@ -40,7 +38,6 @@ struct ThemeEditorHeaderView: View {
     let viewModel: ThemeEditorViewModel
     let onCancel: () -> Void
     let onSave: () -> Void
-    let onSearch: () -> Void
     let tools: ThemeEditorTools
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -109,18 +106,9 @@ struct ThemeEditorHeaderView: View {
     }
 
     private var actions: some View {
-        HStack(spacing: Constants.actionSpacing) {
-            if viewModel.offersSearch {
-                CircleSymbolButton(
-                    systemName: "magnifyingglass",
-                    color: .brandAccentForeground,
-                    accessibilityLabel: Strings.search,
-                    action: onSearch)
-            }
-            AccentPillButton(title: Strings.save, action: onSave)
-                .dynamicTypeSize(...Constants.largestSaveTextSize)
-                .disabled(!viewModel.canSave)
-        }
+        AccentPillButton(title: Strings.save, action: onSave)
+            .dynamicTypeSize(...Constants.largestSaveTextSize)
+            .disabled(!viewModel.canSave)
     }
 
     @ViewBuilder

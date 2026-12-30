@@ -588,6 +588,28 @@ final class PackTagsUITests: XCTestCase {
     }
 
     @MainActor
+    func testAButtonHidesTheKeyboardAndKeepsTheEditorOpen() throws {
+        let app = launchedApp()
+        openFirstPackList(in: app)
+        firstPack(in: app).tap()
+        let editor = app.textViews["Hashtags"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "Expected the editor to open")
+        let hideKeyboard = app.buttons["Hide keyboard"]
+        XCTAssertFalse(hideKeyboard.exists, "Expected no button without a keyboard")
+
+        editor.tap()
+        XCTAssertTrue(hideKeyboard.waitForExistence(timeout: 5), "Expected a button to hide the keyboard")
+        app.buttons["Search"].tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5), "Expected to search from the keyboard")
+        app.buttons["Done"].tap()
+        if !hideKeyboard.waitForExistence(timeout: 3) { editor.tap() }
+        hideKeyboard.tap()
+
+        XCTAssertTrue(hideKeyboard.waitForNonExistence(timeout: 5), "Expected the button to leave with the keyboard")
+        XCTAssertTrue(editor.isHittable, "Expected the editor to stay open")
+    }
+
+    @MainActor
     func testTheEditorKeepsTheThemeNameAndItsToolsWithVeryLargeTextOnItsSide() throws {
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launchedApp(textSize: "UICTContentSizeCategoryAccessibilityL")

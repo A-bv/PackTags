@@ -682,17 +682,6 @@ import CoreData
         #expect(sut.hashtagCountText == "1 hashtag".localized())
     }
 
-    @Test func search_isOfferedWhileTyping_untilItOpens() {
-        let sut = makeSUT()
-        #expect(!sut.offersSearch)
-
-        sut.isKeyboardOpen = true
-        #expect(sut.offersSearch)
-
-        sut.isSearching = true
-        #expect(!sut.offersSearch)
-    }
-
     @Test func hashtags_areNeverCutByTheBorder() {
         let lines = WholeLines(lineHeight: 20)
 
