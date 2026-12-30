@@ -748,14 +748,6 @@ import CoreData
         #expect(sut.hasUnsavedChanges(rawText: "#sea", coverChanged: false))
     }
 
-    @Test func spokenEditorName_startsWithTheThemeOnceItHasAName() {
-        let sut = makeSUT()
-        #expect(sut.spokenEditorName == "Hashtags".localized())
-
-        sut.themeTitle = "Travel"
-        #expect(sut.spokenEditorName == "Travel, \("Hashtags".localized())")
-    }
-
     @Test func spokenHighlight_namesThePackByItsFirstHashtag() {
         let sut = makeSUT()
         #expect(sut.spokenHighlight(of: "#sea #sun") == String(format: "The pack %@ is highlighted".localized(), "hashtag sea"))

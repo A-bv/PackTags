@@ -6,7 +6,6 @@ import NeumorphicSwiftUI
 final class ThemeEditorViewController: UIViewController {
     private enum Constants {
         static let gapAroundTheText: CGFloat = 8
-        static let gapAboveTheText: CGFloat = 14
         static let textFontSize: CGFloat = 17
         static let textInset = UIEdgeInsets(top: 14, left: 10, bottom: 14, right: 10)
         static let narrowTextInset = UIEdgeInsets(top: 12, left: 2, bottom: 12, right: 2)
@@ -21,6 +20,7 @@ final class ThemeEditorViewController: UIViewController {
 
     private enum Strings {
         static let noTextRecognized = "No text found in the photo.".localized()
+        static let hashtags = "Hashtags".localized()
         static let imageSelected = "Image selected! Save to update.".localized()
     }
 
@@ -88,11 +88,11 @@ final class ThemeEditorViewController: UIViewController {
 
         addTheTextInItsWell(below: addHeader())
         themeTextView.tagDelegate = self
+        themeTextView.accessibilityLabel = Strings.hashtags
         setupSpinner()
         followTheKeyboard()
 
         loadEntries()
-        themeTitleDidChange()
 
         if viewModel.isNewTheme { showNameThemeAlert() }
     }
@@ -142,9 +142,10 @@ final class ThemeEditorViewController: UIViewController {
         let well = addHosted(
             Color.clear
                 .neumorphicInnerShadow(in: RoundedRectangle(cornerRadius: ScreenLayout.cornerRadius))
-                .neumorphicMetrics(.well),
+                .neumorphicMetrics(.well)
+                .accessibilityHidden(true),
             constraints: { well in [
-                well.topAnchor.constraint(equalTo: header.bottomAnchor, constant: Constants.gapAboveTheText),
+                well.topAnchor.constraint(equalTo: header.bottomAnchor),
                 well.bottomAnchor.constraint(
                     lessThanOrEqualTo: self.view.safeAreaLayoutGuide.bottomAnchor, constant: -Constants.gapAroundTheText)
             ] })
@@ -210,10 +211,6 @@ final class ThemeEditorViewController: UIViewController {
         if viewModel.needsDefaultCover {
             newCoverImage = UIImage(named: "logoLong")
         }
-    }
-
-    private func themeTitleDidChange() {
-        themeTextView.accessibilityLabel = viewModel.spokenEditorName
     }
 
     private func show(_ text: String) {
@@ -380,7 +377,6 @@ extension ThemeEditorViewController {
             placeholder: alert.placeholder
         ) { [weak self] inputName in
             self?.viewModel.themeTitle = inputName
-            self?.themeTitleDidChange()
         }
     }
 }

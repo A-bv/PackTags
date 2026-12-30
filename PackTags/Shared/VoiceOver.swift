@@ -33,3 +33,16 @@ enum VoiceOver {
         AccessibilityNotification.Announcement(announcement).post()
     }
 }
+
+extension View {
+    func startingWithASpokenHeading(_ heading: String) -> some View {
+        background {
+            Color.clear
+                .accessibilityElement()
+                .accessibilityLabel(heading)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilitySortPriority(1)
+        }
+        .accessibilityElement(children: .contain)
+    }
+}

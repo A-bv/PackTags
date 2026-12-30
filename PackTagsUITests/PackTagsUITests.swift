@@ -139,8 +139,8 @@ final class PackTagsUITests: XCTestCase {
         let app = launchedApp()
         openFirstPackList(in: app)
         firstPack(in: app).tap()
-        let hashtags = app.textViews["Food, Hashtags"]
-        XCTAssertTrue(hashtags.waitForExistence(timeout: 5), "Expected the editor to name its text after the theme")
+        let hashtags = app.textViews["Hashtags"]
+        XCTAssertTrue(hashtags.waitForExistence(timeout: 5), "Expected the editor to name its text")
         let packListIsCovered = expectation(for: NSPredicate(format: "hittable == false"), evaluatedWith: firstPack(in: app))
         wait(for: [packListIsCovered], timeout: 5)
         let save = app.buttons["Save"].firstMatch
@@ -156,7 +156,8 @@ final class PackTagsUITests: XCTestCase {
             let app = launchedApp(textSize: textSize)
             openFirstPackList(in: app)
             firstPack(in: app).tap()
-            XCTAssertTrue(app.textViews["Food, Hashtags"].waitForExistence(timeout: 5), "Expected the editor to open on the pack")
+            XCTAssertTrue(app.textViews["Hashtags"].waitForExistence(timeout: 5), "Expected the editor to open on the pack")
+            XCTAssertTrue(app.descendants(matching: .any)["All your hashtags"].firstMatch.exists, "Expected a heading above the text")
             app.buttons["Select hashtags"].tap()
 
             let hashtag = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'hashtag ' AND NOT label CONTAINS ','")).firstMatch
@@ -167,6 +168,8 @@ final class PackTagsUITests: XCTestCase {
             let isSelected = expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: hashtag)
             wait(for: [isSelected], timeout: 5)
             XCTAssertTrue(app.buttons["Done"].exists, "Expected the action bar to offer Done")
+            let title = app.descendants(matching: .any)["Food, 180 hashtags"].firstMatch
+            XCTAssertTrue(title.exists, "Expected VoiceOver to reach the top section with any text size")
             try expectNoAccessibilityIssues(in: app, for: .all.subtracting(Self.textSizeAudits).subtracting([.contrast, .elementDetection]))
         }
     }
@@ -587,9 +590,8 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 5), "Expected the editor to open")
 
         turn(app, to: .landscapeLeft)
-        let namesOnScreen = app.staticTexts.matching(identifier: "Food").allElementsBoundByIndex.filter(\.isHittable)
-        XCTAssertFalse(namesOnScreen.isEmpty, "Expected to see which theme is open")
-        XCTAssertTrue(app.staticTexts["180 hashtags"].firstMatch.isHittable, "Expected to see the hashtag count")
+        let title = app.descendants(matching: .any)["Food, 180 hashtags"].firstMatch
+        XCTAssertTrue(title.exists, "Expected to know which theme is open and its hashtag count")
         for tool in ["Select hashtags", "Shuffle hashtags", "Text Recognition", "Edit picture", "Rename"] {
             XCTAssertTrue(app.buttons[tool].isHittable, "Expected to reach \(tool) without scrolling")
         }

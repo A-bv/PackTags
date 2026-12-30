@@ -10,6 +10,7 @@ private enum Constants {
 struct ScreenHeader<Leading: View, Trailing: View>: View {
     let title: String
     let subtitle: String
+    var readsTitlesTogether = false
     var showsTitles = true
     var staysInOneRow = false
     @ViewBuilder let leading: () -> Leading
@@ -18,6 +19,14 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        if readsTitlesTogether {
+            paddedContent.startingWithASpokenHeading(VoiceOver.readingHashtags(in: title) + ", " + subtitle)
+        } else {
+            paddedContent
+        }
+    }
+
+    private var paddedContent: some View {
         content
             .padding(.horizontal, ScreenLayout.margin)
             .padding(.vertical, ScreenLayout.headerPadding)
@@ -67,5 +76,6 @@ struct ScreenHeader<Leading: View, Trailing: View>: View {
         }
         .lineLimit(stacksTheTitles ? nil : 1)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(readsTitlesTogether)
     }
 }

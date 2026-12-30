@@ -23,11 +23,14 @@ struct ThemeEditorHeaderView: View {
         static let editPicture = "Edit picture".localized()
         static let rename = "Rename".localized()
         static let search = "Search".localized()
+        static let editMenu = "Edit menu".localized()
+        static let allYourHashtags = "All your hashtags".localized()
     }
 
     private enum Constants {
         static let toolSpacingWithVeryLargeText: CGFloat = 20
         static let toolsVerticalPadding: CGFloat = 4
+        static let gapAboveTheText: CGFloat = 14
         static let toolSpacingInASingleRow: CGFloat = 10
         static let actionSpacing: CGFloat = 8
         static let smallestCaptionScale: CGFloat = 0.7
@@ -56,7 +59,7 @@ struct ThemeEditorHeaderView: View {
     }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
             if isOnItsSide {
                 ViewThatFits(in: .horizontal) {
                     singleRow
@@ -65,8 +68,15 @@ struct ThemeEditorHeaderView: View {
             } else {
                 titlesAboveTheTools
             }
+            gapWithTheHeadingOfTheText
         }
         .background(Color.bgFillColor)
+    }
+
+    private var gapWithTheHeadingOfTheText: some View {
+        Color.clear
+            .frame(height: Constants.gapAboveTheText)
+            .startingWithASpokenHeading(Strings.allYourHashtags)
     }
 
     private var singleRow: some View {
@@ -74,6 +84,7 @@ struct ThemeEditorHeaderView: View {
             if showsTools {
                 HStack(alignment: .top, spacing: Constants.toolSpacingInASingleRow) { toolButtons }
                     .fixedSize()
+                    .startingWithASpokenHeading(Strings.editMenu)
             }
             actions
         }
@@ -82,7 +93,7 @@ struct ThemeEditorHeaderView: View {
     private var titlesAboveTheTools: some View {
         VStack(spacing: Constants.toolsVerticalPadding) {
             header(showsTitles: !leavesRoomForTheText) { actions }
-            if showsTools { toolbar }
+            if showsTools { toolbar.startingWithASpokenHeading(Strings.editMenu) }
         }
     }
 
@@ -90,6 +101,7 @@ struct ThemeEditorHeaderView: View {
         ScreenHeader(
             title: viewModel.screenTitle,
             subtitle: viewModel.hashtagCountText,
+            readsTitlesTogether: true,
             showsTitles: showsTitles,
             staysInOneRow: isOnItsSide,
             leading: { CircleCloseButton(accessibilityLabel: Strings.cancel, action: onCancel) },
