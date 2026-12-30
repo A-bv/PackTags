@@ -28,12 +28,12 @@ struct SmartGView: View {
                 searchScreen
             }
         }
-        .onChange(of: smartGViewModel.saveConfirmation) { _, confirmation in announce(confirmation) }
+        .onChange(of: smartGViewModel.savingToTheme.confirmation) { _, confirmation in announce(confirmation) }
         .onChange(of: smartGViewModel.loading) { announce(smartGViewModel.spokenSearchState) }
         .onChange(of: smartGViewModel.cloudHashtags.map(\.name)) { _, names in vibrateWhenTagsAppear(names) }
         .onAppear {
             smartGViewModel.loadRecentSearches()
-            smartGViewModel.loadThemes()
+            smartGViewModel.savingToTheme.loadThemes()
         }
     }
 
@@ -126,11 +126,11 @@ struct SmartGView: View {
     private var formatTipLine: some View {
         ZStack {
             FormatTipView(tip: smartGViewModel.formatTip ?? .lineKeeper)
-                .opacity(smartGViewModel.formatTip == nil || smartGViewModel.saveConfirmation != nil ? 0 : 1)
-                .accessibilityHidden(smartGViewModel.formatTip == nil || smartGViewModel.saveConfirmation != nil)
+                .opacity(smartGViewModel.formatTip == nil || smartGViewModel.savingToTheme.confirmation != nil ? 0 : 1)
+                .accessibilityHidden(smartGViewModel.formatTip == nil || smartGViewModel.savingToTheme.confirmation != nil)
             saveConfirmation
         }
-        .animation(.easeInOut, value: smartGViewModel.saveConfirmation)
+        .animation(.easeInOut, value: smartGViewModel.savingToTheme.confirmation)
     }
 
     private var actionLayout: AnyLayout {
@@ -150,14 +150,14 @@ struct SmartGView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, SmartGLayout.screenMargin)
-        .task(id: smartGViewModel.saveConfirmation) { await clearSaveConfirmationAfterAWhile() }
+        .task(id: smartGViewModel.savingToTheme.confirmation) { await clearSaveConfirmationAfterAWhile() }
     }
 
     private var saveToThemeMenu: some View {
         SaveToThemeMenu(
             newThemeTitle: smartGViewModel.newThemeTitle,
-            themes: smartGViewModel.themes,
-            title: smartGViewModel.title(of:),
+            themes: smartGViewModel.savingToTheme.themes,
+            title: smartGViewModel.savingToTheme.title(of:),
             canSave: smartGViewModel.canCopyHashtags,
             onSaveInNewTheme: saveSelectionInNewTheme,
             onSave: saveSelection(to:))
@@ -165,8 +165,8 @@ struct SmartGView: View {
 
     @ViewBuilder
     private var saveConfirmation: some View {
-        if let confirmation = smartGViewModel.saveConfirmation {
-            Label(confirmation, systemImage: smartGViewModel.saveSymbolName)
+        if let confirmation = smartGViewModel.savingToTheme.confirmation {
+            Label(confirmation, systemImage: smartGViewModel.savingToTheme.symbolName)
                 .font(.subheadline)
                 .foregroundColor(.brandAccentForeground)
                 .transition(.opacity)
@@ -182,10 +182,10 @@ struct SmartGView: View {
     }
 
     private func clearSaveConfirmationAfterAWhile() async {
-        guard smartGViewModel.saveConfirmation != nil else { return }
+        guard smartGViewModel.savingToTheme.confirmation != nil else { return }
         try? await Task.sleep(for: Constants.saveConfirmationDuration)
         guard !Task.isCancelled else { return }
-        smartGViewModel.clearSaveConfirmation()
+        smartGViewModel.savingToTheme.clearConfirmation()
     }
 
     private func toggle(_ hashtag: CloudHashtag) {

@@ -69,6 +69,7 @@
 		AB0000000000000000020602 /* OverviewGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000020601 /* OverviewGridView.swift */; };
 		02B104A727697B6C00C9EC6C /* SmartGViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */; };
 		AB0000000000000000031202 /* RecentSearchesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000031201 /* RecentSearchesViewModel.swift */; };
+		AB00000000000000000F1005 /* SaveToThemeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1006 /* SaveToThemeViewModel.swift */; };
 		02BC8D592602B79900441349 /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02BC8D582602B79900441349 /* SettingsViewController.swift */; };
 		F0CE557A25B34FF6ABB674F9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289A3D34C1974641AEDB83B9 /* SettingsView.swift */; };
 		6860499D31F246FC9BB094EF /* SettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50E1968A2AA4DA79FF355DC /* SettingsRow.swift */; };
@@ -287,6 +288,7 @@
 		AB0000000000000000020601 /* OverviewGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewGridView.swift; sourceTree = "<group>"; };
 		02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGViewModel.swift; sourceTree = "<group>"; };
 		AB0000000000000000031201 /* RecentSearchesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentSearchesViewModel.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1006 /* SaveToThemeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveToThemeViewModel.swift; sourceTree = "<group>"; };
 		02BC8D582602B79900441349 /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
 		289A3D34C1974641AEDB83B9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		E50E1968A2AA4DA79FF355DC /* SettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRow.swift; sourceTree = "<group>"; };
@@ -687,6 +689,7 @@
 			children = (
 				02B104A627697B6C00C9EC6C /* SmartGViewModel.swift */,
 				AB0000000000000000031201 /* RecentSearchesViewModel.swift */,
+				AB00000000000000000F1006 /* SaveToThemeViewModel.swift */,
 			);
 			path = ViewModel;
 			sourceTree = "<group>";
@@ -1423,6 +1426,7 @@
 				02CAC9B7259105B400BE5E57 /* ThemeEditorViewController.swift in Sources */,
 				02B104A727697B6C00C9EC6C /* SmartGViewModel.swift in Sources */,
 				AB0000000000000000031202 /* RecentSearchesViewModel.swift in Sources */,
+				AB00000000000000000F1005 /* SaveToThemeViewModel.swift in Sources */,
 				02FA30812A004C7D006A48CC /* InteractionBarView.swift in Sources */,
 				026D16DC2A3E474500228DEA /* ProfileDataTransformer.swift in Sources */,
 				02FB552F24FFA78B00174E34 /* ThemeListViewController.swift in Sources */,

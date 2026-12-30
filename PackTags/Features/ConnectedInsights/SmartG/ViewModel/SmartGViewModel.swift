@@ -12,11 +12,11 @@ final class SmartGViewModel {
     @ObservationIgnored private let gateway: any ConnectedInsightsGatewayProtocol
     @ObservationIgnored private let hashtagRepository: any HashtagRepositoryProtocol
     @ObservationIgnored private let clipboard: any ClipboardProtocol
-    @ObservationIgnored private let themeRepository: any ThemeRepositoryProtocol
     @ObservationIgnored private let searchTimeout: Double
     @ObservationIgnored private let askToLogIn: AskToLogIn
 
     let recentSearches: RecentSearchesViewModel
+    let savingToTheme: SaveToThemeViewModel
 
     private enum Strings {
         static let onePost = "1 post".localized()
@@ -30,14 +30,9 @@ final class SmartGViewModel {
         static let videosLead = "Videos lead the top posts".localized()
         static let carouselsLead = "Carousels lead the top posts".localized()
         static let photosLead = "Photos lead the top posts".localized()
-        static let newTheme = "New theme %@".localized()
-        static let untitledTheme = "Untitled theme".localized()
-        static let savedIn = "Saved in %@".localized()
         static let loading = "Loading...".localized()
         static let loadError = "Couldn't load hashtags.\nCheck your connection and try again.".localized()
         static let noResults = "Oops! Could not find hashtags.\nCheck your entry.".localized()
-        static let alreadyInYourThemes = "Already in your themes".localized()
-        static let couldNotSave = "Couldn't save".localized()
     }
 
     private enum Constants {
@@ -51,9 +46,6 @@ final class SmartGViewModel {
     private(set) var analyzedPostCount = 0
     private(set) var resultsHashtag = ""
     private var topPostsSummary: TopPostsSummary?
-    private(set) var themes: [Theme] = []
-    private(set) var saveConfirmation: String?
-    private(set) var saveFailed = false
 
     var loading = false
     private(set) var failure: InsightsFailure?
@@ -82,18 +74,14 @@ final class SmartGViewModel {
         self.gateway = gateway
         self.hashtagRepository = hashtagRepository
         self.clipboard = clipboard
-        self.themeRepository = themeRepository
         self.searchTimeout = searchTimeout
         self.askToLogIn = askToLogIn
         recentSearches = RecentSearchesViewModel(repository: hashtagRepository)
+        savingToTheme = SaveToThemeViewModel(repository: themeRepository)
     }
 
     func loadRecentSearches() {
         recentSearches.load()
-    }
-
-    func loadThemes() {
-        themes = themeRepository.fetchAll()
     }
 
     func clearEntry() {
@@ -167,68 +155,19 @@ extension SmartGViewModel {
 
 extension SmartGViewModel {
     var newThemeTitle: String {
-        String(format: Strings.newTheme, newThemeName)
-    }
-
-    func title(of theme: Theme) -> String {
-        theme.name ?? Strings.untitledTheme
+        savingToTheme.titleForNewTheme(named: newThemeName)
     }
 
     func saveSelection(to theme: Theme) {
-        let added = hashtagsNotYetSaved(currentThemeContent: theme.content)
-        guard !added.isEmpty else { return confirmNothingNewWasSaved() }
-        var updated = theme
-        updated.content = ([theme.content].compactMap { $0 } + added).joined(separator: " ")
-        save(in: title(of: updated)) { try themeRepository.update(updated) }
+        savingToTheme.save(hashtagsToCopy.map(\.name), to: theme)
     }
 
     func saveSelectionInNewTheme() {
-        let added = hashtagsNotYetSaved(currentThemeContent: nil)
-        guard !added.isEmpty else { return confirmNothingNewWasSaved() }
-        save(in: newThemeName) {
-            try themeRepository.add(name: newThemeName, content: added.joined(separator: " "), image: nil, thumbnail: nil)
-        }
-    }
-
-    var saveSymbolName: String {
-        saveFailed ? "exclamationmark.circle" : "checkmark.circle"
-    }
-
-    func clearSaveConfirmation() {
-        saveConfirmation = nil
+        savingToTheme.save(hashtagsToCopy.map(\.name), inNewThemeNamed: newThemeName)
     }
 
     private var newThemeName: String {
         "#\(resultsHashtag)"
-    }
-
-    private func hashtagsNotYetSaved(currentThemeContent: String?) -> [String] {
-        let alreadyInTheme = HashtagParser.comparableTags(in: currentThemeContent)
-        let selection = hashtagsToCopy.map(\.name).joined(separator: " ")
-        let notStoredElsewhere = TagDeduplicator(repository: themeRepository)
-            .sanitize(rawText: selection, currentThemeContent: currentThemeContent, shuffle: false)
-        return HashtagParser.parse(notStoredElsewhere).filter { !alreadyInTheme.contains(HashtagParser.comparable($0)) }
-    }
-
-    private func save(in themeName: String, _ store: () throws -> Void) {
-        do {
-            try store()
-            confirmSaved(in: themeName)
-        } catch {
-            saveFailed = true
-            saveConfirmation = Strings.couldNotSave
-        }
-    }
-
-    private func confirmSaved(in themeName: String) {
-        loadThemes()
-        saveFailed = false
-        saveConfirmation = String(format: Strings.savedIn, themeName)
-    }
-
-    private func confirmNothingNewWasSaved() {
-        saveFailed = false
-        saveConfirmation = Strings.alreadyInYourThemes
     }
 }
 
@@ -398,7 +337,7 @@ extension SmartGViewModel {
         failure = nil
         hasSearched = false
         searchedHashtag = ""
-        saveConfirmation = nil
+        savingToTheme.clearConfirmation()
         showNoResults()
     }
 }
