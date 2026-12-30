@@ -129,7 +129,9 @@ An object receives what it needs, instead of creating it.
 
 ## Accessibility
 
-**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed, self-assessed on December 30, 2026. Missing for 3/3: VoiceOver can't reach search in the edit screen, left out to keep typing simple.
+**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 29, 2026, one still open.
+
+**To reach 3/3:** let VoiceOver reach search in the edit screen, then listen to it.
 
 ## Privacy
 
@@ -140,7 +142,7 @@ An object receives what it needs, instead of creating it.
 
 ## Build & run
 
-Requires Xcode 26.
+Requires Xcode 26 or later.
 
 ```sh
 git clone https://github.com/A-bv/PackTags.git
