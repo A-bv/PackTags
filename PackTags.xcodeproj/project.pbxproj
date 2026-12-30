@@ -1850,7 +1850,7 @@
 			repositoryURL = "https://github.com/A-bv/TapTagKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 5.3.0;
+				minimumVersion = 5.5.0;
 			};
 		};
 		AB0000000000000000001008 /* XCRemoteSwiftPackageReference "TableViewControllerCoverKit" */ = {
