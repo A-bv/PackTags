@@ -131,7 +131,7 @@ An object receives what it needs, instead of creating it.
 
 **Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 29, 2026, one still open.
 
-**To reach 3/3:** let VoiceOver reach search in the edit screen, then listen to it.
+**To reach 3/3:** let VoiceOver reach search in the edit screen, left out for now to keep typing simple.
 
 ## Privacy
 
