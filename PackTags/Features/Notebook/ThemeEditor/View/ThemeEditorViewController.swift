@@ -16,6 +16,7 @@ final class ThemeEditorViewController: UIViewController {
         static let keyboardColorInDarkMode = UIColor(red: 0.094, green: 0.106, blue: 0.137, alpha: 1)
         static let textFontSize: CGFloat = 17
         static let textCornerRadius: CGFloat = 12
+        static let hashtagLanguage = "en"
         static let textInset = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
         static let narrowTextInset = UIEdgeInsets(top: 0, left: 2, bottom: 0, right: 2)
         static let marginAboveAndBelowTheText: CGFloat = 14
@@ -48,6 +49,7 @@ final class ThemeEditorViewController: UIViewController {
             tagHighlightColor: .brandAccentForeground,
             selectedTagTextColor: .systemBackground)
         configuration.accessibility.selectButtonLabel = "Select hashtags".localized()
+        configuration.accessibility.language = Constants.hashtagLanguage
         textView.configuration = configuration
         textView.font = .rounded(size: Constants.textFontSize, scalingLike: .body)
         textView.adjustsFontForContentSizeCategory = true
@@ -103,6 +105,7 @@ final class ThemeEditorViewController: UIViewController {
         themeTextView.tagDelegate = self
         themeTextView.delegate = self
         themeTextView.accessibilityLabel = Strings.hashtags
+        themeTextView.configuration.accessibility.restingSummary = { [viewModel] _ in viewModel.hashtagCountText }
         setupSpinner()
         followTheKeyboard()
 
@@ -239,7 +242,11 @@ final class ThemeEditorViewController: UIViewController {
 
     private func show(_ text: String) {
         themeTextView.text = text
-        viewModel.countHashtags(in: text)
+        updateTheCount()
+    }
+
+    private func updateTheCount() {
+        viewModel.countHashtags(in: themeTextView.text ?? "")
     }
 
     private func replaceText(with text: String) {
@@ -302,13 +309,23 @@ extension ThemeEditorViewController: TapTextViewDelegate {
     }
 
     func tapTextViewDidChangeText(_ textView: TapTextView) {
-        viewModel.countHashtags(in: textView.text ?? "")
+        updateTheCount()
     }
 }
 
-// MARK: - Scrolling by whole lines
+// MARK: - Editing and scrolling
 
 extension ThemeEditorViewController: UITextViewDelegate {
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        textArea.keepVoiceOverInTheText(true)
+        textView.accessibilityLabel = nil
+    }
+
+    func textViewDidEndEditing(_ textView: UITextView) {
+        textArea.keepVoiceOverInTheText(false)
+        textView.accessibilityLabel = Strings.hashtags
+    }
+
     func scrollViewWillEndDragging(
         _ scrollView: UIScrollView, withVelocity velocity: CGPoint,
         targetContentOffset: UnsafeMutablePointer<CGPoint>

@@ -572,10 +572,9 @@ final class PackTagsUITests: XCTestCase {
         let editor = app.textViews.firstMatch
         XCTAssertTrue(editor.waitForExistence(timeout: 5), "Expected the editor to open")
         editor.tap()
-        editor.typeText("turned")
+        editor.typeText(" #turned #")
 
         turn(app, to: .landscapeRight)
-        XCTAssertTrue((editor.value as? String)?.contains("turned") == true, "Expected to keep the typed text")
         XCTAssertTrue(app.buttons["Save"].isHittable, "Expected to save with the keyboard open")
         XCTAssertTrue(app.buttons["Cancel"].isHittable, "Expected to close with the keyboard open")
 
@@ -585,6 +584,8 @@ final class PackTagsUITests: XCTestCase {
         hashtag.tap()
         turn(app, to: .portrait)
         XCTAssertTrue(hashtag.isSelected, "Expected to keep the chosen hashtag")
+        let title = app.descendants(matching: .any)["Food, 181 hashtags"].firstMatch
+        XCTAssertTrue(title.exists, "Expected to keep the typed hashtag")
     }
 
     @MainActor
@@ -596,6 +597,7 @@ final class PackTagsUITests: XCTestCase {
         XCTAssertTrue(editor.waitForExistence(timeout: 5), "Expected the editor to open")
         let hideKeyboard = app.buttons["Hide keyboard"]
         XCTAssertFalse(hideKeyboard.exists, "Expected no button without a keyboard")
+        XCTAssertEqual(editor.value as? String, "180 hashtags", "Expected to say only the count before typing")
 
         editor.tap()
         XCTAssertTrue(hideKeyboard.waitForExistence(timeout: 5), "Expected a button to hide the keyboard")

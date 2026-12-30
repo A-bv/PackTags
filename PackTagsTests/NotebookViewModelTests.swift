@@ -1,3 +1,4 @@
+import TapTagKit
 import Testing
 import UIKit
 import CoreData
@@ -680,6 +681,35 @@ import CoreData
 
         sut.countHashtags(in: "#sea")
         #expect(sut.hashtagCountText == "1 hashtag".localized())
+    }
+
+    @Test func voiceOver_staysInTheTextWhileTyping() throws {
+        let repository = CoreDataThemeRepository(context: PersistenceController(inMemory: true).viewContext)
+        let theme = try repository.add(name: "Food", content: "#a #b", image: nil, thumbnail: nil)
+        let editor = ThemeEditorViewController(viewModel: ThemeEditorViewModel(
+            theme: theme, repository: repository, settings: FakeSettings(), navigation: .ignored))
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = editor
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let textArea = try #require(editor.view.subviews.compactMap { $0 as? WholeLinesView }.first)
+        let text = try #require(textArea.subviews.compactMap { $0 as? TapTextView }.first)
+        #expect(!textArea.accessibilityViewIsModal)
+
+        #expect(text.becomeFirstResponder())
+        #expect(textArea.accessibilityViewIsModal)
+        #expect(text.accessibilityLabel == nil)
+
+        text.beginSelection()
+        #expect(!textArea.accessibilityViewIsModal)
+
+        text.endSelection()
+        text.becomeFirstResponder()
+        #expect(editor.accessibilityPerformEscape())
+        #expect(!text.isFirstResponder)
+        #expect(!textArea.accessibilityViewIsModal)
+        #expect(text.accessibilityLabel == "Hashtags".localized())
     }
 
     @Test func hashtags_areNeverCutByTheBorder() {

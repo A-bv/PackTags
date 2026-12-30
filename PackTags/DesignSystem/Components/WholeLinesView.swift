@@ -42,6 +42,11 @@ final class WholeLinesView: UIView {
         lines.offset(nearest: offset)
     }
 
+    func keepVoiceOverInTheText(_ isKept: Bool) {
+        accessibilityViewIsModal = isKept
+        UIAccessibility.post(notification: .layoutChanged, argument: nil)
+    }
+
     func alignTheText() {
         textView.contentOffset.y = offset(nearest: textView.contentOffset.y)
     }
