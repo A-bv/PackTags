@@ -138,6 +138,7 @@
 		AB0000000000000000000102 /* DomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000101 /* DomainTests.swift */; };
 		AB0000000000000000000302 /* FacebookAccessTokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */; };
 		44469F20937D4B639FA80969 /* ThemeEditorHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */; };
+		AB00000000000000000F1003 /* ThemeEditorKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000000000000000F1004 /* ThemeEditorKeyboard.swift */; };
 		AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000909 /* ThemeImagePicker.swift */; };
 		AB0000000000000000000912 /* SmartGTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000911 /* SmartGTests.swift */; };
 		AB0000000000000000000D52 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000D51 /* SettingsTests.swift */; };
@@ -353,6 +354,7 @@
 		AB0000000000000000000101 /* DomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000301 /* FacebookAccessTokenProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookAccessTokenProvider.swift; sourceTree = "<group>"; };
 		14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorHeaderView.swift; sourceTree = "<group>"; };
+		AB00000000000000000F1004 /* ThemeEditorKeyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeEditorKeyboard.swift; sourceTree = "<group>"; };
 		AB0000000000000000000909 /* ThemeImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImagePicker.swift; sourceTree = "<group>"; };
 		AB0000000000000000000911 /* SmartGTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartGTests.swift; sourceTree = "<group>"; };
 		AB0000000000000000000D51 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
@@ -725,6 +727,7 @@
 			children = (
 				02CAC9B6259105B400BE5E57 /* ThemeEditorViewController.swift */,
 				14D0AD2E6DDC40DD997E530C /* ThemeEditorHeaderView.swift */,
+				AB00000000000000000F1004 /* ThemeEditorKeyboard.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -1380,6 +1383,7 @@
 				0E9B749FE6AE46B3ACBFA7EA /* UIBarButtonItem+Round.swift in Sources */,
 				02D709D92A59940E0009F7C3 /* RecentSearchesView.swift in Sources */,
 				44469F20937D4B639FA80969 /* ThemeEditorHeaderView.swift in Sources */,
+				AB00000000000000000F1003 /* ThemeEditorKeyboard.swift in Sources */,
 				AB0000000000000000000910 /* ThemeImagePicker.swift in Sources */,
 				020621572666DBCC0072C404 /* BarChartPostModel.swift in Sources */,
 				AB00000000000000000300B2 /* PostFigure.swift in Sources */,

@@ -8,12 +8,6 @@ final class ThemeEditorViewController: UIViewController {
         static let gapAroundTheText: CGFloat = 8
         static let roomForTheSelectionBar: CGFloat = 90
         static let partOfTheBarThatGrows: CGFloat = 43
-        static let keyboardTabSize = CGSize(width: 56, height: 30)
-        static let keyboardTabCornerRadius: CGFloat = 12
-        static let keyboardTabMargin: CGFloat = 28
-        static let keyboardTabSpacing: CGFloat = 8
-        static let keyboardColor = UIColor(red: 0.86, green: 0.875, blue: 0.91, alpha: 1)
-        static let keyboardColorInDarkMode = UIColor(red: 0.094, green: 0.106, blue: 0.137, alpha: 1)
         static let textFontSize: CGFloat = 17
         static let textCornerRadius: CGFloat = 12
         static let hashtagLanguage = "en"
@@ -31,8 +25,6 @@ final class ThemeEditorViewController: UIViewController {
 
     private enum Strings {
         static let noTextRecognized = "No text found in the photo.".localized()
-        static let hideKeyboard = "Hide keyboard".localized()
-        static let search = "Search".localized()
         static let hashtags = "Hashtags".localized()
         static let imageSelected = "Image selected! Save to update.".localized()
     }
@@ -70,6 +62,12 @@ final class ThemeEditorViewController: UIViewController {
     }()
 
     private lazy var textArea = WholeLinesView(textView: themeTextView, background: makeWell())
+    private lazy var keyboard = ThemeEditorKeyboard(
+        textView: themeTextView,
+        screen: view,
+        viewModel: viewModel,
+        onHeightChange: { [weak self] in self?.endTheText(above: $0) },
+        onShow: { [weak self] in self?.keepTheCursorVisible() })
     private let spinner = UIActivityIndicatorView()
 
     // MARK: - State
@@ -108,7 +106,7 @@ final class ThemeEditorViewController: UIViewController {
         themeTextView.accessibilityLabel = Strings.hashtags
         themeTextView.configuration.accessibility.restingSummary = { [viewModel] _ in viewModel.hashtagCountText }
         setupSpinner()
-        followTheKeyboard()
+        keyboard.addTabsAndFollow()
 
         loadEntries()
 
@@ -190,7 +188,6 @@ final class ThemeEditorViewController: UIViewController {
             editor.fitTheMarginsToTheTextSize()
             editor.keepRoomForTheSelectionBar()
         }
-        themeTextView.inputAccessoryView = makeKeyboardTabs()
     }
 
     private func keepRoomForTheSelectionBar() {
@@ -335,115 +332,12 @@ extension ThemeEditorViewController: UITextViewDelegate {
     }
 }
 
-// MARK: - Keyboard and search
+// MARK: - Room for the keyboard
 
 extension ThemeEditorViewController {
-    private var isFindNavigatorVisible: Bool {
-        themeTextView.findInteraction?.isFindNavigatorVisible == true
-    }
-
-    private var isTyping: Bool {
-        themeTextView.isFirstResponder || isFindNavigatorVisible
-    }
-
-    private func makeKeyboardTabs() -> UIView {
-        let searchTab = makeKeyboardTab("magnifyingglass", spokenName: Strings.search) { [weak self] in self?.search() }
-        searchTab.isAccessibilityElementBlock = { !UIAccessibility.isVoiceOverRunning }
-        let tabs = UIStackView(arrangedSubviews: [
-            searchTab,
-            makeKeyboardTab("keyboard.chevron.compact.down", spokenName: Strings.hideKeyboard) { [weak self] in
-                self?.hideTheKeyboard()
-            }
-        ])
-        tabs.spacing = Constants.keyboardTabSpacing
-        tabs.translatesAutoresizingMaskIntoConstraints = false
-
-        let row = UIView(frame: CGRect(origin: .zero, size: Constants.keyboardTabSize))
-        row.autoresizingMask = .flexibleWidth
-        row.addSubview(tabs)
-        NSLayoutConstraint.activate([
-            tabs.trailingAnchor.constraint(
-                equalTo: row.safeAreaLayoutGuide.trailingAnchor, constant: -Constants.keyboardTabMargin),
-            tabs.bottomAnchor.constraint(equalTo: row.bottomAnchor)
-        ])
-        return row
-    }
-
-    private func makeKeyboardTab(
-        _ systemName: String,
-        spokenName: String,
-        action: @escaping () -> Void
-    ) -> UIView {
-        let tab = UIButton(type: .system, primaryAction: UIAction { _ in
-            Haptics.tap()
-            action()
-        })
-        tab.setImage(UIImage(systemName: systemName), for: .normal)
-        tab.tintColor = .brandAccentForeground
-        tab.accessibilityLabel = spokenName
-        tab.backgroundColor = UIColor { traits in
-            traits.userInterfaceStyle == .dark ? Constants.keyboardColorInDarkMode : Constants.keyboardColor
-        }
-        tab.layer.cornerRadius = Constants.keyboardTabCornerRadius
-        tab.layer.cornerCurve = .continuous
-        tab.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-        NSLayoutConstraint.activate([
-            tab.widthAnchor.constraint(equalToConstant: Constants.keyboardTabSize.width),
-            tab.heightAnchor.constraint(equalToConstant: Constants.keyboardTabSize.height)
-        ])
-        return tab
-    }
-
-    private func followTheKeyboard() {
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(keyboardWillChangeFrame),
-            name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(keyboardDidShow),
-            name: UIResponder.keyboardDidShowNotification, object: nil)
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(keyboardWillHide),
-            name: UIResponder.keyboardWillHideNotification, object: nil)
-    }
-
-    private func search() {
-        viewModel.isSearching = true
-        themeTextView.findInteraction?.presentFindNavigator(showingReplace: false)
-    }
-
-    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
-        guard let keyboard = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
-              let window = view.window else { return }
-        let keyboardTop = view.convert(keyboard, from: window.screen.coordinateSpace).minY
-        endTheText(above: max(0, view.bounds.maxY - keyboardTop))
-    }
-
     private func endTheText(above keyboardHeight: CGFloat) {
         gapAboveTheKeyboard?.constant = -keyboardHeight - Constants.gapAroundTheText
         UIView.animate(withDuration: Constants.keyboardAnimationDuration) { self.view.layoutIfNeeded() }
-    }
-
-    @objc private func keyboardDidShow() {
-        viewModel.isSearching = isFindNavigatorVisible
-        viewModel.isKeyboardOpen = isTyping
-        DispatchQueue.main.async { [weak self] in self?.keepTheCursorVisible() }
-    }
-
-    private func hideTheKeyboard() {
-        themeTextView.findInteraction?.dismissFindNavigator()
-        view.endEditing(true)
-        UIAccessibility.post(notification: .layoutChanged, argument: themeTextView)
-    }
-
-    override func accessibilityPerformEscape() -> Bool {
-        if isTyping {
-            hideTheKeyboard()
-        } else if themeTextView.isSelecting {
-            themeTextView.endSelection()
-        } else {
-            cancel()
-        }
-        return true
     }
 
     private func keepTheCursorVisible() {
@@ -453,10 +347,15 @@ extension ThemeEditorViewController {
         textArea.alignTheText()
     }
 
-    @objc private func keyboardWillHide() {
-        viewModel.isSearching = false
-        viewModel.isKeyboardOpen = false
-        endTheText(above: 0)
+    override func accessibilityPerformEscape() -> Bool {
+        if keyboard.isTyping {
+            keyboard.hide()
+        } else if themeTextView.isSelecting {
+            themeTextView.endSelection()
+        } else {
+            cancel()
+        }
+        return true
     }
 }
 
