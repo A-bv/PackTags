@@ -37,6 +37,8 @@ Analytics and Smart Hashtags use Instagram's official API.
 
 ## Architecture
 
+MVVM-C stands for **Model** (the data), **View** (what the user sees), **ViewModel** (the logic behind a screen) and **Coordinator** (the navigation between screens).
+
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
@@ -48,37 +50,103 @@ Analytics and Smart Hashtags use Instagram's official API.
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-MVVM-C stands for **Model** (the data), **View** (what the user sees), **ViewModel** (the logic behind a screen) and **Coordinator** (the navigation between screens).
-
 <details>
 <summary><b>Built with</b></summary>
 
-| Part | Name | Used for | From |
-| --- | --- | --- | --- |
-| Views | [TapTagKit](https://github.com/A-bv/TapTagKit) | hashtags the user can tap | Custom |
-| Views | [TableViewControllerCoverKit](https://github.com/A-bv/TableViewControllerCoverKit) | a list over a cover picture | Custom |
-| Design system | [NeumorphicSwiftUI](https://github.com/A-bv/NeumorphicSwiftUI) | raised and pressed shapes | Custom |
-| Services | [ConnectedInsights](https://github.com/A-bv/ConnectedInsights) | the calls to Instagram, without the Facebook SDK | Custom |
-| App | [MetricKit](https://developer.apple.com/documentation/metrickit) | performance reports | Apple |
-| Coordinators | [StoreKit](https://developer.apple.com/documentation/storekit) | the review prompt | Apple |
-| Views | [Vision](https://developer.apple.com/documentation/vision) | reading the text of a screenshot | Apple |
-| Views | [PhotosUI](https://developer.apple.com/documentation/photosui) | picking a photo | Apple |
-| Views | [SafariServices](https://developer.apple.com/documentation/safariservices) | web pages inside the app | Apple |
-| Views | [MessageUI](https://developer.apple.com/documentation/messageui) | the support email | Apple |
-| Views | [Network](https://developer.apple.com/documentation/network) | noticing a lost connection | Apple |
-| Services | [Keychain](https://developer.apple.com/documentation/security/keychain-services) | the Instagram account id | Apple |
-| Services | [Facebook SDK](https://github.com/facebook/facebook-ios-sdk) | the login | Meta |
-| Services | [AppTrackingTransparency](https://developer.apple.com/documentation/apptrackingtransparency) | the tracking permission | Apple |
-| Local store | [UserDefaults](https://developer.apple.com/documentation/foundation/userdefaults) | the settings | Apple |
-| Web API | [Meta Graph API](https://developers.facebook.com/docs/graph-api/) | the data itself | Meta |
+**Library:** imported code the app calls. **External:** a service outside the app.
+
+<table>
+  <tr><th>From</th><th>Kind</th><th>Part</th><th>Name</th><th>Used for</th></tr>
+  <tr>
+    <th rowspan="4"><a href="https://github.com/A-bv"><img src="https://github.com/A-bv.png?size=96" width="48" height="48" alt=""><br>A&#8209;bv</a></th>
+    <td rowspan="4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/library-dark.svg"><img src="docs/tags/library-light.svg" alt="Library"></picture></td>
+    <td rowspan="2">Views</td>
+    <td><a href="https://github.com/A-bv/TapTagKit">TapTagKit</a></td>
+    <td>Lets the user tap hashtags to select them.</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/A-bv/TableViewControllerCoverKit">TableViewControllerCoverKit</a></td>
+    <td>Shows a cover picture behind a list.</td>
+  </tr>
+  <tr>
+    <td>Design system</td>
+    <td><a href="https://github.com/A-bv/NeumorphicSwiftUI">NeumorphicSwiftUI</a></td>
+    <td>Makes shapes look raised or pressed.</td>
+  </tr>
+  <tr>
+    <td>Services</td>
+    <td><a href="https://github.com/A-bv/ConnectedInsights">ConnectedInsights</a></td>
+    <td>Fetches posts and stats from Instagram.</td>
+  </tr>
+  <tr>
+    <th rowspan="10">Apple</th>
+    <td rowspan="10"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/library-dark.svg"><img src="docs/tags/library-light.svg" alt="Library"></picture></td>
+    <td>App</td>
+    <td><a href="https://developer.apple.com/documentation/metrickit">MetricKit</a></td>
+    <td>Records performance and crashes.</td>
+  </tr>
+  <tr>
+    <td>Coordinators</td>
+    <td><a href="https://developer.apple.com/documentation/storekit">StoreKit</a></td>
+    <td>Asks the user to rate the app.</td>
+  </tr>
+  <tr>
+    <td rowspan="5">Views</td>
+    <td><a href="https://developer.apple.com/documentation/vision">Vision</a></td>
+    <td>Reads the text in a picture.</td>
+  </tr>
+  <tr>
+    <td><a href="https://developer.apple.com/documentation/photosui">PhotosUI</a></td>
+    <td>Lets the user pick a photo.</td>
+  </tr>
+  <tr>
+    <td><a href="https://developer.apple.com/documentation/safariservices">SafariServices</a></td>
+    <td>Opens web pages inside the app.</td>
+  </tr>
+  <tr>
+    <td><a href="https://developer.apple.com/documentation/messageui">MessageUI</a></td>
+    <td>Opens an email to support.</td>
+  </tr>
+  <tr>
+    <td><a href="https://developer.apple.com/documentation/network">Network</a></td>
+    <td>Notices when the connection is lost.</td>
+  </tr>
+  <tr>
+    <td rowspan="2">Services</td>
+    <td><a href="https://developer.apple.com/documentation/apptrackingtransparency">AppTrackingTransparency</a></td>
+    <td>Asks for the tracking permission, which Meta requires.</td>
+  </tr>
+  <tr>
+    <td><a href="https://developer.apple.com/documentation/security/keychain-services">Keychain</a></td>
+    <td>Stores the Instagram account's id securely.</td>
+  </tr>
+  <tr>
+    <td>Local store</td>
+    <td><a href="https://developer.apple.com/documentation/foundation/userdefaults">UserDefaults</a></td>
+    <td>Saves the settings.</td>
+  </tr>
+  <tr>
+    <th rowspan="2">Meta</th>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/library-dark.svg"><img src="docs/tags/library-light.svg" alt="Library"></picture></td>
+    <td>Services</td>
+    <td><a href="https://github.com/facebook/facebook-ios-sdk">Facebook SDK</a></td>
+    <td>Logs the user in with Facebook.</td>
+  </tr>
+  <tr>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/external-dark.svg"><img src="docs/tags/external-light.svg" alt="External"></picture></td>
+    <td>Web API</td>
+    <td><a href="https://developers.facebook.com/docs/graph-api/">Meta Graph API</a></td>
+    <td>Provides the posts and stats.</td>
+  </tr>
+</table>
 
 </details>
 
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-- **MVC:** simpler, but logic and navigation pile up in the view controllers.
-- **MVVM without coordinators:** fewer parts, but each screen has to know which one comes next.
+- **MVC:** the Notebook began this way, with the logic and the navigation inside the view controllers.
+- **MVVM without coordinators:** fewer parts. The coordinators are inspired by bigger apps, to showcase complex navigation.
 - **TCA** (The Composable Architecture): one store for the whole app, but the Repository already shares the data between screens.
 - **VIPER:** five parts for every screen. The ViewModel and the Coordinator do the same job with fewer.
 - **Clean Architecture:** an extra layer between the ViewModels and the data, which would mostly pass calls along.
