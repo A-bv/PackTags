@@ -197,9 +197,9 @@ An object receives what it needs, instead of creating it.
 
 ## Accessibility
 
-**Grade: 2/3.** Every WCAG 2.1 AA criterion reviewed on December 29, 2026, one still open.
+Reviewed against every [WCAG 2.1 AA](https://www.w3.org/WAI/WCAG21/quickref/) criterion on December 29, 2026, one still open.
 
-**To reach 3/3:** let VoiceOver reach search in the edit screen, left out for now to keep typing simple.
+To be completed: reaching search with VoiceOver in the edit screen.
 
 ## Privacy
 
